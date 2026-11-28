@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-11-28T07:02:35.463368+00:00",
+ "generated_at": "2026-11-28T21:04:07.530411+00:00",
  "unit": "1 unit = 1% of bankroll, quarter-Kelly stake",
  "disclaimer": "For information and entertainment only. Past results do not predict future results. Unofficial bets were shown while the bet gate was closed: the model had not proven an edge over the market.",
  "source": "last pregame SiteHistory snapshot per NHL gameId (the bet shown earlier in the day can differ); results from NHL final scores",
@@ -6995,9 +6995,9 @@
   },
   "2026-27": {
    "summary": {
-    "n_bets": 119,
+    "n_bets": 120,
     "n_graded": 119,
-    "n_pending": 0,
+    "n_pending": 1,
     "record": "72-47",
     "wins": 72,
     "losses": 47,
@@ -10177,6 +10177,32 @@
      "decision": "REG",
      "closing_price": -218.0,
      "clv": -0.0261,
+     "model_version": "sim-m5-v4_st-20261003",
+     "official": false
+    },
+    {
+     "gameId": 2026020415,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-11-28",
+     "startUtc": "2026-11-28T21:00:00Z",
+     "snapshotUtc": "2026-11-28T20:03:00Z",
+     "team": "Golden Knights",
+     "opponent": "Canadiens",
+     "side": "home",
+     "stake_units": 1.4,
+     "price": -112.0,
+     "decimal_price": 1.8929,
+     "ev_at_bet": 0.048,
+     "ev_bucket": "0-5%",
+     "stake_bucket": "1.1-2u",
+     "model_prob": 0.554,
+     "result": "pending",
+     "profit_units": 0.0,
+     "final": null,
+     "decision": null,
+     "closing_price": -112.0,
+     "clv": -0.0448,
      "model_version": "sim-m5-v4_st-20261003",
      "official": false
     }
