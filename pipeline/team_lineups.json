@@ -3663,7 +3663,7 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             },
             {
                 "name": "Sidney Crosby",
@@ -3676,14 +3676,14 @@
                 "movement": null
             },
             {
-                "name": "Rickard Rakell",
-                "number": 67,
+                "name": "Ville Koivunen",
+                "number": 41,
                 "pos": "rw",
-                "id": 1682,
-                "ppUnit": 1,
+                "id": 34677,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             }
         ],
         "f2": [
@@ -3695,14 +3695,14 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": null
             },
             {
                 "name": "Ben Kindel",
                 "number": 81,
                 "pos": "c",
                 "id": 37573,
-                "ppUnit": 2,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -3724,7 +3724,7 @@
                 "number": 2,
                 "pos": "lw",
                 "id": 33262,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -3740,14 +3740,14 @@
                 "movement": null
             },
             {
-                "name": "Ville Koivunen",
-                "number": 41,
+                "name": "Justin Brazeau",
+                "number": 15,
                 "pos": "rw",
-                "id": 34677,
-                "ppUnit": 2,
+                "id": 28622,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             }
         ],
         "f4": [
@@ -3904,6 +3904,15 @@
                 "ppUnit": null,
                 "injuryStatus": "ir",
                 "gameTimeDecision": false
+            },
+            {
+                "name": "Rickard Rakell",
+                "number": 67,
+                "pos": "ir5",
+                "id": 1682,
+                "ppUnit": null,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
             }
         ],
         "pk1": [
@@ -3946,11 +3955,11 @@
         ],
         "pk2": [
             {
-                "name": "Rickard Rakell",
-                "number": 67,
+                "name": "Hendrix Lapierre",
+                "number": 22,
                 "pos": "sk1",
-                "id": 1682,
-                "ppUnit": 1,
+                "id": 29894,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
@@ -3982,9 +3991,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-11-27)",
-        "updated_at": "2026-11-28T16:47:06.541Z",
-        "fetched_at": "2026-11-28T17:01:49Z"
+        "lineup_source": "Projected",
+        "updated_at": "2026-11-28T21:33:37.709Z",
+        "fetched_at": "2026-11-28T22:01:53Z"
     },
     "NYI": {
         "f1": [
@@ -4397,11 +4406,11 @@
                 "movement": null
             },
             {
-                "name": "Adam Beckman",
-                "number": null,
+                "name": "Taylor Makar",
+                "number": 16,
                 "pos": "rw",
-                "id": 30436,
-                "ppUnit": 1,
+                "id": 38433,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": "up"
@@ -4409,11 +4418,11 @@
         ],
         "f4": [
             {
-                "name": "Taylor Makar",
-                "number": 16,
+                "name": "Adam Beckman",
+                "number": null,
                 "pos": "lw",
-                "id": 38433,
-                "ppUnit": null,
+                "id": 30436,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": "down"
@@ -4650,7 +4659,7 @@
         ],
         "lineup_source": "Last Game (2026-11-27)",
         "updated_at": "2026-11-28T16:37:56.172Z",
-        "fetched_at": "2026-11-28T17:01:49Z"
+        "fetched_at": "2026-11-28T22:01:53Z"
     },
     "LAK": {
         "f1": [
@@ -5291,7 +5300,7 @@
                 "id": 27046,
                 "ppUnit": 2,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
+                "gameTimeDecision": true,
                 "movement": null
             },
             {
@@ -5312,7 +5321,7 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             }
         ],
         "f2": [
@@ -5324,7 +5333,7 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             },
             {
                 "name": "Brayden Point",
@@ -5344,7 +5353,7 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": null
             }
         ],
         "f3": [
@@ -5398,7 +5407,7 @@
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": null
             }
         ],
         "d1": [
@@ -5523,6 +5532,15 @@
                 "ppUnit": null,
                 "injuryStatus": "dtd",
                 "gameTimeDecision": false
+            },
+            {
+                "name": "Brandon Hagel",
+                "number": 38,
+                "pos": "ir5",
+                "id": 27046,
+                "ppUnit": 2,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
             }
         ],
         "pk1": [
@@ -5580,7 +5598,7 @@
                 "id": 27046,
                 "ppUnit": 2,
                 "injuryStatus": null,
-                "gameTimeDecision": false
+                "gameTimeDecision": true
             },
             {
                 "name": "Victor Hedman",
@@ -5603,7 +5621,7 @@
         ],
         "lineup_source": "Last Game (2026-11-27)",
         "updated_at": "2026-11-28T16:28:35.750Z",
-        "fetched_at": "2026-11-28T17:01:49Z"
+        "fetched_at": "2026-11-28T22:01:53Z"
     },
     "ANA": {
         "f1": [
@@ -6773,10 +6791,10 @@
         ],
         "g": [
             {
-                "name": "Charlie Lindgren",
-                "number": 79,
+                "name": "Clay Stevenson",
+                "number": 33,
                 "pos": "g1",
-                "id": 2615,
+                "id": 36270,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -6889,7 +6907,7 @@
         ],
         "lineup_source": "Last Game (2026-11-27)",
         "updated_at": "2026-11-28T16:21:39.150Z",
-        "fetched_at": "2026-11-28T17:01:49Z"
+        "fetched_at": "2026-11-28T22:01:53Z"
     },
     "CBJ": {
         "f1": [
