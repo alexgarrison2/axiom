@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-11-29T00:08:27.649316+00:00",
+ "generated_at": "2026-11-29T02:07:37.047731+00:00",
  "unit": "Every pick bet to win 1 unit: a -120 favourite risks 1.2u, a +150 underdog risks 0.67u",
  "disclaimer": "For information and entertainment only. Past results do not predict future results.",
  "source": "graded live picks in prediction_history.json at the price shown when the pick was published",
@@ -9456,21 +9456,21 @@
   },
   "2026-27": {
    "summary": {
-    "n_bets": 377,
-    "n_graded": 377,
+    "n_bets": 378,
+    "n_graded": 378,
     "n_pending": 0,
-    "record": "232-145",
-    "wins": 232,
+    "record": "233-145",
+    "wins": 233,
     "losses": 145,
-    "units_staked": 630.1443,
-    "units_profit": 5.3016,
-    "roi": 0.0084,
+    "units_staked": 631.2243,
+    "units_profit": 6.3016,
+    "roi": 0.01,
     "roi_ci": [
-     -0.0689,
-     0.0881
+     -0.067,
+     0.0887
     ],
     "clv_mean": -0.033,
-    "clv_n": 377,
+    "clv_n": 378,
     "by_ev_bucket": [
      {
       "bucket": "<0%",
@@ -9482,11 +9482,11 @@
      },
      {
       "bucket": "0-5%",
-      "n": 125,
-      "record": "70-55",
-      "units_staked": 209.6639,
-      "units_profit": -15.4308,
-      "roi": -0.0736
+      "n": 126,
+      "record": "71-55",
+      "units_staked": 210.7439,
+      "units_profit": -14.4308,
+      "roi": -0.0685
      },
      {
       "bucket": "5-10%",
@@ -9530,11 +9530,11 @@
      },
      {
       "bucket": "1.1-2u",
-      "n": 274,
-      "record": "156-118",
-      "units_staked": 398.95,
-      "units_profit": -13.53,
-      "roi": -0.0339
+      "n": 275,
+      "record": "157-118",
+      "units_staked": 400.03,
+      "units_profit": -12.53,
+      "roi": -0.0313
      },
      {
       "bucket": "2u+",
@@ -18970,6 +18970,31 @@
      "decision": "REG",
      "closing_price": -112.0,
      "clv": -0.0448,
+     "model_version": "sim-m5-v4_st-20261003"
+    },
+    {
+     "gameId": 2026020416,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-11-28",
+     "startUtc": "2026-11-28T23:00:00Z",
+     "snapshotUtc": "2026-11-28T22:02:00Z",
+     "team": "Lightning",
+     "opponent": "Panthers",
+     "side": "away",
+     "stake_units": 1.08,
+     "price": -108.0,
+     "decimal_price": 1.9259,
+     "ev_at_bet": 0.0188,
+     "ev_bucket": "0-5%",
+     "stake_bucket": "1.1-2u",
+     "model_prob": 0.529,
+     "result": "win",
+     "profit_units": 1.0,
+     "final": "2-1",
+     "decision": "REG",
+     "closing_price": -108.0,
+     "clv": -0.046,
      "model_version": "sim-m5-v4_st-20261003"
     }
    ]
