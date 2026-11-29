@@ -2014,14 +2014,14 @@
         ],
         "f2": [
             {
-                "name": "Colton Dach",
-                "number": 34,
+                "name": "Isaac Howard",
+                "number": 53,
                 "pos": "lw",
-                "id": 32903,
+                "id": 33270,
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             },
             {
                 "name": "Ryan Nugent-Hopkins",
@@ -2154,21 +2154,21 @@
         ],
         "d3": [
             {
-                "name": "Jake Walman",
-                "number": 96,
+                "name": "Shakir Mukhamadullin",
+                "number": 85,
                 "pos": "ld",
-                "id": 2859,
-                "ppUnit": 2,
+                "id": 33038,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             },
             {
                 "name": "Ty Emberson",
                 "number": 49,
                 "pos": "rd",
                 "id": 28812,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -2218,15 +2218,6 @@
                 "number": 13,
                 "pos": "ir3",
                 "id": 2447,
-                "ppUnit": null,
-                "injuryStatus": "ir",
-                "gameTimeDecision": false
-            },
-            {
-                "name": "Matthew Savoie",
-                "number": 22,
-                "pos": "ir4",
-                "id": 31504,
                 "ppUnit": null,
                 "injuryStatus": "ir",
                 "gameTimeDecision": false
@@ -2283,7 +2274,7 @@
                 "number": 49,
                 "pos": "sk4",
                 "id": 28812,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             }
@@ -2326,9 +2317,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-11-27)",
-        "updated_at": "2026-11-28T16:49:50.583Z",
-        "fetched_at": "2026-11-28T17:01:49Z"
+        "lineup_source": "Bob Stauffer",
+        "updated_at": "2026-11-29T02:45:51.799Z",
+        "fetched_at": "2026-11-29T03:01:41Z"
     },
     "VAN": {
         "f1": [
@@ -7896,9 +7887,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-11-27)",
-        "updated_at": "2026-11-28T17:04:02.286Z",
-        "fetched_at": "2026-11-28T18:01:48Z"
+        "lineup_source": "Sound of Hockey",
+        "updated_at": "2026-11-29T02:40:55.376Z",
+        "fetched_at": "2026-11-29T03:01:41Z"
     },
     "OTT": {
         "f1": [
@@ -8645,7 +8636,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             },
             {
                 "name": "Kevin Stenlund",
@@ -8676,7 +8667,7 @@
                 "id": 2639,
                 "ppUnit": 1,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
+                "gameTimeDecision": true,
                 "movement": null
             },
             {
@@ -8687,7 +8678,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             }
         ],
         "d2": [
@@ -8709,7 +8700,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             }
         ],
         "d3": [
@@ -8721,7 +8712,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": null
             },
             {
                 "name": "Zac Jones",
@@ -8799,6 +8790,15 @@
                 "ppUnit": null,
                 "injuryStatus": "out",
                 "gameTimeDecision": false
+            },
+            {
+                "name": "Mikhail Sergachev",
+                "number": 98,
+                "pos": "ir6",
+                "id": 2639,
+                "ppUnit": 1,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
             }
         ],
         "pk1": [
@@ -8827,7 +8827,7 @@
                 "id": 2639,
                 "ppUnit": 1,
                 "injuryStatus": null,
-                "gameTimeDecision": false
+                "gameTimeDecision": true
             },
             {
                 "name": "MacKenzie Weegar",
@@ -8878,8 +8878,8 @@
             }
         ],
         "lineup_source": "Utah Mammoth",
-        "updated_at": "2026-11-29T00:55:19.190Z",
-        "fetched_at": "2026-11-29T00:55:49Z"
+        "updated_at": "2026-11-29T02:35:10.065Z",
+        "fetched_at": "2026-11-29T03:01:41Z"
     },
     "WPG": {
         "f1": [
