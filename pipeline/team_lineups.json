@@ -1334,7 +1334,7 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             }
         ],
         "f2": [
@@ -1366,7 +1366,7 @@
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": true,
-                "movement": "new"
+                "movement": null
             }
         ],
         "f3": [
@@ -1378,7 +1378,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": null
             },
             {
                 "name": "Fraser Minten",
@@ -1442,7 +1442,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             },
             {
                 "name": "Charlie McAvoy",
@@ -1486,7 +1486,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": null
             },
             {
                 "name": "Mason Lohrei",
@@ -1501,19 +1501,19 @@
         ],
         "g": [
             {
-                "name": "Jeremy Swayman",
-                "number": 1,
+                "name": "Michael DiPietro",
+                "number": 80,
                 "pos": "g1",
-                "id": 28098,
+                "id": 4771,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
             {
-                "name": "Michael DiPietro",
-                "number": 80,
+                "name": "Jeremy Swayman",
+                "number": 1,
                 "pos": "g2",
-                "id": 4771,
+                "id": 28098,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -1559,10 +1559,10 @@
                 "gameTimeDecision": false
             },
             {
-                "name": "Connor Clifton",
-                "number": 75,
+                "name": "Nikita Zadorov",
+                "number": 91,
                 "pos": "sk3",
-                "id": 4833,
+                "id": 2147,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -1579,19 +1579,28 @@
         ],
         "pk2": [
             {
-                "name": "Sean Kuraly",
-                "number": 7,
+                "name": "Fraser Minten",
+                "number": 93,
                 "pos": "sk1",
-                "id": 2585,
+                "id": 31575,
+                "ppUnit": 2,
+                "injuryStatus": null,
+                "gameTimeDecision": false
+            },
+            {
+                "name": "Mark Kastelic",
+                "number": 47,
+                "pos": "sk2",
+                "id": 2904,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
             {
-                "name": "Tanner Jeannot",
-                "number": 84,
-                "pos": "sk2",
-                "id": 4695,
+                "name": "Hampus Lindholm",
+                "number": 27,
+                "pos": "sk3",
+                "id": 1947,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -1599,25 +1608,16 @@
             {
                 "name": "Charlie McAvoy",
                 "number": 73,
-                "pos": "sk3",
+                "pos": "sk4",
                 "id": 2645,
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false
-            },
-            {
-                "name": "Nikita Zadorov",
-                "number": 91,
-                "pos": "sk4",
-                "id": 2147,
-                "ppUnit": null,
-                "injuryStatus": null,
-                "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Scott McLaughlin",
-        "updated_at": "2026-11-28T16:14:02.336Z",
-        "fetched_at": "2026-11-28T17:01:49Z"
+        "lineup_source": "Jack Studley",
+        "updated_at": "2026-11-29T13:38:19.205Z",
+        "fetched_at": "2026-11-29T14:01:55Z"
     },
     "NYR": {
         "f1": [
@@ -2324,38 +2324,6 @@
     "VAN": {
         "f1": [
             {
-                "name": "Jake DeBrusk",
-                "number": 74,
-                "pos": "lw",
-                "id": 2490,
-                "ppUnit": 1,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
-                "name": "Filip Chytil",
-                "number": 77,
-                "pos": "c",
-                "id": 2811,
-                "ppUnit": 2,
-                "injuryStatus": null,
-                "gameTimeDecision": true,
-                "movement": null
-            },
-            {
-                "name": "Jonathan Lekkerimaki",
-                "number": 88,
-                "pos": "rw",
-                "id": 36365,
-                "ppUnit": 1,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            }
-        ],
-        "f2": [
-            {
                 "name": "Liam Ohgren",
                 "number": 92,
                 "pos": "lw",
@@ -2363,7 +2331,7 @@
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             },
             {
                 "name": "Marco Rossi",
@@ -2373,7 +2341,7 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             },
             {
                 "name": "Brock Boeser",
@@ -2383,7 +2351,39 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
+            }
+        ],
+        "f2": [
+            {
+                "name": "Jake DeBrusk",
+                "number": 74,
+                "pos": "lw",
+                "id": 2490,
+                "ppUnit": 1,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "down"
+            },
+            {
+                "name": "Jacob Quillan",
+                "number": 62,
+                "pos": "c",
+                "id": 32458,
+                "ppUnit": null,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "up"
+            },
+            {
+                "name": "Jonathan Lekkerimaki",
+                "number": 88,
+                "pos": "rw",
+                "id": 36365,
+                "ppUnit": 1,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "down"
             }
         ],
         "f3": [
@@ -2424,20 +2424,20 @@
                 "number": 47,
                 "pos": "lw",
                 "id": 27620,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
             },
             {
-                "name": "Jacob Quillan",
-                "number": 62,
+                "name": "Chase Wouters",
+                "number": null,
                 "pos": "c",
-                "id": 32458,
+                "id": 27658,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             },
             {
                 "name": "Cole Reinhardt",
@@ -2518,19 +2518,19 @@
         ],
         "g": [
             {
-                "name": "Kevin Lankinen",
-                "number": 32,
+                "name": "Leevi Merilainen",
+                "number": 31,
                 "pos": "g1",
-                "id": 4757,
+                "id": 34600,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
             {
-                "name": "Leevi Merilainen",
-                "number": 31,
+                "name": "Kevin Lankinen",
+                "number": 32,
                 "pos": "g2",
-                "id": 34600,
+                "id": 4757,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -2552,7 +2552,7 @@
                 "pos": "ir2",
                 "id": 2801,
                 "ppUnit": null,
-                "injuryStatus": "dtd",
+                "injuryStatus": "ir",
                 "gameTimeDecision": false
             },
             {
@@ -2560,27 +2560,27 @@
                 "number": 77,
                 "pos": "ir3",
                 "id": 2811,
-                "ppUnit": 2,
+                "ppUnit": null,
                 "injuryStatus": "dtd",
                 "gameTimeDecision": false
             }
         ],
         "pk1": [
             {
-                "name": "Filip Chytil",
-                "number": 77,
+                "name": "Ty Mueller",
+                "number": 39,
                 "pos": "sk1",
-                "id": 2811,
-                "ppUnit": 2,
+                "id": 31913,
+                "ppUnit": null,
                 "injuryStatus": null,
-                "gameTimeDecision": true
+                "gameTimeDecision": false
             },
             {
-                "name": "Brock Boeser",
-                "number": 6,
+                "name": "Drew O'Connor",
+                "number": 18,
                 "pos": "sk2",
-                "id": 2497,
-                "ppUnit": 1,
+                "id": 32925,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
@@ -2614,10 +2614,10 @@
                 "gameTimeDecision": false
             },
             {
-                "name": "Paul Cotter",
-                "number": 47,
+                "name": "Cole Reinhardt",
+                "number": 23,
                 "pos": "sk2",
-                "id": 27620,
+                "id": 28385,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -2641,9 +2641,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-11-27)",
-        "updated_at": "2026-11-28T16:29:30.943Z",
-        "fetched_at": "2026-11-28T17:01:49Z"
+        "lineup_source": "Projected",
+        "updated_at": "2026-11-29T13:45:26.956Z",
+        "fetched_at": "2026-11-29T14:01:55Z"
     },
     "VGK": {
         "f1": [
@@ -6477,19 +6477,19 @@
         ],
         "g": [
             {
-                "name": "Jesper Wallstedt",
-                "number": null,
+                "name": "Filip Gustavsson",
+                "number": 32,
                 "pos": "g1",
-                "id": 31763,
+                "id": 4565,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
             {
-                "name": "Filip Gustavsson",
-                "number": 32,
+                "name": "Jesper Wallstedt",
+                "number": null,
                 "pos": "g2",
-                "id": 4565,
+                "id": 31763,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -6593,7 +6593,7 @@
         ],
         "lineup_source": "Last Game (2026-11-27)",
         "updated_at": "2026-11-28T16:38:30.754Z",
-        "fetched_at": "2026-11-28T17:01:49Z"
+        "fetched_at": "2026-11-29T14:01:55Z"
     },
     "WSH": {
         "f1": [
