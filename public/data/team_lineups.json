@@ -4999,7 +4999,7 @@
                 "id": 2863,
                 "ppUnit": 1,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
+                "gameTimeDecision": true,
                 "movement": null
             },
             {
@@ -5074,7 +5074,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             }
         ],
         "d1": [
@@ -5190,6 +5190,15 @@
                 "ppUnit": null,
                 "injuryStatus": "ir",
                 "gameTimeDecision": false
+            },
+            {
+                "name": "Roope Hintz",
+                "number": 24,
+                "pos": "ir5",
+                "id": 2863,
+                "ppUnit": 1,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
             }
         ],
         "pk1": [
@@ -5269,8 +5278,8 @@
             }
         ],
         "lineup_source": "Robert Tiffin",
-        "updated_at": "2026-11-29T00:37:49.414Z",
-        "fetched_at": "2026-11-29T00:55:49Z"
+        "updated_at": "2026-11-29T03:57:30.214Z",
+        "fetched_at": "2026-11-29T06:21:37Z"
     },
     "TBL": {
         "f1": [
@@ -7586,7 +7595,7 @@
                 "id": 36542,
                 "ppUnit": 2,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
+                "gameTimeDecision": true,
                 "movement": null
             },
             {
@@ -7640,7 +7649,7 @@
                 "id": 32922,
                 "ppUnit": 1,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
+                "gameTimeDecision": true,
                 "movement": null
             },
             {
@@ -7793,6 +7802,15 @@
                 "gameTimeDecision": false
             },
             {
+                "name": "Berkly Catton",
+                "number": 27,
+                "pos": "ir2",
+                "id": 36542,
+                "ppUnit": 2,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
+            },
+            {
                 "name": "Curtis Douglas",
                 "number": 42,
                 "pos": "ir3",
@@ -7808,6 +7826,15 @@
                 "id": 2065,
                 "ppUnit": null,
                 "injuryStatus": "ir",
+                "gameTimeDecision": false
+            },
+            {
+                "name": "Bobby McMann",
+                "number": 74,
+                "pos": "ir5",
+                "id": 32922,
+                "ppUnit": 1,
+                "injuryStatus": "dtd",
                 "gameTimeDecision": false
             }
         ],
@@ -7888,8 +7915,8 @@
             }
         ],
         "lineup_source": "Sound of Hockey",
-        "updated_at": "2026-11-29T02:40:55.376Z",
-        "fetched_at": "2026-11-29T03:01:41Z"
+        "updated_at": "2026-11-29T05:43:29.432Z",
+        "fetched_at": "2026-11-29T06:21:37Z"
     },
     "OTT": {
         "f1": [
