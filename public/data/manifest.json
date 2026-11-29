@@ -39,26 +39,26 @@
     "espn_injuries": {
       "entries": 115,
       "matched": 113,
-      "fetched_at": "2026-11-29T00:55:35Z"
+      "fetched_at": "2026-11-29T01:01:46Z"
     },
     "odds": {
-      "games": 6,
+      "games": 5,
       "counts": {
-        "nhl_partner": 4,
+        "nhl_partner": 3,
         "nhl_schedule": 0,
-        "bovada": 5,
-        "espn": 0
+        "bovada": 0,
+        "espn": 2
       },
-      "fetched_at": "2026-11-29T00:55:38Z"
+      "fetched_at": "2026-11-29T01:01:47Z"
     },
     "bu_bundle": {
       "built_at": "2026-11-28T17:41:26+00:00",
       "max_source_date": "2026-11-27",
       "n_games": 414,
       "season": "20262027",
-      "age_h": 7.2,
+      "age_h": 7.3,
       "flag": "on",
-      "fetched_at": "2026-11-29T00:55:44Z"
+      "fetched_at": "2026-11-29T01:01:49Z"
     },
     "player_ratings": {
       "as_of": "2026-11-27",
@@ -83,7 +83,7 @@
   "schema_version": 1,
   "season_id": "20262027",
   "season_label": "2026-27",
-  "generated_at": "2026-11-29T00:57:26Z",
+  "generated_at": "2026-11-29T01:03:03Z",
   "mode": "lite",
   "games_played_current_season": 415,
   "phase": {
@@ -107,21 +107,21 @@
       "stage": "upcoming_games",
       "status": "ok",
       "rows_written": 15,
-      "seconds": 8.3,
+      "seconds": 7.4,
       "required": true
     },
     {
       "stage": "injuries",
       "status": "ok",
       "rows_written": 115,
-      "seconds": 0.3,
+      "seconds": 0.4,
       "required": false
     },
     {
       "stage": "clinch_status",
       "status": "ok",
       "rows_written": 0,
-      "seconds": 0.0,
+      "seconds": 0.1,
       "required": false
     },
     {
@@ -134,16 +134,17 @@
     {
       "stage": "odds",
       "status": "ok",
-      "rows_written": 6,
-      "seconds": 2.4,
+      "rows_written": 5,
+      "seconds": 0.9,
       "required": false
     },
     {
       "stage": "player_props",
-      "status": "ok",
-      "rows_written": 691,
-      "seconds": 4.7,
-      "required": false
+      "status": "fail",
+      "rows_written": 0,
+      "seconds": 0.3,
+      "required": false,
+      "reason": "event list unavailable"
     },
     {
       "stage": "goalie_stats",
@@ -174,7 +175,7 @@
       "rows_written": 0,
       "seconds": 0.0,
       "required": true,
-      "reason": "0.9h old"
+      "reason": "1.0h old"
     },
     {
       "stage": "bu_bundle",
@@ -182,13 +183,13 @@
       "rows_written": 0,
       "seconds": 1.7,
       "required": false,
-      "reason": "built 7.2h ago, 414 games of 20262027, PONYXG_BU=on"
+      "reason": "built 7.3h ago, 414 games of 20262027, PONYXG_BU=on"
     },
     {
       "stage": "predict",
       "status": "ok",
       "rows_written": 15,
-      "seconds": 41.0,
+      "seconds": 42.0,
       "required": true
     },
     {
@@ -202,14 +203,14 @@
       "stage": "props_board",
       "status": "ok",
       "rows_written": 793,
-      "seconds": 5.7,
+      "seconds": 5.8,
       "required": false
     },
     {
       "stage": "implications",
       "status": "ok",
       "rows_written": 0,
-      "seconds": 46.9,
+      "seconds": 17.8,
       "required": false
     },
     {
@@ -230,7 +231,7 @@
       "stage": "bet_ledger",
       "status": "ok",
       "rows_written": 1404,
-      "seconds": 1.9,
+      "seconds": 2.1,
       "required": true
     },
     {
@@ -243,15 +244,19 @@
   ],
   "ok": true,
   "run": {
-    "started_at": "2026-11-29T00:55:27Z",
-    "finished_at": "2026-11-29T00:57:26Z",
-    "seconds": 119.2,
-    "github_run_id": "46208687839"
+    "started_at": "2026-11-29T01:01:38Z",
+    "finished_at": "2026-11-29T01:03:03Z",
+    "seconds": 84.9,
+    "github_run_id": "46209180687"
   },
   "last_full_attempt": "2026-11-29T00:09:30Z",
   "last_full_run": "2026-11-29T00:09:30Z",
-  "stale": {},
-  "last_lite_attempt": "2026-11-29T00:57:26Z",
-  "last_lite_run": "2026-11-29T00:57:26Z",
-  "stale_since": {}
+  "stale": {
+    "player_props": "Bovada event list unavailable"
+  },
+  "last_lite_attempt": "2026-11-29T01:03:03Z",
+  "last_lite_run": "2026-11-29T01:03:03Z",
+  "stale_since": {
+    "player_props": "2026-11-29T01:01:47Z"
+  }
 }
