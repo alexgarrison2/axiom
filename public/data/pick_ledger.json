@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-11-29T06:26:35.901670+00:00",
+ "generated_at": "2026-11-29T22:07:51.155579+00:00",
  "unit": "Every pick bet to win 1 unit: a -120 favourite risks 1.2u, a +150 underdog risks 0.67u",
  "disclaimer": "For information and entertainment only. Past results do not predict future results.",
  "source": "graded live picks in prediction_history.json at the price shown when the pick was published",
@@ -9456,29 +9456,29 @@
   },
   "2026-27": {
    "summary": {
-    "n_bets": 388,
-    "n_graded": 388,
+    "n_bets": 389,
+    "n_graded": 389,
     "n_pending": 0,
-    "record": "243-145",
+    "record": "243-146",
     "wins": 243,
-    "losses": 145,
-    "units_staked": 647.9243,
-    "units_profit": 16.3016,
-    "roi": 0.0252,
+    "losses": 146,
+    "units_staked": 650.4243,
+    "units_profit": 13.8016,
+    "roi": 0.0212,
     "roi_ci": [
-     -0.0477,
-     0.101
+     -0.0553,
+     0.0969
     ],
     "clv_mean": -0.033,
-    "clv_n": 388,
+    "clv_n": 389,
     "by_ev_bucket": [
      {
       "bucket": "<0%",
-      "n": 208,
-      "record": "132-76",
-      "units_staked": 344.66,
-      "units_profit": 10.87,
-      "roi": 0.0315
+      "n": 209,
+      "record": "132-77",
+      "units_staked": 347.16,
+      "units_profit": 8.37,
+      "roi": 0.0241
      },
      {
       "bucket": "0-5%",
@@ -9538,11 +9538,11 @@
      },
      {
       "bucket": "2u+",
-      "n": 85,
-      "record": "65-20",
-      "units_staked": 216.86,
-      "units_profit": 14.67,
-      "roi": 0.0676
+      "n": 86,
+      "record": "65-21",
+      "units_staked": 219.36,
+      "units_profit": 12.17,
+      "roi": 0.0555
      }
     ]
    },
@@ -19245,6 +19245,31 @@
      "decision": "OT",
      "closing_price": -170.0,
      "clv": -0.0304,
+     "model_version": "sim-m5-v4_st-20261003"
+    },
+    {
+     "gameId": 2026020428,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-11-29",
+     "startUtc": "2026-11-29T19:00:00Z",
+     "snapshotUtc": "2026-11-29T18:02:00Z",
+     "team": "Wild",
+     "opponent": "Blackhawks",
+     "side": "away",
+     "stake_units": 2.5,
+     "price": -250.0,
+     "decimal_price": 1.4,
+     "ev_at_bet": -0.0228,
+     "ev_bucket": "<0%",
+     "stake_bucket": "2u+",
+     "model_prob": 0.698,
+     "result": "loss",
+     "profit_units": -2.5,
+     "final": "2-3",
+     "decision": "REG",
+     "closing_price": -250.0,
+     "clv": -0.0238,
      "model_version": "sim-m5-v4_st-20261003"
     }
    ]

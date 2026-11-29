@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-11-29T06:26:36.895128+00:00",
+ "generated_at": "2026-11-29T22:07:51.989752+00:00",
  "unit": "1 unit = 1% of bankroll, quarter-Kelly stake",
  "disclaimer": "For information and entertainment only. Past results do not predict future results. Unofficial bets were shown while the bet gate was closed: the model had not proven an edge over the market.",
  "source": "last pregame SiteHistory snapshot per NHL gameId (the bet shown earlier in the day can differ); results from NHL final scores",
@@ -6995,9 +6995,9 @@
   },
   "2026-27": {
    "summary": {
-    "n_bets": 122,
+    "n_bets": 123,
     "n_graded": 122,
-    "n_pending": 0,
+    "n_pending": 1,
     "record": "75-47",
     "wins": 75,
     "losses": 47,
@@ -10255,6 +10255,32 @@
      "decision": "OT",
      "closing_price": -125.0,
      "clv": -0.0377,
+     "model_version": "sim-m5-v4_st-20261003",
+     "official": false
+    },
+    {
+     "gameId": 2026020429,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-11-29",
+     "startUtc": "2026-11-29T22:00:00Z",
+     "snapshotUtc": "2026-11-29T21:02:00Z",
+     "team": "Bruins",
+     "opponent": "Canucks",
+     "side": "home",
+     "stake_units": 4.1,
+     "price": -298.0,
+     "decimal_price": 1.3356,
+     "ev_at_bet": 0.0552,
+     "ev_bucket": "5-10%",
+     "stake_bucket": "2u+",
+     "model_prob": 0.79,
+     "result": "pending",
+     "profit_units": 0.0,
+     "final": null,
+     "decision": null,
+     "closing_price": -298.0,
+     "clv": -0.022,
      "model_version": "sim-m5-v4_st-20261003",
      "official": false
     }
