@@ -2963,14 +2963,14 @@
     "CHI": {
         "f1": [
             {
-                "name": "Ryan Donato",
-                "number": 8,
+                "name": "Teuvo Teravainen",
+                "number": 86,
                 "pos": "lw",
-                "id": 4635,
+                "id": 2128,
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             },
             {
                 "name": "Anton Frondell",
@@ -3015,14 +3015,14 @@
                 "movement": null
             },
             {
-                "name": "Teuvo Teravainen",
-                "number": 86,
+                "name": "Ryan Donato",
+                "number": 8,
                 "pos": "rw",
-                "id": 2128,
+                "id": 4635,
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             }
         ],
         "f3": [
@@ -3047,14 +3047,14 @@
                 "movement": null
             },
             {
-                "name": "Andrew Mangiapane",
-                "number": 88,
+                "name": "Landon Slaggert",
+                "number": 84,
                 "pos": "rw",
-                "id": 4622,
-                "ppUnit": 2,
+                "id": 38089,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             }
         ],
         "f4": [
@@ -3079,14 +3079,14 @@
                 "movement": null
             },
             {
-                "name": "Landon Slaggert",
-                "number": 84,
+                "name": "Andrew Mangiapane",
+                "number": 88,
                 "pos": "rw",
-                "id": 38089,
-                "ppUnit": null,
+                "id": 4622,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             }
         ],
         "d1": [
@@ -3123,14 +3123,14 @@
                 "movement": null
             },
             {
-                "name": "Ethan Del Mastro",
-                "number": 38,
+                "name": "Artyom Levshunov",
+                "number": 55,
                 "pos": "rd",
-                "id": 30841,
-                "ppUnit": null,
+                "id": 38138,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             }
         ],
         "d3": [
@@ -3142,17 +3142,17 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             },
             {
-                "name": "Artyom Levshunov",
-                "number": 55,
+                "name": "Ethan Del Mastro",
+                "number": 38,
                 "pos": "rd",
-                "id": 38138,
-                "ppUnit": 2,
+                "id": 30841,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             }
         ],
         "g": [
@@ -3298,9 +3298,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-11-27)",
-        "updated_at": "2026-11-28T16:44:09.970Z",
-        "fetched_at": "2026-11-29T18:01:50Z"
+        "lineup_source": "Ben Pope",
+        "updated_at": "2026-11-29T18:38:05.074Z",
+        "fetched_at": "2026-11-29T19:01:43Z"
     },
     "PHI": {
         "f1": [
@@ -6348,24 +6348,24 @@
                 "movement": null
             },
             {
-                "name": "Danila Yurov",
-                "number": 22,
+                "name": "Ryan Hartman",
+                "number": 38,
                 "pos": "c",
-                "id": 36363,
+                "id": 2161,
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             },
             {
-                "name": "Yakov Trenin",
-                "number": 13,
+                "name": "Nick Foligno",
+                "number": 17,
                 "pos": "rw",
-                "id": 3775,
+                "id": 1081,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             }
         ],
         "f4": [
@@ -6380,24 +6380,24 @@
                 "movement": null
             },
             {
-                "name": "Ryan Hartman",
-                "number": 38,
+                "name": "Nico Sturm",
+                "number": 78,
                 "pos": "c",
-                "id": 2161,
-                "ppUnit": 2,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
-                "name": "Nick Foligno",
-                "number": 17,
-                "pos": "rw",
-                "id": 1081,
+                "id": 27037,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
+            },
+            {
+                "name": "Yakov Trenin",
+                "number": 13,
+                "pos": "rw",
+                "id": 3775,
+                "ppUnit": null,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "down"
             }
         ],
         "d1": [
@@ -6460,7 +6460,7 @@
                 "number": 82,
                 "pos": "rd",
                 "id": 34724,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -6582,9 +6582,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-11-27)",
-        "updated_at": "2026-11-28T16:38:30.754Z",
-        "fetched_at": "2026-11-29T14:01:55Z"
+        "lineup_source": "Joe Smith",
+        "updated_at": "2026-11-29T18:44:16.544Z",
+        "fetched_at": "2026-11-29T19:01:43Z"
     },
     "WSH": {
         "f1": [
