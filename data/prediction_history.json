@@ -62614,5 +62614,73 @@
         "market_p": 0.3875
       }
     }
+  },
+  {
+    "gameId": 2026020415,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-11-28",
+    "homeTeam": "Golden Knights",
+    "awayTeam": "Canadiens",
+    "homeScore": 6,
+    "awayScore": 2,
+    "decision": "REG",
+    "homeXg": 3.2,
+    "awayXg": 2.88,
+    "homeWinProb": 55.4,
+    "predictedWinner": "Golden Knights",
+    "actualWinner": "Golden Knights",
+    "isCorrect": true,
+    "isLean": true,
+    "brierScore": 0.1989,
+    "logLoss": 0.5906,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-11-28T20:03:00Z",
+    "startUtc": "2026-11-28T21:00:00Z",
+    "marketHomeProb": 50.5,
+    "modelHomeProb": 56.6,
+    "homeOdds": -112.0,
+    "awayOdds": -108.0,
+    "modelVersion": "sim-m5-v4_st-20261003",
+    "simStatus": "sim",
+    "simHomeProb": 56.6,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 0,
+        "p": 0.44,
+        "ll": 0.821,
+        "naive_ll": 0.7593,
+        "market_p": 0.3805
+      },
+      "puckline": {
+        "outcome": 0,
+        "p": 0.323,
+        "ll": 1.1301,
+        "naive_ll": 1.1763,
+        "market_p": 0.3203
+      },
+      "total": {
+        "outcome": 0,
+        "p": 0.431,
+        "ll": 0.8416,
+        "naive_ll": 0.8262,
+        "market_p": 0.5
+      },
+      "p1_3w": {
+        "outcome": 0,
+        "p": 0.36,
+        "ll": 1.0217,
+        "naive_ll": 0.985,
+        "market_p": 0.3359
+      },
+      "p1_2w": {
+        "outcome": 0,
+        "p": 0.545,
+        "ll": 0.607,
+        "naive_ll": 0.6154,
+        "market_p": 0.5112
+      }
+    }
   }
 ]

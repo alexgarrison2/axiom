@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-11-28T07:02:34.101592+00:00",
+ "generated_at": "2026-11-29T00:08:27.649316+00:00",
  "unit": "Every pick bet to win 1 unit: a -120 favourite risks 1.2u, a +150 underdog risks 0.67u",
  "disclaimer": "For information and entertainment only. Past results do not predict future results.",
  "source": "graded live picks in prediction_history.json at the price shown when the pick was published",
@@ -9456,21 +9456,21 @@
   },
   "2026-27": {
    "summary": {
-    "n_bets": 376,
-    "n_graded": 376,
+    "n_bets": 377,
+    "n_graded": 377,
     "n_pending": 0,
-    "record": "231-145",
-    "wins": 231,
+    "record": "232-145",
+    "wins": 232,
     "losses": 145,
-    "units_staked": 629.0243,
-    "units_profit": 4.3016,
-    "roi": 0.0068,
+    "units_staked": 630.1443,
+    "units_profit": 5.3016,
+    "roi": 0.0084,
     "roi_ci": [
-     -0.0705,
-     0.0844
+     -0.0689,
+     0.0881
     ],
-    "clv_mean": -0.0329,
-    "clv_n": 376,
+    "clv_mean": -0.033,
+    "clv_n": 377,
     "by_ev_bucket": [
      {
       "bucket": "<0%",
@@ -9482,11 +9482,11 @@
      },
      {
       "bucket": "0-5%",
-      "n": 124,
-      "record": "69-55",
-      "units_staked": 208.5439,
-      "units_profit": -16.4308,
-      "roi": -0.0788
+      "n": 125,
+      "record": "70-55",
+      "units_staked": 209.6639,
+      "units_profit": -15.4308,
+      "roi": -0.0736
      },
      {
       "bucket": "5-10%",
@@ -9530,11 +9530,11 @@
      },
      {
       "bucket": "1.1-2u",
-      "n": 273,
-      "record": "155-118",
-      "units_staked": 397.83,
-      "units_profit": -14.53,
-      "roi": -0.0365
+      "n": 274,
+      "record": "156-118",
+      "units_staked": 398.95,
+      "units_profit": -13.53,
+      "roi": -0.0339
      },
      {
       "bucket": "2u+",
@@ -18945,6 +18945,31 @@
      "decision": "REG",
      "closing_price": -218.0,
      "clv": -0.0261,
+     "model_version": "sim-m5-v4_st-20261003"
+    },
+    {
+     "gameId": 2026020415,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-11-28",
+     "startUtc": "2026-11-28T21:00:00Z",
+     "snapshotUtc": "2026-11-28T20:03:00Z",
+     "team": "Golden Knights",
+     "opponent": "Canadiens",
+     "side": "home",
+     "stake_units": 1.12,
+     "price": -112.0,
+     "decimal_price": 1.8929,
+     "ev_at_bet": 0.0486,
+     "ev_bucket": "0-5%",
+     "stake_bucket": "1.1-2u",
+     "model_prob": 0.554,
+     "result": "win",
+     "profit_units": 1.0,
+     "final": "2-6",
+     "decision": "REG",
+     "closing_price": -112.0,
+     "clv": -0.0448,
      "model_version": "sim-m5-v4_st-20261003"
     }
    ]
