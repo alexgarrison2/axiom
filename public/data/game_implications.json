@@ -1,48 +1,10 @@
 {
   "season_id": "20262027",
-  "generated_at": "2026-11-29T22:08:26Z",
-  "baseline_generated_at": "2026-11-29T22:08:22Z",
+  "generated_at": "2026-11-30T01:10:09Z",
+  "baseline_generated_at": "2026-11-30T01:10:05Z",
   "n_sims": 2000,
   "min_swing_pts": 3.0,
-  "max_swing_pts": 9.4,
-  "reason": "",
-  "games": [
-    {
-      "game_id": 2026020429,
-      "date": "2026-11-29",
-      "home_abbrev": "BOS",
-      "away_abbrev": "VAN",
-      "home_current_playoff_pct": 61.8,
-      "away_current_playoff_pct": 0.0,
-      "home_current_avg_pts": 97.0,
-      "away_current_avg_pts": 45.4,
-      "swing_pts": 9.4,
-      "scenarios": {
-        "home_reg_win": {
-          "home_playoff_pct": 63.2,
-          "away_playoff_pct": 0.0,
-          "home_avg_pts": 97.3,
-          "away_avg_pts": 45.0
-        },
-        "home_otw": {
-          "home_playoff_pct": 62.8,
-          "away_playoff_pct": 0.0,
-          "home_avg_pts": 97.3,
-          "away_avg_pts": 46.0
-        },
-        "away_otw": {
-          "home_playoff_pct": 58.8,
-          "away_playoff_pct": 0.0,
-          "home_avg_pts": 96.3,
-          "away_avg_pts": 47.0
-        },
-        "away_reg_win": {
-          "home_playoff_pct": 53.8,
-          "away_playoff_pct": 0.0,
-          "home_avg_pts": 95.3,
-          "away_avg_pts": 47.0
-        }
-      }
-    }
-  ]
+  "max_swing_pts": 0.0,
+  "reason": "largest swing 0.0 pts < 3",
+  "games": []
 }

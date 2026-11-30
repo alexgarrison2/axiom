@@ -4041,7 +4041,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             },
             {
                 "name": "Jean-Gabriel Pageau",
@@ -4066,14 +4066,14 @@
         ],
         "f4": [
             {
-                "name": "Anthony Duclair",
-                "number": 11,
+                "name": "Pierre Engvall",
+                "number": 18,
                 "pos": "lw",
-                "id": 2380,
+                "id": 4744,
                 "ppUnit": null,
                 "injuryStatus": null,
-                "gameTimeDecision": true,
-                "movement": "down"
+                "gameTimeDecision": false,
+                "movement": "new"
             },
             {
                 "name": "Casey Cizikas",
@@ -4193,21 +4193,21 @@
                 "gameTimeDecision": false
             },
             {
-                "name": "Ryan Pulock",
-                "number": 6,
-                "pos": "ir2",
-                "id": 2146,
-                "ppUnit": null,
-                "injuryStatus": "out",
-                "gameTimeDecision": false
-            },
-            {
                 "name": "Kyle Palmieri",
                 "number": 21,
-                "pos": "ir3",
+                "pos": "ir2",
                 "id": 34,
                 "ppUnit": null,
                 "injuryStatus": "ir",
+                "gameTimeDecision": false
+            },
+            {
+                "name": "Ryan Pulock",
+                "number": 6,
+                "pos": "ir3",
+                "id": 2146,
+                "ppUnit": null,
+                "injuryStatus": "out",
                 "gameTimeDecision": false
             },
             {
@@ -4216,7 +4216,7 @@
                 "pos": "ir4",
                 "id": 2380,
                 "ppUnit": null,
-                "injuryStatus": "dtd",
+                "injuryStatus": "out",
                 "gameTimeDecision": false
             }
         ],
@@ -4297,8 +4297,8 @@
             }
         ],
         "lineup_source": "Last Game (2026-11-28)",
-        "updated_at": "2026-11-29T16:52:09.794Z",
-        "fetched_at": "2026-11-29T22:03:48Z"
+        "updated_at": "2026-11-30T00:08:06.701Z",
+        "fetched_at": "2026-11-30T01:04:17Z"
     },
     "COL": {
         "f1": [

@@ -63531,5 +63531,73 @@
         "market_p": null
       }
     }
+  },
+  {
+    "gameId": 2026020429,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-11-29",
+    "homeTeam": "Bruins",
+    "awayTeam": "Canucks",
+    "homeScore": 4,
+    "awayScore": 3,
+    "decision": "OT",
+    "homeXg": 4.19,
+    "awayXg": 2.22,
+    "homeWinProb": 79.0,
+    "predictedWinner": "Bruins",
+    "actualWinner": "Bruins",
+    "isCorrect": true,
+    "isLean": true,
+    "brierScore": 0.0441,
+    "logLoss": 0.2357,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-11-29T21:02:00Z",
+    "startUtc": "2026-11-29T22:00:00Z",
+    "marketHomeProb": 73.2,
+    "modelHomeProb": 80.3,
+    "homeOdds": -298.0,
+    "awayOdds": 240.0,
+    "modelVersion": "sim-m5-v4_st-20261003",
+    "simStatus": "sim",
+    "simHomeProb": 80.3,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 1,
+        "p": 0.167,
+        "ll": 1.7898,
+        "naive_ll": 2.0971,
+        "market_p": 0.2093
+      },
+      "puckline": {
+        "outcome": 2,
+        "p": 0.434,
+        "ll": 0.8347,
+        "naive_ll": 0.8252,
+        "market_p": 0.4814
+      },
+      "total": {
+        "outcome": 0,
+        "p": 0.486,
+        "ll": 0.7215,
+        "naive_ll": 0.7272,
+        "market_p": 0.5046
+      },
+      "p1_3w": {
+        "outcome": 0,
+        "p": 0.51,
+        "ll": 0.6733,
+        "naive_ll": 0.6483,
+        "market_p": 0.451
+      },
+      "p1_2w": {
+        "outcome": 0,
+        "p": 0.723,
+        "ll": 0.3243,
+        "naive_ll": 0.3224,
+        "market_p": 0.6603
+      }
+    }
   }
 ]
