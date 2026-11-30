@@ -2340,7 +2340,7 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             },
             {
                 "name": "Marco Rossi",
@@ -2372,7 +2372,7 @@
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": null
             },
             {
                 "name": "Jacob Quillan",
@@ -2511,7 +2511,7 @@
                 "id": 36406,
                 "ppUnit": null,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
+                "gameTimeDecision": true,
                 "movement": null
             },
             {
@@ -2572,6 +2572,15 @@
                 "ppUnit": null,
                 "injuryStatus": "dtd",
                 "gameTimeDecision": false
+            },
+            {
+                "name": "Elias Nils Pettersson",
+                "number": 25,
+                "pos": "ir4",
+                "id": 36406,
+                "ppUnit": null,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
             }
         ],
         "pk1": [
@@ -2600,7 +2609,7 @@
                 "id": 36406,
                 "ppUnit": null,
                 "injuryStatus": null,
-                "gameTimeDecision": false
+                "gameTimeDecision": true
             },
             {
                 "name": "Filip Hronek",
@@ -2651,8 +2660,8 @@
             }
         ],
         "lineup_source": "Thomas Drance",
-        "updated_at": "2026-11-29T21:40:03.567Z",
-        "fetched_at": "2026-11-29T22:03:48Z"
+        "updated_at": "2026-11-30T02:36:23.999Z",
+        "fetched_at": "2026-11-30T12:02:03Z"
     },
     "VGK": {
         "f1": [
