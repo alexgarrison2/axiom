@@ -50,7 +50,7 @@
                 "id": 34617,
                 "ppUnit": 2,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
+                "gameTimeDecision": true,
                 "movement": null
             },
             {
@@ -303,7 +303,7 @@
         ],
         "lineup_source": "Last Game (2026-11-28)",
         "updated_at": "2026-11-29T15:32:54.572Z",
-        "fetched_at": "2026-11-30T16:01:53Z"
+        "fetched_at": "2026-11-30T18:01:55Z"
     },
     "FLA": {
         "f1": [
@@ -3329,7 +3329,7 @@
                 "number": 11,
                 "pos": "rw",
                 "id": 2498,
-                "ppUnit": 1,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -3337,14 +3337,14 @@
         ],
         "f2": [
             {
-                "name": "Trevor Zegras",
-                "number": 46,
+                "name": "Owen Tippett",
+                "number": 74,
                 "pos": "lw",
-                "id": 30202,
-                "ppUnit": 1,
+                "id": 2786,
+                "ppUnit": 2,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
+                "gameTimeDecision": true,
+                "movement": "new"
             },
             {
                 "name": "Denver Barkey",
@@ -3357,23 +3357,23 @@
                 "movement": null
             },
             {
-                "name": "Cole Knuble",
-                "number": 54,
+                "name": "Porter Martone",
+                "number": null,
                 "pos": "rw",
-                "id": 33787,
-                "ppUnit": null,
+                "id": 37366,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             }
         ],
         "f3": [
             {
-                "name": "Porter Martone",
-                "number": null,
+                "name": "Michael Bunting",
+                "number": 58,
                 "pos": "lw",
-                "id": 37366,
-                "ppUnit": 2,
+                "id": 3778,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -3389,17 +3389,27 @@
                 "movement": null
             },
             {
-                "name": "Michael Bunting",
-                "number": 58,
+                "name": "Matvei Michkov",
+                "number": 39,
                 "pos": "rw",
-                "id": 3778,
+                "id": 33997,
                 "ppUnit": 2,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
+                "gameTimeDecision": true,
+                "movement": "new"
             }
         ],
         "f4": [
+            {
+                "name": "Trevor Zegras",
+                "number": 46,
+                "pos": "lw",
+                "id": 30202,
+                "ppUnit": 1,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "down"
+            },
             {
                 "name": "Sean Couturier",
                 "number": 14,
@@ -3449,7 +3459,7 @@
                 "number": 8,
                 "pos": "ld",
                 "id": 30422,
-                "ppUnit": 2,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -3516,24 +3526,6 @@
                 "ppUnit": null,
                 "injuryStatus": "ir",
                 "gameTimeDecision": false
-            },
-            {
-                "name": "Matvei Michkov",
-                "number": 39,
-                "pos": "ir2",
-                "id": 33997,
-                "ppUnit": null,
-                "injuryStatus": "dtd",
-                "gameTimeDecision": false
-            },
-            {
-                "name": "Owen Tippett",
-                "number": 74,
-                "pos": "ir3",
-                "id": 2786,
-                "ppUnit": null,
-                "injuryStatus": "dtd",
-                "gameTimeDecision": false
             }
         ],
         "pk1": [
@@ -3569,7 +3561,7 @@
                 "number": 8,
                 "pos": "sk4",
                 "id": 30422,
-                "ppUnit": 2,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             }
@@ -3612,9 +3604,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-11-28)",
-        "updated_at": "2026-11-29T15:37:35.631Z",
-        "fetched_at": "2026-11-29T16:02:11Z"
+        "lineup_source": "Jackie Spiegel",
+        "updated_at": "2026-11-30T17:23:49.960Z",
+        "fetched_at": "2026-11-30T18:01:55Z"
     },
     "PIT": {
         "f1": [
@@ -7935,14 +7927,14 @@
         ],
         "f2": [
             {
-                "name": "Andre Burakovsky",
-                "number": 28,
+                "name": "Philip Tomasino",
+                "number": 53,
                 "pos": "lw",
-                "id": 2154,
-                "ppUnit": 2,
+                "id": 29220,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": "new"
             },
             {
                 "name": "Shane Pinto",
@@ -7999,14 +7991,14 @@
         ],
         "f4": [
             {
-                "name": "Nick Cousins",
-                "number": 21,
+                "name": "Andre Burakovsky",
+                "number": 28,
                 "pos": "lw",
-                "id": 1893,
-                "ppUnit": null,
+                "id": 2154,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             },
             {
                 "name": "Stephen Halliday",
@@ -8019,14 +8011,14 @@
                 "movement": null
             },
             {
-                "name": "Hayden Hodgson",
-                "number": 42,
+                "name": "Nick Cousins",
+                "number": 21,
                 "pos": "rw",
-                "id": 23173,
+                "id": 1893,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             }
         ],
         "d1": [
@@ -8211,9 +8203,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-11-28)",
-        "updated_at": "2026-11-29T15:32:15.019Z",
-        "fetched_at": "2026-11-29T16:02:11Z"
+        "lineup_source": "@Senators",
+        "updated_at": "2026-11-30T17:46:15.025Z",
+        "fetched_at": "2026-11-30T18:01:55Z"
     },
     "DET": {
         "f1": [
@@ -10270,14 +10262,14 @@
         ],
         "f3": [
             {
-                "name": "Vitali Pinchuk",
-                "number": 51,
+                "name": "Reid Schaefer",
+                "number": 49,
                 "pos": "lw",
-                "id": 31775,
+                "id": 32867,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             },
             {
                 "name": "Alex Kerfoot",
@@ -10494,8 +10486,8 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-11-28)",
-        "updated_at": "2026-11-29T15:24:45.251Z",
-        "fetched_at": "2026-11-29T16:02:11Z"
+        "lineup_source": "Nick Kieser",
+        "updated_at": "2026-11-30T17:45:11.052Z",
+        "fetched_at": "2026-11-30T18:01:55Z"
     }
 }
