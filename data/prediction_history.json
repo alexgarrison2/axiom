@@ -63599,5 +63599,73 @@
         "market_p": 0.6603
       }
     }
+  },
+  {
+    "gameId": 2026020430,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-11-30",
+    "homeTeam": "Predators",
+    "awayTeam": "Senators",
+    "homeScore": 2,
+    "awayScore": 3,
+    "decision": "REG",
+    "homeXg": 2.81,
+    "awayXg": 3.29,
+    "homeWinProb": 42.2,
+    "predictedWinner": "Senators",
+    "actualWinner": "Senators",
+    "isCorrect": true,
+    "isLean": true,
+    "brierScore": 0.1781,
+    "logLoss": 0.5482,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-11-30T17:03:00Z",
+    "startUtc": "2026-11-30T18:00:00Z",
+    "marketHomeProb": 43.3,
+    "modelHomeProb": 41.9,
+    "homeOdds": 120.0,
+    "awayOdds": -142.0,
+    "modelVersion": "sim-m5-v4_st-20261003",
+    "simStatus": "sim",
+    "simHomeProb": 41.9,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 2,
+        "p": 0.462,
+        "ll": 0.7722,
+        "naive_ll": 0.7103,
+        "market_p": 0.4272
+      },
+      "puckline": {
+        "outcome": 0,
+        "p": 0.654,
+        "ll": 0.4246,
+        "naive_ll": 0.4001,
+        "market_p": 0.6744
+      },
+      "total": {
+        "outcome": 2,
+        "p": 0.46,
+        "ll": 0.7765,
+        "naive_ll": 0.8026,
+        "market_p": 0.4546
+      },
+      "p1_3w": {
+        "outcome": 0,
+        "p": 0.292,
+        "ll": 1.231,
+        "naive_ll": 1.1852,
+        "market_p": 0.3111
+      },
+      "p1_2w": {
+        "outcome": 0,
+        "p": 0.439,
+        "ll": 0.8233,
+        "naive_ll": 0.8175,
+        "market_p": 0.4553
+      }
+    }
   }
 ]
