@@ -14142,9 +14142,10 @@
   "away_abbrev": "CAR",
   "source": "nhl_partner_draftkings",
   "sources": [
-   "nhl_partner_draftkings"
+   "nhl_partner_draftkings",
+   "bovada"
   ],
-  "fetched_at": "2026-11-30T21:04:43Z",
+  "fetched_at": "2026-11-30T22:01:51Z",
   "Rangers_puckline": -148,
   "Rangers_puckline_spread": "+1.5",
   "Rangers_three_way": 250,
@@ -14159,7 +14160,12 @@
   "Hurricanes": -205,
   "home_ml": 170,
   "away_ml": -205,
-  "captured_at": "2026-11-30T21:04:43Z"
+  "Hurricanes_1p_ml": -170,
+  "Rangers_1p_ml": 130,
+  "Hurricanes_1p_three_way": 138,
+  "Rangers_1p_three_way": 230,
+  "1p_three_way_tie": 180,
+  "captured_at": "2026-11-30T22:01:51Z"
  },
  "2026020432": {
   "game_id": 2026020432,
@@ -14171,24 +14177,30 @@
   "away_abbrev": "CBJ",
   "source": "nhl_partner_draftkings",
   "sources": [
-   "nhl_partner_draftkings"
+   "nhl_partner_draftkings",
+   "bovada"
   ],
-  "fetched_at": "2026-11-30T21:04:43Z",
+  "fetched_at": "2026-11-30T22:01:51Z",
   "total_over": 105,
   "total_line": "6.5",
   "Penguins_three_way": 140,
-  "three_way_tie": 285,
+  "three_way_tie": 290,
   "Penguins_puckline": 210,
   "Penguins_puckline_spread": "-1.5",
   "total_under": -125,
   "Blue Jackets_three_way": 145,
   "Blue Jackets_puckline": -258,
   "Blue Jackets_puckline_spread": "+1.5",
-  "Penguins": -115,
-  "Blue Jackets": -105,
-  "home_ml": -115,
-  "away_ml": -105,
-  "captured_at": "2026-11-30T21:04:43Z"
+  "Penguins": -118,
+  "Blue Jackets": -102,
+  "home_ml": -118,
+  "away_ml": -102,
+  "Blue Jackets_1p_ml": -105,
+  "Penguins_1p_ml": -125,
+  "Blue Jackets_1p_three_way": 178,
+  "Penguins_1p_three_way": 180,
+  "1p_three_way_tie": 178,
+  "captured_at": "2026-11-30T22:01:51Z"
  },
  "2026020433": {
   "game_id": 2026020433,
@@ -14200,11 +14212,12 @@
   "away_abbrev": "PHI",
   "source": "nhl_partner_draftkings",
   "sources": [
-   "nhl_partner_draftkings"
+   "nhl_partner_draftkings",
+   "bovada"
   ],
-  "fetched_at": "2026-11-30T21:04:43Z",
+  "fetched_at": "2026-11-30T22:01:51Z",
   "Maple Leafs_three_way": 125,
-  "three_way_tie": 285,
+  "three_way_tie": 280,
   "Maple Leafs_puckline": 185,
   "Maple Leafs_puckline_spread": "-1.5",
   "total_over": 110,
@@ -14217,7 +14230,12 @@
   "Flyers": 114,
   "home_ml": -135,
   "away_ml": 114,
-  "captured_at": "2026-11-30T21:04:43Z"
+  "Flyers_1p_ml": 100,
+  "Maple Leafs_1p_ml": -130,
+  "Flyers_1p_three_way": 190,
+  "Maple Leafs_1p_three_way": 165,
+  "1p_three_way_tie": 178,
+  "captured_at": "2026-11-30T22:01:51Z"
  },
  "2026020434": {
   "game_id": 2026020434,
@@ -14229,9 +14247,10 @@
   "away_abbrev": "CHI",
   "source": "nhl_partner_draftkings",
   "sources": [
-   "nhl_partner_draftkings"
+   "nhl_partner_draftkings",
+   "bovada"
   ],
-  "fetched_at": "2026-11-30T21:04:43Z",
+  "fetched_at": "2026-11-30T22:01:51Z",
   "Jets_puckline": -118,
   "Jets_puckline_spread": "-1.5",
   "three_way_tie": 320,
@@ -14246,7 +14265,12 @@
   "Blackhawks": 230,
   "home_ml": -285,
   "away_ml": 230,
-  "captured_at": "2026-11-30T21:04:43Z"
+  "Blackhawks_1p_ml": 160,
+  "Jets_1p_ml": -215,
+  "Blackhawks_1p_three_way": 275,
+  "Jets_1p_three_way": 120,
+  "1p_three_way_tie": 185,
+  "captured_at": "2026-11-30T22:01:51Z"
  },
  "2026020435": {
   "game_id": 2026020435,
@@ -14258,24 +14282,30 @@
   "away_abbrev": "MTL",
   "source": "nhl_partner_draftkings",
   "sources": [
-   "nhl_partner_draftkings"
+   "nhl_partner_draftkings",
+   "bovada"
   ],
-  "fetched_at": "2026-11-30T21:04:43Z",
-  "three_way_tie": 285,
+  "fetched_at": "2026-11-30T22:01:51Z",
+  "three_way_tie": 275,
   "Mammoth_puckline": -258,
   "Mammoth_puckline_spread": "+1.5",
   "total_over": -112,
   "total_line": "6.5",
-  "Mammoth_three_way": 145,
+  "Mammoth_three_way": 150,
   "Canadiens_puckline": 210,
   "Canadiens_puckline_spread": "-1.5",
   "total_under": -108,
-  "Canadiens_three_way": 140,
+  "Canadiens_three_way": 145,
   "Mammoth": 100,
   "Canadiens": -120,
   "home_ml": 100,
   "away_ml": -120,
-  "captured_at": "2026-11-30T21:04:43Z"
+  "Canadiens_1p_ml": -120,
+  "Mammoth_1p_ml": -110,
+  "Canadiens_1p_three_way": 173,
+  "Mammoth_1p_three_way": 183,
+  "1p_three_way_tie": 180,
+  "captured_at": "2026-11-30T22:01:51Z"
  },
  "2026020436": {
   "game_id": 2026020436,
