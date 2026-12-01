@@ -1,38 +1,4 @@
 {
-    "2026020435": {
-        "game_id": 2026020435,
-        "game_date": "2026-11-30",
-        "start_time_utc": "2026-12-01T02:30:00Z",
-        "home_team": "Mammoth",
-        "away_team": "Canadiens",
-        "home_abbrev": "UTA",
-        "away_abbrev": "MTL",
-        "source": "nhl_partner_draftkings",
-        "sources": [
-            "nhl_partner_draftkings",
-            "bovada"
-        ],
-        "fetched_at": "2026-12-01T02:02:04Z",
-        "three_way_tie": 285,
-        "Mammoth_puckline": -258,
-        "Mammoth_puckline_spread": "+1.5",
-        "total_over": -112,
-        "total_line": "6.5",
-        "Mammoth_three_way": 150,
-        "Canadiens_puckline": 210,
-        "Canadiens_puckline_spread": "-1.5",
-        "total_under": -108,
-        "Canadiens_three_way": 135,
-        "Mammoth": 100,
-        "Canadiens": -120,
-        "home_ml": 100,
-        "away_ml": -120,
-        "Canadiens_1p_ml": -120,
-        "Mammoth_1p_ml": -110,
-        "Canadiens_1p_three_way": 172,
-        "Mammoth_1p_three_way": 183,
-        "1p_three_way_tie": 183
-    },
     "2026020436": {
         "game_id": 2026020436,
         "game_date": "2026-12-01",
@@ -41,27 +7,18 @@
         "away_team": "Flames",
         "home_abbrev": "DET",
         "away_abbrev": "CGY",
-        "source": "bovada",
+        "source": "espn_draftkings",
         "sources": [
-            "bovada"
+            "espn_draftkings"
         ],
-        "fetched_at": "2026-12-01T02:02:04Z",
-        "Flames_puckline": -200,
-        "Flames_puckline_spread": "+1.5",
-        "Red Wings_puckline": 170,
-        "Red Wings_puckline_spread": "-1.5",
-        "total_over": -120,
+        "fetched_at": "2026-12-01T03:04:57Z",
+        "Red Wings": -162,
+        "Flames": 136,
+        "home_ml": -162,
+        "away_ml": 136,
         "total_line": "5.5",
-        "total_under": 100,
-        "Flames_1p_ml": 110,
-        "Red Wings_1p_ml": -145,
-        "Red Wings": -155,
-        "Flames": 133,
-        "home_ml": -155,
-        "away_ml": 133,
-        "Flames_1p_three_way": 215,
-        "Red Wings_1p_three_way": 159,
-        "1p_three_way_tie": 165
+        "total_over": -115,
+        "total_under": -105
     },
     "2026020437": {
         "game_id": 2026020437,
@@ -71,25 +28,18 @@
         "away_team": "Sharks",
         "home_abbrev": "NJD",
         "away_abbrev": "SJS",
-        "source": "bovada",
+        "source": "espn_draftkings",
         "sources": [
-            "bovada"
+            "espn_draftkings"
         ],
-        "fetched_at": "2026-12-01T02:02:04Z",
-        "Sharks_puckline": -110,
-        "Sharks_puckline_spread": "+1.5",
-        "Devils_puckline": -110,
-        "Devils_puckline_spread": "-1.5",
-        "total_over": -112,
-        "total_line": "6.5",
-        "total_under": -108,
-        "Devils": -260,
+        "fetched_at": "2026-12-01T03:04:57Z",
+        "Devils": -265,
         "Sharks": 215,
-        "home_ml": -260,
+        "home_ml": -265,
         "away_ml": 215,
-        "Sharks_1p_three_way": 260,
-        "Devils_1p_three_way": 120,
-        "1p_three_way_tie": 190
+        "total_line": "6.5",
+        "total_over": -115,
+        "total_under": -105
     },
     "2026020438": {
         "game_id": 2026020438,
@@ -99,27 +49,18 @@
         "away_team": "Panthers",
         "home_abbrev": "NYI",
         "away_abbrev": "FLA",
-        "source": "bovada",
+        "source": "espn_draftkings",
         "sources": [
-            "bovada"
+            "espn_draftkings"
         ],
-        "fetched_at": "2026-12-01T02:02:04Z",
-        "Panthers_puckline": 190,
-        "Panthers_puckline_spread": "-1.5",
-        "Islanders_puckline": -230,
-        "Islanders_puckline_spread": "+1.5",
-        "total_over": -120,
+        "fetched_at": "2026-12-01T03:04:57Z",
+        "Islanders": 114,
+        "Panthers": -135,
+        "home_ml": 114,
+        "away_ml": -135,
         "total_line": "5.5",
-        "total_under": 100,
-        "Panthers_1p_ml": -135,
-        "Islanders_1p_ml": 105,
-        "Islanders": 117,
-        "Panthers": -137,
-        "home_ml": 117,
-        "away_ml": -137,
-        "Panthers_1p_three_way": 170,
-        "Islanders_1p_three_way": 210,
-        "1p_three_way_tie": 165
+        "total_over": -118,
+        "total_under": -102
     },
     "2026020439": {
         "game_id": 2026020439,
@@ -129,25 +70,18 @@
         "away_team": "Canucks",
         "home_abbrev": "WSH",
         "away_abbrev": "VAN",
-        "source": "bovada",
+        "source": "espn_draftkings",
         "sources": [
-            "bovada"
+            "espn_draftkings"
         ],
-        "fetched_at": "2026-12-01T02:02:04Z",
-        "Canucks_puckline": 110,
-        "Canucks_puckline_spread": "+1.5",
-        "Capitals_puckline": -130,
-        "Capitals_puckline_spread": "-1.5",
-        "total_over": -122,
-        "total_line": "6.5",
-        "total_under": 102,
-        "Capitals": -320,
+        "fetched_at": "2026-12-01T03:04:57Z",
+        "Capitals": -325,
         "Canucks": 260,
-        "home_ml": -320,
+        "home_ml": -325,
         "away_ml": 260,
-        "Canucks_1p_three_way": 295,
-        "Capitals_1p_three_way": 110,
-        "1p_three_way_tie": 195
+        "total_line": "6.5",
+        "total_over": -120,
+        "total_under": 100
     },
     "2026020440": {
         "game_id": 2026020440,
@@ -157,25 +91,18 @@
         "away_team": "Avalanche",
         "home_abbrev": "BOS",
         "away_abbrev": "COL",
-        "source": "bovada",
+        "source": "espn_draftkings",
         "sources": [
-            "bovada"
+            "espn_draftkings"
         ],
-        "fetched_at": "2026-12-01T02:02:04Z",
-        "Avalanche_puckline": 195,
-        "Avalanche_puckline_spread": "-1.5",
-        "Bruins_puckline": -235,
-        "Bruins_puckline_spread": "+1.5",
-        "total_over": -122,
-        "total_line": "6.0",
-        "total_under": 102,
-        "Bruins": 100,
-        "Avalanche": -120,
-        "home_ml": 100,
-        "away_ml": -120,
-        "Avalanche_1p_three_way": 175,
-        "Bruins_1p_three_way": 195,
-        "1p_three_way_tie": 170
+        "fetched_at": "2026-12-01T03:04:57Z",
+        "Bruins": -102,
+        "Avalanche": -118,
+        "home_ml": -102,
+        "away_ml": -118,
+        "total_line": "6.5",
+        "total_over": 110,
+        "total_under": -130
     },
     "2026020441": {
         "game_id": 2026020441,
@@ -185,25 +112,18 @@
         "away_team": "Sabres",
         "home_abbrev": "EDM",
         "away_abbrev": "BUF",
-        "source": "bovada",
+        "source": "espn_draftkings",
         "sources": [
-            "bovada"
+            "espn_draftkings"
         ],
-        "fetched_at": "2026-12-01T02:02:04Z",
-        "Sabres_puckline": -195,
-        "Sabres_puckline_spread": "+1.5",
-        "Oilers_puckline": 165,
-        "Oilers_puckline_spread": "-1.5",
-        "total_over": -108,
+        "fetched_at": "2026-12-01T03:04:57Z",
+        "Oilers": -148,
+        "Sabres": 124,
+        "home_ml": -148,
+        "away_ml": 124,
         "total_line": "6.5",
-        "total_under": -112,
-        "Oilers": -145,
-        "Sabres": 125,
-        "home_ml": -145,
-        "away_ml": 125,
-        "Sabres_1p_three_way": 205,
-        "Oilers_1p_three_way": 155,
-        "1p_three_way_tie": 180
+        "total_over": -110,
+        "total_under": -110
     },
     "2026020442": {
         "game_id": 2026020442,
@@ -213,25 +133,18 @@
         "away_team": "Stars",
         "home_abbrev": "SEA",
         "away_abbrev": "DAL",
-        "source": "bovada",
+        "source": "espn_draftkings",
         "sources": [
-            "bovada"
+            "espn_draftkings"
         ],
-        "fetched_at": "2026-12-01T02:02:04Z",
-        "Stars_puckline": 145,
-        "Stars_puckline_spread": "-1.5",
-        "Kraken_puckline": -170,
-        "Kraken_puckline_spread": "+1.5",
-        "total_over": 100,
-        "total_line": "6.0",
-        "total_under": -120,
-        "Kraken": 145,
+        "fetched_at": "2026-12-01T03:04:57Z",
+        "Kraken": 142,
         "Stars": -170,
-        "home_ml": 145,
+        "home_ml": 142,
         "away_ml": -170,
-        "Stars_1p_three_way": 155,
-        "Kraken_1p_three_way": 225,
-        "1p_three_way_tie": 170
+        "total_line": "5.5",
+        "total_over": -122,
+        "total_under": 102
     },
     "2026020443": {
         "game_id": 2026020443,
@@ -241,25 +154,18 @@
         "away_team": "Wild",
         "home_abbrev": "ANA",
         "away_abbrev": "MIN",
-        "source": "bovada",
+        "source": "espn_draftkings",
         "sources": [
-            "bovada"
+            "espn_draftkings"
         ],
-        "fetched_at": "2026-12-01T02:02:04Z",
-        "Wild_puckline": 147,
-        "Wild_puckline_spread": "-1.5",
-        "Ducks_puckline": -172,
-        "Ducks_puckline_spread": "+1.5",
-        "total_over": -110,
-        "total_line": "6.5",
-        "total_under": -110,
-        "Ducks": 133,
+        "fetched_at": "2026-12-01T03:04:57Z",
+        "Ducks": 130,
         "Wild": -155,
-        "home_ml": 133,
+        "home_ml": 130,
         "away_ml": -155,
-        "Wild_1p_three_way": 155,
-        "Ducks_1p_three_way": 205,
-        "1p_three_way_tie": 180
+        "total_line": "6.5",
+        "total_over": -105,
+        "total_under": -115
     },
     "2026020444": {
         "game_id": 2026020444,
@@ -269,24 +175,17 @@
         "away_team": "Golden Knights",
         "home_abbrev": "LAK",
         "away_abbrev": "VGK",
-        "source": "bovada",
+        "source": "espn_draftkings",
         "sources": [
-            "bovada"
+            "espn_draftkings"
         ],
-        "fetched_at": "2026-12-01T02:02:04Z",
-        "Golden Knights_puckline": 195,
-        "Golden Knights_puckline_spread": "-1.5",
-        "Kings_puckline": -235,
-        "Kings_puckline_spread": "+1.5",
-        "total_over": -117,
-        "total_line": "6.0",
-        "total_under": -103,
+        "fetched_at": "2026-12-01T03:04:57Z",
         "Kings": 105,
         "Golden Knights": -125,
         "home_ml": 105,
         "away_ml": -125,
-        "Golden Knights_1p_three_way": 170,
-        "Kings_1p_three_way": 195,
-        "1p_three_way_tie": 175
+        "total_line": "6.5",
+        "total_over": 114,
+        "total_under": -135
     }
 }
