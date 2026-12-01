@@ -63803,5 +63803,202 @@
         "market_p": 0.5224
       }
     }
+  },
+  {
+    "gameId": 2026020433,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-11-30",
+    "homeTeam": "Maple Leafs",
+    "awayTeam": "Flyers",
+    "homeScore": 3,
+    "awayScore": 2,
+    "decision": "REG",
+    "homeXg": 3.23,
+    "awayXg": 2.99,
+    "homeWinProb": 54.0,
+    "predictedWinner": "Maple Leafs",
+    "actualWinner": "Maple Leafs",
+    "isCorrect": true,
+    "isLean": true,
+    "brierScore": 0.2116,
+    "logLoss": 0.6162,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-01T00:02:00Z",
+    "startUtc": "2026-12-01T00:30:00Z",
+    "marketHomeProb": 55.5,
+    "modelHomeProb": 53.7,
+    "homeOdds": -135.0,
+    "awayOdds": 114.0,
+    "modelVersion": "sim-m5-v4_st-20261003",
+    "simStatus": "sim",
+    "simHomeProb": 53.7,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 0,
+        "p": 0.427,
+        "ll": 0.851,
+        "naive_ll": 0.7862,
+        "market_p": 0.4158
+      },
+      "puckline": {
+        "outcome": 2,
+        "p": 0.691,
+        "ll": 0.3696,
+        "naive_ll": 0.3556,
+        "market_p": 0.6744
+      },
+      "total": {
+        "outcome": 2,
+        "p": 0.539,
+        "ll": 0.618,
+        "naive_ll": 0.6173,
+        "market_p": 0.5454
+      },
+      "p1_3w": {
+        "outcome": 2,
+        "p": 0.309,
+        "ll": 1.1744,
+        "naive_ll": 1.1184,
+        "market_p": 0.3134
+      },
+      "p1_2w": {
+        "outcome": 1,
+        "p": 0.467,
+        "ll": 0.7614,
+        "naive_ll": 0.7547,
+        "market_p": 0.4663
+      }
+    }
+  },
+  {
+    "gameId": 2026020434,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-11-30",
+    "homeTeam": "Jets",
+    "awayTeam": "Blackhawks",
+    "homeScore": 2,
+    "awayScore": 3,
+    "decision": "REG",
+    "homeXg": 3.8,
+    "awayXg": 2.37,
+    "homeWinProb": 72.5,
+    "predictedWinner": "Jets",
+    "actualWinner": "Blackhawks",
+    "isCorrect": false,
+    "isLean": true,
+    "brierScore": 0.5256,
+    "logLoss": 1.291,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-01T00:02:00Z",
+    "startUtc": "2026-12-01T00:30:00Z",
+    "marketHomeProb": 72.3,
+    "modelHomeProb": 72.5,
+    "homeOdds": -285.0,
+    "awayOdds": 230.0,
+    "modelVersion": "sim-m5-v4_st-20261003",
+    "simStatus": "sim",
+    "simHomeProb": 72.5,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 2,
+        "p": 0.196,
+        "ll": 1.6296,
+        "naive_ll": 1.5358,
+        "market_p": 0.205
+      },
+      "puckline": {
+        "outcome": 2,
+        "p": 0.507,
+        "ll": 0.6792,
+        "naive_ll": 0.6505,
+        "market_p": 0.4814
+      },
+      "total": {
+        "outcome": 2,
+        "p": 0.552,
+        "ll": 0.5942,
+        "naive_ll": 0.5947,
+        "market_p": 0.5454
+      },
+      "p1_3w": {
+        "outcome": 0,
+        "p": 0.461,
+        "ll": 0.7744,
+        "naive_ll": 0.7467,
+        "market_p": 0.4304
+      },
+      "p1_2w": {
+        "outcome": 0,
+        "p": 0.675,
+        "ll": 0.393,
+        "naive_ll": 0.3977,
+        "market_p": 0.6542
+      }
+    }
+  },
+  {
+    "gameId": 2026020435,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-11-30",
+    "homeTeam": "Mammoth",
+    "awayTeam": "Canadiens",
+    "homeScore": 1,
+    "awayScore": 0,
+    "decision": "OT",
+    "homeXg": 3.19,
+    "awayXg": 3.14,
+    "homeWinProb": 50.7,
+    "predictedWinner": "Mammoth",
+    "actualWinner": "Mammoth",
+    "isCorrect": true,
+    "isLean": false,
+    "brierScore": 0.243,
+    "logLoss": 0.6792,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-01T02:03:00Z",
+    "startUtc": "2026-12-01T02:30:00Z",
+    "marketHomeProb": 47.7,
+    "modelHomeProb": 51.5,
+    "homeOdds": 100.0,
+    "awayOdds": -120.0,
+    "modelVersion": "sim-m5-v4_st-20261003",
+    "simStatus": "sim",
+    "simHomeProb": 51.5,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 1,
+        "p": 0.224,
+        "ll": 1.4961,
+        "naive_ll": 1.8106,
+        "market_p": 0.2324
+      },
+      "puckline": {
+        "outcome": 0,
+        "p": 0.729,
+        "ll": 0.3161,
+        "naive_ll": 0.305,
+        "market_p": 0.7034
+      },
+      "total": {
+        "outcome": 2,
+        "p": 0.522,
+        "ll": 0.6501,
+        "naive_ll": 0.651,
+        "market_p": 0.4954
+      },
+      "p1_3w": {
+        "outcome": 1,
+        "p": 0.321,
+        "ll": 1.1363,
+        "naive_ll": 1.1975,
+        "market_p": 0.3286
+      }
+    }
   }
 ]
