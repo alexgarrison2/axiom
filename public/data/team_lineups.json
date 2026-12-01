@@ -4352,26 +4352,26 @@
                 "movement": null
             },
             {
-                "name": "Adam Beckman",
-                "number": null,
-                "pos": "rw",
-                "id": 30436,
-                "ppUnit": 1,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            }
-        ],
-        "f4": [
-            {
                 "name": "Taylor Makar",
                 "number": 16,
-                "pos": "lw",
+                "pos": "rw",
                 "id": 38433,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
+            }
+        ],
+        "f4": [
+            {
+                "name": "Adam Beckman",
+                "number": null,
+                "pos": "lw",
+                "id": 30436,
+                "ppUnit": 1,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "down"
             },
             {
                 "name": "Parker Kelly",
@@ -4440,14 +4440,14 @@
         ],
         "d3": [
             {
-                "name": "Noah Juulsen",
-                "number": 47,
+                "name": "Mike Reilly",
+                "number": 6,
                 "pos": "ld",
-                "id": 2500,
+                "id": 2469,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             },
             {
                 "name": "Brent Burns",
@@ -4603,9 +4603,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-11-28)",
-        "updated_at": "2026-11-29T15:40:34.660Z",
-        "fetched_at": "2026-12-01T14:02:09Z"
+        "lineup_source": "Aarif Deen",
+        "updated_at": "2026-12-01T18:18:22.502Z",
+        "fetched_at": "2026-12-01T19:02:18Z"
     },
     "LAK": {
         "f1": [
@@ -5659,7 +5659,7 @@
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             }
         ],
         "f3": [
@@ -5671,7 +5671,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             },
             {
                 "name": "Tim Washe",
@@ -5681,7 +5681,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             },
             {
                 "name": "Judd Caulfield",
@@ -5691,35 +5691,35 @@
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": null
             }
         ],
         "f4": [
             {
+                "name": "Frank Vatrano",
+                "number": 77,
+                "pos": "lw",
+                "id": 2545,
+                "ppUnit": 2,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": null
+            },
+            {
                 "name": "Nikita Nesterenko",
                 "number": 13,
-                "pos": "lw",
+                "pos": "c",
                 "id": 30726,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": null
             },
             {
-                "name": "Roger McQueen",
-                "number": 95,
-                "pos": "c",
-                "id": 37324,
-                "ppUnit": 2,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": "down"
-            },
-            {
-                "name": "Frank Vatrano",
-                "number": 77,
+                "name": "Sam Colangelo",
+                "number": 12,
                 "pos": "rw",
-                "id": 2545,
+                "id": 32857,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
@@ -5830,6 +5830,15 @@
                 "ppUnit": null,
                 "injuryStatus": "dtd",
                 "gameTimeDecision": false
+            },
+            {
+                "name": "Roger McQueen",
+                "number": 95,
+                "pos": "ir5",
+                "id": 37324,
+                "ppUnit": null,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
             }
         ],
         "pk1": [
@@ -5908,9 +5917,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Derek Lee",
-        "updated_at": "2026-12-01T02:22:02.497Z",
-        "fetched_at": "2026-12-01T03:04:47Z"
+        "lineup_source": "Zach Cavanagh",
+        "updated_at": "2026-12-01T18:29:33.543Z",
+        "fetched_at": "2026-12-01T19:02:18Z"
     },
     "NJD": {
         "f1": [
