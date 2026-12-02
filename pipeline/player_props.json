@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-02T20:42:11Z",
+  "fetched_at": "2026-12-02T21:01:51Z",
   "source": "bovada",
   "games": {
     "2026020445": {
@@ -92,7 +92,7 @@
           ],
           "p1": 160,
           "p2": 800,
-          "a1": 215,
+          "a1": 220,
           "a2": 1300,
           "ppp1": 700
         },
@@ -118,8 +118,8 @@
           ],
           "p1": -176,
           "p2": 255,
-          "a1": 200,
-          "a2": 1100,
+          "a1": 168,
+          "a2": 900,
           "ppp1": 185
         },
         "Gage Goncalves": {
@@ -150,8 +150,8 @@
           ],
           "p1": -162,
           "p2": 285,
-          "a1": 144,
-          "a2": 825,
+          "a1": 148,
+          "a2": 850,
           "ppp1": 220
         },
         "Lucas Mercuri": {
@@ -190,7 +190,7 @@
           "p1": -124,
           "p2": 380,
           "a1": 164,
-          "a2": 900,
+          "a2": 1000,
           "ppp1": 240
         },
         "Florian Xhekaj": {
@@ -272,7 +272,7 @@
           "p1": -162,
           "p2": 280,
           "a1": -122,
-          "a2": 430,
+          "a2": 440,
           "ppp1": 175
         },
         "Josh Anderson": {
@@ -693,7 +693,7 @@
         },
         "Yegor Borikov": {
           "tag": "UTA",
-          "atg": 525,
+          "atg": 550,
           "g2": 6000,
           "ppp1": 750
         },
@@ -717,7 +717,7 @@
         },
         "Anders Lee": {
           "tag": "UTA",
-          "atg": 255,
+          "atg": 260,
           "g2": 2200,
           "p1": 102,
           "p2": 475
@@ -836,7 +836,7 @@
         },
         "Kevin Stenlund": {
           "tag": "UTA",
-          "atg": 825
+          "atg": 800
         },
         "Viggo Bj\u00f6rck": {
           "tag": "WPG",
@@ -852,7 +852,7 @@
         },
         "Morgan Barron": {
           "tag": "WPG",
-          "atg": 525,
+          "atg": 550,
           "g2": 7500,
           "p1": 265
         },
@@ -882,7 +882,7 @@
         },
         "Liam O'Brien": {
           "tag": "UTA",
-          "atg": 1000
+          "atg": 1100
         },
         "Vincent Trocheck": {
           "tag": "UTA",
@@ -898,18 +898,18 @@
           "p1": -170,
           "p2": 285,
           "a1": 120,
-          "a2": 625,
+          "a2": 675,
           "ppp1": 240
         },
         "Adam Lowry": {
           "tag": "WPG",
-          "atg": 750,
+          "atg": 775,
           "g2": 10000,
           "p1": 260
         },
         "Dylan Guenther": {
           "tag": "UTA",
-          "atg": 148,
+          "atg": 143,
           "g2": 1000,
           "sog": [
             {
@@ -921,7 +921,7 @@
           "p1": -190,
           "p2": 235,
           "a1": 124,
-          "a2": 700,
+          "a2": 750,
           "ppp1": 165
         },
         "Elias Salomonsson": {
@@ -944,7 +944,7 @@
         },
         "Dawson Mercer": {
           "tag": "WPG",
-          "atg": 375,
+          "atg": 380,
           "g2": 3500,
           "sog": [
             {
@@ -3098,6 +3098,177 @@
           "tag": "MIN",
           "atg": 280,
           "g2": 2500
+        }
+      }
+    },
+    "2026020458": {
+      "game_id": 2026020458,
+      "game_date": "2026-12-03",
+      "start_time_utc": "2026-12-04T03:00:00Z",
+      "home": "VGK",
+      "away": "UTA",
+      "players": {
+        "Zac Jones": {
+          "tag": "UTA",
+          "atg": 850
+        },
+        "Marc Gatcomb": {
+          "tag": "VGK",
+          "atg": 750,
+          "g2": 10000
+        },
+        "Rasmus Andersson": {
+          "tag": "VGK",
+          "atg": 625,
+          "g2": 8000,
+          "a1": 215,
+          "a2": 1200
+        },
+        "Daniil But": {
+          "tag": "UTA",
+          "atg": 750,
+          "g2": 10000
+        },
+        "Jack Eichel": {
+          "tag": "VGK",
+          "atg": 125,
+          "g2": 800,
+          "a1": -176,
+          "a2": 280
+        },
+        "Jack McBain": {
+          "tag": "UTA",
+          "atg": 800
+        },
+        "Dylan Coghlan": {
+          "tag": "VGK",
+          "atg": 1600
+        },
+        "Mitch Marner": {
+          "tag": "VGK",
+          "atg": 185,
+          "g2": 1400
+        },
+        "Anders Lee": {
+          "tag": "UTA",
+          "atg": 330,
+          "g2": 3000
+        },
+        "Shea Theodore": {
+          "tag": "VGK",
+          "atg": 475,
+          "g2": 6500,
+          "a1": 122,
+          "a2": 675
+        },
+        "Lawson Crouse": {
+          "tag": "UTA",
+          "atg": 460,
+          "g2": 6000
+        },
+        "Raphael Lavoie": {
+          "tag": "VGK",
+          "atg": 800
+        },
+        "Brayden McNabb": {
+          "tag": "VGK",
+          "atg": 1500
+        },
+        "Logan Cooley": {
+          "tag": "UTA",
+          "atg": 169,
+          "g2": 1200,
+          "a1": 130,
+          "a2": 750
+        },
+        "MacKenzie Weegar": {
+          "tag": "UTA",
+          "atg": 1000
+        },
+        "Liam O'Brien": {
+          "tag": "UTA",
+          "atg": 1200
+        },
+        "Ivan Barbashev": {
+          "tag": "VGK",
+          "atg": 285,
+          "g2": 3000,
+          "a1": 176,
+          "a2": 1000
+        },
+        "Dylan Guenther": {
+          "tag": "UTA",
+          "atg": 185,
+          "g2": 1300,
+          "a1": 154,
+          "a2": 900
+        },
+        "Dmitri Simashev": {
+          "tag": "UTA",
+          "atg": 750,
+          "g2": 10000
+        },
+        "William Karlsson": {
+          "tag": "VGK",
+          "atg": 205,
+          "g2": 1600
+        },
+        "Andrew Peeke": {
+          "tag": "UTA",
+          "atg": 1600
+        },
+        "Nic Dowd": {
+          "tag": "VGK",
+          "atg": 800
+        },
+        "Victor Olofsson": {
+          "tag": "VGK",
+          "atg": 175,
+          "g2": 1200
+        },
+        "Jeremy Lauzon": {
+          "tag": "VGK",
+          "atg": 1500
+        },
+        "Braeden Bowman": {
+          "tag": "VGK",
+          "atg": 360,
+          "g2": 3500
+        },
+        "Barrett Hayton": {
+          "tag": "UTA",
+          "atg": 525,
+          "g2": 7000
+        },
+        "Kevin Stenlund": {
+          "tag": "UTA",
+          "atg": 1000
+        },
+        "Tomas Hertl": {
+          "tag": "VGK",
+          "atg": 175,
+          "g2": 1300
+        },
+        "Brett Howden": {
+          "tag": "VGK",
+          "atg": 300,
+          "g2": 3000
+        },
+        "Clayton Keller": {
+          "tag": "UTA",
+          "atg": 225,
+          "g2": 1900,
+          "a1": -136,
+          "a2": 370
+        },
+        "Parker Wotherspoon": {
+          "tag": "VGK",
+          "atg": 1100
+        },
+        "Vincent Trocheck": {
+          "tag": "UTA",
+          "a1": 146,
+          "a2": 850
         }
       }
     }
