@@ -27,14 +27,12 @@
     "hoyt stanley": "8484409",
     "andrei kuzmenko": "8483808",
     "jack devine": "8483433",
-    "jagger firkus": "8483442",
     "kyle maclean": "8481237",
     "ben jones": "8480259",
     "john leonard": "8481077",
     "felix unger sorum": "8484392",
     "sam morton": "8484821",
     "jonas rondbjerg": "8480007",
-    "jani nyman": "8483497",
     "nick jensen": "8475324",
     "jacob gaucher": "8481848",
     "josh samanski": "8484509",
@@ -50,10 +48,12 @@
     "sam lafferty": "8478043",
     "brett leason": "8481517",
     "charles alexis legault": "8484428",
+    "cole mcward": "8484287",
     "dylan hryckowian": "8486130",
     "conor sheary": "8477839",
     "dylan peterson": "8482121",
     "nate danielson": "8484160",
+    "ben mccartney": "8481827",
     "noah warren": "8483521",
     "brad lambert": "8483471",
     "kenny connors": "8483675",
@@ -300,6 +300,7 @@
     "erik cernak": "8478416",
     "tyler kleven": "8482095",
     "matthew schaefer": "8485366",
+    "jagger firkus": "8483442",
     "dillon boucher": "8485554",
     "ivan provorov": "8478500",
     "alex formenton": "8480029",
@@ -365,6 +366,7 @@
     "gabriel landeskog": "8476455",
     "darnell nurse": "8477498",
     "nico hischier": "8480002",
+    "jani nyman": "8483497",
     "artem zub": "8482245",
     "barrett hayton": "8480849",
     "jake debrusk": "8478498",
@@ -473,7 +475,6 @@
     "ryan shea": "8478854",
     "yakov trenin": "8478508",
     "jake middleton": "8478136",
-    "cole mcward": "8484287",
     "jonatan berggren": "8481013",
     "gustav forsling": "8478055",
     "michael kesselring": "8480891",
@@ -512,7 +513,6 @@
     "lian bichsel": "8483425",
     "roger mcqueen": "8485400",
     "alexander kerfoot": "8477021",
-    "ben mccartney": "8481827",
     "sean monahan": "8477497",
     "gabriel vilardi": "8480014",
     "justin faulk": "8475753",
@@ -1001,13 +1001,6 @@
         "team": "FLA"
       }
     ],
-    "firkus": [
-      {
-        "pid": "8483442",
-        "full_name": "jagger firkus",
-        "team": "SEA"
-      }
-    ],
     "maclean": [
       {
         "pid": "8481237",
@@ -1068,13 +1061,6 @@
         "pid": "8480007",
         "full_name": "jonas rondbjerg",
         "team": "VGK"
-      }
-    ],
-    "nyman": [
-      {
-        "pid": "8483497",
-        "full_name": "jani nyman",
-        "team": "SEA"
       }
     ],
     "jensen": [
@@ -1182,6 +1168,13 @@
         "team": "CAR"
       }
     ],
+    "mcward": [
+      {
+        "pid": "8484287",
+        "full_name": "cole mcward",
+        "team": "TOR"
+      }
+    ],
     "hryckowian": [
       {
         "pid": "8486130",
@@ -1213,6 +1206,13 @@
         "pid": "8484160",
         "full_name": "nate danielson",
         "team": "DET"
+      }
+    ],
+    "mccartney": [
+      {
+        "pid": "8481827",
+        "full_name": "ben mccartney",
+        "team": "UTA"
       }
     ],
     "warren": [
@@ -3039,6 +3039,13 @@
         "team": "NSH"
       }
     ],
+    "firkus": [
+      {
+        "pid": "8483442",
+        "full_name": "jagger firkus",
+        "team": "SEA"
+      }
+    ],
     "provorov": [
       {
         "pid": "8478500",
@@ -3481,6 +3488,13 @@
         "pid": "8480002",
         "full_name": "nico hischier",
         "team": "NJD"
+      }
+    ],
+    "nyman": [
+      {
+        "pid": "8483497",
+        "full_name": "jani nyman",
+        "team": "SEA"
       }
     ],
     "zub": [
@@ -4227,13 +4241,6 @@
         "team": "CGY"
       }
     ],
-    "mcward": [
-      {
-        "pid": "8484287",
-        "full_name": "cole mcward",
-        "team": "TOR"
-      }
-    ],
     "berggren": [
       {
         "pid": "8481013",
@@ -4484,13 +4491,6 @@
         "pid": "8477021",
         "full_name": "alexander kerfoot",
         "team": "NSH"
-      }
-    ],
-    "mccartney": [
-      {
-        "pid": "8481827",
-        "full_name": "ben mccartney",
-        "team": "UTA"
       }
     ],
     "monahan": [

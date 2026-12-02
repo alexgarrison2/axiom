@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-02T00:04:05.901222+00:00",
+ "generated_at": "2026-12-02T03:07:40.821626+00:00",
  "unit": "1 unit = 1% of bankroll, quarter-Kelly stake",
  "disclaimer": "For information and entertainment only. Past results do not predict future results. Unofficial bets were shown while the bet gate was closed: the model had not proven an edge over the market.",
  "source": "last pregame SiteHistory snapshot per NHL gameId (the bet shown earlier in the day can differ); results from NHL final scores",
@@ -6995,21 +6995,21 @@
   },
   "2026-27": {
    "summary": {
-    "n_bets": 126,
-    "n_graded": 124,
-    "n_pending": 2,
-    "record": "76-48",
-    "wins": 76,
-    "losses": 48,
-    "units_staked": 261.0,
-    "units_profit": 27.3179,
-    "roi": 0.1047,
+    "n_bets": 127,
+    "n_graded": 126,
+    "n_pending": 1,
+    "record": "77-49",
+    "wins": 77,
+    "losses": 49,
+    "units_staked": 267.6,
+    "units_profit": 27.0513,
+    "roi": 0.1011,
     "roi_ci": [
-     -0.0452,
-     0.2457
+     -0.0444,
+     0.2414
     ],
-    "clv_mean": -0.0379,
-    "clv_n": 124,
+    "clv_mean": -0.0378,
+    "clv_n": 126,
     "by_ev_bucket": [
      {
       "bucket": "<0%",
@@ -7028,11 +7028,11 @@
      },
      {
       "bucket": "5-10%",
-      "n": 53,
-      "record": "37-16",
-      "units_staked": 144.2,
-      "units_profit": 25.7897,
-      "roi": 0.1788
+      "n": 55,
+      "record": "38-17",
+      "units_staked": 150.8,
+      "units_profit": 25.5231,
+      "roi": 0.1693
      },
      {
       "bucket": "10-20%",
@@ -7069,19 +7069,19 @@
      },
      {
       "bucket": "1.1-2u",
-      "n": 50,
-      "record": "31-19",
-      "units_staked": 77.7,
-      "units_profit": 10.5427,
-      "roi": 0.1357
+      "n": 51,
+      "record": "31-20",
+      "units_staked": 79.3,
+      "units_profit": 8.9427,
+      "roi": 0.1128
      },
      {
       "bucket": "2u+",
-      "n": 50,
-      "record": "36-14",
-      "units_staked": 163.8,
-      "units_profit": 21.6907,
-      "roi": 0.1324
+      "n": 51,
+      "record": "37-14",
+      "units_staked": 168.8,
+      "units_profit": 23.024,
+      "roi": 0.1364
      }
     ]
    },
@@ -10327,10 +10327,10 @@
      "ev_bucket": "5-10%",
      "stake_bucket": "1.1-2u",
      "model_prob": 0.509,
-     "result": "pending",
-     "profit_units": 0.0,
-     "final": null,
-     "decision": null,
+     "result": "loss",
+     "profit_units": -1.6,
+     "final": "6-3",
+     "decision": "REG",
      "closing_price": 110.0,
      "clv": -0.0453,
      "model_version": "sim-m5-v4_st-20261003",
@@ -10353,12 +10353,38 @@
      "ev_bucket": "5-10%",
      "stake_bucket": "2u+",
      "model_prob": 0.835,
+     "result": "win",
+     "profit_units": 1.3333,
+     "final": "0-3",
+     "decision": "REG",
+     "closing_price": -375.0,
+     "clv": -0.0194,
+     "model_version": "sim-m5-v4_st-20261003",
+     "official": false
+    },
+    {
+     "gameId": 2026020443,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-12-01",
+     "startUtc": "2026-12-02T03:00:00Z",
+     "snapshotUtc": "2026-12-02T01:02:00Z",
+     "team": "Ducks",
+     "opponent": "Wild",
+     "side": "home",
+     "stake_units": 0.7,
+     "price": 124.0,
+     "decimal_price": 2.24,
+     "ev_at_bet": 0.0347,
+     "ev_bucket": "0-5%",
+     "stake_bucket": "0.6-1u",
+     "model_prob": 0.462,
      "result": "pending",
      "profit_units": 0.0,
      "final": null,
      "decision": null,
-     "closing_price": -375.0,
-     "clv": -0.0194,
+     "closing_price": 124.0,
+     "clv": -0.0519,
      "model_version": "sim-m5-v4_st-20261003",
      "official": false
     }
