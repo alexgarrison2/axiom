@@ -117,19 +117,6 @@
   "fetched_at": "2026-12-02T15:02:01Z"
  },
  {
-  "playerId": 8482702,
-  "name": "Logan Stankoven",
-  "team": "CAR",
-  "position": "C",
-  "status": "Day-To-Day",
-  "type": "Lower Body",
-  "returnDate": "2026-12-03",
-  "comment": "day-to-day",
-  "date": "2026-12-01T13:59Z",
-  "espn_id": "601843",
-  "fetched_at": "2026-12-01T14:02:01Z"
- },
- {
   "playerId": 8477940,
   "name": "Nikolaj Ehlers",
   "team": "CAR",
@@ -141,6 +128,19 @@
   "date": "2026-12-01T13:59Z",
   "espn_id": "601839",
   "fetched_at": "2026-12-01T14:02:01Z"
+ },
+ {
+  "playerId": 8483485,
+  "name": "Denton Mateychuk",
+  "team": "CBJ",
+  "position": "D",
+  "status": "Out",
+  "type": "Concussion",
+  "returnDate": "2026-12-05",
+  "comment": "out",
+  "date": "2026-12-02T17:40Z",
+  "espn_id": "602011",
+  "fetched_at": "2026-12-02T18:01:38Z"
  },
  {
   "playerId": 8482747,
@@ -303,13 +303,13 @@
   "name": "Radek Faksa",
   "team": "DAL",
   "position": "C",
-  "status": "Out",
+  "status": "Injured Reserve",
   "type": "Lower Body",
   "returnDate": "2026-12-09",
-  "comment": "out",
-  "date": "2026-12-02T05:49Z",
-  "espn_id": "601918",
-  "fetched_at": "2026-12-02T09:47:53Z"
+  "comment": "Faksa (lower body) was placed on injured reserve Wednesday, retroactive to Dec. 1.",
+  "date": "2026-12-02T17:01Z",
+  "espn_id": "601999",
+  "fetched_at": "2026-12-02T18:01:38Z"
  },
  {
   "playerId": 8478891,
@@ -819,30 +819,30 @@
   "fetched_at": "2026-11-16T01:02:24Z"
  },
  {
-  "playerId": 8478443,
-  "name": "Brandon Carlo",
+  "playerId": 8477402,
+  "name": "Pavel Buchnevich",
   "team": "STL",
-  "position": "D",
-  "status": "Injured Reserve",
-  "type": "Lower Body",
+  "position": "LW",
+  "status": "Day-To-Day",
+  "type": "Chest",
   "returnDate": "2026-12-02",
-  "comment": "Carlo (lower body) participated in Tuesday's practice, according to Lou Korac of NHL.com.",
-  "date": "2026-12-01T18:19Z",
-  "espn_id": "601877",
-  "fetched_at": "2026-12-01T19:02:01Z"
+  "comment": "day-to-day",
+  "date": "2026-12-02T17:28Z",
+  "espn_id": "602007",
+  "fetched_at": "2026-12-02T18:01:38Z"
  },
  {
-  "playerId": 8483516,
-  "name": "Jimmy Snuggerud",
-  "team": "STL",
-  "position": "RW",
-  "status": "Injured Reserve",
-  "type": "Upper Body",
+  "playerId": 8478519,
+  "name": "Anthony Cirelli",
+  "team": "TBL",
+  "position": "C",
+  "status": "Day-To-Day",
+  "type": "Undisclosed",
   "returnDate": "2026-12-02",
-  "comment": "Snuggerud (upper body) will be a game-time decision for Wednesday's clash with the Penguins, Lou Korac of NHL.com reports.",
-  "date": "2026-12-01T18:18Z",
-  "espn_id": "601876",
-  "fetched_at": "2026-12-01T19:02:01Z"
+  "comment": "Cirelli (undisclosed) is expected to be a game-time decision Wednesday versus Montreal, per Renaud Lavoie of TVA Sports.",
+  "date": "2026-12-02T17:00Z",
+  "espn_id": "601998",
+  "fetched_at": "2026-12-02T18:01:38Z"
  },
  {
   "playerId": 8479542,
@@ -1090,6 +1090,19 @@
   "date": "2026-11-30T23:23Z",
   "espn_id": "601807",
   "fetched_at": "2026-12-01T00:01:46Z"
+ },
+ {
+  "playerId": 8477220,
+  "name": "Nate Schmidt",
+  "team": "UTA",
+  "position": "D",
+  "status": "Injured Reserve",
+  "type": "Upper Body",
+  "returnDate": "2026-12-05",
+  "comment": "Schmidt (upper body) was skating in a regular sweater ahead of Wednesday's matchup with Winnipeg, Brogan Houston of the Deseret News reports.",
+  "date": "2026-12-02T17:35Z",
+  "espn_id": "602010",
+  "fetched_at": "2026-12-02T18:01:38Z"
  },
  {
   "playerId": 8477951,
