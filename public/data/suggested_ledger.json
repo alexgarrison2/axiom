@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-02T09:52:43.106712+00:00",
+ "generated_at": "2026-12-03T01:03:44.779224+00:00",
  "unit": "1 unit = 1% of bankroll, quarter-Kelly stake",
  "disclaimer": "For information and entertainment only. Past results do not predict future results. Unofficial bets were shown while the bet gate was closed: the model had not proven an edge over the market.",
  "source": "last pregame SiteHistory snapshot per NHL gameId (the bet shown earlier in the day can differ); results from NHL final scores",
@@ -6995,9 +6995,9 @@
   },
   "2026-27": {
    "summary": {
-    "n_bets": 127,
+    "n_bets": 128,
     "n_graded": 127,
-    "n_pending": 0,
+    "n_pending": 1,
     "record": "77-50",
     "wins": 77,
     "losses": 50,
@@ -10385,6 +10385,32 @@
      "decision": "OT",
      "closing_price": 124.0,
      "clv": -0.0519,
+     "model_version": "sim-m5-v4_st-20261003",
+     "official": false
+    },
+    {
+     "gameId": 2026020445,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-12-02",
+     "startUtc": "2026-12-03T00:30:00Z",
+     "snapshotUtc": "2026-12-03T00:02:00Z",
+     "team": "Lightning",
+     "opponent": "Canadiens",
+     "side": "away",
+     "stake_units": 1.9,
+     "price": 120.0,
+     "decimal_price": 2.2,
+     "ev_at_bet": 0.0881,
+     "ev_bucket": "5-10%",
+     "stake_bucket": "1.1-2u",
+     "model_prob": 0.495,
+     "result": "pending",
+     "profit_units": 0.0,
+     "final": null,
+     "decision": null,
+     "closing_price": 120.0,
+     "clv": -0.0484,
      "model_version": "sim-m5-v4_st-20261003",
      "official": false
     }
