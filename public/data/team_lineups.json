@@ -8553,7 +8553,7 @@
                 "id": 33387,
                 "ppUnit": 1,
                 "injuryStatus": null,
-                "gameTimeDecision": true,
+                "gameTimeDecision": false,
                 "movement": null
             },
             {
@@ -8569,14 +8569,14 @@
         ],
         "f3": [
             {
-                "name": "Jack McBain",
-                "number": 22,
+                "name": "Kailer Yamamoto",
+                "number": 56,
                 "pos": "lw",
-                "id": 28796,
-                "ppUnit": null,
+                "id": 2796,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             },
             {
                 "name": "Barrett Hayton",
@@ -8589,27 +8589,17 @@
                 "movement": null
             },
             {
-                "name": "Daniil But",
-                "number": 50,
+                "name": "Yegor Borikov",
+                "number": 65,
                 "pos": "rw",
-                "id": 38459,
-                "ppUnit": null,
+                "id": 38905,
+                "ppUnit": 2,
                 "injuryStatus": null,
-                "gameTimeDecision": true,
-                "movement": null
+                "gameTimeDecision": false,
+                "movement": "up"
             }
         ],
         "f4": [
-            {
-                "name": "Liam O'Brien",
-                "number": 38,
-                "pos": "lw",
-                "id": 2377,
-                "ppUnit": null,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
             {
                 "name": "Kevin Stenlund",
                 "number": 82,
@@ -8621,14 +8611,14 @@
                 "movement": null
             },
             {
-                "name": "Yegor Borikov",
-                "number": 65,
+                "name": "Jack McBain",
+                "number": 22,
                 "pos": "rw",
-                "id": 38905,
-                "ppUnit": 2,
+                "id": 28796,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             }
         ],
         "d1": [
@@ -8637,7 +8627,7 @@
                 "number": 26,
                 "pos": "ld",
                 "id": 38458,
-                "ppUnit": 2,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -8677,14 +8667,14 @@
         ],
         "d3": [
             {
-                "name": "Gregor Biber",
-                "number": 94,
+                "name": "Artem Duda",
+                "number": 84,
                 "pos": "ld",
-                "id": 38911,
+                "id": 36382,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             },
             {
                 "name": "Nick DeSimone",
@@ -8788,7 +8778,7 @@
                 "number": 26,
                 "pos": "sk3",
                 "id": 38458,
-                "ppUnit": 2,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
@@ -8804,20 +8794,20 @@
         ],
         "pk2": [
             {
-                "name": "Vincent Trocheck",
-                "number": 16,
+                "name": "Barrett Hayton",
+                "number": 27,
                 "pos": "sk1",
-                "id": 2006,
-                "ppUnit": 1,
+                "id": 4796,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
             {
-                "name": "Jack McBain",
-                "number": 22,
+                "name": "Kailer Yamamoto",
+                "number": 56,
                 "pos": "sk2",
-                "id": 28796,
-                "ppUnit": null,
+                "id": 2796,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
@@ -8840,9 +8830,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Brogan Houston",
-        "updated_at": "2026-12-02T17:47:34.178Z",
-        "fetched_at": "2026-12-03T03:01:44Z"
+        "lineup_source": "Last Game (2026-12-02)",
+        "updated_at": "2026-12-03T14:59:16.580Z",
+        "fetched_at": "2026-12-03T15:01:43Z"
     },
     "WPG": {
         "f1": [
@@ -9738,20 +9728,20 @@
         ],
         "pk1": [
             {
-                "name": "Pius Suter",
-                "number": 24,
+                "name": "Pavel Buchnevich",
+                "number": 89,
                 "pos": "sk1",
-                "id": 32940,
-                "ppUnit": null,
+                "id": 2673,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
             {
-                "name": "Alexey Toropchenko",
-                "number": 13,
+                "name": "Robert Thomas",
+                "number": 18,
                 "pos": "sk2",
-                "id": 28113,
-                "ppUnit": null,
+                "id": 2810,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
@@ -9776,11 +9766,11 @@
         ],
         "pk2": [
             {
-                "name": "Robert Thomas",
-                "number": 18,
+                "name": "Connor McMichael",
+                "number": 77,
                 "pos": "sk1",
-                "id": 2810,
-                "ppUnit": 1,
+                "id": 29203,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
@@ -9803,18 +9793,18 @@
                 "gameTimeDecision": false
             },
             {
-                "name": "Justin Barron",
-                "number": 72,
+                "name": "Brandon Carlo",
+                "number": 25,
                 "pos": "sk4",
-                "id": 29338,
+                "id": 2692,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Matthew DeFranks",
-        "updated_at": "2026-12-03T00:37:25.104Z",
-        "fetched_at": "2026-12-03T01:01:55Z"
+        "lineup_source": "Last Game (2026-12-02)",
+        "updated_at": "2026-12-03T14:54:34.629Z",
+        "fetched_at": "2026-12-03T15:01:43Z"
     },
     "CGY": {
         "f1": [
