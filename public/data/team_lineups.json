@@ -2689,14 +2689,14 @@
         ],
         "f2": [
             {
-                "name": "Brett Howden",
-                "number": 21,
+                "name": "Trevor Connelly",
+                "number": 24,
                 "pos": "lw",
-                "id": 2660,
-                "ppUnit": null,
+                "id": 36773,
+                "ppUnit": 2,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": "up"
+                "gameTimeDecision": true,
+                "movement": "new"
             },
             {
                 "name": "William Karlsson",
@@ -2721,14 +2721,14 @@
         ],
         "f3": [
             {
-                "name": "Victor Olofsson",
-                "number": 95,
+                "name": "Brett Howden",
+                "number": 21,
                 "pos": "lw",
-                "id": 4718,
-                "ppUnit": 1,
+                "id": 2660,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             },
             {
                 "name": "Tomas Hertl",
@@ -2741,14 +2741,14 @@
                 "movement": null
             },
             {
-                "name": "Alexander Holtz",
-                "number": 26,
+                "name": "Victor Olofsson",
+                "number": 95,
                 "pos": "rw",
-                "id": 33025,
-                "ppUnit": 2,
+                "id": 4718,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             }
         ],
         "f4": [
@@ -2884,7 +2884,7 @@
                 "number": 24,
                 "pos": "ir2",
                 "id": 36773,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": "dtd",
                 "gameTimeDecision": false
             },
@@ -2974,9 +2974,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Projected",
-        "updated_at": "2026-12-03T18:47:45.643Z",
-        "fetched_at": "2026-12-03T19:02:07Z"
+        "lineup_source": "Danny Webster",
+        "updated_at": "2026-12-03T19:04:46.650Z",
+        "fetched_at": "2026-12-03T20:01:57Z"
     },
     "CHI": {
         "f1": [
@@ -6317,7 +6317,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             },
             {
                 "name": "Michael McCarron",
@@ -6349,7 +6349,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": null
             },
             {
                 "name": "Nico Sturm",
@@ -6374,6 +6374,28 @@
         ],
         "d1": [
             {
+                "name": "Quinn Hughes",
+                "number": 43,
+                "pos": "ld",
+                "id": 4794,
+                "ppUnit": 1,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "new"
+            },
+            {
+                "name": "Jared Spurgeon",
+                "number": 46,
+                "pos": "rd",
+                "id": 1557,
+                "ppUnit": null,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "up"
+            }
+        ],
+        "d2": [
+            {
                 "name": "Jonas Brodin",
                 "number": 25,
                 "pos": "ld",
@@ -6381,20 +6403,20 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             },
             {
                 "name": "Brock Faber",
                 "number": 7,
                 "pos": "rd",
                 "id": 30792,
-                "ppUnit": 1,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             }
         ],
-        "d2": [
+        "d3": [
             {
                 "name": "Matt Kiersted",
                 "number": 26,
@@ -6403,35 +6425,13 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             },
-            {
-                "name": "Jared Spurgeon",
-                "number": 46,
-                "pos": "rd",
-                "id": 1557,
-                "ppUnit": 2,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            }
-        ],
-        "d3": [
             {
                 "name": "Zach Bogosian",
                 "number": 24,
-                "pos": "ld",
-                "id": 53,
-                "ppUnit": null,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
-                "name": "David Spacek",
-                "number": 82,
                 "pos": "rd",
-                "id": 34724,
+                "id": 53,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
@@ -6467,15 +6467,6 @@
                 "ppUnit": null,
                 "injuryStatus": "ir",
                 "gameTimeDecision": false
-            },
-            {
-                "name": "Quinn Hughes",
-                "number": 43,
-                "pos": "ir2",
-                "id": 4794,
-                "ppUnit": null,
-                "injuryStatus": "ir",
-                "gameTimeDecision": false
             }
         ],
         "pk1": [
@@ -6498,19 +6489,19 @@
                 "gameTimeDecision": false
             },
             {
-                "name": "Brock Faber",
-                "number": 7,
+                "name": "Jonas Brodin",
+                "number": 25,
                 "pos": "sk3",
-                "id": 30792,
-                "ppUnit": 1,
+                "id": 1740,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
             {
-                "name": "Matt Kiersted",
-                "number": 26,
+                "name": "Jared Spurgeon",
+                "number": 46,
                 "pos": "sk4",
-                "id": 34534,
+                "id": 1557,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -6536,10 +6527,10 @@
                 "gameTimeDecision": false
             },
             {
-                "name": "Jared Spurgeon",
-                "number": 46,
+                "name": "Brock Faber",
+                "number": 7,
                 "pos": "sk3",
-                "id": 1557,
+                "id": 30792,
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -6556,7 +6547,7 @@
         ],
         "lineup_source": "Last Game (2026-12-01)",
         "updated_at": "2026-12-02T15:07:14.238Z",
-        "fetched_at": "2026-12-02T16:01:42Z"
+        "fetched_at": "2026-12-03T20:01:57Z"
     },
     "WSH": {
         "f1": [
