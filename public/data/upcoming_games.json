@@ -411,12 +411,12 @@
         "homeTeamAbbrev": "EDM",
         "awayTeamAbbrev": "WSH",
         "homeGoalieConfirmed": "Devon Levi",
-        "homeGoalieStatus": "Unconfirmed",
+        "homeGoalieStatus": "Confirmed",
         "homeGoalieSource": "dailyfaceoff",
         "homeGoalieConflict": false,
         "homeGoalieAlt": null,
         "awayGoalieConfirmed": "Logan Thompson",
-        "awayGoalieStatus": "Unconfirmed",
+        "awayGoalieStatus": "Confirmed",
         "awayGoalieSource": "dailyfaceoff",
         "awayGoalieConflict": false,
         "awayGoalieAlt": null,
@@ -457,8 +457,8 @@
         "awayTeam": "Stars",
         "homeTeamAbbrev": "SEA",
         "awayTeamAbbrev": "DAL",
-        "homeGoalieConfirmed": "Joey Daccord",
-        "homeGoalieStatus": "Unconfirmed",
+        "homeGoalieConfirmed": "Nikke Kokko",
+        "homeGoalieStatus": "Likely",
         "homeGoalieSource": "dailyfaceoff",
         "homeGoalieConflict": false,
         "homeGoalieAlt": null,
@@ -653,6 +653,11 @@
         ],
         "tvBroadcasts": [
             {
+                "network": "SN+",
+                "market": "N",
+                "countryCode": "CA"
+            },
+            {
                 "network": "TVAS",
                 "market": "N",
                 "countryCode": "CA"
@@ -786,8 +791,8 @@
         "awayGoalieConfirmed": "Joey Daccord",
         "awayGoalieStatus": "Unconfirmed",
         "awayGoalieSource": "dailyfaceoff",
-        "awayGoalieConflict": true,
-        "awayGoalieAlt": "Nikke Kokko",
+        "awayGoalieConflict": false,
+        "awayGoalieAlt": null,
         "tvNetwork": "",
         "tvDisplay": [
             {
