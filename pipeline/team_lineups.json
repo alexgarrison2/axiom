@@ -702,7 +702,7 @@
                 "id": 37717,
                 "ppUnit": 1,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
+                "gameTimeDecision": true,
                 "movement": null
             },
             {
@@ -873,6 +873,15 @@
                 "gameTimeDecision": false
             },
             {
+                "name": "Marshall Rifai",
+                "number": null,
+                "pos": "ir4",
+                "id": 25666,
+                "ppUnit": null,
+                "injuryStatus": "ir",
+                "gameTimeDecision": false
+            },
+            {
                 "name": "Miles Wood",
                 "number": 28,
                 "pos": "ir5",
@@ -882,12 +891,12 @@
                 "gameTimeDecision": false
             },
             {
-                "name": "Marshall Rifai",
-                "number": null,
+                "name": "Gavin McKenna",
+                "number": 92,
                 "pos": "ir6",
-                "id": 25666,
-                "ppUnit": null,
-                "injuryStatus": "ir",
+                "id": 37717,
+                "ppUnit": 1,
+                "injuryStatus": "dtd",
                 "gameTimeDecision": false
             }
         ],
@@ -968,8 +977,8 @@
             }
         ],
         "lineup_source": "Last Game (2026-12-03)",
-        "updated_at": "2026-12-04T15:06:56.483Z",
-        "fetched_at": "2026-12-04T16:01:51Z"
+        "updated_at": "2026-12-04T16:56:10.632Z",
+        "fetched_at": "2026-12-04T17:02:03Z"
     },
     "MTL": {
         "f1": [
@@ -9533,10 +9542,10 @@
                 "number": 28,
                 "pos": "rw",
                 "id": 38119,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             }
         ],
         "f3": [
@@ -9593,14 +9602,14 @@
                 "movement": null
             },
             {
-                "name": "Dalibor Dvorsky",
-                "number": 15,
+                "name": "Ross Johnston",
+                "number": 49,
                 "pos": "rw",
-                "id": 35010,
-                "ppUnit": 2,
+                "id": 3759,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             }
         ],
         "d1": [
@@ -9787,7 +9796,7 @@
         ],
         "lineup_source": "Lou Korac",
         "updated_at": "2026-12-04T01:59:23.490Z",
-        "fetched_at": "2026-12-04T02:01:39Z"
+        "fetched_at": "2026-12-04T17:02:03Z"
     },
     "CGY": {
         "f1": [
