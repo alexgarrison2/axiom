@@ -5599,38 +5599,6 @@
     "ANA": {
         "f1": [
             {
-                "name": "Alex Killorn",
-                "number": 17,
-                "pos": "lw",
-                "id": 1877,
-                "ppUnit": 1,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
-                "name": "Mikael Granlund",
-                "number": 64,
-                "pos": "c",
-                "id": 1934,
-                "ppUnit": 1,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
-                "name": "Beckett Sennecke",
-                "number": 45,
-                "pos": "rw",
-                "id": 36637,
-                "ppUnit": 1,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            }
-        ],
-        "f2": [
-            {
                 "name": "Cutter Gauthier",
                 "number": 61,
                 "pos": "lw",
@@ -5638,17 +5606,17 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             },
             {
-                "name": "Ryan Poehling",
-                "number": 25,
+                "name": "Leo Carlsson",
+                "number": 91,
                 "pos": "c",
-                "id": 2792,
-                "ppUnit": 2,
+                "id": 37943,
+                "ppUnit": 1,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
+                "gameTimeDecision": true,
+                "movement": "new"
             },
             {
                 "name": "Troy Terry",
@@ -5658,7 +5626,39 @@
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
+            }
+        ],
+        "f2": [
+            {
+                "name": "Alex Killorn",
+                "number": 17,
+                "pos": "lw",
+                "id": 1877,
+                "ppUnit": 2,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "down"
+            },
+            {
+                "name": "Mikael Granlund",
+                "number": 64,
+                "pos": "c",
+                "id": 1934,
+                "ppUnit": 1,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "down"
+            },
+            {
+                "name": "Beckett Sennecke",
+                "number": 45,
+                "pos": "rw",
+                "id": 36637,
+                "ppUnit": 1,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "down"
             }
         ],
         "f3": [
@@ -5695,20 +5695,30 @@
         ],
         "f4": [
             {
-                "name": "Frank Vatrano",
-                "number": 77,
+                "name": "Nikita Nesterenko",
+                "number": 13,
                 "pos": "lw",
-                "id": 2545,
-                "ppUnit": 2,
+                "id": 30726,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
             },
             {
-                "name": "Nikita Nesterenko",
-                "number": 13,
+                "name": "Ryan Poehling",
+                "number": 25,
                 "pos": "c",
-                "id": 30726,
+                "id": 2792,
+                "ppUnit": 2,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "down"
+            },
+            {
+                "name": "Frank Vatrano",
+                "number": 77,
+                "pos": "rw",
+                "id": 2545,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
@@ -5816,7 +5826,7 @@
                 "number": 91,
                 "pos": "ir4",
                 "id": 37943,
-                "ppUnit": null,
+                "ppUnit": 1,
                 "injuryStatus": "dtd",
                 "gameTimeDecision": false
             },
@@ -5845,7 +5855,7 @@
                 "number": 17,
                 "pos": "sk2",
                 "id": 1877,
-                "ppUnit": 1,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
@@ -5906,9 +5916,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-01)",
-        "updated_at": "2026-12-02T15:08:15.068Z",
-        "fetched_at": "2026-12-03T12:03:45Z"
+        "lineup_source": "Zach Cavanagh",
+        "updated_at": "2026-12-04T01:51:01.234Z",
+        "fetched_at": "2026-12-04T02:01:39Z"
     },
     "NJD": {
         "f1": [
@@ -9528,14 +9538,14 @@
                 "movement": null
             },
             {
-                "name": "Connor McMichael",
-                "number": 77,
+                "name": "Otto Stenberg",
+                "number": 28,
                 "pos": "rw",
-                "id": 29203,
-                "ppUnit": 2,
+                "id": 38119,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             }
         ],
         "f3": [
@@ -9652,7 +9662,7 @@
                 "number": 17,
                 "pos": "ld",
                 "id": 16,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -9710,20 +9720,20 @@
         ],
         "pk1": [
             {
-                "name": "Pavel Buchnevich",
-                "number": 89,
+                "name": "Robert Thomas",
+                "number": 18,
                 "pos": "sk1",
-                "id": 2673,
-                "ppUnit": 2,
+                "id": 2810,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
             {
-                "name": "Robert Thomas",
-                "number": 18,
+                "name": "Pavel Buchnevich",
+                "number": 89,
                 "pos": "sk2",
-                "id": 2810,
-                "ppUnit": 1,
+                "id": 2673,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
@@ -9748,11 +9758,11 @@
         ],
         "pk2": [
             {
-                "name": "Connor McMichael",
-                "number": 77,
+                "name": "Pius Suter",
+                "number": 24,
                 "pos": "sk1",
-                "id": 29203,
-                "ppUnit": 2,
+                "id": 32940,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
@@ -9770,7 +9780,7 @@
                 "number": 17,
                 "pos": "sk3",
                 "id": 16,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
@@ -9784,9 +9794,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-02)",
-        "updated_at": "2026-12-03T14:54:34.629Z",
-        "fetched_at": "2026-12-03T15:01:43Z"
+        "lineup_source": "Lou Korac",
+        "updated_at": "2026-12-04T01:59:23.490Z",
+        "fetched_at": "2026-12-04T02:01:39Z"
     },
     "CGY": {
         "f1": [
