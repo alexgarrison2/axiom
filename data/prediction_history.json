@@ -65048,6 +65048,74 @@
     }
   },
   {
+    "gameId": 2026020452,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-03",
+    "homeTeam": "Flyers",
+    "awayTeam": "Islanders",
+    "homeScore": 2,
+    "awayScore": 3,
+    "decision": "REG",
+    "homeXg": 3.02,
+    "awayXg": 2.97,
+    "homeWinProb": 50.9,
+    "predictedWinner": "Flyers",
+    "actualWinner": "Islanders",
+    "isCorrect": false,
+    "isLean": false,
+    "brierScore": 0.2591,
+    "logLoss": 0.7113,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-04T00:02:00Z",
+    "startUtc": "2026-12-04T00:30:00Z",
+    "marketHomeProb": 49.5,
+    "modelHomeProb": 51.2,
+    "homeOdds": -108.0,
+    "awayOdds": -112.0,
+    "modelVersion": "sim-m5-v4_st-20261003",
+    "simStatus": "sim",
+    "simHomeProb": 51.2,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 2,
+        "p": 0.38,
+        "ll": 0.9676,
+        "naive_ll": 0.8983,
+        "market_p": 0.389
+      },
+      "puckline": {
+        "outcome": 0,
+        "p": 0.727,
+        "ll": 0.3188,
+        "naive_ll": 0.2947,
+        "market_p": 0.7186
+      },
+      "total": {
+        "outcome": 2,
+        "p": 0.473,
+        "ll": 0.7487,
+        "naive_ll": 0.7631,
+        "market_p": 0.4654
+      },
+      "p1_3w": {
+        "outcome": 2,
+        "p": 0.324,
+        "ll": 1.127,
+        "naive_ll": 1.0814,
+        "market_p": 0.3239
+      },
+      "p1_2w": {
+        "outcome": 1,
+        "p": 0.492,
+        "ll": 0.7093,
+        "naive_ll": 0.7067,
+        "market_p": 0.5
+      }
+    }
+  },
+  {
     "gameId": 2026020453,
     "season": "2026-27",
     "gameType": "02",
@@ -65112,6 +65180,400 @@
         "ll": 0.3581,
         "naive_ll": 0.3549,
         "market_p": 0.6603
+      }
+    }
+  },
+  {
+    "gameId": 2026020454,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-03",
+    "homeTeam": "Predators",
+    "awayTeam": "Blackhawks",
+    "homeScore": 6,
+    "awayScore": 0,
+    "decision": "REG",
+    "homeXg": 3.56,
+    "awayXg": 2.55,
+    "homeWinProb": 66.4,
+    "predictedWinner": "Predators",
+    "actualWinner": "Predators",
+    "isCorrect": true,
+    "isLean": true,
+    "brierScore": 0.1129,
+    "logLoss": 0.4095,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-03T23:02:00Z",
+    "startUtc": "2026-12-04T01:00:00Z",
+    "marketHomeProb": 64.6,
+    "modelHomeProb": 66.8,
+    "homeOdds": -198.0,
+    "awayOdds": 164.0,
+    "modelVersion": "sim-m5-v4_st-20261003",
+    "simStatus": "sim",
+    "simHomeProb": 66.8,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 0,
+        "p": 0.544,
+        "ll": 0.6088,
+        "naive_ll": 0.5483,
+        "market_p": 0.518
+      },
+      "puckline": {
+        "outcome": 0,
+        "p": 0.42,
+        "ll": 0.8675,
+        "naive_ll": 0.8877,
+        "market_p": 0.4232
+      },
+      "total": {
+        "outcome": 0,
+        "p": 0.551,
+        "ll": 0.596,
+        "naive_ll": 0.5887,
+        "market_p": 0.5547
+      },
+      "p1_3w": {
+        "outcome": 0,
+        "p": 0.426,
+        "ll": 0.8533,
+        "naive_ll": 0.8318,
+        "market_p": 0.3977
+      },
+      "p1_2w": {
+        "outcome": 0,
+        "p": 0.631,
+        "ll": 0.4604,
+        "naive_ll": 0.4716,
+        "market_p": 0.6125
+      }
+    }
+  },
+  {
+    "gameId": 2026020455,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-03",
+    "homeTeam": "Flames",
+    "awayTeam": "Sabres",
+    "homeScore": 0,
+    "awayScore": 4,
+    "decision": "REG",
+    "homeXg": 2.66,
+    "awayXg": 3.44,
+    "homeWinProb": 37.3,
+    "predictedWinner": "Sabres",
+    "actualWinner": "Sabres",
+    "isCorrect": true,
+    "isLean": true,
+    "brierScore": 0.1391,
+    "logLoss": 0.4668,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-03T23:02:00Z",
+    "startUtc": "2026-12-04T01:00:00Z",
+    "marketHomeProb": 41.2,
+    "modelHomeProb": 36.4,
+    "homeOdds": 130.0,
+    "awayOdds": -155.0,
+    "modelVersion": "sim-m5-v4_st-20261003",
+    "simStatus": "sim",
+    "simHomeProb": 36.4,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 2,
+        "p": 0.511,
+        "ll": 0.6714,
+        "naive_ll": 0.6158,
+        "market_p": 0.4469
+      },
+      "puckline": {
+        "outcome": 2,
+        "p": 0.385,
+        "ll": 0.9545,
+        "naive_ll": 0.9808,
+        "market_p": 0.3607
+      },
+      "total": {
+        "outcome": 2,
+        "p": 0.567,
+        "ll": 0.5674,
+        "naive_ll": 0.5809,
+        "market_p": 0.5232
+      },
+      "p1_3w": {
+        "outcome": 1,
+        "p": 0.326,
+        "ll": 1.1209,
+        "naive_ll": 1.1868,
+        "market_p": 0.3314
+      }
+    }
+  },
+  {
+    "gameId": 2026020456,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-03",
+    "homeTeam": "Oilers",
+    "awayTeam": "Capitals",
+    "homeScore": 4,
+    "awayScore": 2,
+    "decision": "REG",
+    "homeXg": 3.33,
+    "awayXg": 3.21,
+    "homeWinProb": 51.8,
+    "predictedWinner": "Oilers",
+    "actualWinner": "Oilers",
+    "isCorrect": true,
+    "isLean": true,
+    "brierScore": 0.2323,
+    "logLoss": 0.6578,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-03T23:02:00Z",
+    "startUtc": "2026-12-04T01:00:00Z",
+    "marketHomeProb": 51.9,
+    "modelHomeProb": 51.8,
+    "homeOdds": -118.0,
+    "awayOdds": -102.0,
+    "modelVersion": "sim-m5-v4_st-20261003",
+    "simStatus": "sim",
+    "simHomeProb": 51.8,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 0,
+        "p": 0.407,
+        "ll": 0.8989,
+        "naive_ll": 0.8284,
+        "market_p": 0.3896
+      },
+      "puckline": {
+        "outcome": 0,
+        "p": 0.301,
+        "ll": 1.2006,
+        "naive_ll": 1.2494,
+        "market_p": 0.3027
+      },
+      "total": {
+        "outcome": 2,
+        "p": 0.488,
+        "ll": 0.7174,
+        "naive_ll": 0.7167,
+        "market_p": 0.5
+      },
+      "p1_3w": {
+        "outcome": 1,
+        "p": 0.316,
+        "ll": 1.152,
+        "naive_ll": 1.2178,
+        "market_p": 0.3257
+      }
+    }
+  },
+  {
+    "gameId": 2026020457,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-03",
+    "homeTeam": "Kraken",
+    "awayTeam": "Stars",
+    "homeScore": 4,
+    "awayScore": 3,
+    "decision": "REG",
+    "homeXg": 2.52,
+    "awayXg": 3.52,
+    "homeWinProb": 33.8,
+    "predictedWinner": "Stars",
+    "actualWinner": "Kraken",
+    "isCorrect": false,
+    "isLean": true,
+    "brierScore": 0.4382,
+    "logLoss": 1.0847,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-04T02:02:00Z",
+    "startUtc": "2026-12-04T03:00:00Z",
+    "marketHomeProb": 31.3,
+    "modelHomeProb": 34.4,
+    "homeOdds": 195.0,
+    "awayOdds": -238.0,
+    "modelVersion": "sim-m5-v4_st-20261003",
+    "simStatus": "sim",
+    "simHomeProb": 34.4,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 0,
+        "p": 0.245,
+        "ll": 1.4065,
+        "naive_ll": 1.3131,
+        "market_p": 0.2517
+      },
+      "puckline": {
+        "outcome": 0,
+        "p": 0.575,
+        "ll": 0.5534,
+        "naive_ll": 0.5238,
+        "market_p": 0.5768
+      },
+      "total": {
+        "outcome": 0,
+        "p": 0.426,
+        "ll": 0.8533,
+        "naive_ll": 0.8494,
+        "market_p": 0.4453
+      },
+      "p1_3w": {
+        "outcome": 0,
+        "p": 0.256,
+        "ll": 1.3626,
+        "naive_ll": 1.3387,
+        "market_p": 0.269
+      },
+      "p1_2w": {
+        "outcome": 0,
+        "p": 0.38,
+        "ll": 0.9676,
+        "naive_ll": 0.9747,
+        "market_p": 0.3994
+      }
+    }
+  },
+  {
+    "gameId": 2026020458,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-03",
+    "homeTeam": "Golden Knights",
+    "awayTeam": "Mammoth",
+    "homeScore": 6,
+    "awayScore": 1,
+    "decision": "REG",
+    "homeXg": 3.62,
+    "awayXg": 2.81,
+    "homeWinProb": 62.8,
+    "predictedWinner": "Golden Knights",
+    "actualWinner": "Golden Knights",
+    "isCorrect": true,
+    "isLean": true,
+    "brierScore": 0.1384,
+    "logLoss": 0.4652,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-04T02:02:00Z",
+    "startUtc": "2026-12-04T03:00:00Z",
+    "marketHomeProb": 63.0,
+    "modelHomeProb": 62.7,
+    "homeOdds": -185.0,
+    "awayOdds": 154.0,
+    "modelVersion": "sim-m5-v4_st-20261003",
+    "simStatus": "sim",
+    "simHomeProb": 62.7,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 0,
+        "p": 0.511,
+        "ll": 0.6714,
+        "naive_ll": 0.609,
+        "market_p": 0.487
+      },
+      "puckline": {
+        "outcome": 0,
+        "p": 0.387,
+        "ll": 0.9493,
+        "naive_ll": 0.9599,
+        "market_p": 0.4007
+      },
+      "total": {
+        "outcome": 0,
+        "p": 0.491,
+        "ll": 0.7113,
+        "naive_ll": 0.7059,
+        "market_p": 0.4954
+      },
+      "p1_3w": {
+        "outcome": 0,
+        "p": 0.41,
+        "ll": 0.8916,
+        "naive_ll": 0.8681,
+        "market_p": 0.3886
+      },
+      "p1_2w": {
+        "outcome": 0,
+        "p": 0.597,
+        "ll": 0.5158,
+        "naive_ll": 0.5182,
+        "market_p": 0.5922
+      }
+    }
+  },
+  {
+    "gameId": 2026020459,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-03",
+    "homeTeam": "Kings",
+    "awayTeam": "Wild",
+    "homeScore": 3,
+    "awayScore": 5,
+    "decision": "REG",
+    "homeXg": 2.82,
+    "awayXg": 3.32,
+    "homeWinProb": 41.9,
+    "predictedWinner": "Wild",
+    "actualWinner": "Wild",
+    "isCorrect": true,
+    "isLean": true,
+    "brierScore": 0.1756,
+    "logLoss": 0.543,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-04T02:02:00Z",
+    "startUtc": "2026-12-04T03:00:00Z",
+    "marketHomeProb": 42.3,
+    "modelHomeProb": 41.8,
+    "homeOdds": 124.0,
+    "awayOdds": -148.0,
+    "modelVersion": "sim-m5-v4_st-20261003",
+    "simStatus": "sim",
+    "simHomeProb": 41.8,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 2,
+        "p": 0.465,
+        "ll": 0.7657,
+        "naive_ll": 0.7037,
+        "market_p": 0.4605
+      },
+      "puckline": {
+        "outcome": 2,
+        "p": 0.35,
+        "ll": 1.0498,
+        "naive_ll": 1.0989,
+        "market_p": 0.346
+      },
+      "total": {
+        "outcome": 0,
+        "p": 0.554,
+        "ll": 0.5906,
+        "naive_ll": 0.5829,
+        "market_p": 0.5547
+      },
+      "p1_3w": {
+        "outcome": 2,
+        "p": 0.378,
+        "ll": 0.9729,
+        "naive_ll": 0.9444,
+        "market_p": 0.3564
+      },
+      "p1_2w": {
+        "outcome": 1,
+        "p": 0.567,
+        "ll": 0.5674,
+        "naive_ll": 0.5787,
+        "market_p": 0.5447
       }
     }
   }
