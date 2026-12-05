@@ -2990,14 +2990,14 @@
     "CHI": {
         "f1": [
             {
-                "name": "Tyler Bertuzzi",
-                "number": 59,
+                "name": "Andrew Mangiapane",
+                "number": 88,
                 "pos": "lw",
-                "id": 2392,
-                "ppUnit": 1,
+                "id": 4622,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             },
             {
                 "name": "Roman Kantserov",
@@ -3010,10 +3010,10 @@
                 "movement": null
             },
             {
-                "name": "Anton Frondell",
-                "number": 16,
+                "name": "Tyler Bertuzzi",
+                "number": 59,
                 "pos": "rw",
-                "id": 38471,
+                "id": 2392,
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
@@ -3064,14 +3064,14 @@
                 "movement": null
             },
             {
-                "name": "Ryan Greene",
-                "number": 20,
+                "name": "Anton Frondell",
+                "number": 16,
                 "pos": "c",
-                "id": 31310,
-                "ppUnit": 2,
+                "id": 38471,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             },
             {
                 "name": "Teuvo Teravainen",
@@ -3106,14 +3106,14 @@
                 "movement": null
             },
             {
-                "name": "Andrew Mangiapane",
-                "number": 88,
+                "name": "Dillon Boucher",
+                "number": 36,
                 "pos": "rw",
-                "id": 4622,
-                "ppUnit": 2,
+                "id": 23668,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             }
         ],
         "d1": [
@@ -3135,37 +3135,15 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             }
         ],
         "d2": [
             {
-                "name": "Artyom Levshunov",
-                "number": 55,
-                "pos": "ld",
-                "id": 38138,
-                "ppUnit": 2,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": "up"
-            },
-            {
                 "name": "Ian Cole",
                 "number": 28,
-                "pos": "rd",
-                "id": 1313,
-                "ppUnit": null,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            }
-        ],
-        "d3": [
-            {
-                "name": "Ethan Del Mastro",
-                "number": 38,
                 "pos": "ld",
-                "id": 30841,
+                "id": 1313,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
@@ -3179,24 +3157,46 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
+                "movement": "up"
+            }
+        ],
+        "d3": [
+            {
+                "name": "Kevin Korchinski",
+                "number": 14,
+                "pos": "ld",
+                "id": 31513,
+                "ppUnit": 2,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "new"
+            },
+            {
+                "name": "Artyom Levshunov",
+                "number": 55,
+                "pos": "rd",
+                "id": 38138,
+                "ppUnit": 2,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
                 "movement": "down"
             }
         ],
         "g": [
             {
-                "name": "Spencer Knight",
-                "number": 30,
+                "name": "Drew Commesso",
+                "number": null,
                 "pos": "g1",
-                "id": 30475,
+                "id": 30793,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
             {
-                "name": "Drew Commesso",
-                "number": null,
+                "name": "Spencer Knight",
+                "number": 30,
                 "pos": "g2",
-                "id": 30793,
+                "id": 30475,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -3260,10 +3260,10 @@
                 "gameTimeDecision": false
             },
             {
-                "name": "Ian Cole",
-                "number": 28,
+                "name": "Wyatt Kaiser",
+                "number": null,
                 "pos": "sk4",
-                "id": 1313,
+                "id": 37913,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -3271,11 +3271,11 @@
         ],
         "pk2": [
             {
-                "name": "Ryan Greene",
-                "number": 20,
+                "name": "Luke Glendening",
+                "number": 23,
                 "pos": "sk1",
-                "id": 31310,
-                "ppUnit": 2,
+                "id": 2174,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
@@ -3289,10 +3289,10 @@
                 "gameTimeDecision": false
             },
             {
-                "name": "Ethan Del Mastro",
-                "number": 38,
+                "name": "Ian Cole",
+                "number": 28,
                 "pos": "sk3",
-                "id": 30841,
+                "id": 1313,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -3307,9 +3307,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-03)",
-        "updated_at": "2026-12-04T15:25:07.001Z",
-        "fetched_at": "2026-12-04T16:01:51Z"
+        "lineup_source": "Kalen Lumpkins",
+        "updated_at": "2026-12-05T00:41:47.886Z",
+        "fetched_at": "2026-12-05T01:01:54Z"
     },
     "PHI": {
         "f1": [
@@ -9559,10 +9559,10 @@
                 "movement": null
             },
             {
-                "name": "Dalibor Dvorsky",
-                "number": 15,
+                "name": "Connor McMichael",
+                "number": 77,
                 "pos": "c",
-                "id": 35010,
+                "id": 29203,
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
@@ -9804,7 +9804,7 @@
         ],
         "lineup_source": "St. Louis Blues",
         "updated_at": "2026-12-04T18:12:53.453Z",
-        "fetched_at": "2026-12-05T00:01:55Z"
+        "fetched_at": "2026-12-05T01:01:54Z"
     },
     "CGY": {
         "f1": [
