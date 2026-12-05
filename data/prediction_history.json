@@ -65576,5 +65576,73 @@
         "market_p": 0.5447
       }
     }
+  },
+  {
+    "gameId": 2026020460,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-04",
+    "homeTeam": "Islanders",
+    "awayTeam": "Sharks",
+    "homeScore": 2,
+    "awayScore": 3,
+    "decision": "REG",
+    "homeXg": 3.52,
+    "awayXg": 2.68,
+    "homeWinProb": 63.5,
+    "predictedWinner": "Islanders",
+    "actualWinner": "Sharks",
+    "isCorrect": false,
+    "isLean": true,
+    "brierScore": 0.4032,
+    "logLoss": 1.0079,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-04T23:03:00Z",
+    "startUtc": "2026-12-05T00:00:00Z",
+    "marketHomeProb": 59.9,
+    "modelHomeProb": 64.4,
+    "homeOdds": -162.0,
+    "awayOdds": 136.0,
+    "modelVersion": "sim-m5-v4_st-20261003",
+    "simStatus": "sim",
+    "simHomeProb": 64.4,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 2,
+        "p": 0.267,
+        "ll": 1.3205,
+        "naive_ll": 1.225,
+        "market_p": 0.3115
+      },
+      "puckline": {
+        "outcome": 2,
+        "p": 0.612,
+        "ll": 0.491,
+        "naive_ll": 0.4859,
+        "market_p": 0.6105
+      },
+      "total": {
+        "outcome": 2,
+        "p": 0.545,
+        "ll": 0.607,
+        "naive_ll": 0.6098,
+        "market_p": 0.4884
+      },
+      "p1_3w": {
+        "outcome": 0,
+        "p": 0.404,
+        "ll": 0.9063,
+        "naive_ll": 0.8674,
+        "market_p": 0.3803
+      },
+      "p1_2w": {
+        "outcome": 0,
+        "p": 0.6,
+        "ll": 0.5108,
+        "naive_ll": 0.5084,
+        "market_p": 0.5697
+      }
+    }
   }
 ]
