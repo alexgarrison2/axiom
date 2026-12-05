@@ -5255,7 +5255,7 @@
                 "id": 36872,
                 "ppUnit": 2,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
+                "gameTimeDecision": true,
                 "movement": null
             },
             {
@@ -5275,7 +5275,7 @@
                 "number": 95,
                 "pos": "lw",
                 "id": 30651,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -5302,16 +5302,6 @@
             }
         ],
         "f3": [
-            {
-                "name": "Nick Abruzzese",
-                "number": null,
-                "pos": "lw",
-                "id": 30037,
-                "ppUnit": 2,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
             {
                 "name": "Dominic James",
                 "number": 17,
@@ -5514,6 +5504,15 @@
                 "ppUnit": null,
                 "injuryStatus": "dtd",
                 "gameTimeDecision": false
+            },
+            {
+                "name": "Sam O'Reilly",
+                "number": 23,
+                "pos": "ir8",
+                "id": 36872,
+                "ppUnit": 2,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
             }
         ],
         "pk1": [
@@ -5531,7 +5530,7 @@
                 "number": 95,
                 "pos": "sk2",
                 "id": 30651,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
@@ -5593,8 +5592,8 @@
             }
         ],
         "lineup_source": "Last Game (2026-12-02)",
-        "updated_at": "2026-12-03T14:50:36.537Z",
-        "fetched_at": "2026-12-04T03:04:11Z"
+        "updated_at": "2026-12-05T16:53:57.569Z",
+        "fetched_at": "2026-12-05T17:02:08Z"
     },
     "ANA": {
         "f1": [
@@ -7843,7 +7842,7 @@
                 "number": 20,
                 "pos": "lw",
                 "id": 28130,
-                "ppUnit": 2,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -7907,7 +7906,7 @@
                 "number": 22,
                 "pos": "lw",
                 "id": 2910,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -7962,7 +7961,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             }
         ],
         "d1": [
@@ -8115,7 +8114,7 @@
                 "number": 22,
                 "pos": "sk2",
                 "id": 2910,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
@@ -8140,7 +8139,7 @@
         ],
         "lineup_source": "Andrew Wilimek",
         "updated_at": "2026-12-05T15:32:21.613Z",
-        "fetched_at": "2026-12-05T16:02:06Z"
+        "fetched_at": "2026-12-05T17:02:08Z"
     },
     "DET": {
         "f1": [
