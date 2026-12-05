@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-05T21:07:41.403609+00:00",
+ "generated_at": "2026-12-05T23:09:51.590295+00:00",
  "unit": "Every pick bet to win 1 unit: a -120 favourite risks 1.2u, a +150 underdog risks 0.67u",
  "disclaimer": "For information and entertainment only. Past results do not predict future results.",
  "source": "graded live picks in prediction_history.json at the price shown when the pick was published",
@@ -9456,29 +9456,29 @@
   },
   "2026-27": {
    "summary": {
-    "n_bets": 422,
-    "n_graded": 422,
+    "n_bets": 424,
+    "n_graded": 424,
     "n_pending": 0,
-    "record": "267-155",
-    "wins": 267,
-    "losses": 155,
-    "units_staked": 711.0143,
-    "units_profit": 21.1516,
-    "roi": 0.0297,
+    "record": "268-156",
+    "wins": 268,
+    "losses": 156,
+    "units_staked": 713.6643,
+    "units_profit": 20.8016,
+    "roi": 0.0291,
     "roi_ci": [
-     -0.0413,
-     0.1001
+     -0.0442,
+     0.0984
     ],
     "clv_mean": -0.0328,
-    "clv_n": 422,
+    "clv_n": 424,
     "by_ev_bucket": [
      {
       "bucket": "<0%",
-      "n": 230,
-      "record": "147-83",
-      "units_staked": 382.41,
-      "units_profit": 12.57,
-      "roi": 0.0329
+      "n": 232,
+      "record": "148-84",
+      "units_staked": 385.06,
+      "units_profit": 12.22,
+      "roi": 0.0317
      },
      {
       "bucket": "0-5%",
@@ -9530,11 +9530,11 @@
      },
      {
       "bucket": "1.1-2u",
-      "n": 307,
-      "record": "183-124",
-      "units_staked": 447.57,
-      "units_profit": 5.1,
-      "roi": 0.0114
+      "n": 309,
+      "record": "184-125",
+      "units_staked": 450.22,
+      "units_profit": 4.75,
+      "roi": 0.0106
      },
      {
       "bucket": "2u+",
@@ -20095,6 +20095,56 @@
      "decision": "REG",
      "closing_price": -118.0,
      "clv": -0.042,
+     "model_version": "sim-m5-v4_st-20261003"
+    },
+    {
+     "gameId": 2026020466,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-12-05",
+     "startUtc": "2026-12-05T19:00:00Z",
+     "snapshotUtc": "2026-12-05T18:02:00Z",
+     "team": "Predators",
+     "opponent": "Blue Jackets",
+     "side": "home",
+     "stake_units": 1.35,
+     "price": -135.0,
+     "decimal_price": 1.7407,
+     "ev_at_bet": -0.0008,
+     "ev_bucket": "<0%",
+     "stake_bucket": "1.1-2u",
+     "model_prob": 0.574,
+     "result": "loss",
+     "profit_units": -1.35,
+     "final": "2-1",
+     "decision": "REG",
+     "closing_price": -135.0,
+     "clv": -0.0345,
+     "model_version": "sim-m5-v4_st-20261003"
+    },
+    {
+     "gameId": 2026020467,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-12-05",
+     "startUtc": "2026-12-05T20:00:00Z",
+     "snapshotUtc": "2026-12-05T19:41:00Z",
+     "team": "Devils",
+     "opponent": "Penguins",
+     "side": "away",
+     "stake_units": 1.3,
+     "price": -130.0,
+     "decimal_price": 1.7692,
+     "ev_at_bet": -0.0375,
+     "ev_bucket": "<0%",
+     "stake_bucket": "1.1-2u",
+     "model_prob": 0.544,
+     "result": "win",
+     "profit_units": 1.0,
+     "final": "7-4",
+     "decision": "REG",
+     "closing_price": -130.0,
+     "clv": -0.0351,
      "model_version": "sim-m5-v4_st-20261003"
     }
    ]
