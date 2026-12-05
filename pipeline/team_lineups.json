@@ -9239,7 +9239,7 @@
                 "number": 94,
                 "pos": "c",
                 "id": 38139,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -9289,24 +9289,24 @@
         ],
         "d1": [
             {
-                "name": "Mattias Samuelsson",
-                "number": 23,
-                "pos": "ld",
-                "id": 28792,
-                "ppUnit": 2,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
                 "name": "Rasmus Dahlin",
                 "number": 26,
-                "pos": "rd",
+                "pos": "ld",
                 "id": 4786,
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
+            },
+            {
+                "name": "Zach Metsa",
+                "number": 73,
+                "pos": "rd",
+                "id": 28387,
+                "ppUnit": null,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "new"
             }
         ],
         "d2": [
@@ -9355,19 +9355,19 @@
         ],
         "g": [
             {
-                "name": "Alex Lyon",
-                "number": 34,
+                "name": "Colten Ellis",
+                "number": 92,
                 "pos": "g1",
-                "id": 2873,
+                "id": 28686,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
             {
-                "name": "Ukko-Pekka Luukkonen",
-                "number": 1,
+                "name": "Alex Lyon",
+                "number": 34,
                 "pos": "g2",
-                "id": 4783,
+                "id": 2873,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -9381,6 +9381,15 @@
                 "id": 2723,
                 "ppUnit": null,
                 "injuryStatus": "ir",
+                "gameTimeDecision": false
+            },
+            {
+                "name": "Mattias Samuelsson",
+                "number": 23,
+                "pos": "ir2",
+                "id": 28792,
+                "ppUnit": null,
+                "injuryStatus": "out",
                 "gameTimeDecision": false
             },
             {
@@ -9422,11 +9431,11 @@
                 "gameTimeDecision": false
             },
             {
-                "name": "Mattias Samuelsson",
-                "number": 23,
+                "name": "Rasmus Dahlin",
+                "number": 26,
                 "pos": "sk3",
-                "id": 28792,
-                "ppUnit": 2,
+                "id": 4786,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
@@ -9478,9 +9487,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-03)",
-        "updated_at": "2026-12-04T15:44:58.477Z",
-        "fetched_at": "2026-12-04T16:01:51Z"
+        "lineup_source": "Matthew Fairburn",
+        "updated_at": "2026-12-05T01:45:46.232Z",
+        "fetched_at": "2026-12-05T02:02:08Z"
     },
     "STL": {
         "f1": [
