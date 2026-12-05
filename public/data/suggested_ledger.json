@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-05T06:50:40.490341+00:00",
+ "generated_at": "2026-12-05T21:07:42.407249+00:00",
  "unit": "1 unit = 1% of bankroll, quarter-Kelly stake",
  "disclaimer": "For information and entertainment only. Past results do not predict future results. Unofficial bets were shown while the bet gate was closed: the model had not proven an edge over the market.",
  "source": "last pregame SiteHistory snapshot per NHL gameId (the bet shown earlier in the day can differ); results from NHL final scores",
@@ -6995,9 +6995,9 @@
   },
   "2026-27": {
    "summary": {
-    "n_bets": 131,
+    "n_bets": 132,
     "n_graded": 131,
-    "n_pending": 0,
+    "n_pending": 1,
     "record": "81-50",
     "wins": 81,
     "losses": 50,
@@ -10489,6 +10489,32 @@
      "decision": "REG",
      "closing_price": -198.0,
      "clv": -0.0279,
+     "model_version": "sim-m5-v4_st-20261003",
+     "official": false
+    },
+    {
+     "gameId": 2026020468,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-12-05",
+     "startUtc": "2026-12-05T20:30:00Z",
+     "snapshotUtc": "2026-12-05T19:41:00Z",
+     "team": "Capitals",
+     "opponent": "Flames",
+     "side": "away",
+     "stake_units": 2.1,
+     "price": -162.0,
+     "decimal_price": 1.6173,
+     "ev_at_bet": 0.051,
+     "ev_bucket": "5-10%",
+     "stake_bucket": "2u+",
+     "model_prob": 0.65,
+     "result": "pending",
+     "profit_units": 0.0,
+     "final": null,
+     "decision": null,
+     "closing_price": -162.0,
+     "clv": -0.0308,
      "model_version": "sim-m5-v4_st-20261003",
      "official": false
     }

@@ -5675,14 +5675,14 @@
         ],
         "f4": [
             {
-                "name": "Frank Vatrano",
-                "number": 77,
+                "name": "A.J. Greer",
+                "number": 18,
                 "pos": "lw",
-                "id": 2545,
+                "id": 2706,
                 "ppUnit": null,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
+                "gameTimeDecision": true,
+                "movement": "new"
             },
             {
                 "name": "Ryan Poehling",
@@ -5879,8 +5879,8 @@
             }
         ],
         "lineup_source": "Derek Lee",
-        "updated_at": "2026-12-05T19:31:38.210Z",
-        "fetched_at": "2026-12-05T19:40:52Z"
+        "updated_at": "2026-12-05T20:52:06.322Z",
+        "fetched_at": "2026-12-05T21:03:54Z"
     },
     "NJD": {
         "f1": [
@@ -6534,14 +6534,14 @@
                 "movement": null
             },
             {
-                "name": "Tom Wilson",
-                "number": 43,
+                "name": "Alex Tuch",
+                "number": 89,
                 "pos": "rw",
-                "id": 1930,
-                "ppUnit": 2,
+                "id": 2739,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             }
         ],
         "f2": [
@@ -6566,14 +6566,14 @@
                 "movement": null
             },
             {
-                "name": "Alex Tuch",
-                "number": 89,
+                "name": "Tom Wilson",
+                "number": 43,
                 "pos": "rw",
-                "id": 2739,
-                "ppUnit": 1,
+                "id": 1930,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             }
         ],
         "f3": [
@@ -6610,14 +6610,14 @@
         ],
         "f4": [
             {
-                "name": "Ivan Miroshnichenko",
-                "number": 63,
+                "name": "Ethen Frank",
+                "number": 53,
                 "pos": "lw",
-                "id": 33184,
+                "id": 27817,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             },
             {
                 "name": "Boone Jenner",
@@ -6831,9 +6831,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-03)",
-        "updated_at": "2026-12-04T15:46:49.888Z",
-        "fetched_at": "2026-12-04T16:01:51Z"
+        "lineup_source": "Mike Vogel",
+        "updated_at": "2026-12-05T20:12:57.124Z",
+        "fetched_at": "2026-12-05T21:03:54Z"
     },
     "CBJ": {
         "f1": [
@@ -9803,38 +9803,6 @@
         ],
         "f2": [
             {
-                "name": "Yegor Sharangovich",
-                "number": 17,
-                "pos": "lw",
-                "id": 29637,
-                "ppUnit": 2,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
-                "name": "Morgan Frost",
-                "number": 48,
-                "pos": "c",
-                "id": 2814,
-                "ppUnit": 1,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
-                "name": "Adam Klapka",
-                "number": 43,
-                "pos": "rw",
-                "id": 34398,
-                "ppUnit": 2,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            }
-        ],
-        "f3": [
-            {
                 "name": "Matvei Gridin",
                 "number": 92,
                 "pos": "lw",
@@ -9842,7 +9810,7 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             },
             {
                 "name": "Martin Pospisil",
@@ -9852,7 +9820,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             },
             {
                 "name": "Ryan Strome",
@@ -9862,7 +9830,39 @@
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
+            }
+        ],
+        "f3": [
+            {
+                "name": "Rory Kerins",
+                "number": 6,
+                "pos": "lw",
+                "id": 29849,
+                "ppUnit": null,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "up"
+            },
+            {
+                "name": "Morgan Frost",
+                "number": 48,
+                "pos": "c",
+                "id": 2814,
+                "ppUnit": 1,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "down"
+            },
+            {
+                "name": "Yegor Sharangovich",
+                "number": 17,
+                "pos": "rw",
+                "id": 29637,
+                "ppUnit": 2,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "down"
             }
         ],
         "f4": [
@@ -9887,14 +9887,14 @@
                 "movement": null
             },
             {
-                "name": "Rory Kerins",
-                "number": 6,
+                "name": "Adam Klapka",
+                "number": 43,
                 "pos": "rw",
-                "id": 29849,
-                "ppUnit": null,
+                "id": 34398,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": "down"
             }
         ],
         "d1": [
@@ -10088,9 +10088,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "DFO Projections",
-        "updated_at": "2026-12-05T17:22:15.065Z",
-        "fetched_at": "2026-12-05T18:02:13Z"
+        "lineup_source": "Ryan Pike",
+        "updated_at": "2026-12-05T20:10:45.854Z",
+        "fetched_at": "2026-12-05T21:03:54Z"
     },
     "NSH": {
         "f1": [
