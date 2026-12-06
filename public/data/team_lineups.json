@@ -3622,9 +3622,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Jordan Hall",
-        "updated_at": "2026-12-04T18:26:42.362Z",
-        "fetched_at": "2026-12-05T23:04:53Z"
+        "lineup_source": "Jackie Spiegel",
+        "updated_at": "2026-12-06T00:44:00.831Z",
+        "fetched_at": "2026-12-06T01:05:33Z"
     },
     "PIT": {
         "f1": [
@@ -4306,14 +4306,14 @@
                 "movement": null
             },
             {
-                "name": "Martin Necas",
-                "number": 88,
+                "name": "T.J. Hughes",
+                "number": 13,
                 "pos": "rw",
-                "id": 2804,
-                "ppUnit": null,
+                "id": 38896,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": "up"
             }
         ],
         "f2": [
@@ -4338,11 +4338,11 @@
                 "movement": null
             },
             {
-                "name": "T.J. Hughes",
-                "number": 13,
+                "name": "Martin Necas",
+                "number": 88,
                 "pos": "rw",
-                "id": 38896,
-                "ppUnit": 2,
+                "id": 2804,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": "down"
@@ -4360,24 +4360,24 @@
                 "movement": null
             },
             {
-                "name": "Parker Kelly",
-                "number": 17,
+                "name": "Nicolas Roy",
+                "number": 10,
                 "pos": "c",
-                "id": 4600,
-                "ppUnit": null,
+                "id": 3818,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             },
             {
-                "name": "Logan O'Connor",
-                "number": 25,
+                "name": "Adam Beckman",
+                "number": null,
                 "pos": "rw",
-                "id": 24994,
-                "ppUnit": null,
+                "id": 30436,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             }
         ],
         "f4": [
@@ -4392,24 +4392,24 @@
                 "movement": null
             },
             {
-                "name": "Nicolas Roy",
-                "number": 10,
+                "name": "Parker Kelly",
+                "number": 17,
                 "pos": "c",
-                "id": 3818,
-                "ppUnit": 1,
+                "id": 4600,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": "down"
             },
             {
-                "name": "Adam Beckman",
-                "number": null,
+                "name": "Logan O'Connor",
+                "number": 25,
                 "pos": "rw",
-                "id": 30436,
-                "ppUnit": 1,
+                "id": 24994,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             }
         ],
         "d1": [
@@ -4621,9 +4621,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "DFO Projections",
-        "updated_at": "2026-12-05T22:12:52.928Z",
-        "fetched_at": "2026-12-05T23:04:53Z"
+        "lineup_source": "Colorado Avalanche",
+        "updated_at": "2026-12-06T00:03:31.894Z",
+        "fetched_at": "2026-12-06T01:05:33Z"
     },
     "LAK": {
         "f1": [
@@ -6076,7 +6076,7 @@
                 "id": 2541,
                 "ppUnit": null,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
+                "gameTimeDecision": true,
                 "movement": null
             }
         ],
@@ -6121,7 +6121,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             }
         ],
         "g": [
@@ -6180,6 +6180,15 @@
                 "ppUnit": null,
                 "injuryStatus": "dtd",
                 "gameTimeDecision": false
+            },
+            {
+                "name": "Brett Pesce",
+                "number": 22,
+                "pos": "ir6",
+                "id": 2541,
+                "ppUnit": null,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
             }
         ],
         "pk1": [
@@ -6217,7 +6226,7 @@
                 "id": 2541,
                 "ppUnit": null,
                 "injuryStatus": null,
-                "gameTimeDecision": false
+                "gameTimeDecision": true
             }
         ],
         "pk2": [
@@ -6259,8 +6268,8 @@
             }
         ],
         "lineup_source": "Amanda Stein",
-        "updated_at": "2026-12-05T19:45:10.621Z",
-        "fetched_at": "2026-12-05T20:01:58Z"
+        "updated_at": "2026-12-06T00:25:26.775Z",
+        "fetched_at": "2026-12-06T01:05:33Z"
     },
     "MIN": {
         "f1": [
@@ -6329,14 +6338,14 @@
         ],
         "f3": [
             {
-                "name": "Yakov Trenin",
-                "number": 13,
+                "name": "Nick Foligno",
+                "number": 17,
                 "pos": "lw",
-                "id": 3775,
+                "id": 1081,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             },
             {
                 "name": "Michael McCarron",
@@ -6381,14 +6390,14 @@
                 "movement": null
             },
             {
-                "name": "Nick Foligno",
-                "number": 17,
+                "name": "Tyler Pitlick",
+                "number": 19,
                 "pos": "rw",
-                "id": 1081,
+                "id": 1649,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             }
         ],
         "d1": [
@@ -6499,10 +6508,10 @@
                 "gameTimeDecision": false
             },
             {
-                "name": "Yakov Trenin",
-                "number": 13,
+                "name": "Nico Sturm",
+                "number": 78,
                 "pos": "sk2",
-                "id": 3775,
+                "id": 27037,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -6564,9 +6573,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-03)",
-        "updated_at": "2026-12-04T15:52:18.202Z",
-        "fetched_at": "2026-12-04T16:01:51Z"
+        "lineup_source": "Michael Russo",
+        "updated_at": "2026-12-06T00:36:57.943Z",
+        "fetched_at": "2026-12-06T01:05:33Z"
     },
     "WSH": {
         "f1": [
