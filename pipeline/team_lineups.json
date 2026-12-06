@@ -3724,20 +3724,20 @@
                 "number": 2,
                 "pos": "lw",
                 "id": 33262,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
             },
             {
-                "name": "Hendrix Lapierre",
-                "number": 22,
+                "name": "Avery Hayes",
+                "number": null,
                 "pos": "c",
-                "id": 29894,
-                "ppUnit": 2,
+                "id": 29767,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             },
             {
                 "name": "Ville Koivunen",
@@ -3904,6 +3904,15 @@
                 "ppUnit": null,
                 "injuryStatus": "ir",
                 "gameTimeDecision": false
+            },
+            {
+                "name": "Hendrix Lapierre",
+                "number": 22,
+                "pos": "ir5",
+                "id": 29894,
+                "ppUnit": null,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
             }
         ],
         "pk1": [
@@ -3982,9 +3991,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-05)",
-        "updated_at": "2026-12-06T14:14:28.588Z",
-        "fetched_at": "2026-12-06T15:02:33Z"
+        "lineup_source": "Projected",
+        "updated_at": "2026-12-06T18:41:22.400Z",
+        "fetched_at": "2026-12-06T19:02:36Z"
     },
     "NYI": {
         "f1": [
