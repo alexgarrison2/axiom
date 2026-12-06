@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-06T06:36:35.443492+00:00",
+ "generated_at": "2026-12-06T20:03:33.546589+00:00",
  "unit": "1 unit = 1% of bankroll, quarter-Kelly stake",
  "disclaimer": "For information and entertainment only. Past results do not predict future results. Unofficial bets were shown while the bet gate was closed: the model had not proven an edge over the market.",
  "source": "last pregame SiteHistory snapshot per NHL gameId (the bet shown earlier in the day can differ); results from NHL final scores",
@@ -6995,9 +6995,9 @@
   },
   "2026-27": {
    "summary": {
-    "n_bets": 132,
+    "n_bets": 133,
     "n_graded": 132,
-    "n_pending": 0,
+    "n_pending": 1,
     "record": "82-50",
     "wins": 82,
     "losses": 50,
@@ -10515,6 +10515,32 @@
      "decision": "REG",
      "closing_price": -162.0,
      "clv": -0.0308,
+     "model_version": "sim-m5-v4_st-20261003",
+     "official": false
+    },
+    {
+     "gameId": 2026020476,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-12-06",
+     "startUtc": "2026-12-06T20:00:00Z",
+     "snapshotUtc": "2026-12-06T19:40:00Z",
+     "team": "Penguins",
+     "opponent": "Sharks",
+     "side": "home",
+     "stake_units": 2.0,
+     "price": -135.0,
+     "decimal_price": 1.7407,
+     "ev_at_bet": 0.0591,
+     "ev_bucket": "5-10%",
+     "stake_bucket": "1.1-2u",
+     "model_prob": 0.608,
+     "result": "pending",
+     "profit_units": 0.0,
+     "final": null,
+     "decision": null,
+     "closing_price": -135.0,
+     "clv": -0.0345,
      "model_version": "sim-m5-v4_st-20261003",
      "official": false
     }
