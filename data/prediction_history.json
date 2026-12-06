@@ -66636,5 +66636,66 @@
         "market_p": 0.6879
       }
     }
+  },
+  {
+    "gameId": 2026020476,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-06",
+    "homeTeam": "Penguins",
+    "awayTeam": "Sharks",
+    "homeScore": 3,
+    "awayScore": 2,
+    "decision": "OT",
+    "homeXg": 3.59,
+    "awayXg": 2.9,
+    "homeWinProb": 60.8,
+    "predictedWinner": "Penguins",
+    "actualWinner": "Penguins",
+    "isCorrect": true,
+    "isLean": true,
+    "brierScore": 0.1537,
+    "logLoss": 0.4976,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-06T19:40:00Z",
+    "startUtc": "2026-12-06T20:00:00Z",
+    "marketHomeProb": 55.5,
+    "modelHomeProb": 62.1,
+    "homeOdds": -135.0,
+    "awayOdds": 114.0,
+    "modelVersion": "sim-m5-v4_st-20261003",
+    "simStatus": "sim",
+    "simHomeProb": 62.1,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 1,
+        "p": 0.218,
+        "ll": 1.5233,
+        "naive_ll": 1.8569,
+        "market_p": 0.2303
+      },
+      "puckline": {
+        "outcome": 2,
+        "p": 0.63,
+        "ll": 0.462,
+        "naive_ll": 0.4543,
+        "market_p": 0.6459
+      },
+      "total": {
+        "outcome": 2,
+        "p": 0.5,
+        "ll": 0.6931,
+        "naive_ll": 0.7008,
+        "market_p": 0.4326
+      },
+      "p1_3w": {
+        "outcome": 1,
+        "p": 0.309,
+        "ll": 1.1744,
+        "naive_ll": 1.2222,
+        "market_p": 0.3176
+      }
+    }
   }
 ]
