@@ -2324,14 +2324,14 @@
     "VAN": {
         "f1": [
             {
-                "name": "Drew O'Connor",
-                "number": 18,
+                "name": "Arshdeep Bains",
+                "number": null,
                 "pos": "lw",
-                "id": 32925,
+                "id": 28969,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             },
             {
                 "name": "Marco Rossi",
@@ -2366,14 +2366,14 @@
                 "movement": null
             },
             {
-                "name": "Ty Mueller",
-                "number": 39,
+                "name": "Braeden Cootes",
+                "number": 80,
                 "pos": "c",
-                "id": 31913,
-                "ppUnit": null,
+                "id": 37484,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             },
             {
                 "name": "Jonathan Lekkerimaki",
@@ -2388,46 +2388,46 @@
         ],
         "f3": [
             {
-                "name": "Paul Cotter",
-                "number": 47,
+                "name": "Drew O'Connor",
+                "number": 18,
                 "pos": "lw",
-                "id": 27620,
+                "id": 32925,
+                "ppUnit": 2,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "down"
+            },
+            {
+                "name": "Ty Mueller",
+                "number": 39,
+                "pos": "c",
+                "id": 31913,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             },
             {
-                "name": "Jacob Quillan",
-                "number": 62,
-                "pos": "c",
-                "id": 32458,
-                "ppUnit": 2,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
-                "name": "Arshdeep Bains",
-                "number": null,
+                "name": "Linus Karlsson",
+                "number": 94,
                 "pos": "rw",
-                "id": 28969,
+                "id": 29135,
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             }
         ],
         "f4": [
             {
-                "name": "Cole Reinhardt",
-                "number": 23,
+                "name": "Paul Cotter",
+                "number": 47,
                 "pos": "lw",
-                "id": 28385,
-                "ppUnit": null,
+                "id": 27620,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             },
             {
                 "name": "Chase Wouters",
@@ -2440,14 +2440,14 @@
                 "movement": null
             },
             {
-                "name": "Linus Karlsson",
-                "number": 94,
+                "name": "Jacob Quillan",
+                "number": 62,
                 "pos": "rw",
-                "id": 29135,
-                "ppUnit": 2,
+                "id": 32458,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             }
         ],
         "d1": [
@@ -2500,7 +2500,7 @@
                 "number": 59,
                 "pos": "ld",
                 "id": 35671,
-                "ppUnit": 2,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -2561,23 +2561,23 @@
                 "pos": "ir3",
                 "id": 2811,
                 "ppUnit": null,
-                "injuryStatus": "dtd",
-                "gameTimeDecision": false
-            },
-            {
-                "name": "Jake DeBrusk",
-                "number": 74,
-                "pos": "ir4",
-                "id": 2490,
-                "ppUnit": null,
-                "injuryStatus": "dtd",
+                "injuryStatus": "ir",
                 "gameTimeDecision": false
             },
             {
                 "name": "Zeev Buium",
                 "number": 8,
-                "pos": "ir5",
+                "pos": "ir4",
                 "id": 33153,
+                "ppUnit": null,
+                "injuryStatus": "ir",
+                "gameTimeDecision": false
+            },
+            {
+                "name": "Jake DeBrusk",
+                "number": 74,
+                "pos": "ir5",
+                "id": 2490,
                 "ppUnit": null,
                 "injuryStatus": "dtd",
                 "gameTimeDecision": false
@@ -2598,15 +2598,15 @@
                 "number": 18,
                 "pos": "sk2",
                 "id": 32925,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
             {
-                "name": "Jamie Oleksiak",
-                "number": 4,
+                "name": "Elias Nils Pettersson",
+                "number": 25,
                 "pos": "sk3",
-                "id": 1790,
+                "id": 36406,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -2623,28 +2623,28 @@
         ],
         "pk2": [
             {
-                "name": "Linus Karlsson",
-                "number": 94,
+                "name": "Chase Wouters",
+                "number": null,
                 "pos": "sk1",
-                "id": 29135,
-                "ppUnit": 2,
-                "injuryStatus": null,
-                "gameTimeDecision": false
-            },
-            {
-                "name": "Cole Reinhardt",
-                "number": 23,
-                "pos": "sk2",
-                "id": 28385,
+                "id": 27658,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
             {
-                "name": "Elias Nils Pettersson",
-                "number": 25,
+                "name": "Brock Boeser",
+                "number": 6,
+                "pos": "sk2",
+                "id": 2497,
+                "ppUnit": 1,
+                "injuryStatus": null,
+                "gameTimeDecision": false
+            },
+            {
+                "name": "Jamie Oleksiak",
+                "number": 4,
                 "pos": "sk3",
-                "id": 36406,
+                "id": 1790,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -2659,9 +2659,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-05)",
-        "updated_at": "2026-12-06T15:40:16.394Z",
-        "fetched_at": "2026-12-07T13:02:37Z"
+        "lineup_source": "Brendan Batchelor",
+        "updated_at": "2026-12-07T18:25:36.813Z",
+        "fetched_at": "2026-12-07T19:02:40Z"
     },
     "VGK": {
         "f1": [
@@ -4657,9 +4657,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Corey Masisak",
-        "updated_at": "2026-12-07T17:39:29.564Z",
-        "fetched_at": "2026-12-07T18:02:37Z"
+        "lineup_source": "@Avalanche",
+        "updated_at": "2026-12-07T18:20:57.743Z",
+        "fetched_at": "2026-12-07T19:02:40Z"
     },
     "LAK": {
         "f1": [
@@ -7073,7 +7073,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             }
         ],
         "d1": [
@@ -7249,9 +7249,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Projected",
-        "updated_at": "2026-12-07T17:37:15.141Z",
-        "fetched_at": "2026-12-07T18:02:37Z"
+        "lineup_source": "@BlueJacketsNHL",
+        "updated_at": "2026-12-07T18:59:11.898Z",
+        "fetched_at": "2026-12-07T19:02:40Z"
     },
     "SJS": {
         "f1": [

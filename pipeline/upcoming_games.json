@@ -4,7 +4,7 @@
         "gameDate": "2026-12-07",
         "startTimeUTC": "2026-12-07T18:00:00Z",
         "gameType": 2,
-        "gameState": "PRE",
+        "gameState": "LIVE",
         "homeTeam": "Islanders",
         "awayTeam": "Avalanche",
         "homeTeamAbbrev": "NYI",
@@ -69,8 +69,8 @@
         "awayGoalieConfirmed": "Jet Greaves",
         "awayGoalieStatus": "Confirmed",
         "awayGoalieSource": "dailyfaceoff",
-        "awayGoalieConflict": true,
-        "awayGoalieAlt": "Cam Talbot",
+        "awayGoalieConflict": false,
+        "awayGoalieAlt": null,
         "tvNetwork": "",
         "tvDisplay": [
             {
@@ -177,7 +177,7 @@
         "homeTeamAbbrev": "VAN",
         "awayTeamAbbrev": "WSH",
         "homeGoalieConfirmed": "Leevi Merilainen",
-        "homeGoalieStatus": "Likely",
+        "homeGoalieStatus": "Confirmed",
         "homeGoalieSource": "dailyfaceoff",
         "homeGoalieConflict": false,
         "homeGoalieAlt": null,
@@ -679,8 +679,8 @@
         "awayGoalieConfirmed": "Joey Daccord",
         "awayGoalieStatus": "Unconfirmed",
         "awayGoalieSource": "dailyfaceoff",
-        "awayGoalieConflict": false,
-        "awayGoalieAlt": null,
+        "awayGoalieConflict": true,
+        "awayGoalieAlt": "Nikke Kokko",
         "tvNetwork": "",
         "tvDisplay": [
             {
