@@ -8277,7 +8277,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             },
             {
                 "name": "Viktor Arvidsson",
@@ -8292,14 +8292,14 @@
         ],
         "f3": [
             {
-                "name": "Kirby Dach",
-                "number": 77,
+                "name": "Marco Kasper",
+                "number": null,
                 "pos": "lw",
-                "id": 29585,
-                "ppUnit": 2,
+                "id": 36364,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             },
             {
                 "name": "J.T. Compher",
@@ -8334,11 +8334,11 @@
                 "movement": null
             },
             {
-                "name": "Marco Kasper",
-                "number": null,
+                "name": "Kirby Dach",
+                "number": 77,
                 "pos": "c",
-                "id": 36364,
-                "ppUnit": null,
+                "id": 29585,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": "down"
@@ -8422,19 +8422,19 @@
         ],
         "g": [
             {
-                "name": "John Gibson",
-                "number": 36,
+                "name": "Daniil Tarasov",
+                "number": 80,
                 "pos": "g1",
-                "id": 1870,
+                "id": 28133,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
             {
-                "name": "Daniil Tarasov",
-                "number": 80,
+                "name": "John Gibson",
+                "number": 36,
                 "pos": "g2",
-                "id": 28133,
+                "id": 1870,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -8563,9 +8563,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Detroit Red Wings",
-        "updated_at": "2026-12-05T17:56:44.618Z",
-        "fetched_at": "2026-12-05T18:02:13Z"
+        "lineup_source": "Ansar Khan",
+        "updated_at": "2026-12-07T18:12:56.721Z",
+        "fetched_at": "2026-12-07T21:05:29Z"
     },
     "UTA": {
         "f1": [
@@ -9268,14 +9268,14 @@
         ],
         "f2": [
             {
-                "name": "Peyton Krebs",
-                "number": 19,
+                "name": "Jason Zucker",
+                "number": 17,
                 "pos": "lw",
-                "id": 28684,
-                "ppUnit": null,
+                "id": 1898,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             },
             {
                 "name": "Josh Norris",
@@ -9284,7 +9284,7 @@
                 "id": 28056,
                 "ppUnit": 2,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
+                "gameTimeDecision": true,
                 "movement": null
             },
             {
@@ -9300,14 +9300,14 @@
         ],
         "f3": [
             {
-                "name": "Jason Zucker",
-                "number": 17,
+                "name": "Peyton Krebs",
+                "number": 19,
                 "pos": "lw",
-                "id": 1898,
-                "ppUnit": 2,
+                "id": 28684,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             },
             {
                 "name": "Konsta Helenius",
@@ -9477,6 +9477,15 @@
                 "gameTimeDecision": false
             },
             {
+                "name": "Josh Norris",
+                "number": 9,
+                "pos": "ir4",
+                "id": 28056,
+                "ppUnit": 2,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
+            },
+            {
                 "name": "Noah Ostlund",
                 "number": 86,
                 "pos": "ir5",
@@ -9526,20 +9535,20 @@
         ],
         "pk2": [
             {
-                "name": "Josh Norris",
-                "number": 9,
+                "name": "Zach Benson",
+                "number": 6,
                 "pos": "sk1",
-                "id": 28056,
-                "ppUnit": 2,
+                "id": 33544,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
             {
-                "name": "Sam Carrick",
-                "number": 39,
+                "name": "Josh Doan",
+                "number": 91,
                 "pos": "sk2",
-                "id": 1914,
-                "ppUnit": null,
+                "id": 32990,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
@@ -9562,9 +9571,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Mike Harrington",
-        "updated_at": "2026-12-07T00:48:20.159Z",
-        "fetched_at": "2026-12-07T01:04:31Z"
+        "lineup_source": "Last Game (2026-12-06)",
+        "updated_at": "2026-12-07T15:14:42.647Z",
+        "fetched_at": "2026-12-07T21:05:29Z"
     },
     "STL": {
         "f1": [

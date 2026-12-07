@@ -67037,5 +67037,66 @@
         "market_p": null
       }
     }
+  },
+  {
+    "gameId": 2026020482,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-07",
+    "homeTeam": "Islanders",
+    "awayTeam": "Avalanche",
+    "homeScore": 1,
+    "awayScore": 2,
+    "decision": "SO",
+    "homeXg": 2.86,
+    "awayXg": 3.29,
+    "homeWinProb": 42.8,
+    "predictedWinner": "Avalanche",
+    "actualWinner": "Avalanche",
+    "isCorrect": true,
+    "isLean": true,
+    "brierScore": 0.1832,
+    "logLoss": 0.5586,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-07T17:03:00Z",
+    "startUtc": "2026-12-07T18:00:00Z",
+    "marketHomeProb": 42.3,
+    "modelHomeProb": 43.0,
+    "homeOdds": 124.0,
+    "awayOdds": -148.0,
+    "modelVersion": "sim-m5-v4_st-20261003",
+    "simStatus": "sim",
+    "simHomeProb": 43.0,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 1,
+        "p": 0.223,
+        "ll": 1.5006,
+        "naive_ll": 1.8088,
+        "market_p": 0.2377
+      },
+      "puckline": {
+        "outcome": 0,
+        "p": 0.663,
+        "ll": 0.411,
+        "naive_ll": 0.3937,
+        "market_p": 0.6459
+      },
+      "total": {
+        "outcome": 2,
+        "p": 0.555,
+        "ll": 0.5888,
+        "naive_ll": 0.5956,
+        "market_p": 0.5278
+      },
+      "p1_3w": {
+        "outcome": 1,
+        "p": 0.331,
+        "ll": 1.1056,
+        "naive_ll": 1.1831,
+        "market_p": 0.3301
+      }
+    }
   }
 ]
