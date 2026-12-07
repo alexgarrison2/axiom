@@ -5770,7 +5770,7 @@
                 "id": 32021,
                 "ppUnit": null,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
+                "gameTimeDecision": true,
                 "movement": null
             },
             {
@@ -5902,6 +5902,17 @@
                 "gameTimeDecision": false
             }
         ],
+        "ir": [
+            {
+                "name": "Tim Washe",
+                "number": null,
+                "pos": "ir1",
+                "id": 32021,
+                "ppUnit": null,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
+            }
+        ],
         "pk1": [
             {
                 "name": "Tim Washe",
@@ -5910,7 +5921,7 @@
                 "id": 32021,
                 "ppUnit": null,
                 "injuryStatus": null,
-                "gameTimeDecision": false
+                "gameTimeDecision": true
             },
             {
                 "name": "Alex Killorn",
@@ -5979,8 +5990,8 @@
             }
         ],
         "lineup_source": "Derek Lee",
-        "updated_at": "2026-12-07T00:39:06.475Z",
-        "fetched_at": "2026-12-07T01:04:31Z"
+        "updated_at": "2026-12-07T05:20:36.931Z",
+        "fetched_at": "2026-12-07T07:00:30Z"
     },
     "NJD": {
         "f1": [
