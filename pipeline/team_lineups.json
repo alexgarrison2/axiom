@@ -2536,19 +2536,19 @@
         ],
         "g": [
             {
-                "name": "Kevin Lankinen",
-                "number": 32,
+                "name": "Leevi Merilainen",
+                "number": 31,
                 "pos": "g1",
-                "id": 4757,
+                "id": 34600,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
             {
-                "name": "Leevi Merilainen",
-                "number": 31,
+                "name": "Kevin Lankinen",
+                "number": 32,
                 "pos": "g2",
-                "id": 34600,
+                "id": 4757,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -2679,7 +2679,7 @@
         ],
         "lineup_source": "Last Game (2026-12-05)",
         "updated_at": "2026-12-06T15:40:16.394Z",
-        "fetched_at": "2026-12-06T16:02:34Z"
+        "fetched_at": "2026-12-07T13:02:37Z"
     },
     "VGK": {
         "f1": [
@@ -4071,43 +4071,11 @@
         ],
         "f3": [
             {
-                "name": "Pierre Engvall",
-                "number": 18,
-                "pos": "lw",
-                "id": 4744,
-                "ppUnit": null,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
                 "name": "Brayden Schenn",
                 "number": 10,
-                "pos": "c",
-                "id": 773,
-                "ppUnit": 1,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
-                "name": "Calum Ritchie",
-                "number": 64,
-                "pos": "rw",
-                "id": 35084,
-                "ppUnit": 2,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            }
-        ],
-        "f4": [
-            {
-                "name": "Casey Cizikas",
-                "number": 53,
                 "pos": "lw",
-                "id": 1807,
-                "ppUnit": null,
+                "id": 773,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -4120,29 +4088,61 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             },
             {
-                "name": "Ondrej Palat",
-                "number": 18,
+                "name": "Calum Ritchie",
+                "number": 64,
                 "pos": "rw",
-                "id": 1830,
-                "ppUnit": 2,
+                "id": 35084,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
             }
         ],
-        "d1": [
+        "f4": [
             {
-                "name": "Adam Pelech",
-                "number": 3,
-                "pos": "ld",
-                "id": 2449,
+                "name": "Ondrej Palat",
+                "number": 18,
+                "pos": "lw",
+                "id": 1830,
+                "ppUnit": 2,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": null
+            },
+            {
+                "name": "Casey Cizikas",
+                "number": 53,
+                "pos": "c",
+                "id": 1807,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
+            },
+            {
+                "name": "Pierre Engvall",
+                "number": 18,
+                "pos": "rw",
+                "id": 4744,
+                "ppUnit": null,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "down"
+            }
+        ],
+        "d1": [
+            {
+                "name": "Logan Stanley",
+                "number": 8,
+                "pos": "ld",
+                "id": 2652,
+                "ppUnit": null,
+                "injuryStatus": null,
+                "gameTimeDecision": true,
+                "movement": "up"
             },
             {
                 "name": "Matthew Schaefer",
@@ -4157,14 +4157,14 @@
         ],
         "d2": [
             {
-                "name": "Ben Hutton",
-                "number": 17,
+                "name": "Adam Pelech",
+                "number": 3,
                 "pos": "ld",
-                "id": 2508,
+                "id": 2449,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             },
             {
                 "name": "Tony DeAngelo",
@@ -4179,14 +4179,14 @@
         ],
         "d3": [
             {
-                "name": "Logan Stanley",
-                "number": 8,
+                "name": "Ben Hutton",
+                "number": 17,
                 "pos": "ld",
-                "id": 2652,
+                "id": 2508,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             },
             {
                 "name": "Scott Mayfield",
@@ -4330,12 +4330,12 @@
                 "id": 2652,
                 "ppUnit": null,
                 "injuryStatus": null,
-                "gameTimeDecision": false
+                "gameTimeDecision": true
             }
         ],
-        "lineup_source": "Andrew Gross",
-        "updated_at": "2026-12-04T23:50:11.256Z",
-        "fetched_at": "2026-12-06T16:13:19Z"
+        "lineup_source": "Stefen Rosner",
+        "updated_at": "2026-12-07T12:49:27.553Z",
+        "fetched_at": "2026-12-07T13:02:37Z"
     },
     "COL": {
         "f1": [
