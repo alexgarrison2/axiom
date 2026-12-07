@@ -5792,8 +5792,8 @@
                 "id": 2706,
                 "ppUnit": null,
                 "injuryStatus": null,
-                "gameTimeDecision": true,
-                "movement": "new"
+                "gameTimeDecision": false,
+                "movement": null
             },
             {
                 "name": "Ryan Poehling",
@@ -5902,17 +5902,6 @@
                 "gameTimeDecision": false
             }
         ],
-        "ir": [
-            {
-                "name": "A.J. Greer",
-                "number": 18,
-                "pos": "ir2",
-                "id": 2706,
-                "ppUnit": null,
-                "injuryStatus": "ir",
-                "gameTimeDecision": false
-            }
-        ],
         "pk1": [
             {
                 "name": "Tim Washe",
@@ -5990,8 +5979,8 @@
             }
         ],
         "lineup_source": "Derek Lee",
-        "updated_at": "2026-12-05T20:52:06.322Z",
-        "fetched_at": "2026-12-05T21:03:54Z"
+        "updated_at": "2026-12-07T00:39:06.475Z",
+        "fetched_at": "2026-12-07T01:04:31Z"
     },
     "NJD": {
         "f1": [
@@ -7693,6 +7682,16 @@
         ],
         "f4": [
             {
+                "name": "Jani Nyman",
+                "number": 38,
+                "pos": "lw",
+                "id": 36373,
+                "ppUnit": null,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "new"
+            },
+            {
                 "name": "Ben Meyers",
                 "number": 59,
                 "pos": "c",
@@ -7781,19 +7780,19 @@
         ],
         "g": [
             {
-                "name": "Joey Daccord",
-                "number": 35,
+                "name": "Nikke Kokko",
+                "number": null,
                 "pos": "g1",
-                "id": 23589,
+                "id": 36358,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
             {
-                "name": "Nikke Kokko",
-                "number": null,
+                "name": "Joey Daccord",
+                "number": 35,
                 "pos": "g2",
-                "id": 36358,
+                "id": 23589,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -7913,9 +7912,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Seattle Kraken",
-        "updated_at": "2026-12-05T02:58:07.702Z",
-        "fetched_at": "2026-12-05T03:01:53Z"
+        "lineup_source": "@EmeraldCityHky",
+        "updated_at": "2026-12-07T00:58:22.448Z",
+        "fetched_at": "2026-12-07T01:04:31Z"
     },
     "OTT": {
         "f1": [
@@ -9236,9 +9235,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-05)",
-        "updated_at": "2026-12-06T14:18:27.788Z",
-        "fetched_at": "2026-12-06T15:02:33Z"
+        "lineup_source": "Mitchell Clinton",
+        "updated_at": "2026-12-07T00:39:30.803Z",
+        "fetched_at": "2026-12-07T01:04:31Z"
     },
     "BUF": {
         "f1": [
@@ -9569,9 +9568,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Matthew Fairburn",
-        "updated_at": "2026-12-05T01:45:46.232Z",
-        "fetched_at": "2026-12-06T03:04:49Z"
+        "lineup_source": "Mike Harrington",
+        "updated_at": "2026-12-07T00:48:20.159Z",
+        "fetched_at": "2026-12-07T01:04:31Z"
     },
     "STL": {
         "f1": [

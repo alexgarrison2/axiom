@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-06T23:08:30.844760+00:00",
+ "generated_at": "2026-12-07T01:08:36.800728+00:00",
  "unit": "Every pick bet to win 1 unit: a -120 favourite risks 1.2u, a +150 underdog risks 0.67u",
  "disclaimer": "For information and entertainment only. Past results do not predict future results.",
  "source": "graded live picks in prediction_history.json at the price shown when the pick was published",
@@ -9456,29 +9456,29 @@
   },
   "2026-27": {
    "summary": {
-    "n_bets": 432,
-    "n_graded": 432,
+    "n_bets": 433,
+    "n_graded": 433,
     "n_pending": 0,
-    "record": "276-156",
-    "wins": 276,
+    "record": "277-156",
+    "wins": 277,
     "losses": 156,
-    "units_staked": 730.0543,
-    "units_profit": 28.8016,
-    "roi": 0.0395,
+    "units_staked": 731.5343,
+    "units_profit": 29.8016,
+    "roi": 0.0407,
     "roi_ci": [
-     -0.0312,
-     0.112
+     -0.0341,
+     0.1117
     ],
     "clv_mean": -0.0327,
-    "clv_n": 432,
+    "clv_n": 433,
     "by_ev_bucket": [
      {
       "bucket": "<0%",
-      "n": 235,
-      "record": "151-84",
-      "units_staked": 391.36,
-      "units_profit": 15.22,
-      "roi": 0.0389
+      "n": 236,
+      "record": "152-84",
+      "units_staked": 392.84,
+      "units_profit": 16.22,
+      "roi": 0.0413
      },
      {
       "bucket": "0-5%",
@@ -9530,11 +9530,11 @@
      },
      {
       "bucket": "1.1-2u",
-      "n": 315,
-      "record": "190-125",
-      "units_staked": 459.96,
-      "units_profit": 10.75,
-      "roi": 0.0234
+      "n": 316,
+      "record": "191-125",
+      "units_staked": 461.44,
+      "units_profit": 11.75,
+      "roi": 0.0255
      },
      {
       "bucket": "2u+",
@@ -20345,6 +20345,31 @@
      "decision": "OT",
      "closing_price": -135.0,
      "clv": -0.0345,
+     "model_version": "sim-m5-v4_st-20261003"
+    },
+    {
+     "gameId": 2026020477,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-12-06",
+     "startUtc": "2026-12-06T22:00:00Z",
+     "snapshotUtc": "2026-12-06T21:02:00Z",
+     "team": "Blues",
+     "opponent": "Predators",
+     "side": "home",
+     "stake_units": 1.48,
+     "price": -148.0,
+     "decimal_price": 1.6757,
+     "ev_at_bet": -0.075,
+     "ev_bucket": "<0%",
+     "stake_bucket": "1.1-2u",
+     "model_prob": 0.552,
+     "result": "win",
+     "profit_units": 1.0,
+     "final": "4-5",
+     "decision": "OT",
+     "closing_price": -148.0,
+     "clv": -0.0336,
      "model_version": "sim-m5-v4_st-20261003"
     }
    ]

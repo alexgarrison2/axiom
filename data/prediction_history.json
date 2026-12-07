@@ -66697,5 +66697,73 @@
         "market_p": 0.3176
       }
     }
+  },
+  {
+    "gameId": 2026020477,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-06",
+    "homeTeam": "Blues",
+    "awayTeam": "Predators",
+    "homeScore": 5,
+    "awayScore": 4,
+    "decision": "OT",
+    "homeXg": 3.2,
+    "awayXg": 2.88,
+    "homeWinProb": 55.2,
+    "predictedWinner": "Blues",
+    "actualWinner": "Blues",
+    "isCorrect": true,
+    "isLean": true,
+    "brierScore": 0.2007,
+    "logLoss": 0.5942,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-06T21:02:00Z",
+    "startUtc": "2026-12-06T22:00:00Z",
+    "marketHomeProb": 57.7,
+    "modelHomeProb": 54.6,
+    "homeOdds": -148.0,
+    "awayOdds": 124.0,
+    "modelVersion": "sim-m5-v4_st-20261003",
+    "simStatus": "sim",
+    "simHomeProb": 54.6,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 1,
+        "p": 0.231,
+        "ll": 1.4653,
+        "naive_ll": 1.7959,
+        "market_p": 0.2369
+      },
+      "puckline": {
+        "outcome": 2,
+        "p": 0.682,
+        "ll": 0.3827,
+        "naive_ll": 0.3663,
+        "market_p": 0.654
+      },
+      "total": {
+        "outcome": 0,
+        "p": 0.435,
+        "ll": 0.8324,
+        "naive_ll": 0.8261,
+        "market_p": 0.4722
+      },
+      "p1_3w": {
+        "outcome": 2,
+        "p": 0.315,
+        "ll": 1.1552,
+        "naive_ll": 1.1439,
+        "market_p": 0.3008
+      },
+      "p1_2w": {
+        "outcome": 1,
+        "p": 0.469,
+        "ll": 0.7572,
+        "naive_ll": 0.7742,
+        "market_p": 0.4553
+      }
+    }
   }
 ]
