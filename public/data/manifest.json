@@ -34,12 +34,12 @@
     },
     "dfo_goalies": {
       "pages": 2,
-      "fetched_at": "2026-12-07T21:05:41Z"
+      "fetched_at": "2026-12-07T22:02:05Z"
     },
     "espn_injuries": {
       "entries": 125,
       "matched": 121,
-      "fetched_at": "2026-12-07T21:05:43Z"
+      "fetched_at": "2026-12-07T22:02:07Z"
     },
     "odds": {
       "games": 13,
@@ -49,16 +49,16 @@
         "bovada": 3,
         "espn": 10
       },
-      "fetched_at": "2026-12-07T21:05:47Z"
+      "fetched_at": "2026-12-07T22:02:09Z"
     },
     "bu_bundle": {
       "built_at": "2026-12-06T18:01:17+00:00",
       "max_source_date": "2026-12-01",
       "n_games": 444,
       "season": "20262027",
-      "age_h": 27.2,
+      "age_h": 28.0,
       "flag": "on",
-      "fetched_at": "2026-12-07T21:10:21Z"
+      "fetched_at": "2026-12-07T22:02:13Z"
     },
     "player_ratings": {
       "as_of": "2026-12-01",
@@ -68,7 +68,7 @@
       "fetched_at": "2026-12-07T21:10:26Z"
     },
     "player_props": {
-      "fetched_at": "2026-12-07T21:05:49Z",
+      "fetched_at": "2026-12-07T22:02:10Z",
       "games": 3
     },
     "skater_games": {
@@ -83,8 +83,8 @@
   "schema_version": 1,
   "season_id": "20262027",
   "season_label": "2026-27",
-  "generated_at": "2026-12-07T21:12:44Z",
-  "mode": "full",
+  "generated_at": "2026-12-07T22:03:44Z",
+  "mode": "lite",
   "games_played_current_season": 482,
   "phase": {
     "in_season": true,
@@ -104,212 +104,52 @@
       "reason": "already rolled over to 20262027"
     },
     {
-      "stage": "scrape_games",
-      "status": "ok",
-      "rows_written": 2,
-      "seconds": 6.4,
-      "required": true
-    },
-    {
-      "stage": "special_teams",
-      "status": "ok",
-      "rows_written": 0,
-      "seconds": 4.1,
-      "required": false,
-      "reason": "2 recent team-games pending in the NHL report"
-    },
-    {
-      "stage": "rosters_bio_goalies",
-      "status": "ok",
-      "rows_written": 809,
-      "seconds": 9.7,
-      "required": false
-    },
-    {
-      "stage": "xg_rescore",
-      "status": "ok",
-      "rows_written": 98,
-      "seconds": 3.2,
-      "required": true,
-      "reason": "98 new shots scored"
-    },
-    {
-      "stage": "gamestats_update",
-      "status": "ok",
-      "rows_written": 964,
-      "seconds": 0.3,
-      "required": true
-    },
-    {
-      "stage": "game_xg",
-      "status": "ok",
-      "rows_written": 482,
-      "seconds": 0.3,
-      "required": false
-    },
-    {
-      "stage": "goalie_shots",
-      "status": "ok",
-      "rows_written": 887,
-      "seconds": 5.0,
-      "required": false
-    },
-    {
-      "stage": "sync_gamestats",
-      "status": "ok",
-      "rows_written": 2,
-      "seconds": 0.0,
-      "required": true
-    },
-    {
-      "stage": "team_ratings",
-      "status": "ok",
-      "rows_written": 32,
-      "seconds": 90.3,
-      "required": true
-    },
-    {
-      "stage": "shifts",
-      "status": "ok",
-      "rows_written": 620,
-      "seconds": 1.9,
-      "required": false
-    },
-    {
-      "stage": "enrich_pbp",
-      "status": "ok",
-      "rows_written": 1,
-      "seconds": 1.0,
-      "required": false
-    },
-    {
-      "stage": "wowy",
-      "status": "ok",
-      "rows_written": 3889,
-      "seconds": 16.8,
-      "required": false
-    },
-    {
-      "stage": "raw_pbp",
-      "status": "ok",
-      "rows_written": 0,
-      "seconds": 10.3,
-      "required": false
-    },
-    {
-      "stage": "player_models",
-      "status": "ok",
-      "rows_written": 807,
-      "seconds": 21.0,
-      "required": false
-    },
-    {
-      "stage": "skater_games",
-      "status": "ok",
-      "rows_written": 17315,
-      "seconds": 10.1,
-      "required": false
-    },
-    {
-      "stage": "skater_rates",
-      "status": "ok",
-      "rows_written": 807,
-      "seconds": 16.8,
-      "required": false
-    },
-    {
-      "stage": "lineups_all",
-      "status": "ok",
-      "rows_written": 32,
-      "seconds": 6.5,
-      "required": false,
-      "reason": "32 teams stored"
-    },
-    {
-      "stage": "contracts",
-      "status": "skip",
-      "rows_written": 0,
-      "seconds": 0.0,
-      "required": false,
-      "reason": "fresh"
-    },
-    {
-      "stage": "schedule_detail",
-      "status": "ok",
-      "rows_written": 1344,
-      "seconds": 5.0,
-      "required": false
-    },
-    {
-      "stage": "player_news",
-      "status": "ok",
-      "rows_written": 0,
-      "seconds": 0.2,
-      "required": false
-    },
-    {
-      "stage": "playoff_news",
-      "status": "skip",
-      "rows_written": 0,
-      "seconds": 0.0,
-      "required": false,
-      "reason": "not in the playoffs"
-    },
-    {
-      "stage": "goalie_playoff_career",
-      "status": "skip",
-      "rows_written": 0,
-      "seconds": 0.0,
-      "required": false,
-      "reason": "not in the playoffs"
-    },
-    {
       "stage": "upcoming_games",
       "status": "ok",
       "rows_written": 14,
-      "seconds": 1.1,
+      "seconds": 2.6,
       "required": true
     },
     {
       "stage": "injuries",
       "status": "ok",
       "rows_written": 125,
-      "seconds": 1.6,
+      "seconds": 0.4,
       "required": false
     },
     {
       "stage": "clinch_status",
       "status": "ok",
       "rows_written": 0,
-      "seconds": 0.1,
+      "seconds": 0.0,
       "required": false
     },
     {
       "stage": "player_boxscores",
       "status": "ok",
       "rows_written": 0,
-      "seconds": 0.4,
+      "seconds": 0.0,
       "required": false
     },
     {
       "stage": "odds",
       "status": "ok",
       "rows_written": 13,
-      "seconds": 3.0,
+      "seconds": 1.6,
       "required": false
     },
     {
       "stage": "player_props",
       "status": "ok",
-      "rows_written": 447,
-      "seconds": 2.0,
+      "rows_written": 444,
+      "seconds": 1.2,
       "required": false
     },
     {
       "stage": "goalie_stats",
       "status": "ok",
-      "rows_written": 104,
-      "seconds": 0.7,
+      "rows_written": 105,
+      "seconds": 0.5,
       "required": false
     },
     {
@@ -321,40 +161,62 @@
       "reason": "not in the playoffs"
     },
     {
-      "stage": "milestones",
+      "stage": "sync_gamestats",
+      "status": "skip",
+      "rows_written": 0,
+      "seconds": 0.0,
+      "required": false,
+      "reason": "already in sync"
+    },
+    {
+      "stage": "ratings_freshness",
       "status": "ok",
-      "rows_written": 1386,
-      "seconds": 271.9,
-      "required": false
+      "rows_written": 0,
+      "seconds": 0.0,
+      "required": true,
+      "reason": "1.0h old"
     },
     {
       "stage": "bu_bundle",
       "status": "ok",
       "rows_written": 0,
-      "seconds": 0.1,
+      "seconds": 1.8,
       "required": false,
-      "reason": "built 27.2h ago, 444 games of 20262027, PONYXG_BU=on"
-    },
-    {
-      "stage": "player_ratings",
-      "status": "ok",
-      "rows_written": 1243,
-      "seconds": 4.2,
-      "required": false,
-      "reason": "736 roster skaters, as of 2026-12-01"
+      "reason": "built 28.0h ago, 444 games of 20262027, PONYXG_BU=on"
     },
     {
       "stage": "predict",
       "status": "ok",
       "rows_written": 14,
-      "seconds": 57.9,
+      "seconds": 60.4,
       "required": true
+    },
+    {
+      "stage": "snapshot",
+      "status": "ok",
+      "rows_written": 2,
+      "seconds": 0.0,
+      "required": false
+    },
+    {
+      "stage": "props_board",
+      "status": "ok",
+      "rows_written": 808,
+      "seconds": 8.5,
+      "required": false
+    },
+    {
+      "stage": "implications",
+      "status": "ok",
+      "rows_written": 0,
+      "seconds": 9.8,
+      "required": false
     },
     {
       "stage": "prediction_history",
       "status": "ok",
       "rows_written": 0,
-      "seconds": 7.8,
+      "seconds": 9.5,
       "required": true
     },
     {
@@ -368,36 +230,8 @@
       "stage": "bet_ledger",
       "status": "ok",
       "rows_written": 1476,
-      "seconds": 2.8,
+      "seconds": 2.5,
       "required": true
-    },
-    {
-      "stage": "season_simulator",
-      "status": "ok",
-      "rows_written": 32,
-      "seconds": 51.5,
-      "required": false
-    },
-    {
-      "stage": "snapshot",
-      "status": "ok",
-      "rows_written": 3,
-      "seconds": 0.0,
-      "required": false
-    },
-    {
-      "stage": "props_board",
-      "status": "ok",
-      "rows_written": 808,
-      "seconds": 7.0,
-      "required": false
-    },
-    {
-      "stage": "implications",
-      "status": "ok",
-      "rows_written": 0,
-      "seconds": 10.8,
-      "required": false
     },
     {
       "stage": "final_sync",
@@ -409,15 +243,15 @@
   ],
   "ok": true,
   "run": {
-    "started_at": "2026-12-07T21:02:12Z",
-    "finished_at": "2026-12-07T21:12:44Z",
-    "seconds": 632.5,
-    "github_run_id": "47918129405"
+    "started_at": "2026-12-07T22:02:04Z",
+    "finished_at": "2026-12-07T22:03:44Z",
+    "seconds": 99.7,
+    "github_run_id": "47929481522"
   },
   "last_full_attempt": "2026-12-07T21:12:44Z",
   "last_full_run": "2026-12-07T21:12:44Z",
   "stale": {},
-  "last_lite_attempt": "2026-12-07T20:43:20Z",
-  "last_lite_run": "2026-12-07T20:43:20Z",
+  "last_lite_attempt": "2026-12-07T22:03:44Z",
+  "last_lite_run": "2026-12-07T22:03:44Z",
   "stale_since": {}
 }
