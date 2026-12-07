@@ -1007,7 +1007,7 @@
                 "number": 20,
                 "pos": "rw",
                 "id": 35721,
-                "ppUnit": 2,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -1035,14 +1035,14 @@
                 "movement": null
             },
             {
-                "name": "Ivan Demidov",
-                "number": null,
+                "name": "Alexandre Texier",
+                "number": 85,
                 "pos": "rw",
-                "id": 38445,
-                "ppUnit": 1,
+                "id": 4759,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             }
         ],
         "f3": [
@@ -1061,7 +1061,7 @@
                 "number": 24,
                 "pos": "c",
                 "id": 1846,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -1079,14 +1079,14 @@
         ],
         "f4": [
             {
-                "name": "Owen Beck",
-                "number": null,
+                "name": "Florian Xhekaj",
+                "number": 63,
                 "pos": "lw",
-                "id": 33212,
+                "id": 37772,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             },
             {
                 "name": "Oliver Kapanen",
@@ -1099,11 +1099,11 @@
                 "movement": null
             },
             {
-                "name": "Alexandre Texier",
-                "number": 85,
+                "name": "Owen Beck",
+                "number": null,
                 "pos": "rw",
-                "id": 4759,
-                "ppUnit": 2,
+                "id": 33212,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -1231,6 +1231,15 @@
                 "ppUnit": null,
                 "injuryStatus": "dtd",
                 "gameTimeDecision": false
+            },
+            {
+                "name": "Ivan Demidov",
+                "number": null,
+                "pos": "ir5",
+                "id": 38445,
+                "ppUnit": null,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
             }
         ],
         "pk1": [
@@ -1239,7 +1248,7 @@
                 "number": 24,
                 "pos": "sk1",
                 "id": 1846,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
@@ -1309,9 +1318,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-06)",
-        "updated_at": "2026-12-06T13:47:10.879Z",
-        "fetched_at": "2026-12-06T14:02:42Z"
+        "lineup_source": "J-F Chaumont",
+        "updated_at": "2026-12-06T23:42:10.700Z",
+        "fetched_at": "2026-12-07T00:02:51Z"
     },
     "BOS": {
         "f1": [
@@ -3006,7 +3015,7 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             },
             {
                 "name": "Roman Kantserov",
@@ -3080,7 +3089,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             },
             {
                 "name": "Teuvo Teravainen",
@@ -3122,7 +3131,7 @@
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": null
             }
         ],
         "d1": [
@@ -3137,33 +3146,33 @@
                 "movement": null
             },
             {
-                "name": "Wyatt Kaiser",
-                "number": null,
-                "pos": "rd",
-                "id": 37913,
-                "ppUnit": 2,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            }
-        ],
-        "d2": [
-            {
-                "name": "Ian Cole",
-                "number": 28,
-                "pos": "ld",
-                "id": 1313,
-                "ppUnit": null,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
                 "name": "Sam Rinzel",
                 "number": 6,
                 "pos": "rd",
                 "id": 34789,
                 "ppUnit": 1,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "up"
+            }
+        ],
+        "d2": [
+            {
+                "name": "Wyatt Kaiser",
+                "number": null,
+                "pos": "ld",
+                "id": 37913,
+                "ppUnit": 2,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "down"
+            },
+            {
+                "name": "Ian Cole",
+                "number": 28,
+                "pos": "rd",
+                "id": 1313,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -3178,7 +3187,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             },
             {
                 "name": "Artyom Levshunov",
@@ -3325,9 +3334,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Charlie Roumeliotis",
-        "updated_at": "2026-12-06T15:54:30.124Z",
-        "fetched_at": "2026-12-06T16:02:34Z"
+        "lineup_source": "Mark Lazerus",
+        "updated_at": "2026-12-06T23:38:54.073Z",
+        "fetched_at": "2026-12-07T00:02:51Z"
     },
     "PHI": {
         "f1": [
@@ -7943,14 +7952,14 @@
         ],
         "f2": [
             {
-                "name": "Warren Foegele",
-                "number": 37,
+                "name": "Andre Burakovsky",
+                "number": 28,
                 "pos": "lw",
-                "id": 3911,
+                "id": 2154,
                 "ppUnit": null,
                 "injuryStatus": null,
-                "gameTimeDecision": true,
-                "movement": null
+                "gameTimeDecision": false,
+                "movement": "new"
             },
             {
                 "name": "Shane Pinto",
@@ -8139,7 +8148,7 @@
                 "pos": "ir2",
                 "id": 3911,
                 "ppUnit": null,
-                "injuryStatus": "dtd",
+                "injuryStatus": "out",
                 "gameTimeDecision": false
             }
         ],
@@ -8219,9 +8228,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-05)",
-        "updated_at": "2026-12-06T13:53:20.663Z",
-        "fetched_at": "2026-12-06T14:02:42Z"
+        "lineup_source": "@Senators",
+        "updated_at": "2026-12-06T23:42:51.263Z",
+        "fetched_at": "2026-12-07T00:02:51Z"
     },
     "DET": {
         "f1": [
