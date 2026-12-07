@@ -4112,26 +4112,26 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             }
         ],
         "d1": [
             {
-                "name": "Matthew Kessel",
-                "number": 4,
-                "pos": "ld",
-                "id": 30737,
-                "ppUnit": null,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": "new"
-            },
-            {
                 "name": "Matthew Schaefer",
                 "number": 48,
-                "pos": "rd",
+                "pos": "ld",
                 "id": 38474,
                 "ppUnit": 1,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": null
+            },
+            {
+                "name": "Matthew Kessel",
+                "number": 4,
+                "pos": "rd",
+                "id": 30737,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -4324,9 +4324,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "DFO Projections",
-        "updated_at": "2026-12-07T16:53:32.880Z",
-        "fetched_at": "2026-12-07T17:02:18Z"
+        "lineup_source": "Stefen Rosner",
+        "updated_at": "2026-12-07T17:38:21.283Z",
+        "fetched_at": "2026-12-07T18:02:37Z"
     },
     "COL": {
         "f1": [
@@ -4510,7 +4510,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             },
             {
                 "name": "Brent Burns",
@@ -4657,9 +4657,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Projected",
-        "updated_at": "2026-12-07T16:06:22.462Z",
-        "fetched_at": "2026-12-07T17:02:18Z"
+        "lineup_source": "Corey Masisak",
+        "updated_at": "2026-12-07T17:39:29.564Z",
+        "fetched_at": "2026-12-07T18:02:37Z"
     },
     "LAK": {
         "f1": [
@@ -7056,24 +7056,24 @@
                 "movement": null
             },
             {
-                "name": "Isac Lundestrom",
-                "number": 21,
+                "name": "Jack Williams",
+                "number": null,
                 "pos": "c",
-                "id": 4804,
+                "id": 38425,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
             },
             {
-                "name": "Jack Williams",
-                "number": null,
+                "name": "Conor Garland",
+                "number": 8,
                 "pos": "rw",
-                "id": 38425,
+                "id": 3791,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             }
         ],
         "d1": [
@@ -7171,15 +7171,6 @@
                 "ppUnit": null,
                 "injuryStatus": "ir",
                 "gameTimeDecision": false
-            },
-            {
-                "name": "Conor Garland",
-                "number": 8,
-                "pos": "ir2",
-                "id": 3791,
-                "ppUnit": null,
-                "injuryStatus": "dtd",
-                "gameTimeDecision": false
             }
         ],
         "pk1": [
@@ -7258,9 +7249,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-05)",
-        "updated_at": "2026-12-06T13:51:23.135Z",
-        "fetched_at": "2026-12-06T14:02:42Z"
+        "lineup_source": "Projected",
+        "updated_at": "2026-12-07T17:37:15.141Z",
+        "fetched_at": "2026-12-07T18:02:37Z"
     },
     "SJS": {
         "f1": [
