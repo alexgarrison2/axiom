@@ -33,10 +33,10 @@
   "status": "Day-To-Day",
   "type": "Illness",
   "returnDate": "2026-12-10",
-  "comment": "day-to-day",
-  "date": "2026-12-07T04:06Z",
-  "espn_id": "602621",
-  "fetched_at": "2026-12-07T07:00:35Z"
+  "comment": "Norris (illness) will not practice Tuesday or Wednesday, which makes his status questionable for Thursday's clash against the Oilers, per Paul Hamilton of WGR Sports Radio 550.",
+  "date": "2026-12-08T18:20Z",
+  "espn_id": "602779",
+  "fetched_at": "2026-12-08T19:02:17Z"
  },
  {
   "playerId": 8476891,
@@ -292,11 +292,11 @@
   "position": "D",
   "status": "Injured Reserve",
   "type": "Leg",
-  "returnDate": "2026-12-12",
-  "comment": "Capobianco (leg) was moved to long-term injured reserve Saturday.",
-  "date": "2026-11-14T15:14Z",
-  "espn_id": "599661",
-  "fetched_at": "2026-11-30T22:01:51Z"
+  "returnDate": "2026-12-20",
+  "comment": "Capobianco (leg) won't play in the Stars' next two games, but is expected to make his return in the near future, per Robert Tiffin of NHL.com.",
+  "date": "2026-12-08T18:41Z",
+  "espn_id": "602790",
+  "fetched_at": "2026-12-08T19:02:17Z"
  },
  {
   "playerId": 8483425,
@@ -488,10 +488,10 @@
   "status": "Injured Reserve",
   "type": "Upper Body",
   "returnDate": "2026-12-12",
-  "comment": "ir",
-  "date": "2026-12-03T16:14Z",
-  "espn_id": "602081",
-  "fetched_at": "2026-12-08T18:02:20Z"
+  "comment": "Yurov (upper body) could be ready to return as early as Saturday against Winnipeg, Michael Russo of The Athletic reports.",
+  "date": "2026-12-08T17:52Z",
+  "espn_id": "602774",
+  "fetched_at": "2026-12-08T19:02:17Z"
  },
  {
   "playerId": 8476874,
@@ -514,10 +514,10 @@
   "status": "Out",
   "type": "Lower Body",
   "returnDate": "2026-12-26",
-  "comment": "out",
-  "date": "2026-12-08T17:42Z",
-  "espn_id": "602769",
-  "fetched_at": "2026-12-08T18:02:20Z"
+  "comment": "Trenin (lower body) will be out for a while, according to Michael Russo of The Athletic on Tuesday.",
+  "date": "2026-12-08T17:45Z",
+  "espn_id": "602772",
+  "fetched_at": "2026-12-08T19:02:17Z"
  },
  {
   "playerId": 8475184,
@@ -553,10 +553,10 @@
   "status": "Day-To-Day",
   "type": "Upper Body",
   "returnDate": "2026-12-08",
-  "comment": "day-to-day",
-  "date": "2026-12-07T14:11Z",
-  "espn_id": "602665",
-  "fetched_at": "2026-12-07T15:02:11Z"
+  "comment": "Guhle (upper body) is considered a game-time decision for Tuesday's home game against the Golden Knights, per Marco D'Amico of BPM Sports.",
+  "date": "2026-12-08T17:50Z",
+  "espn_id": "602773",
+  "fetched_at": "2026-12-08T19:02:17Z"
  },
  {
   "playerId": 8476875,
@@ -615,26 +615,39 @@
   "name": "Brett Pesce",
   "team": "NJD",
   "position": "D",
-  "status": "Day-To-Day",
+  "status": "Out",
   "type": "Neck",
-  "returnDate": "2026-12-09",
-  "comment": "day-to-day",
-  "date": "2026-12-08T14:11Z",
-  "espn_id": "602730",
-  "fetched_at": "2026-12-08T15:02:09Z"
+  "returnDate": "2027-01-12",
+  "comment": "out",
+  "date": "2026-12-08T18:17Z",
+  "espn_id": "602777",
+  "fetched_at": "2026-12-08T19:02:17Z"
  },
  {
   "playerId": 8479996,
   "name": "Cody Glass",
   "team": "NJD",
   "position": "C",
-  "status": "Day-To-Day",
+  "status": "Out",
   "type": "Lower Body",
+  "returnDate": "2026-12-12",
+  "comment": "out",
+  "date": "2026-12-08T18:28Z",
+  "espn_id": "602783",
+  "fetched_at": "2026-12-08T19:02:17Z"
+ },
+ {
+  "playerId": 8478542,
+  "name": "Evan Rodrigues",
+  "team": "NJD",
+  "position": "C",
+  "status": "Day-To-Day",
+  "type": "Illness",
   "returnDate": "2026-12-09",
   "comment": "day-to-day",
-  "date": "2026-12-08T14:11Z",
-  "espn_id": "602734",
-  "fetched_at": "2026-12-08T15:02:09Z"
+  "date": "2026-12-08T18:03Z",
+  "espn_id": "602776",
+  "fetched_at": "2026-12-08T19:02:17Z"
  },
  {
   "playerId": 8479407,
@@ -661,19 +674,6 @@
   "date": "2026-12-04T17:06Z",
   "espn_id": "602236",
   "fetched_at": "2026-12-04T18:01:41Z"
- },
- {
-  "playerId": 8475799,
-  "name": "Nino Niederreiter",
-  "team": "NSH",
-  "position": "RW",
-  "status": "Day-To-Day",
-  "type": "Not Injury Related",
-  "returnDate": "2026-12-08",
-  "comment": "day-to-day",
-  "date": "2026-12-07T14:11Z",
-  "espn_id": "602661",
-  "fetched_at": "2026-12-07T15:02:11Z"
  },
  {
   "playerId": 8481014,
@@ -784,13 +784,13 @@
   "name": "Eeli Tolvanen",
   "team": "NYR",
   "position": "RW",
-  "status": "Day-To-Day",
+  "status": "Injured Reserve",
   "type": "Lower Body",
-  "returnDate": "2026-12-08",
-  "comment": "day-to-day",
-  "date": "2026-12-08T14:11Z",
-  "espn_id": "602735",
-  "fetched_at": "2026-12-08T15:02:09Z"
+  "returnDate": "2026-12-15",
+  "comment": "ir",
+  "date": "2026-12-08T18:50Z",
+  "espn_id": "602794",
+  "fetched_at": "2026-12-08T19:02:17Z"
  },
  {
   "playerId": 8484210,
@@ -1583,19 +1583,6 @@
   "comment": "day-to-day",
   "date": "2026-12-06T13:46Z",
   "espn_id": "602548",
-  "fetched_at": "2026-12-06T14:02:30Z"
- },
- {
-  "playerId": 8475343,
-  "name": "Nic Dowd",
-  "team": "VGK",
-  "position": "C",
-  "status": "Day-To-Day",
-  "type": "Lower Body",
-  "returnDate": "2026-12-08",
-  "comment": "day-to-day",
-  "date": "2026-12-06T13:46Z",
-  "espn_id": "602551",
   "fetched_at": "2026-12-06T14:02:30Z"
  },
  {
