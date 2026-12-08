@@ -1640,38 +1640,6 @@
     "NYR": {
         "f1": [
             {
-                "name": "Will Cuylle",
-                "number": 50,
-                "pos": "lw",
-                "id": 29725,
-                "ppUnit": 2,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
-                "name": "Mika Zibanejad",
-                "number": 93,
-                "pos": "c",
-                "id": 1751,
-                "ppUnit": 1,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
-                "name": "Vladimir Tarasenko",
-                "number": 91,
-                "pos": "rw",
-                "id": 1983,
-                "ppUnit": 1,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            }
-        ],
-        "f2": [
-            {
                 "name": "Tye Kartye",
                 "number": 24,
                 "pos": "lw",
@@ -1679,7 +1647,7 @@
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             },
             {
                 "name": "J.T. Miller",
@@ -1689,7 +1657,7 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             },
             {
                 "name": "Alexis Lafreni\u00e8re",
@@ -1699,19 +1667,19 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             }
         ],
-        "f3": [
+        "f2": [
             {
-                "name": "Eeli Tolvanen",
-                "number": 17,
+                "name": "Will Cuylle",
+                "number": 50,
                 "pos": "lw",
-                "id": 2787,
-                "ppUnit": null,
+                "id": 29725,
+                "ppUnit": 2,
                 "injuryStatus": null,
-                "gameTimeDecision": true,
-                "movement": null
+                "gameTimeDecision": false,
+                "movement": "down"
             },
             {
                 "name": "Noah Laba",
@@ -1721,7 +1689,39 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
+            },
+            {
+                "name": "Vladimir Tarasenko",
+                "number": 91,
+                "pos": "rw",
+                "id": 1983,
+                "ppUnit": 1,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "down"
+            }
+        ],
+        "f3": [
+            {
+                "name": "Taylor Raddysh",
+                "number": 14,
+                "pos": "lw",
+                "id": 3922,
+                "ppUnit": 2,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "up"
+            },
+            {
+                "name": "Max Sasson",
+                "number": 63,
+                "pos": "c",
+                "id": 30007,
+                "ppUnit": null,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "up"
             },
             {
                 "name": "Jaroslav Chmelar",
@@ -1736,24 +1736,24 @@
         ],
         "f4": [
             {
-                "name": "Taylor Raddysh",
-                "number": 14,
+                "name": "Anton Blidh",
+                "number": null,
                 "pos": "lw",
-                "id": 3922,
-                "ppUnit": 2,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
-                "name": "Max Sasson",
-                "number": 63,
-                "pos": "c",
-                "id": 30007,
+                "id": 2604,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
+            },
+            {
+                "name": "Justin Dowling",
+                "number": 37,
+                "pos": "c",
+                "id": 2675,
+                "ppUnit": null,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "new"
             },
             {
                 "name": "Matt Rempe",
@@ -1772,7 +1772,7 @@
                 "number": 44,
                 "pos": "ld",
                 "id": 25250,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -1816,7 +1816,7 @@
                 "number": 60,
                 "pos": "ld",
                 "id": 34620,
-                "ppUnit": 2,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -1872,10 +1872,10 @@
                 "gameTimeDecision": false
             },
             {
-                "name": "Adam Sykora",
-                "number": 37,
+                "name": "Eeli Tolvanen",
+                "number": 17,
                 "pos": "ir3",
-                "id": 36392,
+                "id": 2787,
                 "ppUnit": null,
                 "injuryStatus": "ir",
                 "gameTimeDecision": false
@@ -1917,10 +1917,10 @@
                 "gameTimeDecision": false
             },
             {
-                "name": "Eeli Tolvanen",
-                "number": 17,
+                "name": "Mika Zibanejad",
+                "number": 93,
                 "pos": "ir8",
-                "id": 2787,
+                "id": 1751,
                 "ppUnit": null,
                 "injuryStatus": "dtd",
                 "gameTimeDecision": false
@@ -1950,7 +1950,7 @@
                 "number": 44,
                 "pos": "sk3",
                 "id": 25250,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
@@ -2003,8 +2003,8 @@
             }
         ],
         "lineup_source": "Last Game (2026-12-07)",
-        "updated_at": "2026-12-08T14:47:47.071Z",
-        "fetched_at": "2026-12-08T15:02:18Z"
+        "updated_at": "2026-12-08T20:27:19.446Z",
+        "fetched_at": "2026-12-08T21:02:28Z"
     },
     "EDM": {
         "f1": [
@@ -9033,7 +9033,7 @@
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             }
         ],
         "d1": [
@@ -9114,7 +9114,7 @@
             },
             {
                 "name": "Nico Daws",
-                "number": 50,
+                "number": 35,
                 "pos": "g2",
                 "id": 29186,
                 "ppUnit": null,
@@ -9220,7 +9220,7 @@
         ],
         "lineup_source": "Projected",
         "updated_at": "2026-12-08T16:40:40.009Z",
-        "fetched_at": "2026-12-08T17:02:42Z"
+        "fetched_at": "2026-12-08T21:02:28Z"
     },
     "BUF": {
         "f1": [
