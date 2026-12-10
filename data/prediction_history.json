@@ -68022,5 +68022,134 @@
         "market_p": 0.6006
       }
     }
+  },
+  {
+    "gameId": 2026020497,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-09",
+    "homeTeam": "Stars",
+    "awayTeam": "Maple Leafs",
+    "homeScore": 3,
+    "awayScore": 0,
+    "decision": "REG",
+    "homeXg": 3.51,
+    "awayXg": 2.59,
+    "homeWinProb": 64.9,
+    "predictedWinner": "Stars",
+    "actualWinner": "Stars",
+    "isCorrect": true,
+    "isLean": true,
+    "brierScore": 0.1232,
+    "logLoss": 0.4323,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-09T23:03:00Z",
+    "startUtc": "2026-12-10T00:30:00Z",
+    "marketHomeProb": 63.0,
+    "modelHomeProb": 65.4,
+    "homeOdds": -185.0,
+    "awayOdds": 154.0,
+    "modelVersion": "sim-m5-v4_st-20261003",
+    "simStatus": "sim",
+    "simHomeProb": 65.4,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 0,
+        "p": 0.533,
+        "ll": 0.6292,
+        "naive_ll": 0.5755,
+        "market_p": 0.5156
+      },
+      "puckline": {
+        "outcome": 0,
+        "p": 0.409,
+        "ll": 0.894,
+        "naive_ll": 0.926,
+        "market_p": 0.4007
+      },
+      "total": {
+        "outcome": 2,
+        "p": 0.457,
+        "ll": 0.7831,
+        "naive_ll": 0.8026,
+        "market_p": 0.4546
+      },
+      "p1_3w": {
+        "outcome": 1,
+        "p": 0.329,
+        "ll": 1.1117,
+        "naive_ll": 1.1902,
+        "market_p": 0.3406
+      }
+    }
+  },
+  {
+    "gameId": 2026020498,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-09",
+    "homeTeam": "Kings",
+    "awayTeam": "Sharks",
+    "homeScore": 6,
+    "awayScore": 3,
+    "decision": "REG",
+    "homeXg": 3.74,
+    "awayXg": 2.53,
+    "homeWinProb": 69.2,
+    "predictedWinner": "Kings",
+    "actualWinner": "Kings",
+    "isCorrect": true,
+    "isLean": true,
+    "brierScore": 0.0949,
+    "logLoss": 0.3682,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-10T01:58:00Z",
+    "startUtc": "2026-12-10T02:30:00Z",
+    "marketHomeProb": 63.9,
+    "modelHomeProb": 70.4,
+    "homeOdds": -192.0,
+    "awayOdds": 160.0,
+    "modelVersion": "sim-m5-v4_st-20261003",
+    "simStatus": "sim",
+    "simHomeProb": 70.4,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 0,
+        "p": 0.576,
+        "ll": 0.5516,
+        "naive_ll": 0.4971,
+        "market_p": 0.497
+      },
+      "puckline": {
+        "outcome": 0,
+        "p": 0.453,
+        "ll": 0.7919,
+        "naive_ll": 0.8114,
+        "market_p": 0.4007
+      },
+      "total": {
+        "outcome": 0,
+        "p": 0.464,
+        "ll": 0.7679,
+        "naive_ll": 0.7657,
+        "market_p": 0.5046
+      },
+      "p1_3w": {
+        "outcome": 0,
+        "p": 0.437,
+        "ll": 0.8278,
+        "naive_ll": 0.7879,
+        "market_p": 0.3921
+      },
+      "p1_2w": {
+        "outcome": 0,
+        "p": 0.637,
+        "ll": 0.451,
+        "naive_ll": 0.438,
+        "market_p": 0.5922
+      }
+    }
   }
 ]

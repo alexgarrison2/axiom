@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-10T03:09:02.358418+00:00",
+ "generated_at": "2026-12-10T12:07:48.414492+00:00",
  "unit": "Every pick bet to win 1 unit: a -120 favourite risks 1.2u, a +150 underdog risks 0.67u",
  "disclaimer": "For information and entertainment only. Past results do not predict future results.",
  "source": "graded live picks in prediction_history.json at the price shown when the pick was published",
@@ -9456,29 +9456,29 @@
   },
   "2026-27": {
    "summary": {
-    "n_bets": 451,
-    "n_graded": 451,
+    "n_bets": 453,
+    "n_graded": 453,
     "n_pending": 0,
-    "record": "290-161",
-    "wins": 290,
+    "record": "292-161",
+    "wins": 292,
     "losses": 161,
-    "units_staked": 764.2943,
-    "units_profit": 35.4716,
-    "roi": 0.0464,
+    "units_staked": 768.0643,
+    "units_profit": 37.4716,
+    "roi": 0.0488,
     "roi_ci": [
-     -0.024,
-     0.1164
+     -0.0213,
+     0.1174
     ],
     "clv_mean": -0.0327,
-    "clv_n": 451,
+    "clv_n": 453,
     "by_ev_bucket": [
      {
       "bucket": "<0%",
-      "n": 249,
-      "record": "162-87",
-      "units_staked": 415.56,
-      "units_profit": 21.72,
-      "roi": 0.0523
+      "n": 250,
+      "record": "163-87",
+      "units_staked": 417.41,
+      "units_profit": 22.72,
+      "roi": 0.0544
      },
      {
       "bucket": "0-5%",
@@ -9490,11 +9490,11 @@
      },
      {
       "bucket": "5-10%",
-      "n": 52,
-      "record": "38-14",
-      "units_staked": 95.1866,
-      "units_profit": 17.4928,
-      "roi": 0.1838
+      "n": 53,
+      "record": "39-14",
+      "units_staked": 97.1066,
+      "units_profit": 18.4928,
+      "roi": 0.1904
      },
      {
       "bucket": "10-20%",
@@ -9530,11 +9530,11 @@
      },
      {
       "bucket": "1.1-2u",
-      "n": 330,
-      "record": "200-130",
-      "units_staked": 482.26,
-      "units_profit": 13.42,
-      "roi": 0.0278
+      "n": 332,
+      "record": "202-130",
+      "units_staked": 486.03,
+      "units_profit": 15.42,
+      "roi": 0.0317
      },
      {
       "bucket": "2u+",
@@ -20820,6 +20820,56 @@
      "decision": "REG",
      "closing_price": -185.0,
      "clv": -0.0289,
+     "model_version": "sim-m5-v4_st-20261003"
+    },
+    {
+     "gameId": 2026020497,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-12-09",
+     "startUtc": "2026-12-10T00:30:00Z",
+     "snapshotUtc": "2026-12-09T23:03:00Z",
+     "team": "Stars",
+     "opponent": "Maple Leafs",
+     "side": "home",
+     "stake_units": 1.85,
+     "price": -185.0,
+     "decimal_price": 1.5405,
+     "ev_at_bet": -0.0002,
+     "ev_bucket": "<0%",
+     "stake_bucket": "1.1-2u",
+     "model_prob": 0.649,
+     "result": "win",
+     "profit_units": 1.0,
+     "final": "0-3",
+     "decision": "REG",
+     "closing_price": -185.0,
+     "clv": -0.0289,
+     "model_version": "sim-m5-v4_st-20261003"
+    },
+    {
+     "gameId": 2026020498,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-12-09",
+     "startUtc": "2026-12-10T02:30:00Z",
+     "snapshotUtc": "2026-12-10T01:58:00Z",
+     "team": "Kings",
+     "opponent": "Sharks",
+     "side": "home",
+     "stake_units": 1.92,
+     "price": -192.0,
+     "decimal_price": 1.5208,
+     "ev_at_bet": 0.0524,
+     "ev_bucket": "5-10%",
+     "stake_bucket": "1.1-2u",
+     "model_prob": 0.692,
+     "result": "win",
+     "profit_units": 1.0,
+     "final": "3-6",
+     "decision": "REG",
+     "closing_price": -192.0,
+     "clv": -0.0278,
      "model_version": "sim-m5-v4_st-20261003"
     }
    ]
