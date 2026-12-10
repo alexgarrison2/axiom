@@ -414,16 +414,6 @@
                 "movement": null
             },
             {
-                "name": "Lars Eller",
-                "number": 20,
-                "pos": "c",
-                "id": 840,
-                "ppUnit": null,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
                 "name": "Sandis Vilmanis",
                 "number": 95,
                 "pos": "rw",
@@ -538,6 +528,15 @@
                 "ppUnit": null,
                 "injuryStatus": "out",
                 "gameTimeDecision": false
+            },
+            {
+                "name": "Lars Eller",
+                "number": 20,
+                "pos": "ir3",
+                "id": 840,
+                "ppUnit": null,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
             }
         ],
         "pk1": [
@@ -616,9 +615,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-08)",
-        "updated_at": "2026-12-09T15:08:09.881Z",
-        "fetched_at": "2026-12-09T16:02:07Z"
+        "lineup_source": "Projected",
+        "updated_at": "2026-12-10T15:45:37.716Z",
+        "fetched_at": "2026-12-10T16:02:15Z"
     },
     "TOR": {
         "f1": [
@@ -5320,6 +5319,16 @@
         ],
         "f3": [
             {
+                "name": "Jansen Harkins",
+                "number": 24,
+                "pos": "lw",
+                "id": 3913,
+                "ppUnit": null,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "new"
+            },
+            {
                 "name": "Yanni Gourde",
                 "number": 37,
                 "pos": "c",
@@ -5590,8 +5599,8 @@
             }
         ],
         "lineup_source": "Projected",
-        "updated_at": "2026-12-09T17:32:26.667Z",
-        "fetched_at": "2026-12-10T13:02:10Z"
+        "updated_at": "2026-12-10T15:10:06.299Z",
+        "fetched_at": "2026-12-10T16:02:15Z"
     },
     "ANA": {
         "f1": [
