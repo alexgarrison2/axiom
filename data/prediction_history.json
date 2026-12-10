@@ -67954,5 +67954,73 @@
         "market_p": 0.4663
       }
     }
+  },
+  {
+    "gameId": 2026020496,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-09",
+    "homeTeam": "Devils",
+    "awayTeam": "Red Wings",
+    "homeScore": 7,
+    "awayScore": 1,
+    "decision": "REG",
+    "homeXg": 3.61,
+    "awayXg": 2.61,
+    "homeWinProb": 66.0,
+    "predictedWinner": "Devils",
+    "actualWinner": "Devils",
+    "isCorrect": true,
+    "isLean": true,
+    "brierScore": 0.1156,
+    "logLoss": 0.4155,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-09T23:03:00Z",
+    "startUtc": "2026-12-10T00:00:00Z",
+    "marketHomeProb": 63.0,
+    "modelHomeProb": 66.8,
+    "homeOdds": -185.0,
+    "awayOdds": 154.0,
+    "modelVersion": "sim-m5-v4_st-20261003",
+    "simStatus": "sim",
+    "simHomeProb": 66.8,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 0,
+        "p": 0.545,
+        "ll": 0.607,
+        "naive_ll": 0.5538,
+        "market_p": 0.5266
+      },
+      "puckline": {
+        "outcome": 0,
+        "p": 0.422,
+        "ll": 0.8627,
+        "naive_ll": 0.8916,
+        "market_p": 0.4117
+      },
+      "total": {
+        "outcome": 0,
+        "p": 0.569,
+        "ll": 0.5639,
+        "naive_ll": 0.5573,
+        "market_p": 0.5454
+      },
+      "p1_3w": {
+        "outcome": 0,
+        "p": 0.416,
+        "ll": 0.8771,
+        "naive_ll": 0.8329,
+        "market_p": 0.3902
+      },
+      "p1_2w": {
+        "outcome": 0,
+        "p": 0.612,
+        "ll": 0.491,
+        "naive_ll": 0.4771,
+        "market_p": 0.6006
+      }
+    }
   }
 ]
