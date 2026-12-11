@@ -1,10 +1,12 @@
 {
   "by_full_name": {
+    "carter yakemchuk": "8484759",
     "travis mitchell": "8484262",
     "jacob gaucher": "8481848",
     "sam lafferty": "8478043",
     "jorian donovan": "8483435",
     "ben mccartney": "8481827",
+    "daniil but": "8484388",
     "nikita klepov": "8486052",
     "adam jiricek": "8484790",
     "danil zhilkin": "8483526",
@@ -12,9 +14,11 @@
     "alex bump": "8483731",
     "carl grundstrom": "8479336",
     "tyler pitlick": "8475752",
+    "artem duda": "8483436",
     "roger mcqueen": "8485400",
     "nick jensen": "8475324",
     "jacob bernard-docker": "8480879",
+    "justin dowling": "8475413",
     "dylan duke": "8482663",
     "tristan allard": "8484310",
     "jonny brodzinski": "8477380",
@@ -39,7 +43,6 @@
     "william trudeau": "8482806",
     "theo lindstein": "8484188",
     "nicholas abruzzese": "8481720",
-    "jansen harkins": "8478424",
     "brad lambert": "8483471",
     "dylan mcilrath": "8475795",
     "zach dean": "8482784",
@@ -61,6 +64,7 @@
     "john leonard": "8481077",
     "jack ahcan": "8482072",
     "jani nyman": "8483497",
+    "riley tufte": "8479362",
     "avery hayes": "8482993",
     "bo groulx": "8480870",
     "riley duran": "8482213",
@@ -119,7 +123,6 @@
     "j.t. compher": "8477456",
     "brock boeser": "8478444",
     "stian solberg": "8484859",
-    "carter yakemchuk": "8484759",
     "martin pospisil": "8481028",
     "patrick kane": "8474141",
     "logan o'connor": "8481186",
@@ -159,7 +162,6 @@
     "thomas harley": "8481581",
     "nate schmidt": "8477220",
     "filip hallander": "8480842",
-    "daniil but": "8484388",
     "ben kindel": "8485414",
     "justin brazeau": "8479638",
     "olen zellweger": "8482803",
@@ -239,7 +241,6 @@
     "sam carrick": "8475842",
     "jesper bratt": "8479407",
     "andreas englund": "8477971",
-    "artem duda": "8483436",
     "ian cole": "8474013",
     "darren raddysh": "8478178",
     "jordan greenway": "8478413",
@@ -271,7 +272,6 @@
     "jimmy snuggerud": "8483516",
     "igor chernyshov": "8484994",
     "dominic james": "8483752",
-    "justin dowling": "8475413",
     "juuso valimaki": "8479976",
     "marcus foligno": "8475220",
     "olli maatta": "8476874",
@@ -411,6 +411,7 @@
     "jj peterka": "8482175",
     "oliver kapanen": "8482775",
     "sebastian aho": "8478427",
+    "jansen harkins": "8478424",
     "stephen halliday": "8483676",
     "jonathan marchessault": "8476539",
     "teddy blueger": "8476927",
@@ -583,7 +584,6 @@
     "ryan lomberg": "8479066",
     "oliver ekman-larsson": "8475171",
     "frank vatrano": "8478366",
-    "riley tufte": "8479362",
     "quinton byfield": "8482124",
     "raphael lavoie": "8481534",
     "kris letang": "8471724",
@@ -817,6 +817,13 @@
     "cole caufield": "8481540"
   },
   "by_last_name": {
+    "yakemchuk": [
+      {
+        "pid": "8484759",
+        "full_name": "carter yakemchuk",
+        "team": "OTT"
+      }
+    ],
     "mitchell": [
       {
         "pid": "8484262",
@@ -849,6 +856,13 @@
       {
         "pid": "8481827",
         "full_name": "ben mccartney",
+        "team": "UTA"
+      }
+    ],
+    "but": [
+      {
+        "pid": "8484388",
+        "full_name": "daniil but",
         "team": "UTA"
       }
     ],
@@ -906,6 +920,13 @@
         "team": "MIN"
       }
     ],
+    "duda": [
+      {
+        "pid": "8483436",
+        "full_name": "artem duda",
+        "team": "UTA"
+      }
+    ],
     "mcqueen": [
       {
         "pid": "8485400",
@@ -925,6 +946,13 @@
         "pid": "8480879",
         "full_name": "jacob bernard-docker",
         "team": "DET"
+      }
+    ],
+    "dowling": [
+      {
+        "pid": "8475413",
+        "full_name": "justin dowling",
+        "team": "NYR"
       }
     ],
     "duke": [
@@ -1105,13 +1133,6 @@
         "team": "TBL"
       }
     ],
-    "harkins": [
-      {
-        "pid": "8478424",
-        "full_name": "jansen harkins",
-        "team": "TBL"
-      }
-    ],
     "lambert": [
       {
         "pid": "8483471",
@@ -1277,6 +1298,13 @@
         "pid": "8483497",
         "full_name": "jani nyman",
         "team": "SEA"
+      }
+    ],
+    "tufte": [
+      {
+        "pid": "8479362",
+        "full_name": "riley tufte",
+        "team": "NJD"
       }
     ],
     "hayes": [
@@ -1735,13 +1763,6 @@
         "team": "ANA"
       }
     ],
-    "yakemchuk": [
-      {
-        "pid": "8484759",
-        "full_name": "carter yakemchuk",
-        "team": "OTT"
-      }
-    ],
     "pospisil": [
       {
         "pid": "8481028",
@@ -2023,13 +2044,6 @@
         "pid": "8480842",
         "full_name": "filip hallander",
         "team": "EDM"
-      }
-    ],
-    "but": [
-      {
-        "pid": "8484388",
-        "full_name": "daniil but",
-        "team": "UTA"
       }
     ],
     "kindel": [
@@ -2589,13 +2603,6 @@
         "team": "CGY"
       }
     ],
-    "duda": [
-      {
-        "pid": "8483436",
-        "full_name": "artem duda",
-        "team": "UTA"
-      }
-    ],
     "cole": [
       {
         "pid": "8474013",
@@ -2839,13 +2846,6 @@
         "pid": "8483752",
         "full_name": "dominic james",
         "team": "TBL"
-      }
-    ],
-    "dowling": [
-      {
-        "pid": "8475413",
-        "full_name": "justin dowling",
-        "team": "NYR"
       }
     ],
     "valimaki": [
@@ -3829,6 +3829,13 @@
         "pid": "8478427",
         "full_name": "sebastian aho",
         "team": "CAR"
+      }
+    ],
+    "harkins": [
+      {
+        "pid": "8478424",
+        "full_name": "jansen harkins",
+        "team": "TBL"
       }
     ],
     "halliday": [
@@ -4953,13 +4960,6 @@
         "pid": "8478366",
         "full_name": "frank vatrano",
         "team": "ANA"
-      }
-    ],
-    "tufte": [
-      {
-        "pid": "8479362",
-        "full_name": "riley tufte",
-        "team": "NJD"
       }
     ],
     "byfield": [
