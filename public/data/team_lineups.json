@@ -9499,7 +9499,7 @@
                 "id": 2810,
                 "ppUnit": 1,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
+                "gameTimeDecision": true,
                 "movement": null
             },
             {
@@ -9704,6 +9704,15 @@
                 "ppUnit": null,
                 "injuryStatus": "ir",
                 "gameTimeDecision": false
+            },
+            {
+                "name": "Robert Thomas",
+                "number": 18,
+                "pos": "ir2",
+                "id": 2810,
+                "ppUnit": 1,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
             }
         ],
         "pk1": [
@@ -9714,7 +9723,7 @@
                 "id": 2810,
                 "ppUnit": 1,
                 "injuryStatus": null,
-                "gameTimeDecision": false
+                "gameTimeDecision": true
             },
             {
                 "name": "Alexey Toropchenko",
@@ -9783,8 +9792,8 @@
             }
         ],
         "lineup_source": "Jeremy Rutherford",
-        "updated_at": "2026-12-10T19:09:16.034Z",
-        "fetched_at": "2026-12-10T21:02:10Z"
+        "updated_at": "2026-12-11T04:27:50.894Z",
+        "fetched_at": "2026-12-11T05:02:35Z"
     },
     "CGY": {
         "f1": [
