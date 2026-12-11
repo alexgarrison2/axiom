@@ -68810,5 +68810,66 @@
         "market_p": 0.6478
       }
     }
+  },
+  {
+    "gameId": 2026020509,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-10",
+    "homeTeam": "Kraken",
+    "awayTeam": "Capitals",
+    "homeScore": 3,
+    "awayScore": 6,
+    "decision": "REG",
+    "homeXg": 2.81,
+    "awayXg": 3.88,
+    "homeWinProb": 33.4,
+    "predictedWinner": "Capitals",
+    "actualWinner": "Capitals",
+    "isCorrect": true,
+    "isLean": true,
+    "brierScore": 0.1116,
+    "logLoss": 0.4065,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-11T02:02:00Z",
+    "startUtc": "2026-12-11T02:30:00Z",
+    "marketHomeProb": 36.1,
+    "modelHomeProb": 32.8,
+    "homeOdds": 160.0,
+    "awayOdds": -192.0,
+    "modelVersion": "sim-m5-v4_st-20261003",
+    "simStatus": "sim",
+    "simHomeProb": 32.8,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 2,
+        "p": 0.552,
+        "ll": 0.5942,
+        "naive_ll": 0.5369,
+        "market_p": 0.5066
+      },
+      "puckline": {
+        "outcome": 2,
+        "p": 0.43,
+        "ll": 0.844,
+        "naive_ll": 0.8534,
+        "market_p": 0.4232
+      },
+      "total": {
+        "outcome": 0,
+        "p": 0.537,
+        "ll": 0.6218,
+        "naive_ll": 0.6297,
+        "market_p": 0.5454
+      },
+      "p1_3w": {
+        "outcome": 1,
+        "p": 0.31,
+        "ll": 1.1712,
+        "naive_ll": 1.2532,
+        "market_p": 0.3212
+      }
+    }
   }
 ]
