@@ -308,14 +308,14 @@
     "FLA": {
         "f1": [
             {
-                "name": "Brady Tkachuk",
-                "number": 8,
+                "name": "Carter Verhaeghe",
+                "number": 23,
                 "pos": "lw",
-                "id": 4790,
-                "ppUnit": 1,
+                "id": 2818,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             },
             {
                 "name": "Aleksander Barkov",
@@ -340,14 +340,14 @@
         ],
         "f2": [
             {
-                "name": "Carter Verhaeghe",
-                "number": 23,
+                "name": "Brady Tkachuk",
+                "number": 8,
                 "pos": "lw",
-                "id": 2818,
-                "ppUnit": 2,
+                "id": 4790,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             },
             {
                 "name": "Sam Bennett",
@@ -404,14 +404,24 @@
         ],
         "f4": [
             {
-                "name": "Bokondji Imama",
-                "number": 14,
+                "name": "Garnet Hathaway",
+                "number": 21,
                 "pos": "lw",
-                "id": 3925,
+                "id": 2561,
                 "ppUnit": null,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
+                "gameTimeDecision": true,
+                "movement": "new"
+            },
+            {
+                "name": "Lars Eller",
+                "number": 20,
+                "pos": "c",
+                "id": 840,
+                "ppUnit": null,
+                "injuryStatus": null,
+                "gameTimeDecision": true,
+                "movement": "new"
             },
             {
                 "name": "Sandis Vilmanis",
@@ -615,9 +625,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-10)",
-        "updated_at": "2026-12-11T15:23:08.329Z",
-        "fetched_at": "2026-12-11T16:02:24Z"
+        "lineup_source": "Rob Darragh",
+        "updated_at": "2026-12-12T16:50:20.288Z",
+        "fetched_at": "2026-12-12T17:01:53Z"
     },
     "TOR": {
         "f1": [
@@ -2113,21 +2123,21 @@
         ],
         "f4": [
             {
-                "name": "Viljami Marjala",
-                "number": 57,
+                "name": "Max Jones",
+                "number": 46,
                 "pos": "lw",
-                "id": 34347,
-                "ppUnit": 2,
+                "id": 2657,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             },
             {
                 "name": "Owen Michaels",
                 "number": 43,
                 "pos": "c",
                 "id": 32239,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -2345,7 +2355,7 @@
         ],
         "lineup_source": "Last Game (2026-12-10)",
         "updated_at": "2026-12-11T14:52:09.977Z",
-        "fetched_at": "2026-12-11T15:01:57Z"
+        "fetched_at": "2026-12-12T17:01:53Z"
     },
     "VAN": {
         "f1": [
@@ -5286,9 +5296,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-09)",
-        "updated_at": "2026-12-10T14:53:05.695Z",
-        "fetched_at": "2026-12-11T03:05:20Z"
+        "lineup_source": "Robert Tiffin",
+        "updated_at": "2026-12-12T16:48:24.734Z",
+        "fetched_at": "2026-12-12T17:01:53Z"
     },
     "TBL": {
         "f1": [
