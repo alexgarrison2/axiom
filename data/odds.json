@@ -46,8 +46,8 @@
             "nhl_partner_draftkings",
             "bovada"
         ],
-        "fetched_at": "2026-12-12T21:04:14Z",
-        "Maple Leafs_three_way": 165,
+        "fetched_at": "2026-12-12T22:01:51Z",
+        "Maple Leafs_three_way": 170,
         "Maple Leafs_puckline": -218,
         "Maple Leafs_puckline_spread": "+1.5",
         "total_over": 110,
@@ -63,7 +63,7 @@
         "away_ml": -142,
         "Golden Knights_1p_ml": -135,
         "Maple Leafs_1p_ml": 105,
-        "Golden Knights_1p_three_way": 163,
+        "Golden Knights_1p_three_way": 162,
         "Maple Leafs_1p_three_way": 200,
         "1p_three_way_tie": 176
     },
@@ -80,17 +80,17 @@
             "nhl_partner_draftkings",
             "bovada"
         ],
-        "fetched_at": "2026-12-12T21:04:14Z",
+        "fetched_at": "2026-12-12T22:01:51Z",
         "Senators_puckline": 185,
         "Senators_puckline_spread": "-1.5",
         "total_over": -115,
         "total_line": "5.5",
-        "three_way_tie": 285,
+        "three_way_tie": 280,
         "Senators_three_way": 120,
         "Oilers_puckline": -225,
         "Oilers_puckline_spread": "+1.5",
         "total_under": -105,
-        "Oilers_three_way": 170,
+        "Oilers_three_way": 175,
         "Senators": -142,
         "Oilers": 120,
         "home_ml": -142,
@@ -98,8 +98,8 @@
         "Oilers_1p_ml": 105,
         "Senators_1p_ml": -135,
         "Oilers_1p_three_way": 200,
-        "Senators_1p_three_way": 167,
-        "1p_three_way_tie": 172
+        "Senators_1p_three_way": 168,
+        "1p_three_way_tie": 168
     },
     "2026020521": {
         "game_id": 2026020521,
@@ -148,16 +148,16 @@
             "nhl_partner_draftkings",
             "bovada"
         ],
-        "fetched_at": "2026-12-12T20:01:51Z",
+        "fetched_at": "2026-12-12T22:01:51Z",
         "Blackhawks_puckline": -142,
         "Blackhawks_puckline_spread": "+1.5",
         "three_way_tie": 310,
-        "Blackhawks_three_way": 255,
+        "Blackhawks_three_way": 245,
         "total_over": 100,
         "total_line": "6.5",
         "Mammoth_puckline": 120,
         "Mammoth_puckline_spread": "-1.5",
-        "Mammoth_three_way": -125,
+        "Mammoth_three_way": -120,
         "total_under": -120,
         "Blackhawks": 180,
         "Mammoth": -218,
@@ -182,7 +182,7 @@
             "nhl_partner_draftkings",
             "bovada"
         ],
-        "fetched_at": "2026-12-12T20:01:51Z",
+        "fetched_at": "2026-12-12T22:01:51Z",
         "three_way_tie": 285,
         "total_over": -120,
         "total_line": "5.5",
@@ -190,7 +190,7 @@
         "Stars_puckline": 140,
         "Stars_puckline_spread": "-1.5",
         "total_under": 100,
-        "Blues_three_way": 225,
+        "Blues_three_way": 220,
         "Blues_puckline": -166,
         "Blues_puckline_spread": "+1.5",
         "Stars": -192,
@@ -200,8 +200,8 @@
         "Blues_1p_ml": 125,
         "Stars_1p_ml": -165,
         "Blues_1p_three_way": 235,
-        "Stars_1p_three_way": 144,
-        "1p_three_way_tie": 170
+        "Stars_1p_three_way": 146,
+        "1p_three_way_tie": 168
     },
     "2026020524": {
         "game_id": 2026020524,
@@ -250,7 +250,7 @@
             "nhl_partner_draftkings",
             "bovada"
         ],
-        "fetched_at": "2026-12-12T20:01:51Z",
+        "fetched_at": "2026-12-12T22:01:51Z",
         "Kings_puckline": -105,
         "Kings_puckline_spread": "-1.5",
         "total_over": 102,
@@ -267,7 +267,7 @@
         "away_ml": 210,
         "Canucks_1p_ml": 145,
         "Kings_1p_ml": -190,
-        "Canucks_1p_three_way": 265,
+        "Canucks_1p_three_way": 270,
         "Kings_1p_three_way": 123,
         "1p_three_way_tie": 183
     },
@@ -313,18 +313,22 @@
         "away_team": "Bruins",
         "home_abbrev": "CAR",
         "away_abbrev": "BOS",
-        "source": "espn_draftkings",
+        "source": "bovada",
         "sources": [
-            "espn_draftkings"
+            "bovada"
         ],
-        "fetched_at": "2026-12-12T20:01:51Z",
+        "fetched_at": "2026-12-12T22:01:51Z",
+        "Bruins_puckline": 110,
+        "Bruins_puckline_spread": "+1.5",
+        "Hurricanes_puckline": -130,
+        "Hurricanes_puckline_spread": "-1.5",
+        "total_over": 102,
+        "total_line": "6.5",
+        "total_under": -122,
         "Hurricanes": -340,
         "Bruins": 270,
         "home_ml": -340,
-        "away_ml": 270,
-        "total_line": "6.5",
-        "total_over": 102,
-        "total_under": -122
+        "away_ml": 270
     },
     "2026020528": {
         "game_id": 2026020528,
@@ -334,18 +338,22 @@
         "away_team": "Blue Jackets",
         "home_abbrev": "NYR",
         "away_abbrev": "CBJ",
-        "source": "espn_draftkings",
+        "source": "bovada",
         "sources": [
-            "espn_draftkings"
+            "bovada"
         ],
-        "fetched_at": "2026-12-12T16:01:46Z",
-        "Rangers": -148,
-        "Blue Jackets": 124,
-        "home_ml": -148,
-        "away_ml": 124,
-        "total_line": "6.5",
-        "total_over": 120,
-        "total_under": -142
+        "fetched_at": "2026-12-12T22:01:51Z",
+        "Blue Jackets_puckline": -205,
+        "Blue Jackets_puckline_spread": "+1.5",
+        "Rangers_puckline": 173,
+        "Rangers_puckline_spread": "-1.5",
+        "total_over": -110,
+        "total_line": "6.0",
+        "total_under": -110,
+        "Rangers": -145,
+        "Blue Jackets": 125,
+        "home_ml": -145,
+        "away_ml": 125
     },
     "2026020529": {
         "game_id": 2026020529,
@@ -355,18 +363,22 @@
         "away_team": "Ducks",
         "home_abbrev": "TOR",
         "away_abbrev": "ANA",
-        "source": "espn_draftkings",
+        "source": "bovada",
         "sources": [
-            "espn_draftkings"
+            "bovada"
         ],
-        "fetched_at": "2026-12-12T17:01:43Z",
+        "fetched_at": "2026-12-12T22:01:51Z",
+        "Ducks_puckline": -220,
+        "Ducks_puckline_spread": "+1.5",
+        "Maple Leafs_puckline": 180,
+        "Maple Leafs_puckline_spread": "-1.5",
+        "total_over": -133,
+        "total_line": "6.5",
+        "total_under": 112,
         "Maple Leafs": -130,
         "Ducks": 110,
         "home_ml": -130,
-        "away_ml": 110,
-        "total_line": "6.5",
-        "total_over": -125,
-        "total_under": 105
+        "away_ml": 110
     },
     "2026020530": {
         "game_id": 2026020530,
@@ -376,17 +388,21 @@
         "away_team": "Lightning",
         "home_abbrev": "STL",
         "away_abbrev": "TBL",
-        "source": "espn_draftkings",
+        "source": "bovada",
         "sources": [
-            "espn_draftkings"
+            "bovada"
         ],
-        "fetched_at": "2026-12-12T18:01:49Z",
-        "Blues": 114,
-        "Lightning": -135,
-        "home_ml": 114,
-        "away_ml": -135,
+        "fetched_at": "2026-12-12T22:01:51Z",
+        "Lightning_puckline": 180,
+        "Lightning_puckline_spread": "-1.5",
+        "Blues_puckline": -220,
+        "Blues_puckline_spread": "+1.5",
+        "total_over": 107,
         "total_line": "6.5",
-        "total_over": 114,
-        "total_under": -135
+        "total_under": -128,
+        "Blues": 115,
+        "Lightning": -135,
+        "home_ml": 115,
+        "away_ml": -135
     }
 }
