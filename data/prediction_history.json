@@ -69068,5 +69068,66 @@
         "market_p": 0.3089
       }
     }
+  },
+  {
+    "gameId": 2026020513,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-11",
+    "homeTeam": "Sharks",
+    "awayTeam": "Kings",
+    "homeScore": 5,
+    "awayScore": 2,
+    "decision": "REG",
+    "homeXg": 2.98,
+    "awayXg": 3.4,
+    "homeWinProb": 43.2,
+    "predictedWinner": "Kings",
+    "actualWinner": "Sharks",
+    "isCorrect": false,
+    "isLean": true,
+    "brierScore": 0.3226,
+    "logLoss": 0.8393,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-12T02:02:00Z",
+    "startUtc": "2026-12-12T03:00:00Z",
+    "marketHomeProb": 44.5,
+    "modelHomeProb": 42.9,
+    "homeOdds": 114.0,
+    "awayOdds": -135.0,
+    "modelVersion": "sim-m5-v4_st-20261003",
+    "simStatus": "sim",
+    "simHomeProb": 42.9,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 0,
+        "p": 0.327,
+        "ll": 1.1178,
+        "naive_ll": 1.0349,
+        "market_p": 0.3483
+      },
+      "puckline": {
+        "outcome": 0,
+        "p": 0.664,
+        "ll": 0.4095,
+        "naive_ll": 0.3952,
+        "market_p": 0.6744
+      },
+      "total": {
+        "outcome": 0,
+        "p": 0.485,
+        "ll": 0.7236,
+        "naive_ll": 0.722,
+        "market_p": 0.5186
+      },
+      "p1_3w": {
+        "outcome": 1,
+        "p": 0.325,
+        "ll": 1.1239,
+        "naive_ll": 1.2055,
+        "market_p": 0.3314
+      }
+    }
   }
 ]
