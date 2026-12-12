@@ -4669,21 +4669,21 @@
                 "movement": null
             },
             {
-                "name": "Quinton Byfield",
-                "number": 55,
+                "name": "Alex Turcotte",
+                "number": 15,
                 "pos": "c",
-                "id": 29855,
-                "ppUnit": 1,
+                "id": 30420,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             },
             {
                 "name": "Mats Zuccarello",
                 "number": 36,
                 "pos": "rw",
                 "id": 1065,
-                "ppUnit": 2,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -4695,7 +4695,7 @@
                 "number": 12,
                 "pos": "lw",
                 "id": 2878,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -4743,14 +4743,14 @@
                 "movement": null
             },
             {
-                "name": "Alex Turcotte",
-                "number": 15,
+                "name": "Samuel Helenius",
+                "number": null,
                 "pos": "rw",
-                "id": 30420,
+                "id": 34674,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             }
         ],
         "d1": [
@@ -4848,24 +4848,33 @@
                 "ppUnit": null,
                 "injuryStatus": "ir",
                 "gameTimeDecision": false
+            },
+            {
+                "name": "Quinton Byfield",
+                "number": 55,
+                "pos": "ir2",
+                "id": 29855,
+                "ppUnit": null,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
             }
         ],
         "pk1": [
             {
-                "name": "Andre Lee",
-                "number": null,
+                "name": "Scott Laughton",
+                "number": 21,
                 "pos": "sk1",
-                "id": 30215,
+                "id": 2018,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
             {
-                "name": "Quinton Byfield",
-                "number": 55,
+                "name": "Andre Lee",
+                "number": null,
                 "pos": "sk2",
-                "id": 29855,
-                "ppUnit": 1,
+                "id": 30215,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
@@ -4894,7 +4903,7 @@
                 "number": 12,
                 "pos": "sk1",
                 "id": 2878,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
@@ -4926,9 +4935,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-09)",
-        "updated_at": "2026-12-10T14:55:14.171Z",
-        "fetched_at": "2026-12-10T15:02:11Z"
+        "lineup_source": "Projected",
+        "updated_at": "2026-12-12T02:50:05.422Z",
+        "fetched_at": "2026-12-12T03:04:39Z"
     },
     "DAL": {
         "f1": [
@@ -7535,9 +7544,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-09)",
-        "updated_at": "2026-12-10T14:54:09.442Z",
-        "fetched_at": "2026-12-10T15:02:11Z"
+        "lineup_source": "Sheng Peng",
+        "updated_at": "2026-12-12T02:38:39.849Z",
+        "fetched_at": "2026-12-12T03:04:39Z"
     },
     "SEA": {
         "f1": [

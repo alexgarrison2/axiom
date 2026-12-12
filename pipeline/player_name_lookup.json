@@ -8,7 +8,6 @@
     "connor zary": "8482074",
     "brad lambert": "8483471",
     "john leonard": "8481077",
-    "nathan walker": "8477573",
     "skyler brind'amour": "8480291",
     "josh samanski": "8484509",
     "ryan ufko": "8482715",
@@ -85,8 +84,10 @@
     "isaac howard": "8483455",
     "emil andrae": "8482126",
     "gregor biber": "8485010",
+    "trey taylor": "8485468",
     "victor mancini": "8483768",
     "andrei kuzmenko": "8483808",
+    "oliver bonk": "8484148",
     "danil zhilkin": "8483526",
     "alexander holtz": "8482125",
     "jonny brodzinski": "8477380",
@@ -164,6 +165,7 @@
     "william carrier": "8477478",
     "drew o'connor": "8482055",
     "ryan mcleod": "8480802",
+    "nathan walker": "8477573",
     "max crozier": "8481719",
     "dmitri voronkov": "8481716",
     "matt rempe": "8482460",
@@ -669,7 +671,6 @@
     "auston matthews": "8479318",
     "jack eichel": "8478403",
     "rasmus ristolainen": "8477499",
-    "trey taylor": "8485468",
     "justin danforth": "8479941",
     "brenden dillon": "8475455",
     "nick cousins": "8476393",
@@ -688,7 +689,6 @@
     "trevor connelly": "8484803",
     "braeden cootes": "8485385",
     "christian dvorak": "8477989",
-    "oliver bonk": "8484148",
     "alex newhook": "8481618",
     "artturi lehkonen": "8477476",
     "emil lilleberg": "8482929",
@@ -882,18 +882,6 @@
         "pid": "8484186",
         "full_name": "ryan leonard",
         "team": "WSH"
-      }
-    ],
-    "walker": [
-      {
-        "pid": "8477573",
-        "full_name": "nathan walker",
-        "team": "STL"
-      },
-      {
-        "pid": "8480336",
-        "full_name": "sean walker",
-        "team": "CAR"
       }
     ],
     "brind'amour": [
@@ -1478,6 +1466,13 @@
         "team": "UTA"
       }
     ],
+    "taylor": [
+      {
+        "pid": "8485468",
+        "full_name": "trey taylor",
+        "team": "DAL"
+      }
+    ],
     "mancini": [
       {
         "pid": "8483768",
@@ -1490,6 +1485,13 @@
         "pid": "8483808",
         "full_name": "andrei kuzmenko",
         "team": "PIT"
+      }
+    ],
+    "bonk": [
+      {
+        "pid": "8484148",
+        "full_name": "oliver bonk",
+        "team": "PHI"
       }
     ],
     "zhilkin": [
@@ -2081,7 +2083,19 @@
       {
         "pid": "8480802",
         "full_name": "ryan mcleod",
-        "team": "BUF"
+        "team": "NYR"
+      }
+    ],
+    "walker": [
+      {
+        "pid": "8477573",
+        "full_name": "nathan walker",
+        "team": "STL"
+      },
+      {
+        "pid": "8480336",
+        "full_name": "sean walker",
+        "team": "CAR"
       }
     ],
     "crozier": [
@@ -5531,13 +5545,6 @@
         "team": "PHI"
       }
     ],
-    "taylor": [
-      {
-        "pid": "8485468",
-        "full_name": "trey taylor",
-        "team": "DAL"
-      }
-    ],
     "danforth": [
       {
         "pid": "8479941",
@@ -5654,13 +5661,6 @@
       {
         "pid": "8477989",
         "full_name": "christian dvorak",
-        "team": "PHI"
-      }
-    ],
-    "bonk": [
-      {
-        "pid": "8484148",
-        "full_name": "oliver bonk",
         "team": "PHI"
       }
     ],
@@ -6002,7 +6002,7 @@
       {
         "pid": "8482073",
         "full_name": "braden schneider",
-        "team": "NYR"
+        "team": "BUF"
       }
     ],
     "marino": [

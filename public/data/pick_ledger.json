@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-11T12:07:48.030377+00:00",
+ "generated_at": "2026-12-12T03:09:35.090217+00:00",
  "unit": "Every pick bet to win 1 unit: a -120 favourite risks 1.2u, a +150 underdog risks 0.67u",
  "disclaimer": "For information and entertainment only. Past results do not predict future results.",
  "source": "graded live picks in prediction_history.json at the price shown when the pick was published",
@@ -9456,37 +9456,37 @@
   },
   "2026-27": {
    "summary": {
-    "n_bets": 464,
-    "n_graded": 464,
+    "n_bets": 467,
+    "n_graded": 467,
     "n_pending": 0,
-    "record": "298-166",
-    "wins": 298,
-    "losses": 166,
-    "units_staked": 787.4534,
-    "units_profit": 36.0525,
-    "roi": 0.0458,
+    "record": "300-167",
+    "wins": 300,
+    "losses": 167,
+    "units_staked": 794.7534,
+    "units_profit": 36.7525,
+    "roi": 0.0462,
     "roi_ci": [
-     -0.0206,
-     0.1135
+     -0.0232,
+     0.113
     ],
     "clv_mean": -0.0326,
-    "clv_n": 464,
+    "clv_n": 467,
     "by_ev_bucket": [
      {
       "bucket": "<0%",
-      "n": 257,
-      "record": "168-89",
-      "units_staked": 430.82,
-      "units_profit": 24.36,
-      "roi": 0.0565
+      "n": 259,
+      "record": "169-90",
+      "units_staked": 436.07,
+      "units_profit": 24.06,
+      "roi": 0.0552
      },
      {
       "bucket": "0-5%",
-      "n": 144,
-      "record": "85-59",
-      "units_staked": 246.7939,
-      "units_profit": -7.9308,
-      "roi": -0.0321
+      "n": 145,
+      "record": "86-59",
+      "units_staked": 248.8439,
+      "units_profit": -6.9308,
+      "roi": -0.0279
      },
      {
       "bucket": "5-10%",
@@ -9530,19 +9530,19 @@
      },
      {
       "bucket": "1.1-2u",
-      "n": 340,
-      "record": "206-134",
-      "units_staked": 499.41,
-      "units_profit": 12.91,
-      "roi": 0.0259
+      "n": 341,
+      "record": "206-135",
+      "units_staked": 500.71,
+      "units_profit": 11.61,
+      "roi": 0.0232
      },
      {
       "bucket": "2u+",
-      "n": 103,
-      "record": "79-24",
-      "units_staked": 267.77,
-      "units_profit": 17.89,
-      "roi": 0.0668
+      "n": 105,
+      "record": "81-24",
+      "units_staked": 273.77,
+      "units_profit": 19.89,
+      "roi": 0.0727
      }
     ]
    },
@@ -21145,6 +21145,81 @@
      "decision": "REG",
      "closing_price": -192.0,
      "clv": -0.0278,
+     "model_version": "sim-m5-v4_st-20261003"
+    },
+    {
+     "gameId": 2026020510,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-12-11",
+     "startUtc": "2026-12-12T00:00:00Z",
+     "snapshotUtc": "2026-12-11T23:03:00Z",
+     "team": "Red Wings",
+     "opponent": "Rangers",
+     "side": "home",
+     "stake_units": 1.3,
+     "price": -130.0,
+     "decimal_price": 1.7692,
+     "ev_at_bet": -0.0517,
+     "ev_bucket": "<0%",
+     "stake_bucket": "1.1-2u",
+     "model_prob": 0.536,
+     "result": "loss",
+     "profit_units": -1.3,
+     "final": "5-4",
+     "decision": "OT",
+     "closing_price": -130.0,
+     "clv": -0.0351,
+     "model_version": "sim-m5-v4_st-20261003"
+    },
+    {
+     "gameId": 2026020511,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-12-11",
+     "startUtc": "2026-12-12T00:00:00Z",
+     "snapshotUtc": "2026-12-11T22:03:00Z",
+     "team": "Flyers",
+     "opponent": "Flames",
+     "side": "home",
+     "stake_units": 2.05,
+     "price": -205.0,
+     "decimal_price": 1.4878,
+     "ev_at_bet": 0.0147,
+     "ev_bucket": "0-5%",
+     "stake_bucket": "2u+",
+     "model_prob": 0.682,
+     "result": "win",
+     "profit_units": 1.0,
+     "final": "0-4",
+     "decision": "REG",
+     "closing_price": -205.0,
+     "clv": -0.0269,
+     "model_version": "sim-m5-v4_st-20261003"
+    },
+    {
+     "gameId": 2026020512,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-12-11",
+     "startUtc": "2026-12-12T00:00:00Z",
+     "snapshotUtc": "2026-12-11T23:03:00Z",
+     "team": "Hurricanes",
+     "opponent": "Islanders",
+     "side": "home",
+     "stake_units": 3.95,
+     "price": -395.0,
+     "decimal_price": 1.2532,
+     "ev_at_bet": -0.0488,
+     "ev_bucket": "<0%",
+     "stake_bucket": "2u+",
+     "model_prob": 0.759,
+     "result": "win",
+     "profit_units": 1.0,
+     "final": "2-3",
+     "decision": "OT",
+     "closing_price": -395.0,
+     "clv": -0.0186,
      "model_version": "sim-m5-v4_st-20261003"
     }
    ]
