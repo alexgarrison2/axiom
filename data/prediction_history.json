@@ -69971,5 +69971,66 @@
         "market_p": 0.4167
       }
     }
+  },
+  {
+    "gameId": 2026020527,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-13",
+    "homeTeam": "Hurricanes",
+    "awayTeam": "Bruins",
+    "homeScore": 4,
+    "awayScore": 1,
+    "decision": "REG",
+    "homeXg": 4.15,
+    "awayXg": 2.11,
+    "homeWinProb": 80.2,
+    "predictedWinner": "Hurricanes",
+    "actualWinner": "Hurricanes",
+    "isCorrect": true,
+    "isLean": true,
+    "brierScore": 0.0392,
+    "logLoss": 0.2206,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-13T17:02:00Z",
+    "startUtc": "2026-12-13T18:00:00Z",
+    "marketHomeProb": 80.0,
+    "modelHomeProb": 80.3,
+    "homeOdds": -440.0,
+    "awayOdds": 340.0,
+    "modelVersion": "sim-m5-v4_st-20261003",
+    "simStatus": "sim",
+    "simHomeProb": 80.3,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 0,
+        "p": 0.699,
+        "ll": 0.3581,
+        "naive_ll": 0.3176,
+        "market_p": 0.6642
+      },
+      "puckline": {
+        "outcome": 0,
+        "p": 0.575,
+        "ll": 0.5534,
+        "naive_ll": 0.5558,
+        "market_p": 0.6057
+      },
+      "total": {
+        "outcome": 2,
+        "p": 0.535,
+        "ll": 0.6255,
+        "naive_ll": 0.6092,
+        "market_p": 0.5186
+      },
+      "p1_3w": {
+        "outcome": 1,
+        "p": 0.295,
+        "ll": 1.2208,
+        "naive_ll": 1.2705,
+        "market_p": 0.3098
+      }
+    }
   }
 ]
