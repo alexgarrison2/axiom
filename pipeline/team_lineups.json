@@ -72,8 +72,8 @@
                 "id": 2370,
                 "ppUnit": 1,
                 "injuryStatus": null,
-                "gameTimeDecision": true,
-                "movement": "new"
+                "gameTimeDecision": false,
+                "movement": null
             },
             {
                 "name": "Jordan Staal",
@@ -125,7 +125,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": null
             }
         ],
         "d1": [
@@ -214,17 +214,6 @@
                 "gameTimeDecision": false
             }
         ],
-        "ir": [
-            {
-                "name": "Nikolaj Ehlers",
-                "number": 27,
-                "pos": "ir1",
-                "id": 2370,
-                "ppUnit": 1,
-                "injuryStatus": "dtd",
-                "gameTimeDecision": false
-            }
-        ],
         "pk1": [
             {
                 "name": "Jordan Staal",
@@ -301,9 +290,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Ryan Henkel",
-        "updated_at": "2026-12-12T17:05:16.269Z",
-        "fetched_at": "2026-12-12T18:02:09Z"
+        "lineup_source": "Walt Ruff",
+        "updated_at": "2026-12-13T16:54:18.613Z",
+        "fetched_at": "2026-12-13T17:01:42Z"
     },
     "FLA": {
         "f1": [
@@ -1298,10 +1287,10 @@
     "BOS": {
         "f1": [
             {
-                "name": "Casey Mittelstadt",
-                "number": 11,
+                "name": "Morgan Geekie",
+                "number": 39,
                 "pos": "lw",
-                "id": 2782,
+                "id": 28001,
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
@@ -1318,14 +1307,14 @@
                 "movement": null
             },
             {
-                "name": "Morgan Geekie",
-                "number": 39,
+                "name": "James Hagens",
+                "number": 44,
                 "pos": "rw",
-                "id": 28001,
-                "ppUnit": 1,
+                "id": 37375,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             }
         ],
         "f2": [
@@ -1362,14 +1351,14 @@
         ],
         "f3": [
             {
-                "name": "Marat Khusnutdinov",
-                "number": 92,
+                "name": "Casey Mittelstadt",
+                "number": 11,
                 "pos": "lw",
-                "id": 31738,
-                "ppUnit": null,
+                "id": 2782,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             },
             {
                 "name": "Ivan Ivan",
@@ -1382,10 +1371,10 @@
                 "movement": null
             },
             {
-                "name": "James Hagens",
-                "number": 44,
+                "name": "Marat Khusnutdinov",
+                "number": 92,
                 "pos": "rw",
-                "id": 37375,
+                "id": 31738,
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
@@ -1448,14 +1437,14 @@
         ],
         "d2": [
             {
-                "name": "Hampus Lindholm",
-                "number": 27,
+                "name": "Jonathan Aspirot",
+                "number": 45,
                 "pos": "ld",
-                "id": 1947,
-                "ppUnit": 2,
+                "id": 26475,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             },
             {
                 "name": "Will Borgen",
@@ -1537,6 +1526,15 @@
                 "ppUnit": null,
                 "injuryStatus": "ir",
                 "gameTimeDecision": false
+            },
+            {
+                "name": "Hampus Lindholm",
+                "number": 27,
+                "pos": "ir4",
+                "id": 1947,
+                "ppUnit": null,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
             }
         ],
         "pk1": [
@@ -1554,16 +1552,16 @@
                 "number": 92,
                 "pos": "sk2",
                 "id": 31738,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
             {
-                "name": "Hampus Lindholm",
-                "number": 27,
+                "name": "Will Borgen",
+                "number": 17,
                 "pos": "sk3",
-                "id": 1947,
-                "ppUnit": 2,
+                "id": 4680,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
@@ -1597,10 +1595,10 @@
                 "gameTimeDecision": false
             },
             {
-                "name": "Will Borgen",
-                "number": 17,
+                "name": "Jonathan Aspirot",
+                "number": 45,
                 "pos": "sk3",
-                "id": 4680,
+                "id": 26475,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -1615,9 +1613,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Jack Studley",
-        "updated_at": "2026-12-12T17:39:13.813Z",
-        "fetched_at": "2026-12-13T12:19:00Z"
+        "lineup_source": "Jim McBride",
+        "updated_at": "2026-12-13T17:01:29.426Z",
+        "fetched_at": "2026-12-13T17:01:42Z"
     },
     "NYR": {
         "f1": [
