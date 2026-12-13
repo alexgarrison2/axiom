@@ -315,7 +315,7 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             },
             {
                 "name": "Aleksander Barkov",
@@ -347,7 +347,7 @@
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": null
             },
             {
                 "name": "Sam Bennett",
@@ -366,7 +366,7 @@
                 "id": 2635,
                 "ppUnit": 1,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
+                "gameTimeDecision": true,
                 "movement": null
             }
         ],
@@ -531,6 +531,15 @@
                 "gameTimeDecision": false
             },
             {
+                "name": "Matthew Tkachuk",
+                "number": 19,
+                "pos": "ir2",
+                "id": 2635,
+                "ppUnit": 1,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
+            },
+            {
                 "name": "Lars Eller",
                 "number": 20,
                 "pos": "ir3",
@@ -617,8 +626,8 @@
             }
         ],
         "lineup_source": "Rob Darragh",
-        "updated_at": "2026-12-12T23:37:41.942Z",
-        "fetched_at": "2026-12-13T00:04:22Z"
+        "updated_at": "2026-12-13T02:06:16.278Z",
+        "fetched_at": "2026-12-13T03:05:57Z"
     },
     "TOR": {
         "f1": [
@@ -2322,7 +2331,7 @@
                 "id": 2801,
                 "ppUnit": 1,
                 "injuryStatus": null,
-                "gameTimeDecision": true,
+                "gameTimeDecision": false,
                 "movement": null
             },
             {
@@ -2529,15 +2538,6 @@
                 "gameTimeDecision": false
             },
             {
-                "name": "Elias Pettersson",
-                "number": 40,
-                "pos": "ir2",
-                "id": 2801,
-                "ppUnit": 1,
-                "injuryStatus": "ir",
-                "gameTimeDecision": false
-            },
-            {
                 "name": "Filip Chytil",
                 "number": 77,
                 "pos": "ir3",
@@ -2642,8 +2642,8 @@
             }
         ],
         "lineup_source": "Brendan Batchelor",
-        "updated_at": "2026-12-12T19:09:39.253Z",
-        "fetched_at": "2026-12-12T21:04:05Z"
+        "updated_at": "2026-12-13T02:40:06.684Z",
+        "fetched_at": "2026-12-13T03:05:57Z"
     },
     "VGK": {
         "f1": [
@@ -4623,14 +4623,14 @@
                 "movement": null
             },
             {
-                "name": "Alex Turcotte",
-                "number": 15,
+                "name": "Scott Laughton",
+                "number": 21,
                 "pos": "c",
-                "id": 30420,
+                "id": 2018,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             },
             {
                 "name": "Mats Zuccarello",
@@ -4687,14 +4687,14 @@
                 "movement": null
             },
             {
-                "name": "Scott Laughton",
-                "number": 21,
+                "name": "Samuel Helenius",
+                "number": null,
                 "pos": "c",
-                "id": 2018,
+                "id": 34674,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             },
             {
                 "name": "Corey Perry",
@@ -4704,7 +4704,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             }
         ],
         "d1": [
@@ -4731,14 +4731,14 @@
         ],
         "d2": [
             {
-                "name": "Erik Gustafsson",
-                "number": 64,
+                "name": "Brian Dumoulin",
+                "number": 2,
                 "pos": "ld",
-                "id": 2550,
-                "ppUnit": 1,
+                "id": 1928,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": "up"
             },
             {
                 "name": "Brandt Clarke",
@@ -4763,11 +4763,11 @@
                 "movement": null
             },
             {
-                "name": "Brian Dumoulin",
-                "number": 2,
+                "name": "Erik Gustafsson",
+                "number": 64,
                 "pos": "rd",
-                "id": 1928,
-                "ppUnit": null,
+                "id": 2550,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": "down"
@@ -4880,9 +4880,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Projected",
-        "updated_at": "2026-12-13T01:16:30.271Z",
-        "fetched_at": "2026-12-13T02:01:53Z"
+        "lineup_source": "Zach Dooley",
+        "updated_at": "2026-12-13T02:42:04.583Z",
+        "fetched_at": "2026-12-13T03:05:57Z"
     },
     "DAL": {
         "f1": [
@@ -7813,9 +7813,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "@sound_hockey",
-        "updated_at": "2026-12-11T20:18:15.317Z",
-        "fetched_at": "2026-12-12T13:01:58Z"
+        "lineup_source": "Emerald City Hockey",
+        "updated_at": "2026-12-13T02:44:19.536Z",
+        "fetched_at": "2026-12-13T03:05:57Z"
     },
     "OTT": {
         "f1": [
@@ -10387,8 +10387,8 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-10)",
-        "updated_at": "2026-12-11T15:38:37.355Z",
-        "fetched_at": "2026-12-11T16:02:24Z"
+        "lineup_source": "Brooks Bratten",
+        "updated_at": "2026-12-13T02:36:55.673Z",
+        "fetched_at": "2026-12-13T03:05:57Z"
     }
 }

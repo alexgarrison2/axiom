@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-13T01:03:09.903652+00:00",
+ "generated_at": "2026-12-13T03:10:05.757669+00:00",
  "unit": "1 unit = 1% of bankroll, quarter-Kelly stake",
  "disclaimer": "For information and entertainment only. Past results do not predict future results. Unofficial bets were shown while the bet gate was closed: the model had not proven an edge over the market.",
  "source": "last pregame SiteHistory snapshot per NHL gameId (the bet shown earlier in the day can differ); results from NHL final scores",
@@ -6995,21 +6995,21 @@
   },
   "2026-27": {
    "summary": {
-    "n_bets": 143,
-    "n_graded": 141,
+    "n_bets": 144,
+    "n_graded": 142,
     "n_pending": 2,
-    "record": "85-56",
+    "record": "85-57",
     "wins": 85,
-    "losses": 56,
-    "units_staked": 302.8,
-    "units_profit": 27.3093,
-    "roi": 0.0902,
+    "losses": 57,
+    "units_staked": 303.3,
+    "units_profit": 26.8093,
+    "roi": 0.0884,
     "roi_ci": [
-     -0.0457,
-     0.2203
+     -0.0496,
+     0.221
     ],
-    "clv_mean": -0.038,
-    "clv_n": 141,
+    "clv_mean": -0.0382,
+    "clv_n": 142,
     "by_ev_bucket": [
      {
       "bucket": "<0%",
@@ -7020,11 +7020,11 @@
      },
      {
       "bucket": "0-5%",
-      "n": 63,
-      "record": "34-29",
-      "units_staked": 90.0,
-      "units_profit": -6.359,
-      "roi": -0.0707
+      "n": 64,
+      "record": "34-30",
+      "units_staked": 90.5,
+      "units_profit": -6.859,
+      "roi": -0.0758
      },
      {
       "bucket": "5-10%",
@@ -7053,11 +7053,11 @@
     "by_stake": [
      {
       "bucket": "<=0.5u",
-      "n": 1,
-      "record": "1-0",
-      "units_staked": 0.4,
-      "units_profit": 0.1455,
-      "roi": 0.3636
+      "n": 2,
+      "record": "1-1",
+      "units_staked": 0.9,
+      "units_profit": -0.3545,
+      "roi": -0.3939
      },
      {
       "bucket": "0.6-1u",
@@ -10769,10 +10769,10 @@
      "ev_bucket": "0-5%",
      "stake_bucket": "<=0.5u",
      "model_prob": 0.383,
-     "result": "pending",
-     "profit_units": 0.0,
-     "final": null,
-     "decision": null,
+     "result": "loss",
+     "profit_units": -0.5,
+     "final": "5-4",
+     "decision": "SO",
      "closing_price": 170.0,
      "clv": -0.0659,
      "model_version": "sim-m5-v4_st-20261003",
@@ -10801,6 +10801,32 @@
      "decision": null,
      "closing_price": 160.0,
      "clv": -0.0621,
+     "model_version": "sim-m5-v4_st-20261003",
+     "official": false
+    },
+    {
+     "gameId": 2026020525,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-12-12",
+     "startUtc": "2026-12-13T03:00:00Z",
+     "snapshotUtc": "2026-12-13T02:02:00Z",
+     "team": "Kings",
+     "opponent": "Canucks",
+     "side": "home",
+     "stake_units": 3.5,
+     "price": -258.0,
+     "decimal_price": 1.3876,
+     "ev_at_bet": 0.0549,
+     "ev_bucket": "5-10%",
+     "stake_bucket": "2u+",
+     "model_prob": 0.76,
+     "result": "pending",
+     "profit_units": 0.0,
+     "final": null,
+     "decision": null,
+     "closing_price": -258.0,
+     "clv": -0.024,
      "model_version": "sim-m5-v4_st-20261003",
      "official": false
     }
