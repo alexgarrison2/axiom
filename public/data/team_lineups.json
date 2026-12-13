@@ -804,24 +804,24 @@
         ],
         "d3": [
             {
-                "name": "Dakota Mermis",
-                "number": 36,
+                "name": "Nick Blankenburg",
+                "number": 3,
                 "pos": "ld",
-                "id": 2914,
+                "id": 36299,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
             },
             {
-                "name": "Nick Blankenburg",
-                "number": 3,
+                "name": "Ben Danford",
+                "number": null,
                 "pos": "rd",
-                "id": 36299,
+                "id": 36680,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             }
         ],
         "g": [
@@ -967,18 +967,18 @@
                 "gameTimeDecision": false
             },
             {
-                "name": "Dakota Mermis",
-                "number": 36,
+                "name": "Ben Danford",
+                "number": null,
                 "pos": "sk4",
-                "id": 2914,
+                "id": 36680,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Dave McCarthy",
-        "updated_at": "2026-12-12T23:45:15.601Z",
-        "fetched_at": "2026-12-13T00:04:22Z"
+        "lineup_source": "DFO Projections",
+        "updated_at": "2026-12-13T04:59:26.606Z",
+        "fetched_at": "2026-12-13T12:04:18Z"
     },
     "MTL": {
         "f1": [
@@ -4273,7 +4273,7 @@
                 "id": 1921,
                 "ppUnit": 2,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
+                "gameTimeDecision": true,
                 "movement": null
             },
             {
@@ -4496,6 +4496,15 @@
                 "ppUnit": null,
                 "injuryStatus": "out",
                 "gameTimeDecision": false
+            },
+            {
+                "name": "Brock Nelson",
+                "number": 11,
+                "pos": "ir5",
+                "id": 1921,
+                "ppUnit": 2,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
             }
         ],
         "pk1": [
@@ -4575,8 +4584,8 @@
             }
         ],
         "lineup_source": "Evan Rawal",
-        "updated_at": "2026-12-11T18:09:30.211Z",
-        "fetched_at": "2026-12-12T13:01:58Z"
+        "updated_at": "2026-12-13T06:19:38.106Z",
+        "fetched_at": "2026-12-13T12:04:18Z"
     },
     "LAK": {
         "f1": [
