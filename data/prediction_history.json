@@ -70229,5 +70229,73 @@
         "market_p": 0.4663
       }
     }
+  },
+  {
+    "gameId": 2026020531,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-14",
+    "homeTeam": "Senators",
+    "awayTeam": "Sabres",
+    "homeScore": 3,
+    "awayScore": 4,
+    "decision": "OT",
+    "homeXg": 3.19,
+    "awayXg": 2.9,
+    "homeWinProb": 54.9,
+    "predictedWinner": "Senators",
+    "actualWinner": "Sabres",
+    "isCorrect": false,
+    "isLean": true,
+    "brierScore": 0.3014,
+    "logLoss": 0.7963,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-14T18:03:00Z",
+    "startUtc": "2026-12-14T19:00:00Z",
+    "marketHomeProb": 58.8,
+    "modelHomeProb": 53.9,
+    "homeOdds": -155.0,
+    "awayOdds": 130.0,
+    "modelVersion": "sim-m5-v4_st-20261003",
+    "simStatus": "sim",
+    "simHomeProb": 53.9,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 1,
+        "p": 0.229,
+        "ll": 1.474,
+        "naive_ll": 1.796,
+        "market_p": 0.2313
+      },
+      "puckline": {
+        "outcome": 2,
+        "p": 0.686,
+        "ll": 0.3769,
+        "naive_ll": 0.3629,
+        "market_p": 0.6304
+      },
+      "total": {
+        "outcome": 0,
+        "p": 0.434,
+        "ll": 0.8347,
+        "naive_ll": 0.8223,
+        "market_p": 0.4654
+      },
+      "p1_3w": {
+        "outcome": 0,
+        "p": 0.351,
+        "ll": 1.047,
+        "naive_ll": 0.9917,
+        "market_p": 0.3698
+      },
+      "p1_2w": {
+        "outcome": 0,
+        "p": 0.527,
+        "ll": 0.6406,
+        "naive_ll": 0.6224,
+        "market_p": 0.5697
+      }
+    }
   }
 ]
