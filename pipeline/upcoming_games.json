@@ -4,7 +4,7 @@
         "gameDate": "2026-12-14",
         "startTimeUTC": "2026-12-14T19:00:00Z",
         "gameType": 2,
-        "gameState": "FUT",
+        "gameState": "PRE",
         "homeTeam": "Senators",
         "awayTeam": "Sabres",
         "homeTeamAbbrev": "OTT",
@@ -15,7 +15,7 @@
         "homeGoalieConflict": false,
         "homeGoalieAlt": null,
         "awayGoalieConfirmed": "Colten Ellis",
-        "awayGoalieStatus": "Unconfirmed",
+        "awayGoalieStatus": "Confirmed",
         "awayGoalieSource": "dailyfaceoff",
         "awayGoalieConflict": false,
         "awayGoalieAlt": null,
@@ -158,7 +158,7 @@
         "homeTeamAbbrev": "COL",
         "awayTeamAbbrev": "UTA",
         "homeGoalieConfirmed": "Scott Wedgewood",
-        "homeGoalieStatus": "Likely",
+        "homeGoalieStatus": "Confirmed",
         "homeGoalieSource": "dailyfaceoff",
         "homeGoalieConflict": false,
         "homeGoalieAlt": null,
@@ -639,6 +639,11 @@
         "tvBroadcasts": [
             {
                 "network": "Prime Video",
+                "market": "A",
+                "countryCode": "US"
+            },
+            {
+                "network": "KING",
                 "market": "A",
                 "countryCode": "US"
             },
