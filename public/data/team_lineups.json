@@ -125,7 +125,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             }
         ],
         "d1": [
@@ -290,9 +290,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Walt Ruff",
-        "updated_at": "2026-12-13T17:43:55.099Z",
-        "fetched_at": "2026-12-13T18:01:49Z"
+        "lineup_source": "Last Game (2026-12-13)",
+        "updated_at": "2026-12-14T14:59:38.848Z",
+        "fetched_at": "2026-12-14T15:01:51Z"
     },
     "FLA": {
         "f1": [
@@ -1375,7 +1375,7 @@
                 "number": 92,
                 "pos": "rw",
                 "id": 31738,
-                "ppUnit": 2,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -1419,7 +1419,7 @@
                 "number": 42,
                 "pos": "ld",
                 "id": 31316,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -1481,19 +1481,19 @@
         ],
         "g": [
             {
-                "name": "Michael DiPietro",
-                "number": 80,
+                "name": "Jeremy Swayman",
+                "number": 1,
                 "pos": "g1",
-                "id": 4771,
+                "id": 28098,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
             {
-                "name": "Jeremy Swayman",
-                "number": 1,
+                "name": "Michael DiPietro",
+                "number": 80,
                 "pos": "g2",
-                "id": 28098,
+                "id": 4771,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -1539,20 +1539,20 @@
         ],
         "pk1": [
             {
-                "name": "Fraser Minten",
-                "number": 93,
+                "name": "Tanner Jeannot",
+                "number": 84,
                 "pos": "sk1",
-                "id": 31575,
-                "ppUnit": 2,
+                "id": 4695,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
             {
-                "name": "Marat Khusnutdinov",
-                "number": 92,
+                "name": "Pavel Zacha",
+                "number": 18,
                 "pos": "sk2",
-                "id": 31738,
-                "ppUnit": 2,
+                "id": 2481,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
@@ -1613,18 +1613,18 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "@CanesPR",
-        "updated_at": "2026-12-13T17:46:03.906Z",
-        "fetched_at": "2026-12-13T18:01:49Z"
+        "lineup_source": "Last Game (2026-12-13)",
+        "updated_at": "2026-12-14T14:58:54.539Z",
+        "fetched_at": "2026-12-14T15:01:51Z"
     },
     "NYR": {
         "f1": [
             {
-                "name": "Tye Kartye",
-                "number": 24,
+                "name": "Alexis Lafreni\u00e8re",
+                "number": 13,
                 "pos": "lw",
-                "id": 29846,
-                "ppUnit": 2,
+                "id": 28771,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -1640,26 +1640,26 @@
                 "movement": null
             },
             {
-                "name": "Alexis Lafreni\u00e8re",
-                "number": 13,
+                "name": "Vladimir Tarasenko",
+                "number": 91,
                 "pos": "rw",
-                "id": 28771,
+                "id": 1983,
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             }
         ],
         "f2": [
             {
-                "name": "Will Cuylle",
-                "number": 50,
+                "name": "Tye Kartye",
+                "number": 24,
                 "pos": "lw",
-                "id": 29725,
+                "id": 29846,
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             },
             {
                 "name": "J.T. Miller",
@@ -1672,11 +1672,11 @@
                 "movement": null
             },
             {
-                "name": "Vladimir Tarasenko",
-                "number": 91,
+                "name": "Will Cuylle",
+                "number": 50,
                 "pos": "rw",
-                "id": 1983,
-                "ppUnit": 1,
+                "id": 29725,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -1743,7 +1743,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             }
         ],
         "d1": [
@@ -1973,9 +1973,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Jonny Lazarus",
-        "updated_at": "2026-12-13T23:41:30.825Z",
-        "fetched_at": "2026-12-14T00:01:36Z"
+        "lineup_source": "Last Game (2026-12-13)",
+        "updated_at": "2026-12-14T15:01:49.308Z",
+        "fetched_at": "2026-12-14T15:01:51Z"
     },
     "EDM": {
         "f1": [
@@ -7173,11 +7173,11 @@
         ],
         "pk2": [
             {
-                "name": "Mikael Pyyhtia",
-                "number": 82,
+                "name": "Sean Monahan",
+                "number": 23,
                 "pos": "sk1",
-                "id": 36330,
-                "ppUnit": null,
+                "id": 2138,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
@@ -7209,9 +7209,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "@BlueJacketsNHL",
-        "updated_at": "2026-12-13T22:29:30.692Z",
-        "fetched_at": "2026-12-13T23:01:54Z"
+        "lineup_source": "Last Game (2026-12-13)",
+        "updated_at": "2026-12-14T15:00:47.156Z",
+        "fetched_at": "2026-12-14T15:01:51Z"
     },
     "SJS": {
         "f1": [
