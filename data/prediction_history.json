@@ -70032,5 +70032,73 @@
         "market_p": 0.3098
       }
     }
+  },
+  {
+    "gameId": 2026020528,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-13",
+    "homeTeam": "Rangers",
+    "awayTeam": "Blue Jackets",
+    "homeScore": 2,
+    "awayScore": 1,
+    "decision": "REG",
+    "homeXg": 3.25,
+    "awayXg": 2.75,
+    "homeWinProb": 58.2,
+    "predictedWinner": "Rangers",
+    "actualWinner": "Rangers",
+    "isCorrect": true,
+    "isLean": true,
+    "brierScore": 0.1747,
+    "logLoss": 0.5413,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-13T22:02:00Z",
+    "startUtc": "2026-12-13T23:00:00Z",
+    "marketHomeProb": 54.5,
+    "modelHomeProb": 59.1,
+    "homeOdds": -130.0,
+    "awayOdds": 110.0,
+    "modelVersion": "sim-m5-v4_st-20261003",
+    "simStatus": "sim",
+    "simHomeProb": 59.1,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 0,
+        "p": 0.467,
+        "ll": 0.7614,
+        "naive_ll": 0.704,
+        "market_p": 0.407
+      },
+      "puckline": {
+        "outcome": 2,
+        "p": 0.648,
+        "ll": 0.4339,
+        "naive_ll": 0.4022,
+        "market_p": 0.6744
+      },
+      "total": {
+        "outcome": 2,
+        "p": 0.584,
+        "ll": 0.5379,
+        "naive_ll": 0.5518,
+        "market_p": 0.5547
+      },
+      "p1_3w": {
+        "outcome": 2,
+        "p": 0.296,
+        "ll": 1.2174,
+        "naive_ll": 1.1968,
+        "market_p": 0.3088
+      },
+      "p1_2w": {
+        "outcome": 1,
+        "p": 0.442,
+        "ll": 0.8164,
+        "naive_ll": 0.8247,
+        "market_p": 0.4663
+      }
+    }
   }
 ]

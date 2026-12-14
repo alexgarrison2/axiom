@@ -3944,7 +3944,7 @@
                 "number": 92,
                 "pos": "lw",
                 "id": 30654,
-                "ppUnit": 2,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -3967,7 +3967,7 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             }
         ],
         "f2": [
@@ -3989,17 +3989,17 @@
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             },
             {
                 "name": "Victor Eklund",
                 "number": 73,
                 "pos": "rw",
                 "id": 38469,
-                "ppUnit": 1,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             }
         ],
         "f3": [
@@ -4008,10 +4008,10 @@
                 "number": 18,
                 "pos": "lw",
                 "id": 1830,
-                "ppUnit": 2,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             },
             {
                 "name": "Jean-Gabriel Pageau",
@@ -4031,16 +4031,16 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": null
             }
         ],
         "f4": [
             {
-                "name": "Pierre Engvall",
-                "number": 18,
+                "name": "Quinn Finley",
+                "number": 12,
                 "pos": "lw",
-                "id": 4744,
-                "ppUnit": null,
+                "id": 33764,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": "new"
@@ -4205,7 +4205,7 @@
                 "number": 92,
                 "pos": "sk2",
                 "id": 30654,
-                "ppUnit": 2,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
@@ -4266,9 +4266,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Andrew Gross",
-        "updated_at": "2026-12-11T23:45:17.205Z",
-        "fetched_at": "2026-12-12T00:02:00Z"
+        "lineup_source": "Stefen Rosner",
+        "updated_at": "2026-12-14T00:13:17.955Z",
+        "fetched_at": "2026-12-14T02:04:30Z"
     },
     "COL": {
         "f1": [
@@ -9813,46 +9813,14 @@
         ],
         "f2": [
             {
-                "name": "Rory Kerins",
-                "number": 6,
+                "name": "Jonathan Huberdeau",
+                "number": 10,
                 "pos": "lw",
-                "id": 29849,
+                "id": 1798,
                 "ppUnit": 2,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
-                "name": "Mikael Backlund",
-                "number": 11,
-                "pos": "c",
-                "id": 193,
-                "ppUnit": null,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
-                "name": "Yegor Sharangovich",
-                "number": 17,
-                "pos": "rw",
-                "id": 29637,
-                "ppUnit": 2,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            }
-        ],
-        "f3": [
-            {
-                "name": "Matvei Gridin",
-                "number": 92,
-                "pos": "lw",
-                "id": 36778,
-                "ppUnit": 1,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
+                "gameTimeDecision": true,
+                "movement": "new"
             },
             {
                 "name": "Martin Pospisil",
@@ -9862,7 +9830,39 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
+            },
+            {
+                "name": "Matvei Gridin",
+                "number": 92,
+                "pos": "rw",
+                "id": 36778,
+                "ppUnit": 1,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "up"
+            }
+        ],
+        "f3": [
+            {
+                "name": "Yegor Sharangovich",
+                "number": 17,
+                "pos": "lw",
+                "id": 29637,
+                "ppUnit": 2,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "down"
+            },
+            {
+                "name": "Mikael Backlund",
+                "number": 11,
+                "pos": "c",
+                "id": 193,
+                "ppUnit": null,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "down"
             },
             {
                 "name": "Ryan Strome",
@@ -9877,14 +9877,14 @@
         ],
         "f4": [
             {
-                "name": "Alex Nylander",
-                "number": null,
+                "name": "Rory Kerins",
+                "number": 6,
                 "pos": "lw",
-                "id": 2638,
+                "id": 29849,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": "down"
             },
             {
                 "name": "Jonathan Castagna",
@@ -9938,7 +9938,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             },
             {
                 "name": "Simon Nemec",
@@ -10008,7 +10008,7 @@
                 "number": 10,
                 "pos": "ir2",
                 "id": 1798,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": "ir",
                 "gameTimeDecision": false
             },
@@ -10108,8 +10108,8 @@
             }
         ],
         "lineup_source": "Derek Wills",
-        "updated_at": "2026-12-11T23:46:32.448Z",
-        "fetched_at": "2026-12-12T00:02:00Z"
+        "updated_at": "2026-12-14T00:16:00.771Z",
+        "fetched_at": "2026-12-14T02:04:30Z"
     },
     "NSH": {
         "f1": [
