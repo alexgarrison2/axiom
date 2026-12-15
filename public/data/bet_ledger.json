@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-14T22:09:39.769649+00:00",
+ "generated_at": "2026-12-15T03:09:23.071275+00:00",
  "unit": "1 unit = 1% of bankroll ($5 in the SiteHistory snapshots)",
  "disclaimer": "For information and entertainment only. Past results do not predict future results. New bet suggestions are hidden while the model has not proven an edge over the market; graded bets keep their stakes.",
  "source": "last pregame SiteHistory snapshot per NHL gameId; results from NHL final scores",
@@ -15,7 +15,7 @@
   "reasons": [
    "Backtest ROI 95% CI lower bound -9.5% is not above -2%.",
    "Backtest closing-line value -5.20% is not positive.",
-   "Rolling 200-game model log loss 0.6561926539491967 is worse than the market's 0.6536008175041326."
+   "Rolling 200-game model log loss 0.6527472846733352 is worse than the market's 0.6502833627002512."
   ]
  },
  "seasons": {

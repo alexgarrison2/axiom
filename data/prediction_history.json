@@ -70297,5 +70297,73 @@
         "market_p": 0.5697
       }
     }
+  },
+  {
+    "gameId": 2026020532,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-14",
+    "homeTeam": "Flyers",
+    "awayTeam": "Panthers",
+    "homeScore": 4,
+    "awayScore": 3,
+    "decision": "SO",
+    "homeXg": 2.99,
+    "awayXg": 3.07,
+    "homeWinProb": 48.6,
+    "predictedWinner": "Panthers",
+    "actualWinner": "Flyers",
+    "isCorrect": false,
+    "isLean": true,
+    "brierScore": 0.2642,
+    "logLoss": 0.7215,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-14T22:10:00Z",
+    "startUtc": "2026-12-15T00:00:00Z",
+    "marketHomeProb": 47.2,
+    "modelHomeProb": 49.0,
+    "homeOdds": 102.0,
+    "awayOdds": -122.0,
+    "modelVersion": "sim-m5-v4_st-20261003",
+    "simStatus": "sim",
+    "simHomeProb": 49.0,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 1,
+        "p": 0.222,
+        "ll": 1.5051,
+        "naive_ll": 1.7874,
+        "market_p": 0.2496
+      },
+      "puckline": {
+        "outcome": 0,
+        "p": 0.716,
+        "ll": 0.3341,
+        "naive_ll": 0.3213,
+        "market_p": 0.6925
+      },
+      "total": {
+        "outcome": 0,
+        "p": 0.535,
+        "ll": 0.6255,
+        "naive_ll": 0.6064,
+        "market_p": 0.5278
+      },
+      "p1_3w": {
+        "outcome": 0,
+        "p": 0.322,
+        "ll": 1.1332,
+        "naive_ll": 1.0857,
+        "market_p": 0.3138
+      },
+      "p1_2w": {
+        "outcome": 0,
+        "p": 0.486,
+        "ll": 0.7215,
+        "naive_ll": 0.7143,
+        "market_p": 0.4776
+      }
+    }
   }
 ]
