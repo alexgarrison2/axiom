@@ -1,248 +1,5 @@
 [
     {
-        "id": 2026020531,
-        "gameDate": "2026-12-14",
-        "startTimeUTC": "2026-12-14T19:00:00Z",
-        "gameType": 2,
-        "gameState": "OFF",
-        "homeTeam": "Senators",
-        "awayTeam": "Sabres",
-        "homeTeamAbbrev": "OTT",
-        "awayTeamAbbrev": "BUF",
-        "homeGoalieConfirmed": "Samuel Ersson",
-        "homeGoalieStatus": "Confirmed",
-        "homeGoalieSource": "dailyfaceoff",
-        "homeGoalieConflict": false,
-        "homeGoalieAlt": null,
-        "awayGoalieConfirmed": "Colten Ellis",
-        "awayGoalieStatus": "Confirmed",
-        "awayGoalieSource": "dailyfaceoff",
-        "awayGoalieConflict": false,
-        "awayGoalieAlt": null,
-        "tvNetwork": "NHLN",
-        "tvDisplay": [
-            {
-                "network": "NHLN",
-                "market": "N",
-                "team": null,
-                "country": "US"
-            }
-        ],
-        "tvBroadcasts": [
-            {
-                "network": "NHLN",
-                "market": "N",
-                "countryCode": "US"
-            },
-            {
-                "network": "TSN5",
-                "market": "H",
-                "countryCode": "CA"
-            },
-            {
-                "network": "RDS",
-                "market": "H",
-                "countryCode": "CA"
-            },
-            {
-                "network": "MSG-B",
-                "market": "A",
-                "countryCode": "US"
-            }
-        ]
-    },
-    {
-        "id": 2026020532,
-        "gameDate": "2026-12-14",
-        "startTimeUTC": "2026-12-15T00:00:00Z",
-        "gameType": 2,
-        "gameState": "FINAL",
-        "homeTeam": "Flyers",
-        "awayTeam": "Panthers",
-        "homeTeamAbbrev": "PHI",
-        "awayTeamAbbrev": "FLA",
-        "homeGoalieConfirmed": "Joseph Woll",
-        "homeGoalieStatus": "Confirmed",
-        "homeGoalieSource": "dailyfaceoff",
-        "homeGoalieConflict": false,
-        "homeGoalieAlt": null,
-        "awayGoalieConfirmed": "Akira Schmid",
-        "awayGoalieStatus": "Confirmed",
-        "awayGoalieSource": "dailyfaceoff",
-        "awayGoalieConflict": false,
-        "awayGoalieAlt": null,
-        "tvNetwork": "",
-        "tvDisplay": [
-            {
-                "network": "SCRIPPS",
-                "market": "A",
-                "team": "FLA",
-                "country": "US"
-            },
-            {
-                "network": "NBCSP",
-                "market": "H",
-                "team": "PHI",
-                "country": "US"
-            }
-        ],
-        "tvBroadcasts": [
-            {
-                "network": "NBCSP",
-                "market": "H",
-                "countryCode": "US"
-            },
-            {
-                "network": "SCRIPPS",
-                "market": "A",
-                "countryCode": "US"
-            }
-        ]
-    },
-    {
-        "id": 2026020533,
-        "gameDate": "2026-12-14",
-        "startTimeUTC": "2026-12-15T00:30:00Z",
-        "gameType": 2,
-        "gameState": "CRIT",
-        "homeTeam": "Canadiens",
-        "awayTeam": "Oilers",
-        "homeTeamAbbrev": "MTL",
-        "awayTeamAbbrev": "EDM",
-        "homeGoalieConfirmed": "Jakub Dobes",
-        "homeGoalieStatus": "Confirmed",
-        "homeGoalieSource": "dailyfaceoff",
-        "homeGoalieConflict": false,
-        "homeGoalieAlt": null,
-        "awayGoalieConfirmed": "Devon Levi",
-        "awayGoalieStatus": "Confirmed",
-        "awayGoalieSource": "dailyfaceoff",
-        "awayGoalieConflict": false,
-        "awayGoalieAlt": null,
-        "tvNetwork": "",
-        "tvDisplay": [
-            {
-                "network": "SN+",
-                "market": "N",
-                "team": null,
-                "country": "CA"
-            },
-            {
-                "network": "TVAS",
-                "market": "N",
-                "team": null,
-                "country": "CA"
-            }
-        ],
-        "tvBroadcasts": [
-            {
-                "network": "SN+",
-                "market": "N",
-                "countryCode": "CA"
-            },
-            {
-                "network": "TVAS",
-                "market": "N",
-                "countryCode": "CA"
-            }
-        ]
-    },
-    {
-        "id": 2026020534,
-        "gameDate": "2026-12-14",
-        "startTimeUTC": "2026-12-15T02:00:00Z",
-        "gameType": 2,
-        "gameState": "LIVE",
-        "homeTeam": "Avalanche",
-        "awayTeam": "Mammoth",
-        "homeTeamAbbrev": "COL",
-        "awayTeamAbbrev": "UTA",
-        "homeGoalieConfirmed": "Scott Wedgewood",
-        "homeGoalieStatus": "Confirmed",
-        "homeGoalieSource": "dailyfaceoff",
-        "homeGoalieConflict": false,
-        "homeGoalieAlt": null,
-        "awayGoalieConfirmed": "Karel Vejmelka",
-        "awayGoalieStatus": "Confirmed",
-        "awayGoalieSource": "dailyfaceoff",
-        "awayGoalieConflict": false,
-        "awayGoalieAlt": null,
-        "tvNetwork": "",
-        "tvDisplay": [
-            {
-                "network": "Mammoth+",
-                "market": "A",
-                "team": "UTA",
-                "country": "US"
-            },
-            {
-                "network": "ALT",
-                "market": "H",
-                "team": "COL",
-                "country": "US"
-            }
-        ],
-        "tvBroadcasts": [
-            {
-                "network": "Mammoth+",
-                "market": "A",
-                "countryCode": "US"
-            },
-            {
-                "network": "Utah16",
-                "market": "A",
-                "countryCode": "US"
-            },
-            {
-                "network": "ALT",
-                "market": "H",
-                "countryCode": "US"
-            }
-        ]
-    },
-    {
-        "id": 2026020535,
-        "gameDate": "2026-12-14",
-        "startTimeUTC": "2026-12-15T03:00:00Z",
-        "gameType": 2,
-        "gameState": "PRE",
-        "homeTeam": "Sharks",
-        "awayTeam": "Canucks",
-        "homeTeamAbbrev": "SJS",
-        "awayTeamAbbrev": "VAN",
-        "homeGoalieConfirmed": "Yaroslav Askarov",
-        "homeGoalieStatus": "Confirmed",
-        "homeGoalieSource": "dailyfaceoff",
-        "homeGoalieConflict": false,
-        "homeGoalieAlt": null,
-        "awayGoalieConfirmed": "Kevin Lankinen",
-        "awayGoalieStatus": "Confirmed",
-        "awayGoalieSource": "dailyfaceoff",
-        "awayGoalieConflict": false,
-        "awayGoalieAlt": null,
-        "tvNetwork": "",
-        "tvDisplay": [
-            {
-                "network": "NBCSCA",
-                "market": "H",
-                "team": "SJS",
-                "country": "US"
-            }
-        ],
-        "tvBroadcasts": [
-            {
-                "network": "SN+",
-                "market": "N",
-                "countryCode": "CA"
-            },
-            {
-                "network": "NBCSCA",
-                "market": "H",
-                "countryCode": "US"
-            }
-        ]
-    },
-    {
         "id": 2026020536,
         "gameDate": "2026-12-15",
         "startTimeUTC": "2026-12-16T00:00:00Z",
@@ -823,6 +580,217 @@
             {
                 "network": "MNMT",
                 "market": "A",
+                "countryCode": "US"
+            }
+        ]
+    },
+    {
+        "id": 2026020547,
+        "gameDate": "2026-12-16",
+        "startTimeUTC": "2026-12-17T00:30:00Z",
+        "gameType": 2,
+        "gameState": "FUT",
+        "homeTeam": "Flyers",
+        "awayTeam": "Rangers",
+        "homeTeamAbbrev": "PHI",
+        "awayTeamAbbrev": "NYR",
+        "homeGoalieConfirmed": "Joseph Woll",
+        "homeGoalieStatus": "Probable (ESPN)",
+        "homeGoalieSource": "espn",
+        "homeGoalieConflict": false,
+        "homeGoalieAlt": null,
+        "awayGoalieConfirmed": "Dylan Garand",
+        "awayGoalieStatus": "Probable (ESPN)",
+        "awayGoalieSource": "espn",
+        "awayGoalieConflict": false,
+        "awayGoalieAlt": null,
+        "tvNetwork": "TNT",
+        "tvDisplay": [
+            {
+                "network": "TNT",
+                "market": "N",
+                "team": null,
+                "country": "US"
+            },
+            {
+                "network": "truTV",
+                "market": "N",
+                "team": null,
+                "country": "US"
+            }
+        ],
+        "tvBroadcasts": [
+            {
+                "network": "TNT",
+                "market": "N",
+                "countryCode": "US"
+            },
+            {
+                "network": "truTV",
+                "market": "N",
+                "countryCode": "US"
+            },
+            {
+                "network": "HBO MAX",
+                "market": "N",
+                "countryCode": "US"
+            }
+        ]
+    },
+    {
+        "id": 2026020548,
+        "gameDate": "2026-12-16",
+        "startTimeUTC": "2026-12-17T02:00:00Z",
+        "gameType": 2,
+        "gameState": "FUT",
+        "homeTeam": "Avalanche",
+        "awayTeam": "Islanders",
+        "homeTeamAbbrev": "COL",
+        "awayTeamAbbrev": "NYI",
+        "homeGoalieConfirmed": "Scott Wedgewood",
+        "homeGoalieStatus": "Probable (ESPN)",
+        "homeGoalieSource": "espn",
+        "homeGoalieConflict": false,
+        "homeGoalieAlt": null,
+        "awayGoalieConfirmed": "Semyon Varlamov",
+        "awayGoalieStatus": "Probable (ESPN)",
+        "awayGoalieSource": "espn",
+        "awayGoalieConflict": false,
+        "awayGoalieAlt": null,
+        "tvNetwork": "",
+        "tvDisplay": [
+            {
+                "network": "MSGSN",
+                "market": "A",
+                "team": "NYI",
+                "country": "US"
+            },
+            {
+                "network": "KUSA",
+                "market": "H",
+                "team": "COL",
+                "country": "US"
+            }
+        ],
+        "tvBroadcasts": [
+            {
+                "network": "KUSA",
+                "market": "H",
+                "countryCode": "US"
+            },
+            {
+                "network": "ALT",
+                "market": "H",
+                "countryCode": "US"
+            },
+            {
+                "network": "MSGSN",
+                "market": "A",
+                "countryCode": "US"
+            },
+            {
+                "network": "KTVD",
+                "market": "H",
+                "countryCode": "US"
+            }
+        ]
+    },
+    {
+        "id": 2026020549,
+        "gameDate": "2026-12-16",
+        "startTimeUTC": "2026-12-17T02:00:00Z",
+        "gameType": 2,
+        "gameState": "FUT",
+        "homeTeam": "Ducks",
+        "awayTeam": "Canucks",
+        "homeTeamAbbrev": "ANA",
+        "awayTeamAbbrev": "VAN",
+        "homeGoalieConfirmed": "Lukas Dostal",
+        "homeGoalieStatus": "Probable (ESPN)",
+        "homeGoalieSource": "espn",
+        "homeGoalieConflict": false,
+        "homeGoalieAlt": null,
+        "awayGoalieConfirmed": "Leevi Merilainen",
+        "awayGoalieStatus": "Probable (ESPN)",
+        "awayGoalieSource": "espn",
+        "awayGoalieConflict": false,
+        "awayGoalieAlt": null,
+        "tvNetwork": "",
+        "tvDisplay": [
+            {
+                "network": "FOXLA+",
+                "market": "H",
+                "team": "ANA",
+                "country": "US"
+            }
+        ],
+        "tvBroadcasts": [
+            {
+                "network": "Prime",
+                "market": "N",
+                "countryCode": "CA"
+            },
+            {
+                "network": "FOXLA+",
+                "market": "H",
+                "countryCode": "US"
+            },
+            {
+                "network": "Prime Video",
+                "market": "H",
+                "countryCode": "US"
+            }
+        ]
+    },
+    {
+        "id": 2026020550,
+        "gameDate": "2026-12-16",
+        "startTimeUTC": "2026-12-17T03:00:00Z",
+        "gameType": 2,
+        "gameState": "FUT",
+        "homeTeam": "Golden Knights",
+        "awayTeam": "Sharks",
+        "homeTeamAbbrev": "VGK",
+        "awayTeamAbbrev": "SJS",
+        "homeGoalieConfirmed": "Carter Hart",
+        "homeGoalieStatus": "Probable (ESPN)",
+        "homeGoalieSource": "espn",
+        "homeGoalieConflict": false,
+        "homeGoalieAlt": null,
+        "awayGoalieConfirmed": "Yaroslav Askarov",
+        "awayGoalieStatus": "Probable (ESPN)",
+        "awayGoalieSource": "espn",
+        "awayGoalieConflict": false,
+        "awayGoalieAlt": null,
+        "tvNetwork": "TNT",
+        "tvDisplay": [
+            {
+                "network": "TNT",
+                "market": "N",
+                "team": null,
+                "country": "US"
+            },
+            {
+                "network": "truTV",
+                "market": "N",
+                "team": null,
+                "country": "US"
+            }
+        ],
+        "tvBroadcasts": [
+            {
+                "network": "TNT",
+                "market": "N",
+                "countryCode": "US"
+            },
+            {
+                "network": "truTV",
+                "market": "N",
+                "countryCode": "US"
+            },
+            {
+                "network": "HBO MAX",
+                "market": "N",
                 "countryCode": "US"
             }
         ]
