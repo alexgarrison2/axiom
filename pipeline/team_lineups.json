@@ -2699,7 +2699,7 @@
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             },
             {
                 "name": "Tomas Hertl",
@@ -2712,22 +2712,22 @@
                 "movement": null
             },
             {
-                "name": "Victor Olofsson",
-                "number": 95,
+                "name": "Raphael Lavoie",
+                "number": 36,
                 "pos": "rw",
-                "id": 4718,
-                "ppUnit": 1,
+                "id": 27948,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             }
         ],
         "f4": [
             {
-                "name": "Raphael Lavoie",
-                "number": 36,
+                "name": "Jonas Rondbjerg",
+                "number": 46,
                 "pos": "lw",
-                "id": 27948,
+                "id": 28111,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
@@ -2770,7 +2770,7 @@
                 "number": 27,
                 "pos": "rd",
                 "id": 2157,
-                "ppUnit": 2,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -2814,7 +2814,7 @@
                 "number": 15,
                 "pos": "rd",
                 "id": 2473,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -2822,19 +2822,19 @@
         ],
         "g": [
             {
-                "name": "Carter Hart",
-                "number": 79,
+                "name": "Adin Hill",
+                "number": 33,
                 "pos": "g1",
-                "id": 3874,
+                "id": 2906,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
             {
-                "name": "Adin Hill",
-                "number": 33,
+                "name": "Carter Hart",
+                "number": 79,
                 "pos": "g2",
-                "id": 2906,
+                "id": 3874,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -2848,6 +2848,15 @@
                 "id": 2660,
                 "ppUnit": null,
                 "injuryStatus": "ir",
+                "gameTimeDecision": false
+            },
+            {
+                "name": "Victor Olofsson",
+                "number": 95,
+                "pos": "ir2",
+                "id": 4718,
+                "ppUnit": null,
+                "injuryStatus": "dtd",
                 "gameTimeDecision": false
             }
         ],
@@ -2927,9 +2936,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Danny Webster",
-        "updated_at": "2026-12-15T02:39:47.962Z",
-        "fetched_at": "2026-12-15T03:04:29Z"
+        "lineup_source": "SinBin Vegas",
+        "updated_at": "2026-12-16T19:37:23.535Z",
+        "fetched_at": "2026-12-16T20:02:04Z"
     },
     "CHI": {
         "f1": [
@@ -4300,14 +4309,14 @@
                 "movement": null
             },
             {
-                "name": "Nicolas Roy",
-                "number": 10,
+                "name": "Martin Necas",
+                "number": 88,
                 "pos": "rw",
-                "id": 3818,
+                "id": 2804,
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             }
         ],
         "f3": [
@@ -4332,14 +4341,14 @@
                 "movement": null
             },
             {
-                "name": "Martin Necas",
-                "number": 88,
+                "name": "Nicolas Roy",
+                "number": 10,
                 "pos": "rw",
-                "id": 2804,
+                "id": 3818,
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             }
         ],
         "f4": [
@@ -4364,14 +4373,14 @@
                 "movement": null
             },
             {
-                "name": "Logan O'Connor",
-                "number": 25,
+                "name": "Matthew DiMarsico",
+                "number": null,
                 "pos": "rw",
-                "id": 24994,
+                "id": 33777,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             }
         ],
         "d1": [
@@ -4442,19 +4451,19 @@
         ],
         "g": [
             {
-                "name": "Scott Wedgewood",
-                "number": 41,
+                "name": "Ilya Nabokov",
+                "number": 30,
                 "pos": "g1",
-                "id": 1873,
+                "id": 38460,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
             {
-                "name": "Ilya Nabokov",
-                "number": 30,
+                "name": "Scott Wedgewood",
+                "number": 41,
                 "pos": "g2",
-                "id": 38460,
+                "id": 1873,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -4487,6 +4496,15 @@
                 "ppUnit": null,
                 "injuryStatus": "out",
                 "gameTimeDecision": false
+            },
+            {
+                "name": "Logan O'Connor",
+                "number": 25,
+                "pos": "ir5",
+                "id": 24994,
+                "ppUnit": null,
+                "injuryStatus": "out",
+                "gameTimeDecision": false
             }
         ],
         "pk1": [
@@ -4500,11 +4518,11 @@
                 "gameTimeDecision": false
             },
             {
-                "name": "Logan O'Connor",
-                "number": 25,
+                "name": "Artturi Lehkonen",
+                "number": 62,
                 "pos": "sk2",
-                "id": 24994,
-                "ppUnit": null,
+                "id": 2679,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
@@ -4538,11 +4556,11 @@
                 "gameTimeDecision": false
             },
             {
-                "name": "Artturi Lehkonen",
-                "number": 62,
+                "name": "Zachary L'Heureux",
+                "number": 68,
                 "pos": "sk2",
-                "id": 2679,
-                "ppUnit": 2,
+                "id": 31229,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
@@ -4565,9 +4583,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-14)",
-        "updated_at": "2026-12-15T15:11:55.246Z",
-        "fetched_at": "2026-12-15T16:01:48Z"
+        "lineup_source": "Aarif Deen",
+        "updated_at": "2026-12-16T19:18:53.072Z",
+        "fetched_at": "2026-12-16T20:02:04Z"
     },
     "LAK": {
         "f1": [
