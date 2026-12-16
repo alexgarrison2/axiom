@@ -5400,7 +5400,7 @@
                 "id": 2413,
                 "ppUnit": null,
                 "injuryStatus": null,
-                "gameTimeDecision": false
+                "gameTimeDecision": true
             },
             {
                 "name": "Dennis Hildeby",
@@ -5456,6 +5456,15 @@
                 "id": 2031,
                 "ppUnit": null,
                 "injuryStatus": "dtd",
+                "gameTimeDecision": false
+            },
+            {
+                "name": "Andrei Vasilevskiy",
+                "number": 88,
+                "pos": "ir7",
+                "id": 2413,
+                "ppUnit": null,
+                "injuryStatus": "none",
                 "gameTimeDecision": false
             }
         ],
@@ -5537,7 +5546,7 @@
         ],
         "lineup_source": "Gabby Shirley",
         "updated_at": "2026-12-15T23:46:29.552Z",
-        "fetched_at": "2026-12-16T01:02:03Z"
+        "fetched_at": "2026-12-16T12:01:53Z"
     },
     "ANA": {
         "f1": [
@@ -9729,7 +9738,7 @@
                 "id": 1798,
                 "ppUnit": 2,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
+                "gameTimeDecision": true,
                 "movement": null
             },
             {
@@ -9794,7 +9803,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             },
             {
                 "name": "Jonathan Castagna",
@@ -9930,6 +9939,15 @@
                 "ppUnit": null,
                 "injuryStatus": "dtd",
                 "gameTimeDecision": false
+            },
+            {
+                "name": "Jonathan Huberdeau",
+                "number": 10,
+                "pos": "ir5",
+                "id": 1798,
+                "ppUnit": 2,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
             }
         ],
         "pk1": [
@@ -10009,8 +10027,8 @@
             }
         ],
         "lineup_source": "Derek Wills",
-        "updated_at": "2026-12-15T23:39:55.749Z",
-        "fetched_at": "2026-12-16T00:01:57Z"
+        "updated_at": "2026-12-16T05:59:38.756Z",
+        "fetched_at": "2026-12-16T12:01:53Z"
     },
     "NSH": {
         "f1": [
