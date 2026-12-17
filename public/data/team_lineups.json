@@ -385,7 +385,7 @@
                 "number": 63,
                 "pos": "rw",
                 "id": 124,
-                "ppUnit": 2,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -407,7 +407,7 @@
                 "number": 20,
                 "pos": "c",
                 "id": 840,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -605,9 +605,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Rob Darragh",
-        "updated_at": "2026-12-15T23:39:07.829Z",
-        "fetched_at": "2026-12-16T00:01:57Z"
+        "lineup_source": "Last Game (2026-12-15)",
+        "updated_at": "2026-12-16T16:16:19.502Z",
+        "fetched_at": "2026-12-17T01:40:20Z"
     },
     "TOR": {
         "f1": [
@@ -2995,10 +2995,10 @@
                 "movement": null
             },
             {
-                "name": "Andrew Mangiapane",
-                "number": 88,
+                "name": "Ryan Donato",
+                "number": 8,
                 "pos": "rw",
-                "id": 4622,
+                "id": 4635,
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
@@ -3027,14 +3027,14 @@
                 "movement": null
             },
             {
-                "name": "Ryan Donato",
-                "number": 8,
+                "name": "Dillon Boucher",
+                "number": 36,
                 "pos": "rw",
-                "id": 4635,
-                "ppUnit": 2,
+                "id": 23668,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": "up"
             }
         ],
         "f4": [
@@ -3059,14 +3059,14 @@
                 "movement": null
             },
             {
-                "name": "Dillon Boucher",
-                "number": 36,
+                "name": "Andrew Mangiapane",
+                "number": 88,
                 "pos": "rw",
-                "id": 23668,
-                "ppUnit": null,
+                "id": 4622,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": "down"
             }
         ],
         "d1": [
@@ -3075,7 +3075,7 @@
                 "number": 72,
                 "pos": "ld",
                 "id": 30427,
-                "ppUnit": 2,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -3085,7 +3085,7 @@
                 "number": 6,
                 "pos": "rd",
                 "id": 34789,
-                "ppUnit": 1,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -3093,14 +3093,14 @@
         ],
         "d2": [
             {
-                "name": "Wyatt Kaiser",
-                "number": null,
+                "name": "Bowen Byram",
+                "number": 24,
                 "pos": "ld",
-                "id": 37913,
-                "ppUnit": null,
+                "id": 28523,
+                "ppUnit": 1,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
+                "gameTimeDecision": true,
+                "movement": "new"
             },
             {
                 "name": "Ian Cole",
@@ -3115,14 +3115,14 @@
         ],
         "d3": [
             {
-                "name": "Ethan Del Mastro",
-                "number": 38,
+                "name": "Wyatt Kaiser",
+                "number": null,
                 "pos": "ld",
-                "id": 30841,
+                "id": 37913,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             },
             {
                 "name": "Artyom Levshunov",
@@ -3161,7 +3161,7 @@
                 "number": 24,
                 "pos": "ir1",
                 "id": 28523,
-                "ppUnit": null,
+                "ppUnit": 1,
                 "injuryStatus": "ir",
                 "gameTimeDecision": false
             },
@@ -3208,7 +3208,7 @@
                 "number": 72,
                 "pos": "sk3",
                 "id": 30427,
-                "ppUnit": 2,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
@@ -3242,27 +3242,27 @@
                 "gameTimeDecision": false
             },
             {
-                "name": "Ethan Del Mastro",
-                "number": 38,
+                "name": "Ian Cole",
+                "number": 28,
                 "pos": "sk3",
-                "id": 30841,
+                "id": 1313,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
             {
-                "name": "Ian Cole",
-                "number": 28,
+                "name": "Artyom Levshunov",
+                "number": 55,
                 "pos": "sk4",
-                "id": 1313,
-                "ppUnit": null,
+                "id": 38138,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "@CHGO_Blackhawks",
-        "updated_at": "2026-12-14T18:58:43.425Z",
-        "fetched_at": "2026-12-14T22:04:22Z"
+        "lineup_source": "Ben Pope",
+        "updated_at": "2026-12-16T15:41:15.128Z",
+        "fetched_at": "2026-12-17T01:40:20Z"
     },
     "PHI": {
         "f1": [
@@ -6245,7 +6245,7 @@
                 "number": 38,
                 "pos": "c",
                 "id": 2161,
-                "ppUnit": 2,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -6255,7 +6255,7 @@
                 "number": 10,
                 "pos": "rw",
                 "id": 30223,
-                "ppUnit": 1,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -6322,7 +6322,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             }
         ],
         "d1": [
@@ -6356,7 +6356,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             },
             {
                 "name": "Jared Spurgeon",
@@ -6507,9 +6507,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Michael Russo",
-        "updated_at": "2026-12-14T18:54:15.607Z",
-        "fetched_at": "2026-12-14T19:01:51Z"
+        "lineup_source": "Last Game (2026-12-15)",
+        "updated_at": "2026-12-16T16:38:15.891Z",
+        "fetched_at": "2026-12-17T01:40:20Z"
     },
     "WSH": {
         "f1": [
@@ -8967,15 +8967,6 @@
                 "ppUnit": null,
                 "injuryStatus": "ir",
                 "gameTimeDecision": false
-            },
-            {
-                "name": "Alex Iafallo",
-                "number": 9,
-                "pos": "ir4",
-                "id": 2888,
-                "ppUnit": 2,
-                "injuryStatus": "dtd",
-                "gameTimeDecision": false
             }
         ],
         "pk1": [
@@ -9054,9 +9045,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Mike McIntyre",
-        "updated_at": "2026-12-15T18:40:05.420Z",
-        "fetched_at": "2026-12-15T18:54:13Z"
+        "lineup_source": "Last Game (2026-12-15)",
+        "updated_at": "2026-12-16T16:34:09.426Z",
+        "fetched_at": "2026-12-17T01:40:20Z"
     },
     "BUF": {
         "f1": [
@@ -9378,9 +9369,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-14)",
-        "updated_at": "2026-12-15T15:04:37.662Z",
-        "fetched_at": "2026-12-15T16:01:48Z"
+        "lineup_source": "Last Game (2026-12-15)",
+        "updated_at": "2026-12-16T16:20:11.674Z",
+        "fetched_at": "2026-12-17T01:40:20Z"
     },
     "STL": {
         "f1": [
@@ -10104,7 +10095,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             },
             {
                 "name": "Alex Kerfoot",
@@ -10321,8 +10312,8 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Brooks Bratten",
-        "updated_at": "2026-12-15T13:10:19.833Z",
-        "fetched_at": "2026-12-15T14:01:56Z"
+        "lineup_source": "Last Game (2026-12-15)",
+        "updated_at": "2026-12-16T16:36:35.994Z",
+        "fetched_at": "2026-12-17T01:40:20Z"
     }
 }
