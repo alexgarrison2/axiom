@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-17T05:11:23.907444+00:00",
+ "generated_at": "2026-12-17T12:05:12.761745+00:00",
  "unit": "Every pick bet to win 1 unit: a -120 favourite risks 1.2u, a +150 underdog risks 0.67u",
  "disclaimer": "For information and entertainment only. Past results do not predict future results.",
  "source": "graded live picks in prediction_history.json at the price shown when the pick was published",
@@ -9456,21 +9456,21 @@
   },
   "2026-27": {
    "summary": {
-    "n_bets": 501,
-    "n_graded": 501,
+    "n_bets": 502,
+    "n_graded": 502,
     "n_pending": 0,
-    "record": "318-183",
+    "record": "318-184",
     "wins": 318,
-    "losses": 183,
-    "units_staked": 854.8934,
-    "units_profit": 29.9625,
-    "roi": 0.035,
+    "losses": 184,
+    "units_staked": 857.3934,
+    "units_profit": 27.4625,
+    "roi": 0.032,
     "roi_ci": [
-     -0.0317,
-     0.0991
+     -0.0357,
+     0.0966
     ],
     "clv_mean": -0.0325,
-    "clv_n": 501,
+    "clv_n": 502,
     "by_ev_bucket": [
      {
       "bucket": "<0%",
@@ -9482,11 +9482,11 @@
      },
      {
       "bucket": "0-5%",
-      "n": 150,
-      "record": "90-60",
-      "units_staked": 256.0239,
-      "units_profit": -4.0108,
-      "roi": -0.0157
+      "n": 151,
+      "record": "90-61",
+      "units_staked": 258.5239,
+      "units_profit": -6.5108,
+      "roi": -0.0252
      },
      {
       "bucket": "5-10%",
@@ -9538,11 +9538,11 @@
      },
      {
       "bucket": "2u+",
-      "n": 115,
-      "record": "88-27",
-      "units_staked": 299.92,
-      "units_profit": 19.63,
-      "roi": 0.0655
+      "n": 116,
+      "record": "88-28",
+      "units_staked": 302.42,
+      "units_profit": 17.13,
+      "roi": 0.0566
      }
     ]
    },
@@ -22069,6 +22069,31 @@
      "final": "2-4",
      "decision": "REG",
      "closing_price": -265.0,
+     "clv": -0.0238,
+     "model_version": "sim-m5-v4_st-20261003"
+    },
+    {
+     "gameId": 2026020550,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-12-16",
+     "startUtc": "2026-12-17T03:00:00Z",
+     "snapshotUtc": "2026-12-17T01:02:00Z",
+     "team": "Golden Knights",
+     "opponent": "Sharks",
+     "side": "home",
+     "stake_units": 2.5,
+     "price": -250.0,
+     "decimal_price": 1.4,
+     "ev_at_bet": 0.008,
+     "ev_bucket": "0-5%",
+     "stake_bucket": "2u+",
+     "model_prob": 0.72,
+     "result": "loss",
+     "profit_units": -2.5,
+     "final": "4-3",
+     "decision": "SO",
+     "closing_price": -250.0,
      "clv": -0.0238,
      "model_version": "sim-m5-v4_st-20261003"
     }

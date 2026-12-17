@@ -71493,5 +71493,73 @@
         "market_p": 0.2998
       }
     }
+  },
+  {
+    "gameId": 2026020550,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-16",
+    "homeTeam": "Golden Knights",
+    "awayTeam": "Sharks",
+    "homeScore": 3,
+    "awayScore": 4,
+    "decision": "SO",
+    "homeXg": 3.96,
+    "awayXg": 2.53,
+    "homeWinProb": 72.0,
+    "predictedWinner": "Golden Knights",
+    "actualWinner": "Sharks",
+    "isCorrect": false,
+    "isLean": true,
+    "brierScore": 0.5184,
+    "logLoss": 1.273,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-17T01:02:00Z",
+    "startUtc": "2026-12-17T03:00:00Z",
+    "marketHomeProb": 69.7,
+    "modelHomeProb": 72.6,
+    "homeOdds": -250.0,
+    "awayOdds": 205.0,
+    "modelVersion": "sim-m5-v4_st-20261003",
+    "simStatus": "sim",
+    "simHomeProb": 72.6,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 1,
+        "p": 0.188,
+        "ll": 1.6713,
+        "naive_ll": 1.9709,
+        "market_p": 0.2154
+      },
+      "puckline": {
+        "outcome": 2,
+        "p": 0.503,
+        "ll": 0.6872,
+        "naive_ll": 0.6537,
+        "market_p": 0.5278
+      },
+      "total": {
+        "outcome": 0,
+        "p": 0.5,
+        "ll": 0.6931,
+        "naive_ll": 0.693,
+        "market_p": 0.5547
+      },
+      "p1_3w": {
+        "outcome": 0,
+        "p": 0.466,
+        "ll": 0.7636,
+        "naive_ll": 0.742,
+        "market_p": 0.4246
+      },
+      "p1_2w": {
+        "outcome": 0,
+        "p": 0.675,
+        "ll": 0.393,
+        "naive_ll": 0.4055,
+        "market_p": 0.6201
+      }
+    }
   }
 ]
