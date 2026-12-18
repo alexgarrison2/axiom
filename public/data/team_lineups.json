@@ -1716,7 +1716,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             }
         ],
         "d1": [
@@ -1947,8 +1947,8 @@
             }
         ],
         "lineup_source": "Vince Mercogliano",
-        "updated_at": "2026-12-18T17:35:19.203Z",
-        "fetched_at": "2026-12-18T18:02:13Z"
+        "updated_at": "2026-12-18T18:59:59.359Z",
+        "fetched_at": "2026-12-18T19:01:55Z"
     },
     "EDM": {
         "f1": [
@@ -2009,7 +2009,7 @@
                 "number": 42,
                 "pos": "rw",
                 "id": 2385,
-                "ppUnit": 1,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -2049,14 +2049,14 @@
         ],
         "f4": [
             {
-                "name": "Max Jones",
-                "number": 46,
+                "name": "Justin Brazeau",
+                "number": 15,
                 "pos": "lw",
-                "id": 2657,
-                "ppUnit": null,
+                "id": 28622,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             },
             {
                 "name": "Owen Michaels",
@@ -2075,7 +2075,7 @@
                 "id": 31504,
                 "ppUnit": 2,
                 "injuryStatus": null,
-                "gameTimeDecision": true,
+                "gameTimeDecision": false,
                 "movement": null
             }
         ],
@@ -2142,7 +2142,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             }
         ],
         "g": [
@@ -2209,7 +2209,7 @@
                 "number": 42,
                 "pos": "sk1",
                 "id": 2385,
-                "ppUnit": 1,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
@@ -2279,9 +2279,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Bob Stauffer",
-        "updated_at": "2026-12-16T17:17:10.444Z",
-        "fetched_at": "2026-12-16T19:01:41Z"
+        "lineup_source": "DFO Projections",
+        "updated_at": "2026-12-18T18:30:31.134Z",
+        "fetched_at": "2026-12-18T19:01:55Z"
     },
     "VAN": {
         "f1": [
@@ -3588,7 +3588,7 @@
                 "id": 1682,
                 "ppUnit": 1,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
+                "gameTimeDecision": true,
                 "movement": null
             },
             {
@@ -3823,19 +3823,28 @@
                 "gameTimeDecision": false
             },
             {
-                "name": "Trevor van Riemsdyk",
-                "number": 57,
+                "name": "Blake Lizotte",
+                "number": 46,
                 "pos": "ir4",
-                "id": 2383,
+                "id": 27482,
                 "ppUnit": null,
-                "injuryStatus": "dtd",
+                "injuryStatus": "ir",
                 "gameTimeDecision": false
             },
             {
-                "name": "Blake Lizotte",
-                "number": 46,
+                "name": "Rickard Rakell",
+                "number": 67,
                 "pos": "ir5",
-                "id": 27482,
+                "id": 1682,
+                "ppUnit": 1,
+                "injuryStatus": "ir",
+                "gameTimeDecision": false
+            },
+            {
+                "name": "Trevor van Riemsdyk",
+                "number": 57,
+                "pos": "ir6",
+                "id": 2383,
                 "ppUnit": null,
                 "injuryStatus": "dtd",
                 "gameTimeDecision": false
@@ -3918,8 +3927,8 @@
             }
         ],
         "lineup_source": "Last Game (2026-12-17)",
-        "updated_at": "2026-12-18T16:43:14.560Z",
-        "fetched_at": "2026-12-18T17:02:07Z"
+        "updated_at": "2026-12-18T18:23:00.118Z",
+        "fetched_at": "2026-12-18T19:01:55Z"
     },
     "NYI": {
         "f1": [
@@ -4793,19 +4802,19 @@
         ],
         "g": [
             {
-                "name": "Darcy Kuemper",
-                "number": 35,
-                "pos": "g1",
-                "id": 1692,
-                "ppUnit": null,
-                "injuryStatus": null,
-                "gameTimeDecision": true
-            },
-            {
                 "name": "Anton Forsberg",
                 "number": 31,
-                "pos": "g2",
+                "pos": "g1",
                 "id": 2394,
+                "ppUnit": null,
+                "injuryStatus": null,
+                "gameTimeDecision": false
+            },
+            {
+                "name": "Carter George",
+                "number": null,
+                "pos": "g2",
+                "id": 37038,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -4899,8 +4908,8 @@
             }
         ],
         "lineup_source": "Last Game (2026-12-17)",
-        "updated_at": "2026-12-18T16:42:12.441Z",
-        "fetched_at": "2026-12-18T17:02:07Z"
+        "updated_at": "2026-12-18T18:31:44.386Z",
+        "fetched_at": "2026-12-18T19:01:55Z"
     },
     "DAL": {
         "f1": [
