@@ -72030,5 +72030,66 @@
         "market_p": 0.4888
       }
     }
+  },
+  {
+    "gameId": 2026020558,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-17",
+    "homeTeam": "Mammoth",
+    "awayTeam": "Hurricanes",
+    "homeScore": 1,
+    "awayScore": 0,
+    "decision": "REG",
+    "homeXg": 2.73,
+    "awayXg": 3.61,
+    "homeWinProb": 35.9,
+    "predictedWinner": "Hurricanes",
+    "actualWinner": "Mammoth",
+    "isCorrect": false,
+    "isLean": true,
+    "brierScore": 0.4109,
+    "logLoss": 1.0244,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-18T01:02:00Z",
+    "startUtc": "2026-12-18T02:00:00Z",
+    "marketHomeProb": 36.1,
+    "modelHomeProb": 35.9,
+    "homeOdds": 160.0,
+    "awayOdds": -192.0,
+    "modelVersion": "sim-m5-v4_st-20261003",
+    "simStatus": "sim",
+    "simHomeProb": 35.9,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 0,
+        "p": 0.267,
+        "ll": 1.3205,
+        "naive_ll": 1.2408,
+        "market_p": 0.2827
+      },
+      "puckline": {
+        "outcome": 0,
+        "p": 0.596,
+        "ll": 0.5175,
+        "naive_ll": 0.5001,
+        "market_p": 0.5883
+      },
+      "total": {
+        "outcome": 2,
+        "p": 0.523,
+        "ll": 0.6482,
+        "naive_ll": 0.6486,
+        "market_p": 0.5046
+      },
+      "p1_3w": {
+        "outcome": 1,
+        "p": 0.315,
+        "ll": 1.1552,
+        "naive_ll": 1.2127,
+        "market_p": 0.322
+      }
+    }
   }
 ]
