@@ -4,7 +4,7 @@
         "gameDate": "2026-12-18",
         "startTimeUTC": "2026-12-18T18:00:00Z",
         "gameType": 2,
-        "gameState": "LIVE",
+        "gameState": "FINAL",
         "homeTeam": "Senators",
         "awayTeam": "Blackhawks",
         "homeTeamAbbrev": "OTT",
@@ -19,8 +19,14 @@
         "awayGoalieSource": "dailyfaceoff",
         "awayGoalieConflict": false,
         "awayGoalieAlt": null,
-        "tvNetwork": "NHLN",
+        "tvNetwork": "ESPN+",
         "tvDisplay": [
+            {
+                "network": "ESPN+",
+                "market": "N",
+                "team": null,
+                "country": "US"
+            },
             {
                 "network": "NHLN",
                 "market": "N",
@@ -29,6 +35,11 @@
             }
         ],
         "tvBroadcasts": [
+            {
+                "network": "ESPN+",
+                "market": "N",
+                "countryCode": "US"
+            },
             {
                 "network": "NHLN",
                 "market": "N",
@@ -717,8 +728,8 @@
         "awayGoalieConfirmed": "Anton Forsberg",
         "awayGoalieStatus": "Unconfirmed",
         "awayGoalieSource": "dailyfaceoff",
-        "awayGoalieConflict": true,
-        "awayGoalieAlt": "Darcy Kuemper",
+        "awayGoalieConflict": false,
+        "awayGoalieAlt": null,
         "tvNetwork": "",
         "tvDisplay": [
             {
