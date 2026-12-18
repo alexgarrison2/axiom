@@ -71699,6 +71699,74 @@
     }
   },
   {
+    "gameId": 2026020553,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-17",
+    "homeTeam": "Devils",
+    "awayTeam": "Maple Leafs",
+    "homeScore": 2,
+    "awayScore": 1,
+    "decision": "REG",
+    "homeXg": 3.71,
+    "awayXg": 2.77,
+    "homeWinProb": 64.9,
+    "predictedWinner": "Devils",
+    "actualWinner": "Devils",
+    "isCorrect": true,
+    "isLean": true,
+    "brierScore": 0.1232,
+    "logLoss": 0.4323,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-18T00:02:00Z",
+    "startUtc": "2026-12-18T00:30:00Z",
+    "marketHomeProb": 66.8,
+    "modelHomeProb": 64.4,
+    "homeOdds": -218.0,
+    "awayOdds": 180.0,
+    "modelVersion": "sim-m5-v4_st-20261003",
+    "simStatus": "sim",
+    "simHomeProb": 64.4,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 0,
+        "p": 0.535,
+        "ll": 0.6255,
+        "naive_ll": 0.57,
+        "market_p": 0.5399
+      },
+      "puckline": {
+        "outcome": 2,
+        "p": 0.588,
+        "ll": 0.531,
+        "naive_ll": 0.5184,
+        "market_p": 0.5547
+      },
+      "total": {
+        "outcome": 2,
+        "p": 0.498,
+        "ll": 0.6972,
+        "naive_ll": 0.6946,
+        "market_p": 0.5346
+      },
+      "p1_3w": {
+        "outcome": 0,
+        "p": 0.417,
+        "ll": 0.8747,
+        "naive_ll": 0.8379,
+        "market_p": 0.4019
+      },
+      "p1_2w": {
+        "outcome": 0,
+        "p": 0.606,
+        "ll": 0.5009,
+        "naive_ll": 0.4919,
+        "market_p": 0.6125
+      }
+    }
+  },
+  {
     "gameId": 2026020554,
     "season": "2026-27",
     "gameType": "02",
@@ -71892,6 +71960,74 @@
         "ll": 1.1239,
         "naive_ll": 1.1992,
         "market_p": 0.3254
+      }
+    }
+  },
+  {
+    "gameId": 2026020557,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-17",
+    "homeTeam": "Oilers",
+    "awayTeam": "Stars",
+    "homeScore": 5,
+    "awayScore": 1,
+    "decision": "REG",
+    "homeXg": 3.04,
+    "awayXg": 2.96,
+    "homeWinProb": 51.3,
+    "predictedWinner": "Oilers",
+    "actualWinner": "Oilers",
+    "isCorrect": true,
+    "isLean": true,
+    "brierScore": 0.2372,
+    "logLoss": 0.6675,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-18T00:02:00Z",
+    "startUtc": "2026-12-18T01:00:00Z",
+    "marketHomeProb": 48.8,
+    "modelHomeProb": 52.0,
+    "homeOdds": -105.0,
+    "awayOdds": -115.0,
+    "modelVersion": "sim-m5-v4_st-20261003",
+    "simStatus": "sim",
+    "simHomeProb": 52.0,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 0,
+        "p": 0.401,
+        "ll": 0.9138,
+        "naive_ll": 0.8482,
+        "market_p": 0.3653
+      },
+      "puckline": {
+        "outcome": 0,
+        "p": 0.287,
+        "ll": 1.2483,
+        "naive_ll": 1.2981,
+        "market_p": 0.2766
+      },
+      "total": {
+        "outcome": 0,
+        "p": 0.525,
+        "ll": 0.6444,
+        "naive_ll": 0.6216,
+        "market_p": 0.5278
+      },
+      "p1_3w": {
+        "outcome": 0,
+        "p": 0.334,
+        "ll": 1.0966,
+        "naive_ll": 1.0476,
+        "market_p": 0.3194
+      },
+      "p1_2w": {
+        "outcome": 0,
+        "p": 0.505,
+        "ll": 0.6832,
+        "naive_ll": 0.6739,
+        "market_p": 0.4888
       }
     }
   }
