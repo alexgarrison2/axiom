@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-19T10:34:42.393903+00:00",
+ "generated_at": "2026-12-19T20:02:49.520655+00:00",
  "unit": "Every pick bet to win 1 unit: a -120 favourite risks 1.2u, a +150 underdog risks 0.67u",
  "disclaimer": "For information and entertainment only. Past results do not predict future results.",
  "source": "graded live picks in prediction_history.json at the price shown when the pick was published",
@@ -9456,29 +9456,29 @@
   },
   "2026-27": {
    "summary": {
-    "n_bets": 517,
-    "n_graded": 517,
+    "n_bets": 518,
+    "n_graded": 518,
     "n_pending": 0,
-    "record": "327-190",
-    "wins": 327,
+    "record": "328-190",
+    "wins": 328,
     "losses": 190,
-    "units_staked": 884.3434,
-    "units_profit": 24.7925,
-    "roi": 0.028,
+    "units_staked": 886.1934,
+    "units_profit": 25.7925,
+    "roi": 0.0291,
     "roi_ci": [
-     -0.0381,
-     0.0934
+     -0.0349,
+     0.0923
     ],
     "clv_mean": -0.0325,
-    "clv_n": 517,
+    "clv_n": 518,
     "by_ev_bucket": [
      {
       "bucket": "<0%",
-      "n": 295,
-      "record": "187-108",
-      "units_staked": 501.59,
-      "units_profit": 12.16,
-      "roi": 0.0242
+      "n": 296,
+      "record": "188-108",
+      "units_staked": 503.44,
+      "units_profit": 13.16,
+      "roi": 0.0261
      },
      {
       "bucket": "0-5%",
@@ -9530,11 +9530,11 @@
      },
      {
       "bucket": "1.1-2u",
-      "n": 376,
-      "record": "223-153",
-      "units_staked": 552.54,
-      "units_profit": 2.96,
-      "roi": 0.0054
+      "n": 377,
+      "record": "224-153",
+      "units_staked": 554.39,
+      "units_profit": 3.96,
+      "roi": 0.0071
      },
      {
       "bucket": "2u+",
@@ -22470,6 +22470,31 @@
      "decision": "OT",
      "closing_price": -175.0,
      "clv": -0.0311,
+     "model_version": "logit-elo-v5-20261001"
+    },
+    {
+     "gameId": 2026020567,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-12-19",
+     "startUtc": "2026-12-19T17:00:00Z",
+     "snapshotUtc": "2026-12-19T16:16:00Z",
+     "team": "Devils",
+     "opponent": "Bruins",
+     "side": "home",
+     "stake_units": 1.85,
+     "price": -185.0,
+     "decimal_price": 1.5405,
+     "ev_at_bet": -0.0171,
+     "ev_bucket": "<0%",
+     "stake_bucket": "1.1-2u",
+     "model_prob": 0.638,
+     "result": "win",
+     "profit_units": 1.0,
+     "final": "2-5",
+     "decision": "REG",
+     "closing_price": -185.0,
+     "clv": -0.0227,
      "model_version": "logit-elo-v5-20261001"
     }
    ]

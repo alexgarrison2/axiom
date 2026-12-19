@@ -72607,5 +72607,73 @@
         "market_p": 0.4303
       }
     }
+  },
+  {
+    "gameId": 2026020567,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-19",
+    "homeTeam": "Devils",
+    "awayTeam": "Bruins",
+    "homeScore": 5,
+    "awayScore": 2,
+    "decision": "REG",
+    "homeXg": 3.72,
+    "awayXg": 2.84,
+    "homeWinProb": 63.8,
+    "predictedWinner": "Devils",
+    "actualWinner": "Devils",
+    "isCorrect": true,
+    "isLean": true,
+    "brierScore": 0.131,
+    "logLoss": 0.4494,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-19T16:16:00Z",
+    "startUtc": "2026-12-19T17:00:00Z",
+    "marketHomeProb": 63.4,
+    "modelHomeProb": 63.9,
+    "homeOdds": -185.0,
+    "awayOdds": 160.0,
+    "modelVersion": "logit-elo-v5-20261001",
+    "simStatus": "poisson_fallback",
+    "simHomeProb": null,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 0,
+        "p": 0.555,
+        "ll": 0.5888,
+        "naive_ll": 0.589,
+        "market_p": 0.5125
+      },
+      "puckline": {
+        "outcome": 0,
+        "p": 0.396,
+        "ll": 0.9263,
+        "naive_ll": 0.9287,
+        "market_p": 0.416
+      },
+      "total": {
+        "outcome": 0,
+        "p": 0.513,
+        "ll": 0.6675,
+        "naive_ll": 0.6691,
+        "market_p": 0.5278
+      },
+      "p1_3w": {
+        "outcome": 0,
+        "p": 0.428,
+        "ll": 0.8486,
+        "naive_ll": 0.8502,
+        "market_p": 0.3982
+      },
+      "p1_2w": {
+        "outcome": 0,
+        "p": 0.603,
+        "ll": 0.5058,
+        "naive_ll": 0.5059,
+        "market_p": 0.5922
+      }
+    }
   }
 ]
