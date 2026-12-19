@@ -3958,7 +3958,7 @@
                 "id": 2141,
                 "ppUnit": 1,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
+                "gameTimeDecision": true,
                 "movement": null
             },
             {
@@ -4033,7 +4033,7 @@
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             }
         ],
         "f4": [
@@ -4045,7 +4045,7 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": null
             },
             {
                 "name": "Casey Cizikas",
@@ -4064,7 +4064,7 @@
                 "id": 32923,
                 "ppUnit": null,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
+                "gameTimeDecision": true,
                 "movement": null
             }
         ],
@@ -4199,6 +4199,24 @@
                 "ppUnit": null,
                 "injuryStatus": "dtd",
                 "gameTimeDecision": false
+            },
+            {
+                "name": "Bo Horvat",
+                "number": 14,
+                "pos": "ir6",
+                "id": 2141,
+                "ppUnit": 1,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
+            },
+            {
+                "name": "Mitchell Chaffee",
+                "number": 41,
+                "pos": "ir7",
+                "id": 32923,
+                "ppUnit": null,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
             }
         ],
         "pk1": [
@@ -4256,7 +4274,7 @@
                 "id": 32923,
                 "ppUnit": null,
                 "injuryStatus": null,
-                "gameTimeDecision": false
+                "gameTimeDecision": true
             },
             {
                 "name": "Ben Hutton",
@@ -4278,8 +4296,8 @@
             }
         ],
         "lineup_source": "Stefen Rosner",
-        "updated_at": "2026-12-19T02:38:52.021Z",
-        "fetched_at": "2026-12-19T03:04:19Z"
+        "updated_at": "2026-12-19T06:25:03.818Z",
+        "fetched_at": "2026-12-19T10:33:40Z"
     },
     "COL": {
         "f1": [
@@ -9092,7 +9110,7 @@
                 "id": 1898,
                 "ppUnit": 2,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
+                "gameTimeDecision": true,
                 "movement": null
             },
             {
@@ -9286,6 +9304,15 @@
                 "gameTimeDecision": false
             },
             {
+                "name": "Jason Zucker",
+                "number": 17,
+                "pos": "ir3",
+                "id": 1898,
+                "ppUnit": 2,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
+            },
+            {
                 "name": "Noah Ostlund",
                 "number": 86,
                 "pos": "ir5",
@@ -9372,8 +9399,8 @@
             }
         ],
         "lineup_source": "Paul Hamilton",
-        "updated_at": "2026-12-17T16:36:42.717Z",
-        "fetched_at": "2026-12-17T17:01:41Z"
+        "updated_at": "2026-12-19T04:55:53.355Z",
+        "fetched_at": "2026-12-19T10:33:40Z"
     },
     "STL": {
         "f1": [
