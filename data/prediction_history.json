@@ -72743,5 +72743,73 @@
         "market_p": 0.6379
       }
     }
+  },
+  {
+    "gameId": 2026020569,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-19",
+    "homeTeam": "Oilers",
+    "awayTeam": "Mammoth",
+    "homeScore": 3,
+    "awayScore": 2,
+    "decision": "OT",
+    "homeXg": 3.08,
+    "awayXg": 3.1,
+    "homeWinProb": 49.6,
+    "predictedWinner": "Mammoth",
+    "actualWinner": "Oilers",
+    "isCorrect": false,
+    "isLean": false,
+    "brierScore": 0.254,
+    "logLoss": 0.7012,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-19T20:03:00Z",
+    "startUtc": "2026-12-19T20:30:00Z",
+    "marketHomeProb": 51.2,
+    "modelHomeProb": 49.2,
+    "homeOdds": -115.0,
+    "awayOdds": -105.0,
+    "modelVersion": "logit-elo-v5-20261001",
+    "simStatus": "poisson_fallback",
+    "simHomeProb": null,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 1,
+        "p": 0.166,
+        "ll": 1.7958,
+        "naive_ll": 1.7975,
+        "market_p": 0.2349
+      },
+      "puckline": {
+        "outcome": 2,
+        "p": 0.737,
+        "ll": 0.3052,
+        "naive_ll": 0.3046,
+        "market_p": 0.7034
+      },
+      "total": {
+        "outcome": 2,
+        "p": 0.546,
+        "ll": 0.6051,
+        "naive_ll": 0.6058,
+        "market_p": 0.5346
+      },
+      "p1_3w": {
+        "outcome": 0,
+        "p": 0.345,
+        "ll": 1.0642,
+        "naive_ll": 1.0651,
+        "market_p": 0.3312
+      },
+      "p1_2w": {
+        "outcome": 0,
+        "p": 0.497,
+        "ll": 0.6992,
+        "naive_ll": 0.6991,
+        "market_p": 0.5112
+      }
+    }
   }
 ]
