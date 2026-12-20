@@ -72942,6 +72942,74 @@
     }
   },
   {
+    "gameId": 2026020572,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-19",
+    "homeTeam": "Blue Jackets",
+    "awayTeam": "Kings",
+    "homeScore": 6,
+    "awayScore": 5,
+    "decision": "SO",
+    "homeXg": 2.92,
+    "awayXg": 3.03,
+    "homeWinProb": 48.2,
+    "predictedWinner": "Kings",
+    "actualWinner": "Blue Jackets",
+    "isCorrect": false,
+    "isLean": true,
+    "brierScore": 0.2683,
+    "logLoss": 0.7298,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-19T22:51:00Z",
+    "startUtc": "2026-12-20T00:00:00Z",
+    "marketHomeProb": 49.5,
+    "modelHomeProb": 47.9,
+    "homeOdds": -108.0,
+    "awayOdds": -112.0,
+    "modelVersion": "logit-elo-v5-20261001",
+    "simStatus": "poisson_fallback",
+    "simHomeProb": null,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 1,
+        "p": 0.169,
+        "ll": 1.7779,
+        "naive_ll": 1.7778,
+        "market_p": 0.2474
+      },
+      "puckline": {
+        "outcome": 0,
+        "p": 0.724,
+        "ll": 0.323,
+        "naive_ll": 0.3228,
+        "market_p": 0.7186
+      },
+      "total": {
+        "outcome": 0,
+        "p": 0.528,
+        "ll": 0.6387,
+        "naive_ll": 0.6403,
+        "market_p": 0.5346
+      },
+      "p1_3w": {
+        "outcome": 2,
+        "p": 0.352,
+        "ll": 1.0441,
+        "naive_ll": 1.043,
+        "market_p": 0.331
+      },
+      "p1_2w": {
+        "outcome": 1,
+        "p": 0.513,
+        "ll": 0.6675,
+        "naive_ll": 0.6665,
+        "market_p": 0.5
+      }
+    }
+  },
+  {
     "gameId": 2026020573,
     "season": "2026-27",
     "gameType": "02",
