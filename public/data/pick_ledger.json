@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-20T10:40:37.817632+00:00",
+ "generated_at": "2026-12-20T16:05:11.208071+00:00",
  "unit": "Every pick bet to win 1 unit: a -120 favourite risks 1.2u, a +150 underdog risks 0.67u",
  "disclaimer": "For information and entertainment only. Past results do not predict future results.",
  "source": "graded live picks in prediction_history.json at the price shown when the pick was published",
@@ -9456,29 +9456,29 @@
   },
   "2026-27": {
    "summary": {
-    "n_bets": 525,
-    "n_graded": 525,
+    "n_bets": 526,
+    "n_graded": 526,
     "n_pending": 0,
-    "record": "331-194",
-    "wins": 331,
+    "record": "332-194",
+    "wins": 332,
     "losses": 194,
-    "units_staked": 898.2034,
-    "units_profit": 22.4825,
-    "roi": 0.025,
+    "units_staked": 901.1034,
+    "units_profit": 23.4825,
+    "roi": 0.0261,
     "roi_ci": [
-     -0.0413,
-     0.088
+     -0.0412,
+     0.09
     ],
-    "clv_mean": -0.0325,
-    "clv_n": 525,
+    "clv_mean": -0.0324,
+    "clv_n": 526,
     "by_ev_bucket": [
      {
       "bucket": "<0%",
-      "n": 302,
-      "record": "190-112",
-      "units_staked": 514.1,
-      "units_profit": 8.85,
-      "roi": 0.0172
+      "n": 303,
+      "record": "191-112",
+      "units_staked": 517.0,
+      "units_profit": 9.85,
+      "roi": 0.0191
      },
      {
       "bucket": "0-5%",
@@ -9538,11 +9538,11 @@
      },
      {
       "bucket": "2u+",
-      "n": 121,
-      "record": "91-30",
-      "units_staked": 315.23,
-      "units_profit": 14.53,
-      "roi": 0.0461
+      "n": 122,
+      "record": "92-30",
+      "units_staked": 318.13,
+      "units_profit": 15.53,
+      "roi": 0.0488
      }
     ]
    },
@@ -22670,6 +22670,31 @@
      "decision": "REG",
      "closing_price": -170.0,
      "clv": -0.0304,
+     "model_version": "logit-elo-v5-20261001"
+    },
+    {
+     "gameId": 2026020577,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-12-20",
+     "startUtc": "2026-12-20T13:00:00Z",
+     "snapshotUtc": "2026-12-20T12:02:00Z",
+     "team": "Senators",
+     "opponent": "Blackhawks",
+     "side": "away",
+     "stake_units": 2.9,
+     "price": -290.0,
+     "decimal_price": 1.3448,
+     "ev_at_bet": -0.1111,
+     "ev_bucket": "<0%",
+     "stake_bucket": "2u+",
+     "model_prob": 0.661,
+     "result": "win",
+     "profit_units": 1.0,
+     "final": "5-2",
+     "decision": "REG",
+     "closing_price": -290.0,
+     "clv": -0.0196,
      "model_version": "logit-elo-v5-20261001"
     }
    ]

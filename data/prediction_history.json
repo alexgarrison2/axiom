@@ -73205,5 +73205,73 @@
         "market_p": 0.5697
       }
     }
+  },
+  {
+    "gameId": 2026020577,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-20",
+    "homeTeam": "Blackhawks",
+    "awayTeam": "Senators",
+    "homeScore": 2,
+    "awayScore": 5,
+    "decision": "REG",
+    "homeXg": 2.54,
+    "awayXg": 3.53,
+    "homeWinProb": 33.9,
+    "predictedWinner": "Senators",
+    "actualWinner": "Senators",
+    "isCorrect": true,
+    "isLean": true,
+    "brierScore": 0.1149,
+    "logLoss": 0.414,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-20T12:02:00Z",
+    "startUtc": "2026-12-20T13:00:00Z",
+    "marketHomeProb": 27.1,
+    "modelHomeProb": 35.7,
+    "homeOdds": 240.0,
+    "awayOdds": -290.0,
+    "modelVersion": "logit-elo-v5-20261001",
+    "simStatus": "poisson_fallback",
+    "simHomeProb": null,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 2,
+        "p": 0.575,
+        "ll": 0.5534,
+        "naive_ll": 0.5543,
+        "market_p": 0.6063
+      },
+      "puckline": {
+        "outcome": 2,
+        "p": 0.408,
+        "ll": 0.8965,
+        "naive_ll": 0.8974,
+        "market_p": 0.4954
+      },
+      "total": {
+        "outcome": 0,
+        "p": 0.434,
+        "ll": 0.8347,
+        "naive_ll": 0.8342,
+        "market_p": 0.4768
+      },
+      "p1_3w": {
+        "outcome": 2,
+        "p": 0.433,
+        "ll": 0.837,
+        "naive_ll": 0.8375,
+        "market_p": 0.4261
+      },
+      "p1_2w": {
+        "outcome": 1,
+        "p": 0.622,
+        "ll": 0.4748,
+        "naive_ll": 0.4751,
+        "market_p": 0.6542
+      }
+    }
   }
 ]
