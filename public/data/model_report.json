@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-20T00:05:22.493203+00:00",
+ "generated_at": "2026-12-20T03:06:17.151313+00:00",
  "current_season": "2026-27",
  "notes": "Headline numbers use live pregame snapshots only. Retro (back-filled) rows are counted in n_retro_excluded and never mixed in. Market = de-vigged (power method).",
  "seasons": {
@@ -4223,20 +4223,20 @@
   },
   "2026-27": {
    "all": {
-    "n": 567,
+    "n": 571,
     "n_retro_excluded": 0,
     "n_legacy": 3,
-    "n_picks": 525,
+    "n_picks": 529,
     "n_no_lean": 42,
     "by_model": {
      "current": {
-      "n": 564,
-      "n_picks": 523,
-      "correct": 331,
-      "accuracy": 0.6329,
-      "accuracy_all": 0.6232,
-      "brier": 0.2293,
-      "log_loss": 0.65
+      "n": 568,
+      "n_picks": 527,
+      "correct": 332,
+      "accuracy": 0.63,
+      "accuracy_all": 0.6206,
+      "brier": 0.2298,
+      "log_loss": 0.6511
      },
      "legacy": {
       "n": 3,
@@ -4248,38 +4248,38 @@
       "log_loss": 0.7476
      }
     },
-    "accuracy": 0.6324,
+    "accuracy": 0.6295,
     "accuracy_ci": [
-     0.5903,
-     0.6725
+     0.5875,
+     0.6696
     ],
-    "correct": 332,
-    "accuracy_all": 0.6226,
-    "brier": 0.2295,
-    "log_loss": 0.6505,
-    "mean_pred_home": 0.5431,
-    "actual_home": 0.5238,
+    "correct": 333,
+    "accuracy_all": 0.62,
+    "brier": 0.2301,
+    "log_loss": 0.6516,
+    "mean_pred_home": 0.5429,
+    "actual_home": 0.5219,
     "first_date": "2026-09-29",
     "last_date": "2026-12-19",
     "baselines": {
      "home_rate": {
       "rate": 0.5362,
       "source": "2022-2025 home win rate",
-      "n": 567,
-      "log_loss": 0.6923,
-      "brier": 0.2496,
-      "accuracy": 0.5238
+      "n": 571,
+      "log_loss": 0.6926,
+      "brier": 0.2497,
+      "accuracy": 0.5219
      },
      "market": {
-      "n": 567,
+      "n": 571,
       "source": "odds_closing",
       "devig": "power",
-      "log_loss": 0.6516,
-      "brier": 0.2299,
-      "accuracy": 0.6164,
-      "model_log_loss_same_games": 0.6505,
-      "model_brier_same_games": 0.2295,
-      "model_accuracy_same_games": 0.6226
+      "log_loss": 0.653,
+      "brier": 0.2306,
+      "accuracy": 0.6138,
+      "model_log_loss_same_games": 0.6516,
+      "model_brier_same_games": 0.2301,
+      "model_accuracy_same_games": 0.62
      }
     },
     "reliability": [
@@ -4311,17 +4311,17 @@
       "bin": 3,
       "lo": 0.3,
       "hi": 0.4,
-      "n": 46,
-      "mean_pred": 0.358,
-      "actual": 0.2826
+      "n": 47,
+      "mean_pred": 0.3587,
+      "actual": 0.2766
      },
      {
       "bin": 4,
       "lo": 0.4,
       "hi": 0.5,
-      "n": 133,
-      "mean_pred": 0.4556,
-      "actual": 0.3985
+      "n": 134,
+      "mean_pred": 0.4555,
+      "actual": 0.403
      },
      {
       "bin": 5,
@@ -4335,9 +4335,9 @@
       "bin": 6,
       "lo": 0.6,
       "hi": 0.7,
-      "n": 119,
-      "mean_pred": 0.6438,
-      "actual": 0.6639
+      "n": 121,
+      "mean_pred": 0.6435,
+      "actual": 0.6529
      },
      {
       "bin": 7,
@@ -4378,25 +4378,25 @@
      },
      {
       "tier": "55-60",
-      "n": 148,
+      "n": 149,
       "correct": 83,
-      "accuracy": 0.5608,
+      "accuracy": 0.557,
       "accuracy_ci": [
-       0.4803,
-       0.6382
+       0.4768,
+       0.6344
       ],
-      "mean_confidence": 0.5745
+      "mean_confidence": 0.5744
      },
      {
       "tier": "60-65",
-      "n": 103,
-      "correct": 69,
-      "accuracy": 0.6699,
+      "n": 106,
+      "correct": 70,
+      "accuracy": 0.6604,
       "accuracy_ci": [
-       0.5744,
-       0.7532
+       0.566,
+       0.7435
       ],
-      "mean_confidence": 0.6252
+      "mean_confidence": 0.625
      },
      {
       "tier": "65+",
@@ -7218,6 +7218,30 @@
       "date": "2026-12-19",
       "model": 0.6347,
       "market": 0.6325
+     },
+     {
+      "i": 568,
+      "date": "2026-12-19",
+      "model": 0.6349,
+      "market": 0.633
+     },
+     {
+      "i": 569,
+      "date": "2026-12-19",
+      "model": 0.6417,
+      "market": 0.6403
+     },
+     {
+      "i": 570,
+      "date": "2026-12-19",
+      "model": 0.6464,
+      "market": 0.6445
+     },
+     {
+      "i": 571,
+      "date": "2026-12-19",
+      "model": 0.6503,
+      "market": 0.6487
      }
     ],
     "best_calls": [
@@ -7328,11 +7352,11 @@
       "legacy": false
      },
      {
-      "gameId": 2026020453,
-      "date": "2026-12-03",
-      "homeTeam": "Hurricanes",
-      "awayTeam": "Blue Jackets",
-      "pick": "Hurricanes",
+      "gameId": 2026020525,
+      "date": "2026-12-12",
+      "homeTeam": "Kings",
+      "awayTeam": "Canucks",
+      "pick": "Kings",
       "confidence": 76.0,
       "homeScore": 2,
       "awayScore": 3,
@@ -7341,11 +7365,11 @@
       "legacy": false
      },
      {
-      "gameId": 2026020525,
-      "date": "2026-12-12",
-      "homeTeam": "Kings",
-      "awayTeam": "Canucks",
-      "pick": "Kings",
+      "gameId": 2026020453,
+      "date": "2026-12-03",
+      "homeTeam": "Hurricanes",
+      "awayTeam": "Blue Jackets",
+      "pick": "Hurricanes",
       "confidence": 76.0,
       "homeScore": 2,
       "awayScore": 3,
@@ -7356,20 +7380,20 @@
     ]
    },
    "regular": {
-    "n": 567,
+    "n": 571,
     "n_retro_excluded": 0,
     "n_legacy": 3,
-    "n_picks": 525,
+    "n_picks": 529,
     "n_no_lean": 42,
     "by_model": {
      "current": {
-      "n": 564,
-      "n_picks": 523,
-      "correct": 331,
-      "accuracy": 0.6329,
-      "accuracy_all": 0.6232,
-      "brier": 0.2293,
-      "log_loss": 0.65
+      "n": 568,
+      "n_picks": 527,
+      "correct": 332,
+      "accuracy": 0.63,
+      "accuracy_all": 0.6206,
+      "brier": 0.2298,
+      "log_loss": 0.6511
      },
      "legacy": {
       "n": 3,
@@ -7381,38 +7405,38 @@
       "log_loss": 0.7476
      }
     },
-    "accuracy": 0.6324,
+    "accuracy": 0.6295,
     "accuracy_ci": [
-     0.5903,
-     0.6725
+     0.5875,
+     0.6696
     ],
-    "correct": 332,
-    "accuracy_all": 0.6226,
-    "brier": 0.2295,
-    "log_loss": 0.6505,
-    "mean_pred_home": 0.5431,
-    "actual_home": 0.5238,
+    "correct": 333,
+    "accuracy_all": 0.62,
+    "brier": 0.2301,
+    "log_loss": 0.6516,
+    "mean_pred_home": 0.5429,
+    "actual_home": 0.5219,
     "first_date": "2026-09-29",
     "last_date": "2026-12-19",
     "baselines": {
      "home_rate": {
       "rate": 0.5362,
       "source": "2022-2025 home win rate",
-      "n": 567,
-      "log_loss": 0.6923,
-      "brier": 0.2496,
-      "accuracy": 0.5238
+      "n": 571,
+      "log_loss": 0.6926,
+      "brier": 0.2497,
+      "accuracy": 0.5219
      },
      "market": {
-      "n": 567,
+      "n": 571,
       "source": "odds_closing",
       "devig": "power",
-      "log_loss": 0.6516,
-      "brier": 0.2299,
-      "accuracy": 0.6164,
-      "model_log_loss_same_games": 0.6505,
-      "model_brier_same_games": 0.2295,
-      "model_accuracy_same_games": 0.6226
+      "log_loss": 0.653,
+      "brier": 0.2306,
+      "accuracy": 0.6138,
+      "model_log_loss_same_games": 0.6516,
+      "model_brier_same_games": 0.2301,
+      "model_accuracy_same_games": 0.62
      }
     },
     "reliability": [
@@ -7444,17 +7468,17 @@
       "bin": 3,
       "lo": 0.3,
       "hi": 0.4,
-      "n": 46,
-      "mean_pred": 0.358,
-      "actual": 0.2826
+      "n": 47,
+      "mean_pred": 0.3587,
+      "actual": 0.2766
      },
      {
       "bin": 4,
       "lo": 0.4,
       "hi": 0.5,
-      "n": 133,
-      "mean_pred": 0.4556,
-      "actual": 0.3985
+      "n": 134,
+      "mean_pred": 0.4555,
+      "actual": 0.403
      },
      {
       "bin": 5,
@@ -7468,9 +7492,9 @@
       "bin": 6,
       "lo": 0.6,
       "hi": 0.7,
-      "n": 119,
-      "mean_pred": 0.6438,
-      "actual": 0.6639
+      "n": 121,
+      "mean_pred": 0.6435,
+      "actual": 0.6529
      },
      {
       "bin": 7,
@@ -7511,25 +7535,25 @@
      },
      {
       "tier": "55-60",
-      "n": 148,
+      "n": 149,
       "correct": 83,
-      "accuracy": 0.5608,
+      "accuracy": 0.557,
       "accuracy_ci": [
-       0.4803,
-       0.6382
+       0.4768,
+       0.6344
       ],
-      "mean_confidence": 0.5745
+      "mean_confidence": 0.5744
      },
      {
       "tier": "60-65",
-      "n": 103,
-      "correct": 69,
-      "accuracy": 0.6699,
+      "n": 106,
+      "correct": 70,
+      "accuracy": 0.6604,
       "accuracy_ci": [
-       0.5744,
-       0.7532
+       0.566,
+       0.7435
       ],
-      "mean_confidence": 0.6252
+      "mean_confidence": 0.625
      },
      {
       "tier": "65+",
@@ -10351,6 +10375,30 @@
       "date": "2026-12-19",
       "model": 0.6347,
       "market": 0.6325
+     },
+     {
+      "i": 568,
+      "date": "2026-12-19",
+      "model": 0.6349,
+      "market": 0.633
+     },
+     {
+      "i": 569,
+      "date": "2026-12-19",
+      "model": 0.6417,
+      "market": 0.6403
+     },
+     {
+      "i": 570,
+      "date": "2026-12-19",
+      "model": 0.6464,
+      "market": 0.6445
+     },
+     {
+      "i": 571,
+      "date": "2026-12-19",
+      "model": 0.6503,
+      "market": 0.6487
      }
     ],
     "best_calls": [
@@ -10461,11 +10509,11 @@
       "legacy": false
      },
      {
-      "gameId": 2026020453,
-      "date": "2026-12-03",
-      "homeTeam": "Hurricanes",
-      "awayTeam": "Blue Jackets",
-      "pick": "Hurricanes",
+      "gameId": 2026020525,
+      "date": "2026-12-12",
+      "homeTeam": "Kings",
+      "awayTeam": "Canucks",
+      "pick": "Kings",
       "confidence": 76.0,
       "homeScore": 2,
       "awayScore": 3,
@@ -10474,11 +10522,11 @@
       "legacy": false
      },
      {
-      "gameId": 2026020525,
-      "date": "2026-12-12",
-      "homeTeam": "Kings",
-      "awayTeam": "Canucks",
-      "pick": "Kings",
+      "gameId": 2026020453,
+      "date": "2026-12-03",
+      "homeTeam": "Hurricanes",
+      "awayTeam": "Blue Jackets",
+      "pick": "Hurricanes",
       "confidence": 76.0,
       "homeScore": 2,
       "awayScore": 3,
@@ -10587,9 +10635,9 @@
   "reasons": [
    "Backtest ROI 95% CI lower bound -9.5% is not above -2%.",
    "Backtest closing-line value -5.20% is not positive.",
-   "Only 26 graded games with market odds were predicted by the current model (logit-elo) so far (567 graded in 2026-27 in all); need 200 to compare it with the market."
+   "Only 30 graded games with market odds were predicted by the current model (logit-elo) so far (571 graded in 2026-27 in all); need 200 to compare it with the market."
   ],
-  "reason": "Backtest ROI 95% CI lower bound -9.5% is not above -2%. Backtest closing-line value -5.20% is not positive. Only 26 graded games with market odds were predicted by the current model (logit-elo) so far (567 graded in 2026-27 in all); need 200 to compare it with the market.",
+  "reason": "Backtest ROI 95% CI lower bound -9.5% is not above -2%. Backtest closing-line value -5.20% is not positive. Only 30 graded games with market odds were predicted by the current model (logit-elo) so far (571 graded in 2026-27 in all); need 200 to compare it with the market.",
   "backtest": {
    "n": 64,
    "roi": 0.1399,
@@ -10598,11 +10646,11 @@
    "clv_mean": -0.052
   },
   "rolling": {
-   "n": 26,
+   "n": 30,
    "window": 200,
    "model_family": "logit-elo",
-   "model_log_loss": 0.6797,
-   "market_log_loss": 0.6756
+   "model_log_loss": 0.6966,
+   "market_log_loss": 0.7002
   },
   "rule": {
    "min_ev": 0.03,
