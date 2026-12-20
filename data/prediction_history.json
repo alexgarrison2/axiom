@@ -73207,6 +73207,74 @@
     }
   },
   {
+    "gameId": 2026020576,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-20",
+    "homeTeam": "Bruins",
+    "awayTeam": "Flyers",
+    "homeScore": 1,
+    "awayScore": 4,
+    "decision": "REG",
+    "homeXg": 3.1,
+    "awayXg": 3.12,
+    "homeWinProb": 49.8,
+    "predictedWinner": "Flyers",
+    "actualWinner": "Flyers",
+    "isCorrect": true,
+    "isLean": false,
+    "brierScore": 0.248,
+    "logLoss": 0.6892,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-20T17:02:00Z",
+    "startUtc": "2026-12-20T18:00:00Z",
+    "marketHomeProb": 50.5,
+    "modelHomeProb": 49.6,
+    "homeOdds": -112.0,
+    "awayOdds": -108.0,
+    "modelVersion": "logit-elo-v5-20261001",
+    "simStatus": "poisson_fallback",
+    "simHomeProb": null,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 2,
+        "p": 0.42,
+        "ll": 0.8675,
+        "naive_ll": 0.8691,
+        "market_p": 0.3665
+      },
+      "puckline": {
+        "outcome": 2,
+        "p": 0.735,
+        "ll": 0.3079,
+        "naive_ll": 0.3078,
+        "market_p": 0.7088
+      },
+      "total": {
+        "outcome": 2,
+        "p": 0.539,
+        "ll": 0.618,
+        "naive_ll": 0.6177,
+        "market_p": 0.5186
+      },
+      "p1_3w": {
+        "outcome": 2,
+        "p": 0.349,
+        "ll": 1.0527,
+        "naive_ll": 1.0544,
+        "market_p": 0.3269
+      },
+      "p1_2w": {
+        "outcome": 1,
+        "p": 0.502,
+        "ll": 0.6892,
+        "naive_ll": 0.6902,
+        "market_p": 0.5
+      }
+    }
+  },
+  {
     "gameId": 2026020577,
     "season": "2026-27",
     "gameType": "02",
