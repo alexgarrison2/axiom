@@ -9719,38 +9719,6 @@
     "CGY": {
         "f1": [
             {
-                "name": "Joel Farabee",
-                "number": 86,
-                "pos": "lw",
-                "id": 4799,
-                "ppUnit": 1,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
-                "name": "Morgan Frost",
-                "number": 48,
-                "pos": "c",
-                "id": 2814,
-                "ppUnit": 1,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
-                "name": "Matt Coronato",
-                "number": 27,
-                "pos": "rw",
-                "id": 32801,
-                "ppUnit": 1,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            }
-        ],
-        "f2": [
-            {
                 "name": "Jonathan Huberdeau",
                 "number": 10,
                 "pos": "lw",
@@ -9758,7 +9726,7 @@
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             },
             {
                 "name": "Martin Pospisil",
@@ -9768,7 +9736,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             },
             {
                 "name": "Matvei Gridin",
@@ -9778,7 +9746,39 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
+            }
+        ],
+        "f2": [
+            {
+                "name": "Joel Farabee",
+                "number": 86,
+                "pos": "lw",
+                "id": 4799,
+                "ppUnit": 1,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "down"
+            },
+            {
+                "name": "Morgan Frost",
+                "number": 48,
+                "pos": "c",
+                "id": 2814,
+                "ppUnit": 1,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "down"
+            },
+            {
+                "name": "Aydar Suniev",
+                "number": 61,
+                "pos": "rw",
+                "id": 34016,
+                "ppUnit": 2,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "up"
             }
         ],
         "f3": [
@@ -9803,26 +9803,26 @@
                 "movement": null
             },
             {
-                "name": "Ryan Strome",
-                "number": 16,
+                "name": "Matt Coronato",
+                "number": 27,
                 "pos": "rw",
-                "id": 1825,
-                "ppUnit": 2,
+                "id": 32801,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             }
         ],
         "f4": [
             {
-                "name": "Aydar Suniev",
-                "number": 61,
+                "name": "Ryan Strome",
+                "number": 16,
                 "pos": "lw",
-                "id": 34016,
+                "id": 1825,
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             },
             {
                 "name": "Jonathan Castagna",
@@ -9839,7 +9839,7 @@
                 "number": 43,
                 "pos": "rw",
                 "id": 34398,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -9861,7 +9861,7 @@
                 "number": 28,
                 "pos": "rd",
                 "id": 4658,
-                "ppUnit": 2,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -9869,14 +9869,14 @@
         ],
         "d2": [
             {
-                "name": "Andreas Englund",
-                "number": 24,
+                "name": "Joel Hanley",
+                "number": 44,
                 "pos": "ld",
-                "id": 2716,
+                "id": 2605,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             },
             {
                 "name": "Simon Nemec",
@@ -9908,7 +9908,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             }
         ],
         "g": [
@@ -9993,7 +9993,7 @@
                 "number": 28,
                 "pos": "sk4",
                 "id": 4658,
-                "ppUnit": 2,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             }
@@ -10036,9 +10036,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-17)",
-        "updated_at": "2026-12-18T16:30:51.234Z",
-        "fetched_at": "2026-12-19T18:02:04Z"
+        "lineup_source": "Derek Wills",
+        "updated_at": "2026-12-21T20:23:16.198Z",
+        "fetched_at": "2026-12-21T20:35:15Z"
     },
     "NSH": {
         "f1": [
