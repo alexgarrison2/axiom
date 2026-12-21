@@ -2261,9 +2261,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Edmonton Oilers",
-        "updated_at": "2026-12-21T00:25:44.090Z",
-        "fetched_at": "2026-12-21T01:05:28Z"
+        "lineup_source": "Last Game (2026-12-20)",
+        "updated_at": "2026-12-21T15:43:08.827Z",
+        "fetched_at": "2026-12-21T22:04:40Z"
     },
     "VAN": {
         "f1": [
@@ -3085,14 +3085,14 @@
                 "movement": null
             },
             {
-                "name": "Ian Cole",
-                "number": 28,
+                "name": "Artyom Levshunov",
+                "number": 55,
                 "pos": "rd",
-                "id": 1313,
-                "ppUnit": null,
+                "id": 38138,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             }
         ],
         "d3": [
@@ -3107,14 +3107,14 @@
                 "movement": null
             },
             {
-                "name": "Artyom Levshunov",
-                "number": 55,
+                "name": "Ian Cole",
+                "number": 28,
                 "pos": "rd",
-                "id": 38138,
-                "ppUnit": 2,
+                "id": 1313,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             }
         ],
         "g": [
@@ -3242,9 +3242,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "@CHGO_Blackhawks",
-        "updated_at": "2026-12-20T12:53:47.543Z",
-        "fetched_at": "2026-12-20T13:01:55Z"
+        "lineup_source": "Last Game (2026-12-20)",
+        "updated_at": "2026-12-21T15:24:34.530Z",
+        "fetched_at": "2026-12-21T22:04:40Z"
     },
     "PHI": {
         "f1": [
@@ -3281,14 +3281,14 @@
         ],
         "f2": [
             {
-                "name": "Porter Martone",
-                "number": null,
+                "name": "Michael Bunting",
+                "number": 58,
                 "pos": "lw",
-                "id": 37366,
+                "id": 3778,
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             },
             {
                 "name": "Noah Cates",
@@ -3301,10 +3301,10 @@
                 "movement": null
             },
             {
-                "name": "Matvei Michkov",
-                "number": 39,
+                "name": "Porter Martone",
+                "number": null,
                 "pos": "rw",
-                "id": 33997,
+                "id": 37366,
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
@@ -3345,16 +3345,6 @@
         ],
         "f4": [
             {
-                "name": "Michael Bunting",
-                "number": 58,
-                "pos": "lw",
-                "id": 3778,
-                "ppUnit": null,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
                 "name": "Sean Couturier",
                 "number": 14,
                 "pos": "c",
@@ -3381,7 +3371,7 @@
                 "number": 6,
                 "pos": "ld",
                 "id": 2827,
-                "ppUnit": 2,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -3488,6 +3478,15 @@
                 "ppUnit": null,
                 "injuryStatus": "dtd",
                 "gameTimeDecision": false
+            },
+            {
+                "name": "Matvei Michkov",
+                "number": 39,
+                "pos": "ir4",
+                "id": 33997,
+                "ppUnit": null,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
             }
         ],
         "pk1": [
@@ -3514,7 +3513,7 @@
                 "number": 6,
                 "pos": "sk3",
                 "id": 2827,
-                "ppUnit": 2,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
@@ -3566,9 +3565,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-20)",
-        "updated_at": "2026-12-21T15:19:45.269Z",
-        "fetched_at": "2026-12-21T16:01:58Z"
+        "lineup_source": "Projected",
+        "updated_at": "2026-12-21T21:27:54.346Z",
+        "fetched_at": "2026-12-21T22:04:40Z"
     },
     "PIT": {
         "f1": [
@@ -4610,9 +4609,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Colleen Flynn",
-        "updated_at": "2026-12-20T21:48:23.379Z",
-        "fetched_at": "2026-12-21T01:05:28Z"
+        "lineup_source": "Last Game (2026-12-20)",
+        "updated_at": "2026-12-21T15:44:57.178Z",
+        "fetched_at": "2026-12-21T22:04:40Z"
     },
     "LAK": {
         "f1": [
@@ -7850,7 +7849,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             },
             {
                 "name": "Shane Pinto",
@@ -7934,7 +7933,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": null
             }
         ],
         "d1": [
@@ -8119,9 +8118,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "@Senators",
-        "updated_at": "2026-12-20T12:40:28.712Z",
-        "fetched_at": "2026-12-20T13:01:55Z"
+        "lineup_source": "Last Game (2026-12-20)",
+        "updated_at": "2026-12-21T15:23:44.129Z",
+        "fetched_at": "2026-12-21T22:04:40Z"
     },
     "DET": {
         "f1": [

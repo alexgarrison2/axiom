@@ -73796,5 +73796,66 @@
         "market_p": 0.3173
       }
     }
+  },
+  {
+    "gameId": 2026020585,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-21",
+    "homeTeam": "Maple Leafs",
+    "awayTeam": "Capitals",
+    "homeScore": 0,
+    "awayScore": 3,
+    "decision": "REG",
+    "homeXg": 2.8,
+    "awayXg": 3.54,
+    "homeWinProb": 38.0,
+    "predictedWinner": "Capitals",
+    "actualWinner": "Capitals",
+    "isCorrect": true,
+    "isLean": true,
+    "brierScore": 0.1444,
+    "logLoss": 0.478,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-21T18:02:00Z",
+    "startUtc": "2026-12-21T19:00:00Z",
+    "marketHomeProb": 41.2,
+    "modelHomeProb": 37.3,
+    "homeOdds": 130.0,
+    "awayOdds": -155.0,
+    "modelVersion": "logit-elo-v5-20261001",
+    "simStatus": "poisson_fallback",
+    "simHomeProb": null,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 2,
+        "p": 0.535,
+        "ll": 0.6255,
+        "naive_ll": 0.6252,
+        "market_p": 0.4283
+      },
+      "puckline": {
+        "outcome": 2,
+        "p": 0.373,
+        "ll": 0.9862,
+        "naive_ll": 0.985,
+        "market_p": 0.3541
+      },
+      "total": {
+        "outcome": 2,
+        "p": 0.521,
+        "ll": 0.652,
+        "naive_ll": 0.6532,
+        "market_p": 0.5116
+      },
+      "p1_3w": {
+        "outcome": 1,
+        "p": 0.298,
+        "ll": 1.2107,
+        "naive_ll": 1.2097,
+        "market_p": 0.327
+      }
+    }
   }
 ]
