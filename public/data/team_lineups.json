@@ -3951,7 +3951,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             }
         ],
         "f2": [
@@ -3973,7 +3973,7 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": null
             },
             {
                 "name": "Victor Eklund",
@@ -4005,7 +4005,7 @@
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": null
             },
             {
                 "name": "Matias Maccelli",
@@ -4015,7 +4015,7 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             }
         ],
         "f4": [
@@ -4037,7 +4037,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": null
             },
             {
                 "name": "Pierre Engvall",
@@ -4124,7 +4124,7 @@
                 "id": 25264,
                 "ppUnit": null,
                 "injuryStatus": null,
-                "gameTimeDecision": false
+                "gameTimeDecision": true
             },
             {
                 "name": "Semyon Varlamov",
@@ -4196,6 +4196,15 @@
                 "number": 41,
                 "pos": "ir7",
                 "id": 32923,
+                "ppUnit": null,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
+            },
+            {
+                "name": "Ilya Sorokin",
+                "number": 30,
+                "pos": "ir8",
+                "id": 25264,
                 "ppUnit": null,
                 "injuryStatus": "dtd",
                 "gameTimeDecision": false
@@ -4279,7 +4288,7 @@
         ],
         "lineup_source": "Stefen Rosner",
         "updated_at": "2026-12-20T23:40:57.995Z",
-        "fetched_at": "2026-12-21T00:01:55Z"
+        "fetched_at": "2026-12-21T04:41:51Z"
     },
     "COL": {
         "f1": [

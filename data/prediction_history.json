@@ -73728,5 +73728,73 @@
         "market_p": 0.33
       }
     }
+  },
+  {
+    "gameId": 2026020584,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-20",
+    "homeTeam": "Avalanche",
+    "awayTeam": "Kraken",
+    "homeScore": 5,
+    "awayScore": 4,
+    "decision": "OT",
+    "homeXg": 4.08,
+    "awayXg": 2.4,
+    "homeWinProb": 75.3,
+    "predictedWinner": "Avalanche",
+    "actualWinner": "Avalanche",
+    "isCorrect": true,
+    "isLean": true,
+    "brierScore": 0.061,
+    "logLoss": 0.2837,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-21T00:02:00Z",
+    "startUtc": "2026-12-21T01:00:00Z",
+    "marketHomeProb": 78.3,
+    "modelHomeProb": 74.5,
+    "homeOdds": -395.0,
+    "awayOdds": 310.0,
+    "modelVersion": "logit-elo-v5-20261001",
+    "simStatus": "poisson_fallback",
+    "simHomeProb": null,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 1,
+        "p": 0.132,
+        "ll": 2.025,
+        "naive_ll": 2.0247,
+        "market_p": 0.1827
+      },
+      "puckline": {
+        "outcome": 2,
+        "p": 0.483,
+        "ll": 0.7277,
+        "naive_ll": 0.7291,
+        "market_p": 0.4232
+      },
+      "total": {
+        "outcome": 0,
+        "p": 0.496,
+        "ll": 0.7012,
+        "naive_ll": 0.701,
+        "market_p": 0.5674
+      },
+      "p1_3w": {
+        "outcome": 2,
+        "p": 0.22,
+        "ll": 1.5141,
+        "naive_ll": 1.5133,
+        "market_p": 0.2219
+      },
+      "p1_2w": {
+        "outcome": 1,
+        "p": 0.307,
+        "ll": 1.1809,
+        "naive_ll": 1.1819,
+        "market_p": 0.3173
+      }
+    }
   }
 ]
