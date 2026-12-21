@@ -726,7 +726,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             }
         ],
         "d1": [
@@ -786,7 +786,7 @@
             },
             {
                 "name": "Ben Danford",
-                "number": null,
+                "number": 38,
                 "pos": "rd",
                 "id": 36680,
                 "ppUnit": null,
@@ -854,7 +854,7 @@
             },
             {
                 "name": "Miles Wood",
-                "number": 28,
+                "number": 18,
                 "pos": "ir5",
                 "id": 2623,
                 "ppUnit": null,
@@ -940,7 +940,7 @@
         ],
         "lineup_source": "Andre Leal",
         "updated_at": "2026-12-20T17:17:07.646Z",
-        "fetched_at": "2026-12-20T18:01:56Z"
+        "fetched_at": "2026-12-21T15:01:54Z"
     },
     "MTL": {
         "f1": [
@@ -3680,7 +3680,7 @@
             },
             {
                 "name": "Bill Zonnon",
-                "number": null,
+                "number": 23,
                 "pos": "c",
                 "id": 37326,
                 "ppUnit": 2,
@@ -3919,7 +3919,7 @@
         ],
         "lineup_source": "Last Game (2026-12-18)",
         "updated_at": "2026-12-19T16:23:13.341Z",
-        "fetched_at": "2026-12-19T20:07:42Z"
+        "fetched_at": "2026-12-21T15:01:54Z"
     },
     "NYI": {
         "f1": [
@@ -5262,7 +5262,7 @@
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             },
             {
                 "name": "Brayden Point",
@@ -5272,7 +5272,7 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             },
             {
                 "name": "Nikita Kucherov",
@@ -5294,7 +5294,7 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": null
             },
             {
                 "name": "Anthony Cirelli",
@@ -5304,7 +5304,7 @@
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": null
             },
             {
                 "name": "Jakob Pelletier",
@@ -5314,7 +5314,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             }
         ],
         "f3": [
@@ -5368,7 +5368,7 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": null
             },
             {
                 "name": "Scott Sabourin",
@@ -5450,7 +5450,7 @@
         "g": [
             {
                 "name": "Mads Sogaard",
-                "number": null,
+                "number": 30,
                 "pos": "g1",
                 "id": 28925,
                 "ppUnit": null,
@@ -5601,13 +5601,13 @@
         ],
         "lineup_source": "Gabby Shirley",
         "updated_at": "2026-12-20T21:44:51.829Z",
-        "fetched_at": "2026-12-20T22:01:50Z"
+        "fetched_at": "2026-12-21T15:01:54Z"
     },
     "ANA": {
         "f1": [
             {
                 "name": "Anton Wahlberg",
-                "number": null,
+                "number": 24,
                 "pos": "lw",
                 "id": 38824,
                 "ppUnit": null,
@@ -5729,7 +5729,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             }
         ],
         "d1": [
@@ -5925,7 +5925,7 @@
         ],
         "lineup_source": "NHL.com",
         "updated_at": "2026-12-20T23:56:52.469Z",
-        "fetched_at": "2026-12-21T00:01:55Z"
+        "fetched_at": "2026-12-21T15:01:54Z"
     },
     "NJD": {
         "f1": [
@@ -6882,7 +6882,7 @@
                 "id": 33179,
                 "ppUnit": 2,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
+                "gameTimeDecision": true,
                 "movement": null
             },
             {
@@ -6946,7 +6946,7 @@
                 "id": 2138,
                 "ppUnit": 2,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
+                "gameTimeDecision": true,
                 "movement": null
             },
             {
@@ -7087,6 +7087,24 @@
                 "ppUnit": null,
                 "injuryStatus": "ir",
                 "gameTimeDecision": false
+            },
+            {
+                "name": "Adam Fantilli",
+                "number": 19,
+                "pos": "ir2",
+                "id": 33179,
+                "ppUnit": 2,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
+            },
+            {
+                "name": "Sean Monahan",
+                "number": 23,
+                "pos": "ir3",
+                "id": 2138,
+                "ppUnit": 2,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
             }
         ],
         "pk1": [
@@ -7135,7 +7153,7 @@
                 "id": 2138,
                 "ppUnit": 2,
                 "injuryStatus": null,
-                "gameTimeDecision": false
+                "gameTimeDecision": true
             },
             {
                 "name": "Valeri Nichushkin",
@@ -7166,8 +7184,8 @@
             }
         ],
         "lineup_source": "Mark Scheig",
-        "updated_at": "2026-12-19T23:37:19.198Z",
-        "fetched_at": "2026-12-21T12:44:21Z"
+        "updated_at": "2026-12-21T14:48:21.759Z",
+        "fetched_at": "2026-12-21T15:01:54Z"
     },
     "SJS": {
         "f1": [
