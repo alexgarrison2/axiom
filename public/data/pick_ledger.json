@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-20T21:05:27.440699+00:00",
+ "generated_at": "2026-12-21T01:06:27.801297+00:00",
  "unit": "Every pick bet to win 1 unit: a -120 favourite risks 1.2u, a +150 underdog risks 0.67u",
  "disclaimer": "For information and entertainment only. Past results do not predict future results.",
  "source": "graded live picks in prediction_history.json at the price shown when the pick was published",
@@ -9456,29 +9456,29 @@
   },
   "2026-27": {
    "summary": {
-    "n_bets": 526,
-    "n_graded": 526,
+    "n_bets": 528,
+    "n_graded": 528,
     "n_pending": 0,
-    "record": "332-194",
-    "wins": 332,
-    "losses": 194,
-    "units_staked": 901.1034,
-    "units_profit": 23.4825,
-    "roi": 0.0261,
+    "record": "333-195",
+    "wins": 333,
+    "losses": 195,
+    "units_staked": 903.4234,
+    "units_profit": 23.3625,
+    "roi": 0.0259,
     "roi_ci": [
-     -0.0412,
-     0.09
+     -0.038,
+     0.0891
     ],
-    "clv_mean": -0.0324,
-    "clv_n": 526,
+    "clv_mean": -0.0325,
+    "clv_n": 528,
     "by_ev_bucket": [
      {
       "bucket": "<0%",
-      "n": 303,
-      "record": "191-112",
-      "units_staked": 517.0,
-      "units_profit": 9.85,
-      "roi": 0.0191
+      "n": 305,
+      "record": "192-113",
+      "units_staked": 519.32,
+      "units_profit": 9.73,
+      "roi": 0.0187
      },
      {
       "bucket": "0-5%",
@@ -9530,11 +9530,11 @@
      },
      {
       "bucket": "1.1-2u",
-      "n": 382,
-      "record": "226-156",
-      "units_staked": 561.7,
-      "units_profit": 1.7,
-      "roi": 0.003
+      "n": 384,
+      "record": "227-157",
+      "units_staked": 564.02,
+      "units_profit": 1.58,
+      "roi": 0.0028
      },
      {
       "bucket": "2u+",
@@ -22695,6 +22695,56 @@
      "decision": "REG",
      "closing_price": -290.0,
      "clv": -0.0196,
+     "model_version": "logit-elo-v5-20261001"
+    },
+    {
+     "gameId": 2026020578,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-12-20",
+     "startUtc": "2026-12-20T22:00:00Z",
+     "snapshotUtc": "2026-12-20T21:06:00Z",
+     "team": "Lightning",
+     "opponent": "Red Wings",
+     "side": "away",
+     "stake_units": 1.12,
+     "price": -112.0,
+     "decimal_price": 1.8929,
+     "ev_at_bet": -0.0328,
+     "ev_bucket": "<0%",
+     "stake_bucket": "1.1-2u",
+     "model_prob": 0.511,
+     "result": "loss",
+     "profit_units": -1.12,
+     "final": "1-4",
+     "decision": "REG",
+     "closing_price": -112.0,
+     "clv": -0.0448,
+     "model_version": "logit-elo-v5-20261001"
+    },
+    {
+     "gameId": 2026020580,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-12-20",
+     "startUtc": "2026-12-20T22:00:00Z",
+     "snapshotUtc": "2026-12-20T21:06:00Z",
+     "team": "Stars",
+     "opponent": "Jets",
+     "side": "away",
+     "stake_units": 1.2,
+     "price": -120.0,
+     "decimal_price": 1.8333,
+     "ev_at_bet": -0.032,
+     "ev_bucket": "<0%",
+     "stake_bucket": "1.1-2u",
+     "model_prob": 0.528,
+     "result": "win",
+     "profit_units": 1.0,
+     "final": "5-3",
+     "decision": "REG",
+     "closing_price": -120.0,
+     "clv": -0.0407,
      "model_version": "logit-elo-v5-20261001"
     }
    ]
