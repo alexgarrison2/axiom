@@ -938,9 +938,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "David Alter",
-        "updated_at": "2026-12-21T18:40:33.027Z",
-        "fetched_at": "2026-12-21T19:01:57Z"
+        "lineup_source": "Last Game (2026-12-21)",
+        "updated_at": "2026-12-22T15:10:49.840Z",
+        "fetched_at": "2026-12-22T16:02:07Z"
     },
     "MTL": {
         "f1": [
@@ -2918,9 +2918,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Hannah Kirkell",
-        "updated_at": "2026-12-22T02:36:48.416Z",
-        "fetched_at": "2026-12-22T12:01:51Z"
+        "lineup_source": "Last Game (2026-12-21)",
+        "updated_at": "2026-12-22T15:19:48.746Z",
+        "fetched_at": "2026-12-22T16:02:07Z"
     },
     "CHI": {
         "f1": [
@@ -4117,19 +4117,19 @@
         ],
         "g": [
             {
-                "name": "Ilya Sorokin",
-                "number": 30,
-                "pos": "g1",
-                "id": 25264,
-                "ppUnit": null,
-                "injuryStatus": null,
-                "gameTimeDecision": true
-            },
-            {
                 "name": "Semyon Varlamov",
                 "number": 40,
-                "pos": "g2",
+                "pos": "g1",
                 "id": 1545,
+                "ppUnit": null,
+                "injuryStatus": null,
+                "gameTimeDecision": false
+            },
+            {
+                "name": "Joshua Kotai",
+                "number": null,
+                "pos": "g2",
+                "id": 38871,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -4170,15 +4170,6 @@
                 "id": 2380,
                 "ppUnit": null,
                 "injuryStatus": "out",
-                "gameTimeDecision": false
-            },
-            {
-                "name": "Tony DeAngelo",
-                "number": 77,
-                "pos": "ir5",
-                "id": 2664,
-                "ppUnit": null,
-                "injuryStatus": "dtd",
                 "gameTimeDecision": false
             },
             {
@@ -4285,9 +4276,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-20)",
-        "updated_at": "2026-12-21T15:40:17.850Z",
-        "fetched_at": "2026-12-21T16:01:58Z"
+        "lineup_source": "Stefen Rosner",
+        "updated_at": "2026-12-22T15:34:18.609Z",
+        "fetched_at": "2026-12-22T16:02:07Z"
     },
     "COL": {
         "f1": [
@@ -6885,14 +6876,14 @@
                 "movement": null
             },
             {
-                "name": "Charlie Coyle",
-                "number": 3,
+                "name": "Conor Garland",
+                "number": 8,
                 "pos": "rw",
-                "id": 1856,
-                "ppUnit": 1,
+                "id": 3791,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             }
         ],
         "f2": [
@@ -6949,14 +6940,14 @@
                 "movement": null
             },
             {
-                "name": "Conor Garland",
-                "number": 8,
+                "name": "Charlie Coyle",
+                "number": 3,
                 "pos": "rw",
-                "id": 3791,
-                "ppUnit": 2,
+                "id": 1856,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             }
         ],
         "f4": [
@@ -7007,7 +6998,7 @@
                 "number": 78,
                 "pos": "rd",
                 "id": 2038,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -7121,7 +7112,7 @@
                 "number": 78,
                 "pos": "sk4",
                 "id": 2038,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             }
@@ -7164,9 +7155,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Projected",
-        "updated_at": "2026-12-21T19:33:47.389Z",
-        "fetched_at": "2026-12-22T12:01:51Z"
+        "lineup_source": "Last Game (2026-12-21)",
+        "updated_at": "2026-12-22T15:15:21.030Z",
+        "fetched_at": "2026-12-22T16:02:07Z"
     },
     "SJS": {
         "f1": [
@@ -9458,7 +9449,7 @@
                 "number": 83,
                 "pos": "c",
                 "id": 30834,
-                "ppUnit": 1,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -9468,7 +9459,7 @@
                 "number": 29,
                 "pos": "rw",
                 "id": 29107,
-                "ppUnit": 2,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -9500,7 +9491,7 @@
                 "number": 89,
                 "pos": "rw",
                 "id": 2673,
-                "ppUnit": 2,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -9566,7 +9557,7 @@
                 "number": 72,
                 "pos": "ld",
                 "id": 29338,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -9606,19 +9597,19 @@
         ],
         "g": [
             {
-                "name": "Jordan Binnington",
-                "number": 50,
+                "name": "Joel Hofer",
+                "number": 30,
                 "pos": "g1",
-                "id": 1984,
+                "id": 28910,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
             {
-                "name": "Joel Hofer",
-                "number": 30,
+                "name": "Jordan Binnington",
+                "number": 50,
                 "pos": "g2",
-                "id": 28910,
+                "id": 1984,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -9679,7 +9670,7 @@
                 "number": 89,
                 "pos": "sk1",
                 "id": 2673,
-                "ppUnit": 2,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
@@ -9711,9 +9702,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Lou Korac",
-        "updated_at": "2026-12-21T23:51:52.265Z",
-        "fetched_at": "2026-12-22T00:01:50Z"
+        "lineup_source": "Last Game (2026-12-21)",
+        "updated_at": "2026-12-22T15:11:53.941Z",
+        "fetched_at": "2026-12-22T16:02:07Z"
     },
     "CGY": {
         "f1": [
