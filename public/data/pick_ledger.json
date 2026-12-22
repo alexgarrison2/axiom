@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-21T22:05:43.460627+00:00",
+ "generated_at": "2026-12-22T03:05:56.970700+00:00",
  "unit": "Every pick bet to win 1 unit: a -120 favourite risks 1.2u, a +150 underdog risks 0.67u",
  "disclaimer": "For information and entertainment only. Past results do not predict future results.",
  "source": "graded live picks in prediction_history.json at the price shown when the pick was published",
@@ -9456,29 +9456,29 @@
   },
   "2026-27": {
    "summary": {
-    "n_bets": 534,
-    "n_graded": 534,
+    "n_bets": 535,
+    "n_graded": 535,
     "n_pending": 0,
-    "record": "338-196",
+    "record": "338-197",
     "wins": 338,
-    "losses": 196,
-    "units_staked": 914.6734,
-    "units_profit": 26.8125,
-    "roi": 0.0293,
+    "losses": 197,
+    "units_staked": 916.9234,
+    "units_profit": 24.5625,
+    "roi": 0.0268,
     "roi_ci": [
-     -0.0359,
+     -0.0387,
      0.0895
     ],
     "clv_mean": -0.0325,
-    "clv_n": 534,
+    "clv_n": 535,
     "by_ev_bucket": [
      {
       "bucket": "<0%",
-      "n": 309,
-      "record": "195-114",
-      "units_staked": 527.9,
-      "units_profit": 11.18,
-      "roi": 0.0212
+      "n": 310,
+      "record": "195-115",
+      "units_staked": 530.15,
+      "units_profit": 8.93,
+      "roi": 0.0168
      },
      {
       "bucket": "0-5%",
@@ -9538,11 +9538,11 @@
      },
      {
       "bucket": "2u+",
-      "n": 123,
-      "record": "93-30",
-      "units_staked": 322.08,
-      "units_profit": 16.53,
-      "roi": 0.0513
+      "n": 124,
+      "record": "93-31",
+      "units_staked": 324.33,
+      "units_profit": 14.28,
+      "roi": 0.044
      }
     ]
    },
@@ -22895,6 +22895,31 @@
      "decision": "REG",
      "closing_price": -155.0,
      "clv": -0.0321,
+     "model_version": "logit-elo-v5-20261001"
+    },
+    {
+     "gameId": 2026020586,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-12-21",
+     "startUtc": "2026-12-22T00:00:00Z",
+     "snapshotUtc": "2026-12-21T22:06:00Z",
+     "team": "Panthers",
+     "opponent": "Blues",
+     "side": "home",
+     "stake_units": 2.25,
+     "price": -225.0,
+     "decimal_price": 1.4444,
+     "ev_at_bet": -0.1232,
+     "ev_bucket": "<0%",
+     "stake_bucket": "2u+",
+     "model_prob": 0.607,
+     "result": "loss",
+     "profit_units": -2.25,
+     "final": "7-5",
+     "decision": "REG",
+     "closing_price": -225.0,
+     "clv": -0.0259,
      "model_version": "logit-elo-v5-20261001"
     }
    ]

@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-22T00:03:40.964831+00:00",
+ "generated_at": "2026-12-22T03:05:58.428574+00:00",
  "unit": "1 unit = 1% of bankroll, quarter-Kelly stake",
  "disclaimer": "For information and entertainment only. Past results do not predict future results. Unofficial bets were shown while the bet gate was closed: the model had not proven an edge over the market.",
  "source": "last pregame SiteHistory snapshot per NHL gameId (the bet shown earlier in the day can differ); results from NHL final scores",
@@ -6996,20 +6996,20 @@
   "2026-27": {
    "summary": {
     "n_bets": 157,
-    "n_graded": 156,
-    "n_pending": 1,
-    "record": "94-62",
-    "wins": 94,
+    "n_graded": 157,
+    "n_pending": 0,
+    "record": "95-62",
+    "wins": 95,
     "losses": 62,
-    "units_staked": 330.6,
-    "units_profit": 31.5364,
-    "roi": 0.0954,
+    "units_staked": 332.2,
+    "units_profit": 34.4964,
+    "roi": 0.1038,
     "roi_ci": [
-     -0.0352,
-     0.2205
+     -0.0339,
+     0.2319
     ],
-    "clv_mean": -0.0386,
-    "clv_n": 156,
+    "clv_mean": -0.0388,
+    "clv_n": 157,
     "by_ev_bucket": [
      {
       "bucket": "<0%",
@@ -7036,11 +7036,11 @@
      },
      {
       "bucket": "10-20%",
-      "n": 14,
-      "record": "8-6",
-      "units_staked": 41.4,
-      "units_profit": 10.0977,
-      "roi": 0.2439
+      "n": 15,
+      "record": "9-6",
+      "units_staked": 43.0,
+      "units_profit": 13.0577,
+      "roi": 0.3037
      },
      {
       "bucket": "20%+",
@@ -7069,11 +7069,11 @@
      },
      {
       "bucket": "1.1-2u",
-      "n": 63,
-      "record": "38-25",
-      "units_staked": 98.5,
-      "units_profit": 9.9504,
-      "roi": 0.101
+      "n": 64,
+      "record": "39-25",
+      "units_staked": 100.1,
+      "units_profit": 12.9104,
+      "roi": 0.129
      },
      {
       "bucket": "2u+",
@@ -11159,10 +11159,10 @@
      "ev_bucket": "10-20%",
      "stake_bucket": "1.1-2u",
      "model_prob": 0.393,
-     "result": "pending",
-     "profit_units": 0.0,
-     "final": null,
-     "decision": null,
+     "result": "win",
+     "profit_units": 2.96,
+     "final": "7-5",
+     "decision": "REG",
      "closing_price": 185.0,
      "clv": -0.072,
      "model_version": "logit-elo-v5-20261001",
