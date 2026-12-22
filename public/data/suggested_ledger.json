@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-21T22:05:44.459225+00:00",
+ "generated_at": "2026-12-22T00:03:40.964831+00:00",
  "unit": "1 unit = 1% of bankroll, quarter-Kelly stake",
  "disclaimer": "For information and entertainment only. Past results do not predict future results. Unofficial bets were shown while the bet gate was closed: the model had not proven an edge over the market.",
  "source": "last pregame SiteHistory snapshot per NHL gameId (the bet shown earlier in the day can differ); results from NHL final scores",
@@ -6995,9 +6995,9 @@
   },
   "2026-27": {
    "summary": {
-    "n_bets": 156,
+    "n_bets": 157,
     "n_graded": 156,
-    "n_pending": 0,
+    "n_pending": 1,
     "record": "94-62",
     "wins": 94,
     "losses": 62,
@@ -11139,6 +11139,32 @@
      "decision": "REG",
      "closing_price": 240.0,
      "clv": -0.0786,
+     "model_version": "logit-elo-v5-20261001",
+     "official": false
+    },
+    {
+     "gameId": 2026020586,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-12-21",
+     "startUtc": "2026-12-22T00:00:00Z",
+     "snapshotUtc": "2026-12-21T22:06:00Z",
+     "team": "Blues",
+     "opponent": "Panthers",
+     "side": "away",
+     "stake_units": 1.6,
+     "price": 185.0,
+     "decimal_price": 2.85,
+     "ev_at_bet": 0.121,
+     "ev_bucket": "10-20%",
+     "stake_bucket": "1.1-2u",
+     "model_prob": 0.393,
+     "result": "pending",
+     "profit_units": 0.0,
+     "final": null,
+     "decision": null,
+     "closing_price": 185.0,
+     "clv": -0.072,
      "model_version": "logit-elo-v5-20261001",
      "official": false
     }
