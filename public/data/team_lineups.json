@@ -3595,14 +3595,14 @@
         ],
         "f2": [
             {
-                "name": "Ville Koivunen",
-                "number": 41,
+                "name": "Rutger McGroarty",
+                "number": 2,
                 "pos": "lw",
-                "id": 34677,
+                "id": 33262,
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             },
             {
                 "name": "Ben Kindel",
@@ -3615,13 +3615,13 @@
                 "movement": null
             },
             {
-                "name": "Evgeni Malkin",
-                "number": 71,
+                "name": "Ville Koivunen",
+                "number": 41,
                 "pos": "rw",
-                "id": 1236,
+                "id": 34677,
                 "ppUnit": 2,
                 "injuryStatus": null,
-                "gameTimeDecision": true,
+                "gameTimeDecision": false,
                 "movement": null
             }
         ],
@@ -3647,14 +3647,14 @@
                 "movement": null
             },
             {
-                "name": "Rutger McGroarty",
-                "number": 2,
+                "name": "Nicholas Robertson",
+                "number": 14,
                 "pos": "rw",
-                "id": 33262,
-                "ppUnit": 2,
+                "id": 29254,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             }
         ],
         "f4": [
@@ -3669,20 +3669,20 @@
                 "movement": null
             },
             {
-                "name": "Atley Calvert",
-                "number": 84,
+                "name": "Bill Zonnon",
+                "number": 23,
                 "pos": "c",
-                "id": 38076,
-                "ppUnit": null,
+                "id": 37326,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             },
             {
-                "name": "Nicholas Robertson",
-                "number": 14,
+                "name": "Atley Calvert",
+                "number": 84,
                 "pos": "rw",
-                "id": 29254,
+                "id": 38076,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
@@ -3713,28 +3713,6 @@
         ],
         "d2": [
             {
-                "name": "Samuel Girard",
-                "number": 49,
-                "pos": "ld",
-                "id": 2773,
-                "ppUnit": null,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
-                "name": "Kaedan Korczak",
-                "number": 6,
-                "pos": "rd",
-                "id": 28524,
-                "ppUnit": null,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            }
-        ],
-        "d3": [
-            {
                 "name": "Declan Carlile",
                 "number": 72,
                 "pos": "ld",
@@ -3742,7 +3720,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             },
             {
                 "name": "Kris Letang",
@@ -3752,7 +3730,29 @@
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
+            }
+        ],
+        "d3": [
+            {
+                "name": "Nick Blankenburg",
+                "number": 3,
+                "pos": "ld",
+                "id": 36299,
+                "ppUnit": null,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "new"
+            },
+            {
+                "name": "Kaedan Korczak",
+                "number": 6,
+                "pos": "rd",
+                "id": 28524,
+                "ppUnit": null,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "down"
             }
         ],
         "g": [
@@ -3826,7 +3826,16 @@
                 "number": 71,
                 "pos": "ir7",
                 "id": 1236,
-                "ppUnit": 2,
+                "ppUnit": null,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
+            },
+            {
+                "name": "Samuel Girard",
+                "number": 49,
+                "pos": "ir8",
+                "id": 2773,
+                "ppUnit": null,
                 "injuryStatus": "dtd",
                 "gameTimeDecision": false
             }
@@ -3851,10 +3860,10 @@
                 "gameTimeDecision": false
             },
             {
-                "name": "Samuel Girard",
-                "number": 49,
+                "name": "Spencer Stastney",
+                "number": 24,
                 "pos": "sk3",
-                "id": 2773,
+                "id": 28862,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -3889,27 +3898,27 @@
                 "gameTimeDecision": false
             },
             {
-                "name": "Spencer Stastney",
-                "number": 24,
+                "name": "Declan Carlile",
+                "number": 72,
                 "pos": "sk3",
-                "id": 28862,
+                "id": 30124,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
             {
-                "name": "Declan Carlile",
-                "number": 72,
+                "name": "Kris Letang",
+                "number": 58,
                 "pos": "sk4",
-                "id": 30124,
-                "ppUnit": null,
+                "id": 1233,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "@PensInsideScoop",
-        "updated_at": "2026-12-21T18:12:12.604Z",
-        "fetched_at": "2026-12-22T12:01:51Z"
+        "lineup_source": "Projected",
+        "updated_at": "2026-12-22T18:58:12.811Z",
+        "fetched_at": "2026-12-22T19:01:54Z"
     },
     "NYI": {
         "f1": [
