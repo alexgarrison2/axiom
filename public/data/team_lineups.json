@@ -6854,7 +6854,7 @@
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             },
             {
                 "name": "Sean Monahan",
@@ -6864,7 +6864,7 @@
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             },
             {
                 "name": "Charlie Coyle",
@@ -6874,7 +6874,7 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             }
         ],
         "f2": [
@@ -6886,27 +6886,27 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": null
             },
             {
-                "name": "Adam Fantilli",
-                "number": 19,
+                "name": "Luca Del Bel Belluz",
+                "number": 93,
                 "pos": "c",
-                "id": 33179,
-                "ppUnit": 2,
+                "id": 30880,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": "up"
             },
             {
-                "name": "Conor Garland",
-                "number": 8,
+                "name": "Kent Johnson",
+                "number": 91,
                 "pos": "rw",
-                "id": 3791,
-                "ppUnit": 2,
+                "id": 34612,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": "up"
             }
         ],
         "f3": [
@@ -6918,24 +6918,24 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": null
             },
             {
-                "name": "Luca Del Bel Belluz",
-                "number": 93,
+                "name": "Isac Lundestrom",
+                "number": 21,
                 "pos": "c",
-                "id": 30880,
-                "ppUnit": 1,
+                "id": 4804,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": "up"
             },
             {
-                "name": "Kent Johnson",
-                "number": 91,
+                "name": "Conor Garland",
+                "number": 8,
                 "pos": "rw",
-                "id": 34612,
-                "ppUnit": 1,
+                "id": 3791,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": "down"
@@ -6953,24 +6953,24 @@
                 "movement": null
             },
             {
-                "name": "Isac Lundestrom",
-                "number": 21,
+                "name": "Jack Williams",
+                "number": null,
                 "pos": "c",
-                "id": 4804,
+                "id": 38425,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
             },
             {
-                "name": "Jack Williams",
-                "number": null,
+                "name": "Dmitri Voronkov",
+                "number": 10,
                 "pos": "rw",
-                "id": 38425,
+                "id": 31266,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             }
         ],
         "d1": [
@@ -6989,7 +6989,7 @@
                 "number": 78,
                 "pos": "rd",
                 "id": 2038,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -7068,6 +7068,15 @@
                 "ppUnit": null,
                 "injuryStatus": "ir",
                 "gameTimeDecision": false
+            },
+            {
+                "name": "Adam Fantilli",
+                "number": 19,
+                "pos": "ir2",
+                "id": 33179,
+                "ppUnit": null,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
             }
         ],
         "pk1": [
@@ -7103,7 +7112,7 @@
                 "number": 78,
                 "pos": "sk4",
                 "id": 2038,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             }
@@ -7146,9 +7155,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-21)",
-        "updated_at": "2026-12-22T15:15:21.030Z",
-        "fetched_at": "2026-12-22T20:01:50Z"
+        "lineup_source": "Projected",
+        "updated_at": "2026-12-22T21:30:17.847Z",
+        "fetched_at": "2026-12-22T22:01:47Z"
     },
     "SJS": {
         "f1": [
