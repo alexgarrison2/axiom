@@ -74131,6 +74131,74 @@
     }
   },
   {
+    "gameId": 2026020590,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-22",
+    "homeTeam": "Lightning",
+    "awayTeam": "Blues",
+    "homeScore": 1,
+    "awayScore": 2,
+    "decision": "SO",
+    "homeXg": 3.69,
+    "awayXg": 2.6,
+    "homeWinProb": 67.2,
+    "predictedWinner": "Lightning",
+    "actualWinner": "Blues",
+    "isCorrect": false,
+    "isLean": true,
+    "brierScore": 0.4516,
+    "logLoss": 1.1147,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-22T23:38:00Z",
+    "startUtc": "2026-12-23T00:00:00Z",
+    "marketHomeProb": 68.7,
+    "modelHomeProb": 66.8,
+    "homeOdds": -238.0,
+    "awayOdds": 195.0,
+    "modelVersion": "logit-elo-v5-20261001",
+    "simStatus": "poisson_fallback",
+    "simHomeProb": null,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 1,
+        "p": 0.151,
+        "ll": 1.8905,
+        "naive_ll": 1.8924,
+        "market_p": 0.2321
+      },
+      "puckline": {
+        "outcome": 2,
+        "p": 0.576,
+        "ll": 0.5516,
+        "naive_ll": 0.5513,
+        "market_p": 0.5547
+      },
+      "total": {
+        "outcome": 2,
+        "p": 0.416,
+        "ll": 0.8771,
+        "naive_ll": 0.8766,
+        "market_p": 0.4654
+      },
+      "p1_3w": {
+        "outcome": 2,
+        "p": 0.261,
+        "ll": 1.3432,
+        "naive_ll": 1.3449,
+        "market_p": 0.2518
+      },
+      "p1_2w": {
+        "outcome": 1,
+        "p": 0.37,
+        "ll": 0.9943,
+        "naive_ll": 0.9934,
+        "market_p": 0.3725
+      }
+    }
+  },
+  {
     "gameId": 2026020591,
     "season": "2026-27",
     "gameType": "02",
@@ -74453,6 +74521,278 @@
         "ll": 0.4878,
         "naive_ll": 0.4881,
         "market_p": 0.5598
+      }
+    }
+  },
+  {
+    "gameId": 2026020596,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-22",
+    "homeTeam": "Predators",
+    "awayTeam": "Jets",
+    "homeScore": 2,
+    "awayScore": 3,
+    "decision": "SO",
+    "homeXg": 3.41,
+    "awayXg": 2.77,
+    "homeWinProb": 60.6,
+    "predictedWinner": "Predators",
+    "actualWinner": "Jets",
+    "isCorrect": false,
+    "isLean": true,
+    "brierScore": 0.3672,
+    "logLoss": 0.9314,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-23T00:02:00Z",
+    "startUtc": "2026-12-23T01:00:00Z",
+    "marketHomeProb": 60.6,
+    "modelHomeProb": 60.6,
+    "homeOdds": -166.0,
+    "awayOdds": 140.0,
+    "modelVersion": "logit-elo-v5-20261001",
+    "simStatus": "poisson_fallback",
+    "simHomeProb": null,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 1,
+        "p": 0.161,
+        "ll": 1.8264,
+        "naive_ll": 1.8282,
+        "market_p": 0.2314
+      },
+      "puckline": {
+        "outcome": 2,
+        "p": 0.643,
+        "ll": 0.4416,
+        "naive_ll": 0.4413,
+        "market_p": 0.6393
+      },
+      "total": {
+        "outcome": 2,
+        "p": 0.547,
+        "ll": 0.6033,
+        "naive_ll": 0.6028,
+        "market_p": 0.5346
+      },
+      "p1_3w": {
+        "outcome": 2,
+        "p": 0.293,
+        "ll": 1.2276,
+        "naive_ll": 1.2288,
+        "market_p": 0.2959
+      },
+      "p1_2w": {
+        "outcome": 1,
+        "p": 0.421,
+        "ll": 0.8651,
+        "naive_ll": 0.8662,
+        "market_p": 0.4553
+      }
+    }
+  },
+  {
+    "gameId": 2026020597,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-22",
+    "homeTeam": "Stars",
+    "awayTeam": "Flames",
+    "homeScore": 5,
+    "awayScore": 2,
+    "decision": "REG",
+    "homeXg": 3.57,
+    "awayXg": 2.51,
+    "homeWinProb": 67.2,
+    "predictedWinner": "Stars",
+    "actualWinner": "Stars",
+    "isCorrect": true,
+    "isLean": true,
+    "brierScore": 0.1076,
+    "logLoss": 0.3975,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-23T00:02:00Z",
+    "startUtc": "2026-12-23T01:00:00Z",
+    "marketHomeProb": 68.7,
+    "modelHomeProb": 66.8,
+    "homeOdds": -238.0,
+    "awayOdds": 195.0,
+    "modelVersion": "logit-elo-v5-20261001",
+    "simStatus": "poisson_fallback",
+    "simHomeProb": null,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 0,
+        "p": 0.586,
+        "ll": 0.5344,
+        "naive_ll": 0.5347,
+        "market_p": 0.565
+      },
+      "puckline": {
+        "outcome": 0,
+        "p": 0.419,
+        "ll": 0.8699,
+        "naive_ll": 0.8704,
+        "market_p": 0.4453
+      },
+      "total": {
+        "outcome": 0,
+        "p": 0.549,
+        "ll": 0.5997,
+        "naive_ll": 0.6005,
+        "market_p": 0.5186
+      },
+      "p1_3w": {
+        "outcome": 0,
+        "p": 0.439,
+        "ll": 0.8233,
+        "naive_ll": 0.8226,
+        "market_p": 0.4044
+      },
+      "p1_2w": {
+        "outcome": 0,
+        "p": 0.63,
+        "ll": 0.462,
+        "naive_ll": 0.4615,
+        "market_p": 0.6275
+      }
+    }
+  },
+  {
+    "gameId": 2026020598,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-22",
+    "homeTeam": "Wild",
+    "awayTeam": "Kings",
+    "homeScore": 3,
+    "awayScore": 9,
+    "decision": "REG",
+    "homeXg": 3.53,
+    "awayXg": 2.67,
+    "homeWinProb": 64.0,
+    "predictedWinner": "Wild",
+    "actualWinner": "Kings",
+    "isCorrect": false,
+    "isLean": true,
+    "brierScore": 0.4096,
+    "logLoss": 1.0217,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-23T00:02:00Z",
+    "startUtc": "2026-12-23T01:00:00Z",
+    "marketHomeProb": 65.4,
+    "modelHomeProb": 63.6,
+    "homeOdds": -205.0,
+    "awayOdds": 170.0,
+    "modelVersion": "logit-elo-v5-20261001",
+    "simStatus": "poisson_fallback",
+    "simHomeProb": null,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 2,
+        "p": 0.289,
+        "ll": 1.2413,
+        "naive_ll": 1.2404,
+        "market_p": 0.2734
+      },
+      "puckline": {
+        "outcome": 2,
+        "p": 0.611,
+        "ll": 0.4927,
+        "naive_ll": 0.4935,
+        "market_p": 0.5883
+      },
+      "total": {
+        "outcome": 0,
+        "p": 0.455,
+        "ll": 0.7875,
+        "naive_ll": 0.7881,
+        "market_p": 0.4453
+      },
+      "p1_3w": {
+        "outcome": 2,
+        "p": 0.276,
+        "ll": 1.2874,
+        "naive_ll": 1.2887,
+        "market_p": 0.2727
+      },
+      "p1_2w": {
+        "outcome": 1,
+        "p": 0.395,
+        "ll": 0.9289,
+        "naive_ll": 0.9296,
+        "market_p": 0.3994
+      }
+    }
+  },
+  {
+    "gameId": 2026020600,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-22",
+    "homeTeam": "Ducks",
+    "awayTeam": "Golden Knights",
+    "homeScore": 3,
+    "awayScore": 1,
+    "decision": "REG",
+    "homeXg": 3.27,
+    "awayXg": 3.32,
+    "homeWinProb": 49.2,
+    "predictedWinner": "Golden Knights",
+    "actualWinner": "Ducks",
+    "isCorrect": false,
+    "isLean": false,
+    "brierScore": 0.2581,
+    "logLoss": 0.7093,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-22T23:38:00Z",
+    "startUtc": "2026-12-23T02:30:00Z",
+    "marketHomeProb": 48.8,
+    "modelHomeProb": 49.2,
+    "homeOdds": -105.0,
+    "awayOdds": -115.0,
+    "modelVersion": "logit-elo-v5-20261001",
+    "simStatus": "poisson_fallback",
+    "simHomeProb": null,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 0,
+        "p": 0.412,
+        "ll": 0.8867,
+        "naive_ll": 0.8858,
+        "market_p": 0.3794
+      },
+      "puckline": {
+        "outcome": 0,
+        "p": 0.72,
+        "ll": 0.3285,
+        "naive_ll": 0.3276,
+        "market_p": 0.6925
+      },
+      "total": {
+        "outcome": 2,
+        "p": 0.481,
+        "ll": 0.7319,
+        "naive_ll": 0.7329,
+        "market_p": 0.4654
+      },
+      "p1_3w": {
+        "outcome": 0,
+        "p": 0.348,
+        "ll": 1.0556,
+        "naive_ll": 1.054,
+        "market_p": 0.3379
+      },
+      "p1_2w": {
+        "outcome": 0,
+        "p": 0.494,
+        "ll": 0.7052,
+        "naive_ll": 0.705,
+        "market_p": 0.4888
       }
     }
   }

@@ -7178,7 +7178,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             },
             {
                 "name": "Macklin Celebrini",
@@ -7230,7 +7230,7 @@
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             }
         ],
         "f3": [
@@ -7251,7 +7251,7 @@
                 "id": 37508,
                 "ppUnit": 1,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
+                "gameTimeDecision": true,
                 "movement": null
             },
             {
@@ -7262,7 +7262,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             }
         ],
         "f4": [
@@ -7294,7 +7294,7 @@
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             }
         ],
         "d1": [
@@ -7419,6 +7419,15 @@
                 "ppUnit": null,
                 "injuryStatus": "dtd",
                 "gameTimeDecision": false
+            },
+            {
+                "name": "Michael Misa",
+                "number": 77,
+                "pos": "ir5",
+                "id": 37508,
+                "ppUnit": 1,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
             }
         ],
         "pk1": [
@@ -7498,8 +7507,8 @@
             }
         ],
         "lineup_source": "San Jose Sharks",
-        "updated_at": "2026-12-23T02:46:45.397Z",
-        "fetched_at": "2026-12-23T03:04:48Z"
+        "updated_at": "2026-12-23T05:18:06.908Z",
+        "fetched_at": "2026-12-23T05:19:45Z"
     },
     "SEA": {
         "f1": [
@@ -7648,7 +7657,7 @@
                 "id": 32988,
                 "ppUnit": null,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
+                "gameTimeDecision": true,
                 "movement": null
             }
         ],
@@ -7734,6 +7743,15 @@
                 "ppUnit": null,
                 "injuryStatus": "ir",
                 "gameTimeDecision": false
+            },
+            {
+                "name": "Ryker Evans",
+                "number": 41,
+                "pos": "ir5",
+                "id": 32988,
+                "ppUnit": null,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
             }
         ],
         "pk1": [
@@ -7800,7 +7818,7 @@
                 "id": 32988,
                 "ppUnit": null,
                 "injuryStatus": null,
-                "gameTimeDecision": false
+                "gameTimeDecision": true
             },
             {
                 "name": "Brandon Montour",
@@ -7813,8 +7831,8 @@
             }
         ],
         "lineup_source": "Seattle Kraken",
-        "updated_at": "2026-12-23T02:50:20.697Z",
-        "fetched_at": "2026-12-23T03:04:48Z"
+        "updated_at": "2026-12-23T05:18:58.070Z",
+        "fetched_at": "2026-12-23T05:19:45Z"
     },
     "OTT": {
         "f1": [
