@@ -74729,6 +74729,67 @@
     }
   },
   {
+    "gameId": 2026020599,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-22",
+    "homeTeam": "Kraken",
+    "awayTeam": "Sharks",
+    "homeScore": 2,
+    "awayScore": 5,
+    "decision": "REG",
+    "homeXg": 3.29,
+    "awayXg": 3.36,
+    "homeWinProb": 48.9,
+    "predictedWinner": "Sharks",
+    "actualWinner": "Sharks",
+    "isCorrect": true,
+    "isLean": true,
+    "brierScore": 0.2391,
+    "logLoss": 0.6714,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-23T02:02:00Z",
+    "startUtc": "2026-12-23T02:40:00Z",
+    "marketHomeProb": 47.2,
+    "modelHomeProb": 49.3,
+    "homeOdds": 102.0,
+    "awayOdds": -122.0,
+    "modelVersion": "logit-elo-v5-20261001",
+    "simStatus": "poisson_fallback",
+    "simHomeProb": null,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 2,
+        "p": 0.431,
+        "ll": 0.8416,
+        "naive_ll": 0.8423,
+        "market_p": 0.4182
+      },
+      "puckline": {
+        "outcome": 2,
+        "p": 0.283,
+        "ll": 1.2623,
+        "naive_ll": 1.2637,
+        "market_p": 0.3323
+      },
+      "total": {
+        "outcome": 0,
+        "p": 0.528,
+        "ll": 0.6387,
+        "naive_ll": 0.6401,
+        "market_p": 0.5674
+      },
+      "p1_3w": {
+        "outcome": 1,
+        "p": 0.293,
+        "ll": 1.2276,
+        "naive_ll": 1.227,
+        "market_p": 0.3197
+      }
+    }
+  },
+  {
     "gameId": 2026020600,
     "season": "2026-27",
     "gameType": "02",
