@@ -39,7 +39,7 @@
     "espn_injuries": {
       "entries": 114,
       "matched": 110,
-      "fetched_at": "2026-12-24T16:01:37Z"
+      "fetched_at": "2026-12-24T17:01:37Z"
     },
     "odds": {
       "games": 2,
@@ -56,9 +56,9 @@
       "max_source_date": "2026-12-01",
       "n_games": 444,
       "season": "20262027",
-      "age_h": 188.5,
+      "age_h": 189.5,
       "flag": "on",
-      "fetched_at": "2026-12-24T16:01:42Z"
+      "fetched_at": "2026-12-24T17:01:40Z"
     },
     "player_ratings": {
       "as_of": "2026-12-01",
@@ -68,7 +68,7 @@
       "fetched_at": "2026-12-24T12:05:04Z"
     },
     "player_props": {
-      "fetched_at": "2026-12-24T16:01:40Z",
+      "fetched_at": "2026-12-24T17:01:39Z",
       "games": 0
     },
     "skater_games": {
@@ -83,7 +83,7 @@
   "schema_version": 1,
   "season_id": "20262027",
   "season_label": "2026-27",
-  "generated_at": "2026-12-24T16:02:17Z",
+  "generated_at": "2026-12-24T17:02:05Z",
   "mode": "lite",
   "games_played_current_season": 600,
   "phase": {
@@ -107,14 +107,14 @@
       "stage": "upcoming_games",
       "status": "ok",
       "rows_written": 0,
-      "seconds": 4.1,
+      "seconds": 7.1,
       "required": true
     },
     {
       "stage": "injuries",
       "status": "ok",
       "rows_written": 114,
-      "seconds": 0.3,
+      "seconds": 0.8,
       "required": false
     },
     {
@@ -135,7 +135,7 @@
       "stage": "odds",
       "status": "skip",
       "rows_written": 0,
-      "seconds": 1.9,
+      "seconds": 0.7,
       "required": false
     },
     {
@@ -175,21 +175,21 @@
       "rows_written": 0,
       "seconds": 0.0,
       "required": true,
-      "reason": "4.0h old"
+      "reason": "5.0h old"
     },
     {
       "stage": "bu_bundle",
       "status": "ok",
       "rows_written": 0,
-      "seconds": 1.7,
+      "seconds": 1.0,
       "required": false,
-      "reason": "STALE built 188.5h ago, 444 games of 20262027, PONYXG_BU=on"
+      "reason": "STALE built 189.5h ago, 444 games of 20262027, PONYXG_BU=on"
     },
     {
       "stage": "predict",
       "status": "ok",
       "rows_written": 0,
-      "seconds": 19.7,
+      "seconds": 14.3,
       "required": true
     },
     {
@@ -203,7 +203,7 @@
       "stage": "props_board",
       "status": "ok",
       "rows_written": 828,
-      "seconds": 5.3,
+      "seconds": 3.8,
       "required": false
     },
     {
@@ -217,21 +217,21 @@
       "stage": "prediction_history",
       "status": "ok",
       "rows_written": 0,
-      "seconds": 7.1,
+      "seconds": 4.9,
       "required": true
     },
     {
       "stage": "model_report",
       "status": "ok",
       "rows_written": 598,
-      "seconds": 0.6,
+      "seconds": 0.4,
       "required": true
     },
     {
       "stage": "bet_ledger",
       "status": "ok",
       "rows_written": 1612,
-      "seconds": 2.3,
+      "seconds": 1.6,
       "required": true
     },
     {
@@ -244,21 +244,21 @@
   ],
   "ok": true,
   "run": {
-    "started_at": "2026-12-24T16:01:33Z",
-    "finished_at": "2026-12-24T16:02:17Z",
-    "seconds": 44.2,
-    "github_run_id": "51620311695"
+    "started_at": "2026-12-24T17:01:29Z",
+    "finished_at": "2026-12-24T17:02:05Z",
+    "seconds": 35.8,
+    "github_run_id": "51630143098"
   },
   "last_full_attempt": "2026-12-24T12:06:41Z",
   "last_full_run": "2026-12-24T12:06:41Z",
   "stale": {
     "special_teams": "NHL team/powerplay report unavailable",
     "skater_games": "stats API fetch failed for 2026",
-    "serving_bundle.json.gz": "built 188h ago (> 36h): F1 rollback model published",
+    "serving_bundle.json.gz": "built 189h ago (> 36h): F1 rollback model published",
     "odds.json": "no valid pregame odds this run"
   },
-  "last_lite_attempt": "2026-12-24T16:02:17Z",
-  "last_lite_run": "2026-12-24T16:02:17Z",
+  "last_lite_attempt": "2026-12-24T17:02:05Z",
+  "last_lite_run": "2026-12-24T17:02:05Z",
   "stale_since": {
     "special_teams": "2026-12-17T12:01:42Z",
     "skater_games": "2026-12-17T12:03:53Z",
