@@ -34,12 +34,12 @@
     },
     "dfo_goalies": {
       "pages": 2,
-      "fetched_at": "2026-12-25T22:01:31Z"
+      "fetched_at": "2026-12-25T23:01:32Z"
     },
     "espn_injuries": {
       "entries": 114,
       "matched": 110,
-      "fetched_at": "2026-12-25T22:01:37Z"
+      "fetched_at": "2026-12-25T23:01:37Z"
     },
     "odds": {
       "games": 11,
@@ -49,16 +49,16 @@
         "bovada": 11,
         "espn": 0
       },
-      "fetched_at": "2026-12-25T22:01:38Z"
+      "fetched_at": "2026-12-25T23:01:39Z"
     },
     "bu_bundle": {
       "built_at": "2026-12-16T19:32:40+00:00",
       "max_source_date": "2026-12-01",
       "n_games": 444,
       "season": "20262027",
-      "age_h": 218.5,
+      "age_h": 219.5,
       "flag": "on",
-      "fetched_at": "2026-12-25T22:01:44Z"
+      "fetched_at": "2026-12-25T23:01:45Z"
     },
     "player_ratings": {
       "as_of": "2026-12-01",
@@ -68,7 +68,7 @@
       "fetched_at": "2026-12-25T12:04:28Z"
     },
     "player_props": {
-      "fetched_at": "2026-12-25T22:01:43Z",
+      "fetched_at": "2026-12-25T23:01:44Z",
       "games": 11
     },
     "skater_games": {
@@ -83,7 +83,7 @@
   "schema_version": 1,
   "season_id": "20262027",
   "season_label": "2026-27",
-  "generated_at": "2026-12-25T22:02:27Z",
+  "generated_at": "2026-12-25T23:02:22Z",
   "mode": "lite",
   "games_played_current_season": 600,
   "phase": {
@@ -107,7 +107,7 @@
       "stage": "upcoming_games",
       "status": "ok",
       "rows_written": 11,
-      "seconds": 5.6,
+      "seconds": 4.1,
       "required": true
     },
     {
@@ -135,14 +135,14 @@
       "stage": "odds",
       "status": "ok",
       "rows_written": 11,
-      "seconds": 1.4,
+      "seconds": 2.4,
       "required": false
     },
     {
       "stage": "player_props",
       "status": "ok",
       "rows_written": 960,
-      "seconds": 4.8,
+      "seconds": 4.7,
       "required": false
     },
     {
@@ -175,7 +175,7 @@
       "rows_written": 0,
       "seconds": 0.0,
       "required": true,
-      "reason": "10.0h old"
+      "reason": "11.0h old"
     },
     {
       "stage": "bu_bundle",
@@ -183,13 +183,13 @@
       "rows_written": 0,
       "seconds": 1.2,
       "required": false,
-      "reason": "STALE built 218.5h ago, 444 games of 20262027, PONYXG_BU=on"
+      "reason": "STALE built 219.5h ago, 444 games of 20262027, PONYXG_BU=on"
     },
     {
       "stage": "predict",
       "status": "ok",
       "rows_written": 11,
-      "seconds": 30.1,
+      "seconds": 26.1,
       "required": true
     },
     {
@@ -203,7 +203,7 @@
       "stage": "props_board",
       "status": "ok",
       "rows_written": 828,
-      "seconds": 4.6,
+      "seconds": 3.9,
       "required": false
     },
     {
@@ -217,7 +217,7 @@
       "stage": "prediction_history",
       "status": "ok",
       "rows_written": 0,
-      "seconds": 5.9,
+      "seconds": 5.0,
       "required": true
     },
     {
@@ -231,7 +231,7 @@
       "stage": "bet_ledger",
       "status": "ok",
       "rows_written": 1612,
-      "seconds": 2.1,
+      "seconds": 1.8,
       "required": true
     },
     {
@@ -244,20 +244,20 @@
   ],
   "ok": true,
   "run": {
-    "started_at": "2026-12-25T22:01:30Z",
-    "finished_at": "2026-12-25T22:02:27Z",
-    "seconds": 57.2,
-    "github_run_id": "51854342632"
+    "started_at": "2026-12-25T23:01:32Z",
+    "finished_at": "2026-12-25T23:02:22Z",
+    "seconds": 50.7,
+    "github_run_id": "51861170037"
   },
   "last_full_attempt": "2026-12-25T12:05:52Z",
   "last_full_run": "2026-12-25T12:05:52Z",
   "stale": {
     "special_teams": "NHL team/powerplay report unavailable",
     "skater_games": "stats API fetch failed for 2026",
-    "serving_bundle.json.gz": "built 218h ago (> 36h): F1 rollback model published"
+    "serving_bundle.json.gz": "built 219h ago (> 36h): F1 rollback model published"
   },
-  "last_lite_attempt": "2026-12-25T22:02:27Z",
-  "last_lite_run": "2026-12-25T22:02:27Z",
+  "last_lite_attempt": "2026-12-25T23:02:22Z",
+  "last_lite_run": "2026-12-25T23:02:22Z",
   "stale_since": {
     "special_teams": "2026-12-17T12:01:42Z",
     "skater_games": "2026-12-17T12:03:53Z",
