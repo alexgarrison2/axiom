@@ -74856,5 +74856,73 @@
         "market_p": 0.4888
       }
     }
+  },
+  {
+    "gameId": 2026020601,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-26",
+    "homeTeam": "Panthers",
+    "awayTeam": "Lightning",
+    "homeScore": 4,
+    "awayScore": 1,
+    "decision": "REG",
+    "homeXg": 2.93,
+    "awayXg": 3.18,
+    "homeWinProb": 45.9,
+    "predictedWinner": "Lightning",
+    "actualWinner": "Panthers",
+    "isCorrect": false,
+    "isLean": true,
+    "brierScore": 0.2927,
+    "logLoss": 0.7787,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-26T22:02:00Z",
+    "startUtc": "2026-12-26T23:00:00Z",
+    "marketHomeProb": 50.0,
+    "modelHomeProb": 44.9,
+    "homeOdds": -110.0,
+    "awayOdds": -110.0,
+    "modelVersion": "logit-elo-v5-20261001",
+    "simStatus": "poisson_fallback",
+    "simHomeProb": null,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 0,
+        "p": 0.378,
+        "ll": 0.9729,
+        "naive_ll": 0.9718,
+        "market_p": 0.3591
+      },
+      "puckline": {
+        "outcome": 0,
+        "p": 0.233,
+        "ll": 1.4567,
+        "naive_ll": 1.4563,
+        "market_p": 0.2766
+      },
+      "total": {
+        "outcome": 2,
+        "p": 0.556,
+        "ll": 0.587,
+        "naive_ll": 0.5877,
+        "market_p": 0.5547
+      },
+      "p1_3w": {
+        "outcome": 0,
+        "p": 0.325,
+        "ll": 1.1239,
+        "naive_ll": 1.1246,
+        "market_p": 0.3311
+      },
+      "p1_2w": {
+        "outcome": 0,
+        "p": 0.469,
+        "ll": 0.7572,
+        "naive_ll": 0.7564,
+        "market_p": 0.5112
+      }
+    }
   }
 ]
