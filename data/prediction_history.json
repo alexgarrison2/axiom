@@ -75576,5 +75576,66 @@
         "market_p": 0.5697
       }
     }
+  },
+  {
+    "gameId": 2026020612,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-27",
+    "homeTeam": "Blackhawks",
+    "awayTeam": "Flyers",
+    "homeScore": 3,
+    "awayScore": 1,
+    "decision": "REG",
+    "homeXg": 2.86,
+    "awayXg": 3.24,
+    "homeWinProb": 43.8,
+    "predictedWinner": "Flyers",
+    "actualWinner": "Blackhawks",
+    "isCorrect": false,
+    "isLean": true,
+    "brierScore": 0.3158,
+    "logLoss": 0.8255,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-27T19:02:00Z",
+    "startUtc": "2026-12-27T20:00:00Z",
+    "marketHomeProb": 43.3,
+    "modelHomeProb": 43.9,
+    "homeOdds": 120.0,
+    "awayOdds": -142.0,
+    "modelVersion": "logit-elo-v5-20261001",
+    "simStatus": "poisson_fallback",
+    "simHomeProb": null,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 0,
+        "p": 0.359,
+        "ll": 1.0244,
+        "naive_ll": 1.0246,
+        "market_p": 0.3187
+      },
+      "puckline": {
+        "outcome": 0,
+        "p": 0.684,
+        "ll": 0.3798,
+        "naive_ll": 0.3794,
+        "market_p": 0.6677
+      },
+      "total": {
+        "outcome": 2,
+        "p": 0.448,
+        "ll": 0.803,
+        "naive_ll": 0.8026,
+        "market_p": 0.4546
+      },
+      "p1_3w": {
+        "outcome": 1,
+        "p": 0.308,
+        "ll": 1.1777,
+        "naive_ll": 1.1771,
+        "market_p": 0.3488
+      }
+    }
   }
 ]
