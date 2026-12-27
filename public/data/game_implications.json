@@ -1,6 +1,6 @@
 {
   "season_id": "20262027",
-  "generated_at": "2026-12-27T14:02:20Z",
+  "generated_at": "2026-12-27T16:02:34Z",
   "baseline_generated_at": "2026-12-27T11:43:33Z",
   "n_sims": 2000,
   "min_swing_pts": 3.0,
@@ -12,72 +12,35 @@
       "date": "2026-12-27",
       "home_abbrev": "STL",
       "away_abbrev": "NYR",
-      "home_current_playoff_pct": 63.6,
+      "home_current_playoff_pct": 63.8,
       "away_current_playoff_pct": 16.8,
       "home_current_avg_pts": 98.9,
       "away_current_avg_pts": 87.2,
       "swing_pts": 10.4,
       "scenarios": {
         "home_reg_win": {
-          "home_playoff_pct": 67.5,
-          "away_playoff_pct": 13.7,
+          "home_playoff_pct": 67.6,
+          "away_playoff_pct": 13.3,
           "home_avg_pts": 99.6,
           "away_avg_pts": 86.3
         },
         "home_otw": {
           "home_playoff_pct": 67.0,
-          "away_playoff_pct": 17.2,
+          "away_playoff_pct": 17.0,
           "home_avg_pts": 99.6,
           "away_avg_pts": 87.3
         },
         "away_otw": {
           "home_playoff_pct": 62.6,
-          "away_playoff_pct": 20.8,
+          "away_playoff_pct": 20.2,
           "home_avg_pts": 98.6,
           "away_avg_pts": 88.3
         },
         "away_reg_win": {
-          "home_playoff_pct": 57.1,
-          "away_playoff_pct": 21.0,
+          "home_playoff_pct": 57.2,
+          "away_playoff_pct": 20.6,
           "home_avg_pts": 97.6,
           "away_avg_pts": 88.3
-        }
-      }
-    },
-    {
-      "game_id": 2026020615,
-      "date": "2026-12-27",
-      "home_abbrev": "MTL",
-      "away_abbrev": "DAL",
-      "home_current_playoff_pct": 69.2,
-      "away_current_playoff_pct": 87.5,
-      "home_current_avg_pts": 98.2,
-      "away_current_avg_pts": 104.6,
-      "swing_pts": 9.6,
-      "scenarios": {
-        "home_reg_win": {
-          "home_playoff_pct": 73.6,
-          "away_playoff_pct": 85.0,
-          "home_avg_pts": 99.1,
-          "away_avg_pts": 103.5
-        },
-        "home_otw": {
-          "home_playoff_pct": 73.4,
-          "away_playoff_pct": 87.6,
-          "home_avg_pts": 99.1,
-          "away_avg_pts": 104.5
-        },
-        "away_otw": {
-          "home_playoff_pct": 68.4,
-          "away_playoff_pct": 89.9,
-          "home_avg_pts": 98.1,
-          "away_avg_pts": 105.5
-        },
-        "away_reg_win": {
-          "home_playoff_pct": 64.0,
-          "away_playoff_pct": 90.0,
-          "home_avg_pts": 97.1,
-          "away_avg_pts": 105.5
         }
       }
     },
@@ -86,35 +49,72 @@
       "date": "2026-12-27",
       "home_abbrev": "NYI",
       "away_abbrev": "OTT",
-      "home_current_playoff_pct": 33.6,
-      "away_current_playoff_pct": 98.0,
+      "home_current_playoff_pct": 32.6,
+      "away_current_playoff_pct": 97.9,
       "home_current_avg_pts": 91.2,
       "away_current_avg_pts": 109.4,
-      "swing_pts": 9.6,
+      "swing_pts": 9.8,
       "scenarios": {
         "home_reg_win": {
-          "home_playoff_pct": 38.3,
-          "away_playoff_pct": 97.2,
-          "home_avg_pts": 92.3,
+          "home_playoff_pct": 37.8,
+          "away_playoff_pct": 97.0,
+          "home_avg_pts": 92.2,
           "away_avg_pts": 108.2
         },
         "home_otw": {
-          "home_playoff_pct": 37.8,
+          "home_playoff_pct": 37.3,
           "away_playoff_pct": 98.0,
-          "home_avg_pts": 92.3,
+          "home_avg_pts": 92.2,
           "away_avg_pts": 109.2
         },
         "away_otw": {
-          "home_playoff_pct": 33.2,
-          "away_playoff_pct": 98.6,
-          "home_avg_pts": 91.3,
+          "home_playoff_pct": 32.0,
+          "away_playoff_pct": 98.5,
+          "home_avg_pts": 91.2,
           "away_avg_pts": 110.2
         },
         "away_reg_win": {
-          "home_playoff_pct": 28.7,
-          "away_playoff_pct": 98.7,
-          "home_avg_pts": 90.3,
+          "home_playoff_pct": 28.0,
+          "away_playoff_pct": 98.6,
+          "home_avg_pts": 90.2,
           "away_avg_pts": 110.2
+        }
+      }
+    },
+    {
+      "game_id": 2026020615,
+      "date": "2026-12-27",
+      "home_abbrev": "MTL",
+      "away_abbrev": "DAL",
+      "home_current_playoff_pct": 73.1,
+      "away_current_playoff_pct": 87.5,
+      "home_current_avg_pts": 98.9,
+      "away_current_avg_pts": 104.6,
+      "swing_pts": 9.0,
+      "scenarios": {
+        "home_reg_win": {
+          "home_playoff_pct": 77.0,
+          "away_playoff_pct": 85.0,
+          "home_avg_pts": 99.7,
+          "away_avg_pts": 103.5
+        },
+        "home_otw": {
+          "home_playoff_pct": 76.8,
+          "away_playoff_pct": 87.6,
+          "home_avg_pts": 99.7,
+          "away_avg_pts": 104.5
+        },
+        "away_otw": {
+          "home_playoff_pct": 73.1,
+          "away_playoff_pct": 90.0,
+          "home_avg_pts": 98.7,
+          "away_avg_pts": 105.5
+        },
+        "away_reg_win": {
+          "home_playoff_pct": 68.0,
+          "away_playoff_pct": 90.1,
+          "home_avg_pts": 97.7,
+          "away_avg_pts": 105.5
         }
       }
     },
@@ -123,35 +123,35 @@
       "date": "2026-12-27",
       "home_abbrev": "NJD",
       "away_abbrev": "BOS",
-      "home_current_playoff_pct": 98.9,
-      "away_current_playoff_pct": 33.6,
+      "home_current_playoff_pct": 98.8,
+      "away_current_playoff_pct": 32.8,
       "home_current_avg_pts": 110.0,
-      "away_current_avg_pts": 91.3,
-      "swing_pts": 8.6,
+      "away_current_avg_pts": 91.2,
+      "swing_pts": 9.0,
       "scenarios": {
         "home_reg_win": {
-          "home_playoff_pct": 99.3,
-          "away_playoff_pct": 29.7,
+          "home_playoff_pct": 99.2,
+          "away_playoff_pct": 28.4,
           "home_avg_pts": 110.7,
-          "away_avg_pts": 90.5
+          "away_avg_pts": 90.4
         },
         "home_otw": {
           "home_playoff_pct": 99.2,
-          "away_playoff_pct": 34.1,
+          "away_playoff_pct": 32.8,
           "home_avg_pts": 110.7,
-          "away_avg_pts": 91.5
+          "away_avg_pts": 91.4
         },
         "away_otw": {
           "home_playoff_pct": 98.8,
-          "away_playoff_pct": 38.2,
+          "away_playoff_pct": 37.2,
           "home_avg_pts": 109.7,
-          "away_avg_pts": 92.5
+          "away_avg_pts": 92.4
         },
         "away_reg_win": {
-          "home_playoff_pct": 98.3,
-          "away_playoff_pct": 38.3,
+          "home_playoff_pct": 98.2,
+          "away_playoff_pct": 37.4,
           "home_avg_pts": 108.7,
-          "away_avg_pts": 92.5
+          "away_avg_pts": 92.4
         }
       }
     },
@@ -160,34 +160,34 @@
       "date": "2026-12-27",
       "home_abbrev": "ANA",
       "away_abbrev": "COL",
-      "home_current_playoff_pct": 29.8,
+      "home_current_playoff_pct": 29.6,
       "away_current_playoff_pct": 99.9,
       "home_current_avg_pts": 87.1,
       "away_current_avg_pts": 116.6,
-      "swing_pts": 7.9,
+      "swing_pts": 8.0,
       "scenarios": {
         "home_reg_win": {
-          "home_playoff_pct": 34.5,
+          "home_playoff_pct": 34.4,
           "away_playoff_pct": 99.8,
-          "home_avg_pts": 88.3,
+          "home_avg_pts": 88.2,
           "away_avg_pts": 115.2
         },
         "home_otw": {
-          "home_playoff_pct": 34.2,
+          "home_playoff_pct": 34.0,
           "away_playoff_pct": 99.8,
-          "home_avg_pts": 88.3,
+          "home_avg_pts": 88.2,
           "away_avg_pts": 116.2
         },
         "away_otw": {
-          "home_playoff_pct": 30.7,
+          "home_playoff_pct": 30.4,
           "away_playoff_pct": 100.0,
-          "home_avg_pts": 87.3,
+          "home_avg_pts": 87.2,
           "away_avg_pts": 117.2
         },
         "away_reg_win": {
-          "home_playoff_pct": 26.6,
+          "home_playoff_pct": 26.4,
           "away_playoff_pct": 100.0,
-          "home_avg_pts": 86.3,
+          "home_avg_pts": 86.2,
           "away_avg_pts": 117.2
         }
       }
@@ -201,23 +201,23 @@
       "away_current_playoff_pct": 6.2,
       "home_current_avg_pts": 65.7,
       "away_current_avg_pts": 83.3,
-      "swing_pts": 3.4,
+      "swing_pts": 3.6,
       "scenarios": {
         "home_reg_win": {
           "home_playoff_pct": 0.0,
-          "away_playoff_pct": 4.0,
+          "away_playoff_pct": 3.8,
           "home_avg_pts": 66.8,
           "away_avg_pts": 82.0
         },
         "home_otw": {
           "home_playoff_pct": 0.0,
-          "away_playoff_pct": 5.1,
+          "away_playoff_pct": 5.2,
           "home_avg_pts": 66.8,
           "away_avg_pts": 83.0
         },
         "away_otw": {
           "home_playoff_pct": 0.0,
-          "away_playoff_pct": 7.3,
+          "away_playoff_pct": 7.2,
           "home_avg_pts": 65.8,
           "away_avg_pts": 84.0
         },
@@ -234,14 +234,14 @@
       "date": "2026-12-27",
       "home_abbrev": "CBJ",
       "away_abbrev": "EDM",
-      "home_current_playoff_pct": 7.4,
+      "home_current_playoff_pct": 7.2,
       "away_current_playoff_pct": 99.9,
-      "home_current_avg_pts": 84.2,
-      "away_current_avg_pts": 113.6,
-      "swing_pts": 3.1,
+      "home_current_avg_pts": 84.1,
+      "away_current_avg_pts": 113.5,
+      "swing_pts": 3.2,
       "scenarios": {
         "home_reg_win": {
-          "home_playoff_pct": 8.9,
+          "home_playoff_pct": 8.8,
           "away_playoff_pct": 99.9,
           "home_avg_pts": 85.2,
           "away_avg_pts": 112.3
@@ -253,13 +253,13 @@
           "away_avg_pts": 113.3
         },
         "away_otw": {
-          "home_playoff_pct": 7.1,
+          "home_playoff_pct": 6.8,
           "away_playoff_pct": 100.0,
           "home_avg_pts": 84.2,
           "away_avg_pts": 114.3
         },
         "away_reg_win": {
-          "home_playoff_pct": 5.8,
+          "home_playoff_pct": 5.6,
           "away_playoff_pct": 100.0,
           "home_avg_pts": 83.2,
           "away_avg_pts": 114.3
