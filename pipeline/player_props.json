@@ -1,343 +1,7 @@
 {
-  "fetched_at": "2026-12-27T21:41:08Z",
+  "fetched_at": "2026-12-27T22:01:46Z",
   "source": "bovada",
   "games": {
-    "2026020614": {
-      "game_id": 2026020614,
-      "game_date": "2026-12-27",
-      "start_time_utc": "2026-12-27T22:00:00Z",
-      "home": "STL",
-      "away": "NYR",
-      "players": {
-        "Pius Suter": {
-          "tag": "STL",
-          "atg": 525,
-          "g2": 6000
-        },
-        "Tye Kartye": {
-          "tag": "NYR",
-          "atg": 405,
-          "g2": 4500,
-          "p1": 148,
-          "p2": 700
-        },
-        "Gabe Perreault": {
-          "tag": "NYR",
-          "atg": 260,
-          "g2": 2500,
-          "sog": [
-            {
-              "line": 1.5,
-              "over": -185,
-              "under": 140
-            }
-          ],
-          "p1": 100,
-          "p2": 500,
-          "ppp1": 475
-        },
-        "Sean Durzi": {
-          "tag": "NYR",
-          "atg": 850,
-          "p1": 190
-        },
-        "Matthew Robertson": {
-          "tag": "NYR",
-          "atg": 1400
-        },
-        "Vladislav Gavrikov": {
-          "tag": "NYR",
-          "atg": 1000,
-          "p1": 205
-        },
-        "Jonatan Berggren": {
-          "tag": "STL",
-          "atg": 460,
-          "g2": 4500,
-          "p1": 155,
-          "p2": 750
-        },
-        "J.T. Miller": {
-          "tag": "NYR",
-          "atg": 240,
-          "g2": 2000,
-          "sog": [
-            {
-              "line": 1.5,
-              "over": -185,
-              "under": 140
-            }
-          ],
-          "p1": -152,
-          "p2": 310,
-          "a1": 126,
-          "a2": 675,
-          "ppp1": 200
-        },
-        "Connor McMichael": {
-          "tag": "STL",
-          "atg": 375,
-          "g2": 4500,
-          "p1": 130,
-          "p2": 600,
-          "ppp1": 600
-        },
-        "Ross Johnston": {
-          "tag": "STL",
-          "atg": 1000
-        },
-        "Mason McTavish": {
-          "tag": "STL",
-          "atg": 235,
-          "g2": 1800,
-          "sog": [
-            {
-              "line": 1.5,
-              "over": -185,
-              "under": 140
-            }
-          ],
-          "p1": -105,
-          "p2": 450,
-          "a1": 176,
-          "a2": 1000,
-          "ppp1": 500
-        },
-        "Aleksanteri Kaskimaki": {
-          "tag": "STL",
-          "atg": 500,
-          "g2": 6000,
-          "p1": 160,
-          "p2": 800
-        },
-        "Brandon Carlo": {
-          "tag": "STL",
-          "atg": 1800
-        },
-        "Marcus Pettersson": {
-          "tag": "NYR",
-          "atg": 1600
-        },
-        "Cam Fowler": {
-          "tag": "STL",
-          "atg": 1500
-        },
-        "Noah Laba": {
-          "tag": "NYR",
-          "atg": 900
-        },
-        "Vladimir Tarasenko": {
-          "tag": "NYR",
-          "atg": 375,
-          "g2": 4000,
-          "p1": 128,
-          "p2": 600,
-          "ppp1": 550
-        },
-        "Alexey Toropchenko": {
-          "tag": "STL",
-          "atg": 775
-        },
-        "Mika Zibanejad": {
-          "tag": "NYR",
-          "atg": 188,
-          "g2": 1300,
-          "sog": [
-            {
-              "line": 2.5,
-              "over": 135,
-              "under": -175
-            }
-          ],
-          "p1": -154,
-          "p2": 300,
-          "a1": 102,
-          "a2": 550,
-          "ppp1": 240
-        },
-        "Alexis Lafreniere": {
-          "tag": "NYR",
-          "atg": 215,
-          "g2": 1800,
-          "sog": [
-            {
-              "line": 2.5,
-              "over": 115,
-              "under": -150
-            }
-          ],
-          "p1": -130,
-          "p2": 360,
-          "a1": 122,
-          "a2": 675,
-          "ppp1": 260
-        },
-        "Justin Barron": {
-          "tag": "STL",
-          "atg": 750,
-          "p1": 230
-        },
-        "Will Cuylle": {
-          "tag": "NYR",
-          "atg": 310,
-          "g2": 3000,
-          "sog": [
-            {
-              "line": 1.5,
-              "over": -155,
-              "under": 120
-            }
-          ],
-          "p1": 148,
-          "p2": 700
-        },
-        "Jimmy Snuggerud": {
-          "tag": "STL",
-          "atg": 147,
-          "g2": 1100,
-          "sog": [
-            {
-              "line": 2.5,
-              "over": -120,
-              "under": -110
-            }
-          ],
-          "p1": -186,
-          "p2": 250,
-          "a1": 136,
-          "a2": 800,
-          "ppp1": 240
-        },
-        "Colton Parayko": {
-          "tag": "STL",
-          "atg": 1000,
-          "p1": 255
-        },
-        "Logan Mailloux": {
-          "tag": "STL",
-          "atg": 900,
-          "p1": 188
-        },
-        "Philip Broberg": {
-          "tag": "STL",
-          "atg": 475,
-          "g2": 5500,
-          "sog": [
-            {
-              "line": 1.5,
-              "over": -130,
-              "under": 100
-            }
-          ],
-          "p1": -112,
-          "p2": 420,
-          "a1": 102,
-          "a2": 550,
-          "ppp1": 275
-        },
-        "Robert Thomas": {
-          "tag": "STL",
-          "atg": 230,
-          "g2": 2000,
-          "p1": -200,
-          "p2": 220,
-          "a1": -148,
-          "a2": 350,
-          "ppp1": 220
-        },
-        "Jake Neighbours": {
-          "tag": "STL",
-          "atg": 235,
-          "g2": 2000,
-          "sog": [
-            {
-              "line": 1.5,
-              "over": -130,
-              "under": 100
-            }
-          ],
-          "p1": -157,
-          "p2": 285,
-          "a1": 120,
-          "a2": 675,
-          "ppp1": 275
-        },
-        "Dylan Holloway": {
-          "tag": "STL",
-          "atg": 230,
-          "g2": 2000,
-          "sog": [
-            {
-              "line": 2.5,
-              "over": 130,
-              "under": -170
-            }
-          ],
-          "p1": -132,
-          "p2": 360,
-          "ppp1": 550
-        },
-        "Adam Fox": {
-          "tag": "NYR",
-          "atg": 550,
-          "g2": 8000,
-          "sog": [
-            {
-              "line": 1.5,
-              "over": -115,
-              "under": -115
-            }
-          ],
-          "p1": -157,
-          "p2": 300,
-          "a1": -122,
-          "a2": 430,
-          "ppp1": 185
-        },
-        "Pavel Buchnevich": {
-          "tag": "STL",
-          "atg": 290,
-          "g2": 2500,
-          "p1": -113,
-          "p2": 420,
-          "ppp1": 325
-        },
-        "Matt Rempe": {
-          "tag": "NYR",
-          "atg": 1400
-        },
-        "Pavel Dorofeyev": {
-          "tag": "NYR",
-          "atg": 255,
-          "g2": 2200,
-          "sog": [
-            {
-              "line": 2.5,
-              "over": 115,
-              "under": -150
-            }
-          ],
-          "p1": -105,
-          "p2": 460,
-          "ppp1": 450
-        },
-        "Ryan McLeod": {
-          "tag": "NYR",
-          "atg": 550,
-          "g2": 8000,
-          "p1": 205
-        },
-        "Scott Morrow": {
-          "tag": "NYR",
-          "atg": 1300
-        },
-        "Jaroslav Chmelar": {
-          "tag": "NYR",
-          "atg": 700,
-          "g2": 10000
-        }
-      }
-    },
     "2026020613": {
       "game_id": 2026020613,
       "game_date": "2026-12-27",
@@ -691,7 +355,7 @@
           "p1": -124,
           "p2": 360,
           "a1": 172,
-          "a2": 1000
+          "a2": 1100
         },
         "Dougie Hamilton": {
           "tag": "NJ",
@@ -728,7 +392,7 @@
           "p1": -360,
           "p2": 125,
           "a1": -148,
-          "a2": 350,
+          "a2": 360,
           "ppp1": 150
         },
         "Evan Rodrigues": {
@@ -779,7 +443,7 @@
           ],
           "p1": -148,
           "p2": 310,
-          "a1": -115,
+          "a1": -113,
           "a2": 460,
           "ppp1": 200
         },
@@ -928,7 +592,7 @@
           ],
           "p1": 105,
           "p2": 475,
-          "a1": 120,
+          "a1": 124,
           "a2": 675,
           "ppp1": 275
         },
@@ -963,7 +627,7 @@
           "p1": -173,
           "p2": 265,
           "a1": -115,
-          "a2": 450,
+          "a2": 440,
           "ppp1": 225
         },
         "Fraser Minten": {
