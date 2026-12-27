@@ -75123,6 +75123,74 @@
     }
   },
   {
+    "gameId": 2026020605,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-26",
+    "homeTeam": "Capitals",
+    "awayTeam": "Blue Jackets",
+    "homeScore": 6,
+    "awayScore": 4,
+    "decision": "REG",
+    "homeXg": 3.6,
+    "awayXg": 2.69,
+    "homeWinProb": 64.7,
+    "predictedWinner": "Capitals",
+    "actualWinner": "Capitals",
+    "isCorrect": true,
+    "isLean": true,
+    "brierScore": 0.1246,
+    "logLoss": 0.4354,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-27T00:02:00Z",
+    "startUtc": "2026-12-27T01:00:00Z",
+    "marketHomeProb": 63.0,
+    "modelHomeProb": 65.1,
+    "homeOdds": -185.0,
+    "awayOdds": 154.0,
+    "modelVersion": "logit-elo-v5-20261001",
+    "simStatus": "poisson_fallback",
+    "simHomeProb": null,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 0,
+        "p": 0.562,
+        "ll": 0.5763,
+        "naive_ll": 0.5762,
+        "market_p": 0.499
+      },
+      "puckline": {
+        "outcome": 0,
+        "p": 0.398,
+        "ll": 0.9213,
+        "naive_ll": 0.9199,
+        "market_p": 0.4117
+      },
+      "total": {
+        "outcome": 0,
+        "p": 0.47,
+        "ll": 0.755,
+        "naive_ll": 0.7539,
+        "market_p": 0.4546
+      },
+      "p1_3w": {
+        "outcome": 2,
+        "p": 0.274,
+        "ll": 1.2946,
+        "naive_ll": 1.2968,
+        "market_p": 0.2742
+      },
+      "p1_2w": {
+        "outcome": 1,
+        "p": 0.39,
+        "ll": 0.9416,
+        "naive_ll": 0.9427,
+        "market_p": 0.4078
+      }
+    }
+  },
+  {
     "gameId": 2026020606,
     "season": "2026-27",
     "gameType": "02",
