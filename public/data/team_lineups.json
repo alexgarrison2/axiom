@@ -2352,26 +2352,26 @@
                 "movement": null
             },
             {
-                "name": "Brendan Gallagher",
-                "number": 11,
-                "pos": "rw",
-                "id": 1791,
-                "ppUnit": null,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            }
-        ],
-        "f4": [
-            {
                 "name": "Trey Fix-Wolansky",
                 "number": null,
-                "pos": "lw",
+                "pos": "rw",
                 "id": 27497,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": "up"
+            }
+        ],
+        "f4": [
+            {
+                "name": "Paul Cotter",
+                "number": 47,
+                "pos": "lw",
+                "id": 27620,
+                "ppUnit": 2,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": null
             },
             {
                 "name": "Chase Wouters",
@@ -2384,14 +2384,14 @@
                 "movement": null
             },
             {
-                "name": "Paul Cotter",
-                "number": 47,
+                "name": "Brendan Gallagher",
+                "number": 11,
                 "pos": "rw",
-                "id": 27620,
-                "ppUnit": 2,
+                "id": 1791,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             }
         ],
         "d1": [
@@ -2621,9 +2621,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-26)",
-        "updated_at": "2026-12-27T17:30:40.269Z",
-        "fetched_at": "2026-12-27T17:37:54Z"
+        "lineup_source": "Jeff Paterson",
+        "updated_at": "2026-12-27T20:32:05.462Z",
+        "fetched_at": "2026-12-27T21:02:00Z"
     },
     "VGK": {
         "f1": [
@@ -7101,14 +7101,14 @@
         ],
         "d3": [
             {
-                "name": "Jake Christiansen",
-                "number": 2,
+                "name": "Erik Gudbranson",
+                "number": 44,
                 "pos": "ld",
-                "id": 25394,
+                "id": 1710,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             },
             {
                 "name": "Dante Fabbro",
@@ -7228,10 +7228,10 @@
                 "gameTimeDecision": false
             },
             {
-                "name": "Jake Christiansen",
-                "number": 2,
+                "name": "Erik Gudbranson",
+                "number": 44,
                 "pos": "sk3",
-                "id": 25394,
+                "id": 1710,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -7248,7 +7248,7 @@
         ],
         "lineup_source": "Last Game (2026-12-26)",
         "updated_at": "2026-12-27T15:36:37.867Z",
-        "fetched_at": "2026-12-27T16:01:53Z"
+        "fetched_at": "2026-12-27T21:02:00Z"
     },
     "SJS": {
         "f1": [
