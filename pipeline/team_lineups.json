@@ -3338,7 +3338,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             },
             {
                 "name": "Noah Cates",
@@ -3348,7 +3348,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             },
             {
                 "name": "Matvei Michkov",
@@ -3358,7 +3358,7 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             }
         ],
         "f4": [
@@ -3380,7 +3380,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": null
             },
             {
                 "name": "Noel Acciari",
@@ -3390,7 +3390,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": null
             }
         ],
         "d1": [
@@ -3446,7 +3446,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             },
             {
                 "name": "Cam York",
@@ -3470,10 +3470,10 @@
                 "gameTimeDecision": false
             },
             {
-                "name": "Aleksei Kolosov",
-                "number": null,
+                "name": "Dan Vladar",
+                "number": 80,
                 "pos": "g2",
-                "id": 34352,
+                "id": 3831,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -3485,15 +3485,6 @@
                 "number": 71,
                 "pos": "ir1",
                 "id": 34689,
-                "ppUnit": null,
-                "injuryStatus": "ir",
-                "gameTimeDecision": false
-            },
-            {
-                "name": "Dan Vladar",
-                "number": 80,
-                "pos": "ir2",
-                "id": 3831,
                 "ppUnit": null,
                 "injuryStatus": "ir",
                 "gameTimeDecision": false
@@ -3586,7 +3577,7 @@
         ],
         "lineup_source": "Jackie Spiegel",
         "updated_at": "2026-12-27T13:23:45.239Z",
-        "fetched_at": "2026-12-27T14:01:44Z"
+        "fetched_at": "2026-12-27T19:01:48Z"
     },
     "PIT": {
         "f1": [
@@ -6365,7 +6356,7 @@
                 "id": 1689,
                 "ppUnit": null,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
+                "gameTimeDecision": true,
                 "movement": null
             },
             {
@@ -6445,14 +6436,14 @@
                 "movement": null
             },
             {
-                "name": "Zach Bogosian",
-                "number": 24,
+                "name": "Matt Kiersted",
+                "number": 26,
                 "pos": "rd",
-                "id": 53,
+                "id": 34534,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             }
         ],
         "g": [
@@ -6479,10 +6470,28 @@
             {
                 "name": "Yakov Trenin",
                 "number": 13,
-                "pos": "ir3",
+                "pos": "ir1",
                 "id": 3775,
                 "ppUnit": null,
                 "injuryStatus": "out",
+                "gameTimeDecision": false
+            },
+            {
+                "name": "Zach Bogosian",
+                "number": 24,
+                "pos": "ir2",
+                "id": 53,
+                "ppUnit": null,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
+            },
+            {
+                "name": "Marcus Foligno",
+                "number": 17,
+                "pos": "ir3",
+                "id": 1689,
+                "ppUnit": null,
+                "injuryStatus": "dtd",
                 "gameTimeDecision": false
             }
         ],
@@ -6563,8 +6572,8 @@
             }
         ],
         "lineup_source": "Last Game (2026-12-26)",
-        "updated_at": "2026-12-27T15:31:37.053Z",
-        "fetched_at": "2026-12-27T16:01:53Z"
+        "updated_at": "2026-12-27T18:48:27.406Z",
+        "fetched_at": "2026-12-27T19:01:48Z"
     },
     "WSH": {
         "f1": [
