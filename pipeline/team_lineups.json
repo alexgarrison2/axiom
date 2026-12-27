@@ -960,10 +960,10 @@
                 "number": 85,
                 "pos": "rw",
                 "id": 4759,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             }
         ],
         "f2": [
@@ -988,14 +988,14 @@
                 "movement": null
             },
             {
-                "name": "Ivan Demidov",
-                "number": null,
+                "name": "Zack Bolduc",
+                "number": 76,
                 "pos": "rw",
-                "id": 38445,
+                "id": 31240,
                 "ppUnit": 1,
                 "injuryStatus": null,
-                "gameTimeDecision": true,
-                "movement": "new"
+                "gameTimeDecision": false,
+                "movement": "up"
             }
         ],
         "f3": [
@@ -1032,14 +1032,14 @@
         ],
         "f4": [
             {
-                "name": "Zack Bolduc",
-                "number": 76,
+                "name": "Florian Xhekaj",
+                "number": 63,
                 "pos": "lw",
-                "id": 31240,
-                "ppUnit": 2,
+                "id": 37772,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             },
             {
                 "name": "Phillip Danault",
@@ -1059,7 +1059,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             }
         ],
         "d1": [
@@ -1154,7 +1154,25 @@
                 "number": null,
                 "pos": "ir1",
                 "id": 38445,
-                "ppUnit": 1,
+                "ppUnit": null,
+                "injuryStatus": "out",
+                "gameTimeDecision": false
+            },
+            {
+                "name": "Juraj Slafkovsky",
+                "number": 20,
+                "pos": "ir2",
+                "id": 35721,
+                "ppUnit": null,
+                "injuryStatus": "out",
+                "gameTimeDecision": false
+            },
+            {
+                "name": "Dylan Larkin",
+                "number": 89,
+                "pos": "ir3",
+                "id": 2522,
+                "ppUnit": null,
                 "injuryStatus": "out",
                 "gameTimeDecision": false
             }
@@ -1236,8 +1254,8 @@
             }
         ],
         "lineup_source": "Projected",
-        "updated_at": "2026-12-27T15:23:21.212Z",
-        "fetched_at": "2026-12-27T16:01:53Z"
+        "updated_at": "2026-12-27T16:30:36.933Z",
+        "fetched_at": "2026-12-27T17:01:54Z"
     },
     "BOS": {
         "f1": [
@@ -6604,7 +6622,7 @@
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             },
             {
                 "name": "Dylan Strome",
@@ -6636,7 +6654,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": null
             },
             {
                 "name": "Justin Sourdif",
@@ -6850,9 +6868,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-26)",
-        "updated_at": "2026-12-27T15:37:57.236Z",
-        "fetched_at": "2026-12-27T16:01:53Z"
+        "lineup_source": "Sammi Silber",
+        "updated_at": "2026-12-27T16:48:47.140Z",
+        "fetched_at": "2026-12-27T17:01:54Z"
     },
     "CBJ": {
         "f1": [
@@ -8147,8 +8165,8 @@
             }
         ],
         "lineup_source": "Andrew Wilimek",
-        "updated_at": "2026-12-26T16:47:24.913Z",
-        "fetched_at": "2026-12-26T17:01:48Z"
+        "updated_at": "2026-12-27T16:49:44.132Z",
+        "fetched_at": "2026-12-27T17:01:54Z"
     },
     "DET": {
         "f1": [
@@ -10123,7 +10141,7 @@
                 "id": 29958,
                 "ppUnit": 2,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
+                "gameTimeDecision": true,
                 "movement": null
             }
         ],
@@ -10309,6 +10327,17 @@
                 "gameTimeDecision": false
             }
         ],
+        "ir": [
+            {
+                "name": "Mavrik Bourque",
+                "number": 22,
+                "pos": "ir1",
+                "id": 29958,
+                "ppUnit": 2,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
+            }
+        ],
         "pk1": [
             {
                 "name": "Jack Drury",
@@ -10386,7 +10415,7 @@
             }
         ],
         "lineup_source": "Last Game (2026-12-26)",
-        "updated_at": "2026-12-27T15:32:51.055Z",
-        "fetched_at": "2026-12-27T16:01:53Z"
+        "updated_at": "2026-12-27T17:00:23.575Z",
+        "fetched_at": "2026-12-27T17:01:54Z"
     }
 }
