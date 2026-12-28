@@ -3,6 +3,8 @@
  * players, news). Pure functions — safe on the server, the client and in tests.
  */
 
+import { dateFormatter } from '../../lib/format/time';
+
 export const MINUS = '−';
 
 /** A whole number with thousands grouped ("2,531"); every count that can pass 999 goes through this. */
@@ -84,5 +86,5 @@ export function shortDate(iso: string | null | undefined): string {
     const plain = /^\d{4}-\d{2}-\d{2}$/.test(iso);
     const d = new Date(plain ? `${iso}T12:00:00Z` : iso);
     if (Number.isNaN(d.getTime())) return iso;
-    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: plain ? 'UTC' : undefined });
+    return dateFormatter('en-US', { month: 'short', day: 'numeric', timeZone: plain ? 'UTC' : undefined }).format(d);
 }

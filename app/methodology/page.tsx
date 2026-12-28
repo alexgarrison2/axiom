@@ -2,7 +2,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { GLOSSARY, GLOSSARY_TERMS } from '@/lib/glossary';
 import { SEASON_GAMES, SEASON_START_YEAR } from '@/lib/season';
 import { loadExcludedGames, loadGradedGames, tallySeason } from '@/components/accuracy/data';
 import { reportLags } from '@/components/accuracy/report';
@@ -11,6 +10,7 @@ import { WinBar, WinBarLegend } from '@/components/ui/win-bar';
 import { HashScroll } from '@/components/ui/hash-scroll';
 import { SeasonTag, StatChip } from '@/components/ui/stat-chip';
 import { ScrollRegion } from '@/components/ui/scroll-region';
+import { GlossaryList } from './GlossaryList';
 import { parseReport, type MarketBacktest, type MetricRow, type SeasonSummary, type WalkForwardRow } from './report';
 import { MATINEE_HOUR, RETURN_HOME_REST, RIBBON_GAMES, ROAD_MI, STRETCH_GAMES } from '@/lib/schedule/metrics';
 import { OT_SHARE } from '@/lib/schedule/record';
@@ -922,31 +922,7 @@ export default function MethodologyPage() {
                                 </span>
                                 Glossary
                             </h2>
-                            <dl className="mt-3 grid gap-x-6 sm:grid-cols-2">
-                                {GLOSSARY_TERMS.map(key => {
-                                    const e = GLOSSARY[key] as { label: string; title: string; short: string; detail?: string; anchors?: string[] };
-                                    return (
-                                        <div
-                                            key={key}
-                                            id={`term-${key}`}
-                                            className="scroll-mt-[calc(var(--appbar-h)+16px)] border-t border-line/60 py-2 max-lg:scroll-mt-0 target:pl-2 target:shadow-[inset_2px_0_0_var(--brand)] has-[:target]:pl-2 has-[:target]:shadow-[inset_2px_0_0_var(--brand)]"
-                                        >
-                                            <dt className="flex items-baseline justify-between gap-3">
-                                                {e.anchors?.map(a => (
-                                                    // Out of the flow so justify-between pairs the label with its title (in flow it centred the label).
-                                                    <span key={a} id={`term-${a}`} aria-hidden="true" className="absolute w-0 scroll-mt-[calc(var(--appbar-h)+24px)] max-lg:scroll-mt-2" />
-                                                ))}
-                                                <span className="font-display text-body font-semibold text-fg-1 max-lg:shrink-0">{e.label}</span>
-                                                {e.title !== e.label ? <span className="text-right text-micro uppercase tracking-[0.1em] text-fg-3">{e.title}</span> : null}
-                                            </dt>
-                                            <dd className="mt-0.5 text-caption text-fg-2 max-md:text-body-sm max-md:leading-5">
-                                                {e.short}
-                                                {e.detail ? <span className="mt-0.5 block text-fg-3">{e.detail}</span> : null}
-                                            </dd>
-                                        </div>
-                                    );
-                                })}
-                            </dl>
+                            <GlossaryList />
                         </section>
                     </div>
                 </div>

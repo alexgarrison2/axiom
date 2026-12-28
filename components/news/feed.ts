@@ -34,6 +34,8 @@ export function toFeedGroups(
     const cards = dropSpent(buildCards(byTeam, new Set(TEAM_CODES)), lastEnd);
     return groupByGames(cards, games).map(g => ({
         ...g,
+        // Without the names and previous games that only the grouping needs.
+        game: g.game && { id: g.game.id, home: g.game.home, away: g.game.away, startUtc: g.game.startUtc },
         startLabel: g.game ? etTime(g.game.startUtc) : null,
         cards: g.cards.map(c => ({ ...c, updates: c.updates.map(u => ({ ...u, label: etLabel(u.at) })) })),
     }));

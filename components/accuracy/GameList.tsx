@@ -6,11 +6,12 @@ import { Segmented } from '@/components/ui/segmented';
 import { FilterChip } from '@/components/ui/filter-chip';
 import { DIVISIONS } from '@/lib/pony/teams';
 import { Slider } from '@/components/ui/slider';
-import { formatTime } from '@/lib/format/time';
+import { dateFormatter, formatTime } from '@/lib/format/time';
 import { TEAM_CODES } from '@/components/ui/team-color';
 import { Crest } from '@/components/ui/crest';
 import { shortDate, signed } from '@/components/views/format';
 import { cn } from '@/lib/utils';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/useMediaQuery';
 import { GlossLink } from '@/components/ui/gloss-link';
 import { isCorrect, isNoLean, isWrong, pickOf, pickProb, pickUnits, type ExcludedGame, type GradedGame } from './types';
 import { fmtUnits } from './ledger-data';
@@ -97,6 +98,8 @@ export function GameList({
     const [view, setView] = React.useState<BreakdownView>('team');
     const teamId = React.useId();
     const dayId = React.useId();
+    /** Phones leave out the day rows' dots, goals error and confidence, which have no room there (a fifth of the page's elements). */
+    const phone = useMediaQuery(PHONE_QUERY);
     /** A filter changed: back to the first page with every day collapsed. */
     const refilter = () => {
         setShown(PAGE);
@@ -418,7 +421,7 @@ export function GameList({
                         <span />
                     </li>
                     {pageDays.map(d => (
-                        <DayItem key={d.date} day={d} open={openDays.has(d.date)} onToggle={() => toggleDay(d.date)}>
+                        <DayItem key={d.date} day={d} phone={phone} open={openDays.has(d.date)} onToggle={() => toggleDay(d.date)}>
                             {d.picks.map(g => (
                                 <GameRowItem
                                     key={g.id}
@@ -522,7 +525,7 @@ function UnitsCell({ units, bold }: { units: number | null; bold?: boolean }) {
 function dayLabel(iso: string): string {
     const d = new Date(`${iso}T12:00:00Z`);
     if (Number.isNaN(d.getTime())) return iso;
-    return `${d.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' })} · ${shortDate(iso)}`;
+    return `${dateFormatter('en-US', { weekday: 'short', timeZone: 'UTC' }).format(d)} · ${shortDate(iso)}`;
 }
 
 const MICRO = 'text-micro uppercase tracking-label text-fg-3';
@@ -532,7 +535,7 @@ const MICRO = 'text-micro uppercase tracking-label text-fg-3';
  * Predicted, log loss vs the market under Pick, average confidence under Confidence, units under Units)
  * that expands to the day's game rows. Phones keep the date, record and units. Collapsed days keep their rows out of the DOM.
  */
-function DayItem({ day, open, onToggle, children }: { day: DayGroup; open: boolean; onToggle: () => void; children: React.ReactNode }) {
+function DayItem({ day, phone, open, onToggle, children }: { day: DayGroup; phone: boolean; open: boolean; onToggle: () => void; children: React.ReactNode }) {
     const s = day.summary;
     const listId = `day-${day.date}`;
     const misses = s.picks - s.hits;
@@ -581,41 +584,47 @@ function DayItem({ day, open, onToggle, children }: { day: DayGroup; open: boole
                         {hitPct}
                         <span className="sr-only"> right, </span>
                     </span>
-                    <span aria-hidden="true" className="hidden min-w-0 flex-wrap items-center gap-[3px] lg:flex">
-                        {day.picks.map(g => (
-                            <span key={g.id} className={cn('h-2 w-2 rounded-full', isCorrect(g) ? 'bg-pos/80' : 'bg-neg/80')} />
-                        ))}
-                    </span>
-                </span>
-                <span className="hidden items-baseline justify-center gap-2 md:flex">
-                    <span aria-hidden="true" className={MICRO}>
-                        Goals
-                    </span>
-                    <span className="text-body tabular-nums text-fg-2">
-                        <span className="sr-only">goals error </span>
-                        {s.totalGoalsMae == null ? '—' : `±${s.totalGoalsMae.toFixed(1)}`}
-                        <span className="sr-only">, </span>
-                    </span>
-                </span>
-                <span className="hidden md:block md:justify-self-start">{ll}</span>
-                <span className="hidden min-w-0 items-center gap-2 md:flex">
-                    <span aria-hidden="true" className={MICRO}>
-                        Avg
-                    </span>
-                    {s.avgConfidence == null ? (
-                        <span className="text-fg-3">—</span>
-                    ) : (
-                        <>
-                            <span aria-hidden="true" className="relative h-1.5 w-full max-w-[4.5rem] rounded-full bg-line">
-                                <span className="absolute inset-y-0 left-0 rounded-full bg-fg-2/70" style={{ width: `${Math.max(4, Math.min(100, ((s.avgConfidence - 50) / 30) * 100))}%` }} />
-                            </span>
-                            <span className="w-10 shrink-0 text-right text-body font-bold tabular-nums text-fg-1">
-                                <span className="sr-only">average confidence </span>
-                                {s.avgConfidence.toFixed(0)}%
-                            </span>
-                        </>
+                    {phone ? null : (
+                        <span aria-hidden="true" className="hidden min-w-0 flex-wrap items-center gap-[3px] lg:flex">
+                            {day.picks.map(g => (
+                                <span key={g.id} className={cn('h-2 w-2 rounded-full', isCorrect(g) ? 'bg-pos/80' : 'bg-neg/80')} />
+                            ))}
+                        </span>
                     )}
                 </span>
+                {phone ? null : (
+                    <span className="hidden items-baseline justify-center gap-2 md:flex">
+                        <span aria-hidden="true" className={MICRO}>
+                            Goals
+                        </span>
+                        <span className="text-body tabular-nums text-fg-2">
+                            <span className="sr-only">goals error </span>
+                            {s.totalGoalsMae == null ? '—' : `±${s.totalGoalsMae.toFixed(1)}`}
+                            <span className="sr-only">, </span>
+                        </span>
+                    </span>
+                )}
+                <span className="hidden md:block md:justify-self-start">{ll}</span>
+                {phone ? null : (
+                    <span className="hidden min-w-0 items-center gap-2 md:flex">
+                        <span aria-hidden="true" className={MICRO}>
+                            Avg
+                        </span>
+                        {s.avgConfidence == null ? (
+                            <span className="text-fg-3">—</span>
+                        ) : (
+                            <>
+                                <span aria-hidden="true" className="relative h-1.5 w-full max-w-[4.5rem] rounded-full bg-line">
+                                    <span className="absolute inset-y-0 left-0 rounded-full bg-fg-2/70" style={{ width: `${Math.max(4, Math.min(100, ((s.avgConfidence - 50) / 30) * 100))}%` }} />
+                                </span>
+                                <span className="w-10 shrink-0 text-right text-body font-bold tabular-nums text-fg-1">
+                                    <span className="sr-only">average confidence </span>
+                                    {s.avgConfidence.toFixed(0)}%
+                                </span>
+                            </>
+                        )}
+                    </span>
+                )}
                 {/* Phones show the day's units in place of the log loss vs the market. */}
                 <span className="flex flex-col items-end justify-self-end leading-none">
                     <span aria-hidden="true" className={cn(MICRO, 'md:hidden')}>
