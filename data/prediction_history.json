@@ -75639,6 +75639,67 @@
     }
   },
   {
+    "gameId": 2026020613,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-27",
+    "homeTeam": "Blue Jackets",
+    "awayTeam": "Oilers",
+    "homeScore": 3,
+    "awayScore": 4,
+    "decision": "OT",
+    "homeXg": 2.7,
+    "awayXg": 3.42,
+    "homeWinProb": 38.2,
+    "predictedWinner": "Oilers",
+    "actualWinner": "Oilers",
+    "isCorrect": true,
+    "isLean": true,
+    "brierScore": 0.1459,
+    "logLoss": 0.4813,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-27T21:41:00Z",
+    "startUtc": "2026-12-27T23:00:00Z",
+    "marketHomeProb": 37.6,
+    "modelHomeProb": 38.3,
+    "homeOdds": 150.0,
+    "awayOdds": -180.0,
+    "modelVersion": "logit-elo-v5-20261001",
+    "simStatus": "poisson_fallback",
+    "simHomeProb": null,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 1,
+        "p": 0.16,
+        "ll": 1.8326,
+        "naive_ll": 1.8304,
+        "market_p": 0.2329
+      },
+      "puckline": {
+        "outcome": 0,
+        "p": 0.633,
+        "ll": 0.4573,
+        "naive_ll": 0.4568,
+        "market_p": 0.6166
+      },
+      "total": {
+        "outcome": 0,
+        "p": 0.443,
+        "ll": 0.8142,
+        "naive_ll": 0.8151,
+        "market_p": 0.4453
+      },
+      "p1_3w": {
+        "outcome": 1,
+        "p": 0.305,
+        "ll": 1.1874,
+        "naive_ll": 1.1862,
+        "market_p": 0.3392
+      }
+    }
+  },
+  {
     "gameId": 2026020614,
     "season": "2026-27",
     "gameType": "02",
