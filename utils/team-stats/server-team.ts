@@ -13,7 +13,7 @@ import { goalieKey } from './filter';
 import { UPCOMING_GRACE_MS } from './format';
 import { goalieStartsGsax, packGames } from './game-row';
 import { gameTypeOf, prevSeasonId, seasonLabel } from './season';
-import { leagueStandings, loadPredictionRows, loadProjections, readPublicJson } from './server';
+import { leagueStandings, loadPredictionRows, loadProjections, readPublicJson, readSkaterRates } from './server';
 import { teamMeta } from './teams';
 import { loadRatings } from '../../lib/players/server';
 import type { GameRow } from './types';
@@ -240,7 +240,7 @@ interface RatesDoc {
  * have played min(5, half the most games anyone has) games.
  */
 function ratesBuilder(season: string) {
-    const doc = readPublicJson<RatesDoc>(`skater_rates/${season}.json`);
+    const doc = readSkaterRates<RatesDoc>(season);
     const label = seasonLabel(season);
     const at = Object.fromEntries((doc?.cols ?? []).map((c, i) => [c, i]));
     const num = (r: (number | string)[], k: string) => Number(r[at[k]] ?? 0);

@@ -1,16 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import Papa from 'papaparse';
-import { SEASON_ID, SEASON_START_YEAR, seasonFile } from '../season';
+import { SEASON_ID, SEASON_START_YEAR } from '../season';
 import { loadPonySeason } from '../pony/data';
 import { WINDOWS, type StatLine, type StatWindow } from '../../components/players/model';
 
 /*
  * Server-only (node:fs), build time only: the season player boxscores for
- * /players. Kept apart from ./server.ts because the file name is built from
- * the season, which makes Turbopack trace public/data into every function
- * that imports this module; only the static /players page and its JSON
- * route do.
+ * /players. Kept apart from ./server.ts so that only the static /players
+ * page and its JSON route carry the season boxscores (7MB).
  */
 
 interface BoxRow {
@@ -51,7 +49,8 @@ function seasonGames(startYear: number): Map<string, Game[]> {
     const out = new Map<string, Game[]>();
     let text = '';
     try {
-        text = fs.readFileSync(path.join(process.cwd(), 'public', 'data', seasonFile('player_stats', startYear)), 'utf8');
+        // Not seasonFile(): Turbopack can't see through the call and would trace all of public/data.
+        text = fs.readFileSync(path.join(process.cwd(), 'public', 'data', `nhl_season_${startYear}_${startYear + 1}_player_stats.csv`), 'utf8');
     } catch {
         return out;
     }
