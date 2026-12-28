@@ -4,6 +4,7 @@ import { clashSafePair } from '@/components/ui/team-color';
 import { finalWords, isCoinFlip } from '@/lib/matchup/format';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { GameBets } from '@/components/bets/context';
 import { WinBar } from '@/components/ui/win-bar';
 import { GameTime } from './GameTime';
 import { washVars } from './TeamSide';
@@ -134,6 +135,7 @@ export function ArchiveCard({ g, highlighted = false }: { g: ArchiveGame; highli
                     <span className="label">{final || live ? 'No pick' : 'No pick yet'}</span>
                 )}
             </div>
+            <GameBets gameId={String(g.id)} />
         </article>
     );
 }

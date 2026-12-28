@@ -8,6 +8,8 @@ import { MatchupCard } from '@/components/matchup/MatchupCard';
 import { ArchiveCard } from '@/components/matchup/ArchiveCard';
 import { BiggestGames } from '@/components/matchup/SlateStrips';
 import { PonyNight } from '@/components/pony/PonyNight';
+import { BetsContext } from '@/components/bets/context';
+import { useBets } from '@/hooks/useBets';
 import { useLiveScores } from '@/hooks/useLiveScores';
 import { XL_QUERY, useMediaQuery } from '@/hooks/useMediaQuery';
 import { cardAnchor, defaultDate, sortSlate, type LiveMap } from '@/lib/matchup/lifecycle';
@@ -95,6 +97,7 @@ export default function PredictionsViewer({
         return allOpeners ? games.map(p => ({ ...p, slateAllOpeners: true })) : games;
     }, [predictions, date]);
     const polled = useLiveScores(date, dayGames);
+    const bets = useBets(date);
     // The server's scores stand in for the first slate until the browser's own arrive (same feed).
     const live = useMemo(() => (initialLive && date === initialDate ? { ...initialLive, ...polled } : polled), [initialLive, date, initialDate, polled]);
     const slate = useMemo(() => sortSlate(dayGames, live), [dayGames, live]);
@@ -216,6 +219,7 @@ export default function PredictionsViewer({
     const legend = !offFile && slate.some(p => hasPrediction(p));
 
     return (
+        <BetsContext.Provider value={bets}>
         <div className="flex flex-col gap-4">
             {/* Date rail: heading · day chips · legend. Phones: heading + legend, chips on their own row. */}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 md:gap-x-5">
@@ -325,5 +329,6 @@ export default function PredictionsViewer({
                 <PonyNight date={headDate} />
             </div>
         </div>
+        </BetsContext.Provider>
     );
 }

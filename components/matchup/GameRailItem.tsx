@@ -2,6 +2,7 @@
 
 import type { Prediction } from '@/types/prediction';
 import { WinBar } from '@/components/ui/win-bar';
+import { GameBets } from '@/components/bets/context';
 import { Crest } from '@/components/ui/crest';
 import { clashSafePair } from '@/components/ui/team-color';
 import { forecastPair, hasMarket, hasPrediction } from '@/lib/matchup/edge';
@@ -144,6 +145,7 @@ export function GameRailItem({ p, live, selected, onSelect }: { p: Prediction; l
                     <End p={p} side="home" showOurs={showOurs} />
                 </span>
             </span>
+            <GameBets gameId={p.id} compact />
             {phase === 'pre' ? (
                 <span className="sr-only">
                     Puck drop <time dateTime={p.startTimeUtc}>{railTimeLabel(p.startTimeUtc, hydrated)}</time>
