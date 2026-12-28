@@ -119,7 +119,8 @@ Retraining (from `pipeline/`): `python3 xg_model.py` rebuilds the shot model
 
 ## Automation
 
-`.github/workflows/update_data.yml` runs hourly from 12:00 to 02:00 UTC.
+`.github/workflows/update_data.yml` runs hourly from 12:00 to 07:00 UTC, and
+once more (lite) about 10 minutes before each start time.
 Runs that start between 12:00 and 14:59
 UTC do the full refresh; the rest do the lite update. It then commits the
 changed data files to `main`, which triggers a Vercel deploy. Secrets:

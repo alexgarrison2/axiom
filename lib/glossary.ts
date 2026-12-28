@@ -197,7 +197,7 @@ export const GLOSSARY = {
     'data-freshness': {
         label: 'Updated',
         title: 'Data freshness',
-        short: 'When the data pipeline last finished. It runs hourly from late morning to late evening Eastern on game days.',
+        short: 'When the data pipeline last finished. It runs hourly from late morning to late evening Eastern on game days, and once more about 10 minutes before each start time.',
         detail: 'The dot turns red only if a scheduled run was actually missed.',
         anchor: 'data-sources',
         aliases: ['last updated', 'freshness'],

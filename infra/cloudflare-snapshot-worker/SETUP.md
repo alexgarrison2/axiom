@@ -2,7 +2,8 @@
 
 This small program runs on Cloudflare every 5 minutes. When an NHL game is
 8-13 minutes from its start time, it tells GitHub to run the
-**Odds close snapshots** workflow, which saves the closing odds and lineups.
+**Odds close snapshots** workflow, which saves the closing odds and lineups
+and updates the predictions one last time.
 It also starts the hourly **Update NHL Data** workflow at :01 past each hour
 from 12:00 to 03:00 UTC. GitHub's own timer often fires late or skips runs
 (it skipped four hours in a row on 2026-10-02); Cloudflare's does not.
