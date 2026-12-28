@@ -48,6 +48,7 @@ if SCRIPT_DIR not in sys.path:
 import features as F  # noqa: E402
 import market  # noqa: E402
 import site_history as S  # noqa: E402
+from io_utils import atomic_write_text  # noqa: E402
 
 HISTORY_PATH = os.path.join(ROOT, 'data', 'prediction_history.json')
 META_PATH = os.path.join(ROOT, 'data', 'prediction_history_meta.json')
@@ -286,6 +287,12 @@ def row_from_retro(old: dict, res) -> dict:
     }
 
 
+def history_text(rows) -> str:
+    """The rows as JSON, one game per line without padding: the home page's server
+    function ships this file and has a 5 MB limit (scripts/perf-budget.mjs)."""
+    return '[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in rows) + '\n]\n'
+
+
 def generate_history(allow_fetch=True, write=True, verbose=True):
     teams = set(pd.read_csv(TEAMS_CSV)['Common Name'])
     results = load_results()
@@ -347,8 +354,7 @@ def generate_history(allow_fetch=True, write=True, verbose=True):
         for g in not_graded:
             print(f"  not graded: {g['gameId']} {g['awayTeam']}@{g['homeTeam']} {g['date']} ({g['reason']})")
     if write:
-        with open(HISTORY_PATH, 'w') as f:
-            json.dump(out, f, indent=2)
+        atomic_write_text(HISTORY_PATH, history_text(out))
         write_meta(out, not_graded)
         if non_nhl or unmatched:
             os.makedirs(ARCHIVE_DIR, exist_ok=True)

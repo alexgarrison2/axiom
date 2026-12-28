@@ -52,6 +52,14 @@ def test_keyed_by_unique_game_id(history):
     assert all(len(str(i)) == 10 for i in ids)
 
 
+def test_history_text_is_one_game_per_line_and_loses_nothing(history):
+    text = GH.history_text(history)
+    assert json.loads(text) == history
+    lines = text.splitlines()
+    assert (lines[0], lines[-1], len(lines)) == ('[', ']', len(history) + 2)
+    assert json.loads(lines[1].rstrip(',')) == history[0]
+
+
 def test_2026_27_clean_start_excludes_postdrop_games(monkeypatch):
     """Simulate tonight's results arriving: 2026020001-2 (predicted after puck drop)
     stay out; the pregame-snapshotted games are graded; no retro rows appear."""
