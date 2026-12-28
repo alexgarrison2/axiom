@@ -75956,5 +75956,73 @@
         "market_p": 0.5922
       }
     }
+  },
+  {
+    "gameId": 2026020618,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-27",
+    "homeTeam": "Ducks",
+    "awayTeam": "Avalanche",
+    "homeScore": 4,
+    "awayScore": 3,
+    "decision": "REG",
+    "homeXg": 2.94,
+    "awayXg": 3.63,
+    "homeWinProb": 39.1,
+    "predictedWinner": "Avalanche",
+    "actualWinner": "Ducks",
+    "isCorrect": false,
+    "isLean": true,
+    "brierScore": 0.3709,
+    "logLoss": 0.939,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-27T23:05:00Z",
+    "startUtc": "2026-12-28T01:00:00Z",
+    "marketHomeProb": 38.3,
+    "modelHomeProb": 39.3,
+    "homeOdds": 145.0,
+    "awayOdds": -175.0,
+    "modelVersion": "logit-elo-v5-20261001",
+    "simStatus": "poisson_fallback",
+    "simHomeProb": null,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 0,
+        "p": 0.319,
+        "ll": 1.1426,
+        "naive_ll": 1.1422,
+        "market_p": 0.2796
+      },
+      "puckline": {
+        "outcome": 0,
+        "p": 0.632,
+        "ll": 0.4589,
+        "naive_ll": 0.4583,
+        "market_p": 0.5993
+      },
+      "total": {
+        "outcome": 0,
+        "p": 0.516,
+        "ll": 0.6616,
+        "naive_ll": 0.661,
+        "market_p": 0.5547
+      },
+      "p1_3w": {
+        "outcome": 0,
+        "p": 0.297,
+        "ll": 1.214,
+        "naive_ll": 1.2157,
+        "market_p": 0.2908
+      },
+      "p1_2w": {
+        "outcome": 0,
+        "p": 0.419,
+        "ll": 0.8699,
+        "naive_ll": 0.8699,
+        "market_p": 0.4167
+      }
+    }
   }
 ]
