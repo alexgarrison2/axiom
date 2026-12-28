@@ -1,4 +1,7 @@
 """milestones.py: the pure pieces (ladders, list passes, streaks, pace)."""
+import pandas as pd
+import pytest
+
 import milestones as M
 
 
@@ -146,7 +149,6 @@ def test_walk_tail_walks_back_through_unbroken_seasons(monkeypatch):
 
 
 def test_ironman_streaks_joins_this_season_to_the_cached_tail():
-    import pandas as pd
     sid = M.SEASON_ID
     gid = lambda n: int(f"{sid[:4]}02{n:04d}")
     sg = pd.DataFrame([
@@ -160,13 +162,76 @@ def test_ironman_streaks_joins_this_season_to_the_cached_tail():
     assert out == {1: 502, 3: 41}
 
 
-def test_hall_of_fame_joins_the_skater_and_goalie_bios_flags(monkeypatch):
-    asked = []
+BASE = {"through": M.START_YEAR - 1,
+        # player, club, last season?, gp g a p ppg ppp gwg sog hit blk fow; counted stats have no club
+        "skaters": [[1, "EDM", 0, 90, 40, 60, 100, 9, 20, 5, 300, 0, 0, 0], [1, "TOR", 1, 80, 20, 30, 50, 4, 9, 3, 200, 0, 0, 0],
+                    [1, "", 0, 0, 0, 0, 0, 0, 0, 0, 0, 70, 30, 400], [1, "", 1, 0, 0, 0, 0, 0, 0, 0, 0, 50, 20, 100]],
+        "goalies": [[9, "TOR", 1, 50, 30, 4, 1200]]}
 
-    def stats(kind, report, exp, game=False):
-        asked.append((kind, report, exp))
-        return {"skater": [{"playerId": 8447400}, {"playerId": 8446490}],
-                "goalie": [{"playerId": 8451033}, {"playerId": 8446490}, {"playerId": None}]}[kind]
-    monkeypatch.setattr(M, "_stats", stats)
-    assert M.hall_of_fame() == {8447400, 8446490, 8451033}
-    assert asked == [(k, "bios", 'gameTypeId=2 and isInHallOfFameYn="Y"') for k in ("skater", "goalie")]
+
+def _logs(tmp_path, monkeypatch, **change):
+    row = {"game_id": M.START_YEAR * 1_000_000 + 20_001, "date": "2026-10-01", "player_id": 1, "name": "A B", "team": "TOR",
+           "opp": "BOS", "goals": 2, "assists": 1, "points": 3, "pp_goals": 1, "pp_points": 2, "gwg": 1, "shots": 5,
+           "hits": 4, "blocks": 0, "fow": 11, "blocked": 3, **change}
+    pd.DataFrame([row]).to_csv(tmp_path / f"{M.START_YEAR}.csv", index=False)
+    monkeypatch.setattr(M, "games_file", lambda year=M.START_YEAR: str(tmp_path / f"{year}.csv"))
+
+
+def test_career_is_the_base_plus_our_logs(tmp_path, monkeypatch):
+    _logs(tmp_path, monkeypatch)
+    rows = M.career_rows(BASE, "skaters", M.SKATER_FIELDS, M.skater_games(BASE))
+    car = M.totals(rows, M.SKATER_FIELDS)
+    assert {k: car[k][1] for k in car} == {"gp": 171, "g": 62, "a": 91, "p": 153, "ppg": 14, "ppp": 31, "gwg": 9, "sog": 505,
+                                           "hit": 124, "blk": 50, "fow": 511}
+    prev = M.totals(rows[rows["season"] == M.PREV_START_YEAR], ("gp", "hit"))
+    assert prev == {"gp": {1: 80}, "hit": {1: 50}}
+    assert M.totals(rows[rows["team"] == "TOR"], ("g",)) == {"g": {1: 22}}
+
+
+def test_logs_with_a_hole_stop_the_build(tmp_path, monkeypatch):
+    _logs(tmp_path, monkeypatch, fow=None)
+    with pytest.raises(RuntimeError, match="every stat"):
+        M.skater_games(BASE)
+    _logs(tmp_path, monkeypatch)
+    with pytest.raises(FileNotFoundError):                            # a finished season without its file
+        M.skater_games({"through": M.START_YEAR - 2})
+
+
+def test_goalie_seasons_keep_each_club_apart(monkeypatch):
+    row = {"playerId": 9, "firstName": {"default": "C"}, "lastName": {"default": "D"}, "gamesPlayed": 3, "wins": 2, "shutouts": 1,
+           "saves": 80}
+    monkeypatch.setattr(M, "club_goalies", lambda sid: [("TOR", row), ("BOS", {**row, "gamesPlayed": 1, "wins": 0})])
+    rows = M.career_rows(BASE, "goalies", M.GOALIE_CAREER, M.goalie_seasons(BASE))
+    assert M.totals(rows, M.GOALIE_CAREER) == {"gp": {9: 54}, "w": {9: 32}, "so": {9: 6}, "sv": {9: 1360}}
+    assert M.totals(rows[rows["team"] == "TOR"], ("gp",)) == {"gp": {9: 53}}
+
+
+def test_a_shutout_needs_the_whole_game_and_no_goal_against_the_team(tmp_path, monkeypatch):
+    def game(n, away_goals, home_goalies):
+        gid, day = M.START_YEAR * 1_000_000 + 20_000 + n, f"2026-10-0{n}"
+        cell = lambda team, pid, goalie, toi, **kw: {"game_id": gid, "date": day, "team": team, "player_id": pid,  # noqa: E731
+                                                     "is_goalie": goalie, "toi": toi, "goals": 0, "saves": 0, "decision": "ND", **kw}
+        return [cell("BOS", 5, 0, "20:00", goals=away_goals), cell("BOS", 8, 1, "60:00", decision="L"),
+                *(cell("TOR", pid, 1, toi, saves=20, decision="W" if pid == 9 else "ND") for pid, toi in home_goalies)]
+    df = pd.DataFrame(game(1, 0, [(9, "60:00"), (10, "00:00")]) + game(2, 0, [(9, "40:00"), (10, "20:00")])
+                      + game(3, 1, [(9, "59:00")]))                   # 3: the only goal went into the empty net
+    monkeypatch.setattr(M, "PUBLIC_DATA_DIR", str(tmp_path))
+    df.to_csv(tmp_path / M.season_file("player_stats"), index=False)
+    got = M.goalie_games()
+    mine = got[got["player_id"] == 9]
+    assert list(mine["so"]) == [1, 0, 0] and list(mine["w"]) == [1, 1, 1] and set(mine["opp"]) == {"BOS"}
+    assert (got["player_id"] == 10).sum() == 1                        # the backup who never played has no row
+
+
+def test_the_committed_base_holds_known_careers():
+    base = M.load_base()
+    sk = M.totals(M.career_rows(base, "skaters", M.SKATER_FIELDS, pd.DataFrame()), M.SKATER_FIELDS)
+    gk = M.totals(M.career_rows(base, "goalies", M.GOALIE_CAREER, pd.DataFrame()), M.GOALIE_CAREER)
+    gretzky, brodeur = 8447400, 8455710
+    assert [sk[k][gretzky] for k in ("gp", "g", "a", "p")] == [1487, 894, 1963, 2857]
+    assert [gk[k][brodeur] for k in ("gp", "w", "so")] == [1266, 691, 125]
+    assert {gretzky, brodeur} <= set(base["hof"]) and base["names"][str(gretzky)] == "Wayne Gretzky"
+    for table in ("skaters", "goalies"):
+        assert len({row[1] for row in base[table]} - {""}) == 32
+        assert all(isinstance(v, int) for row in base[table] for v in (row[0], *row[2:]))
+    assert set(base["reached"]) == set(base["uncounted"]) == set(M.COUNTED)

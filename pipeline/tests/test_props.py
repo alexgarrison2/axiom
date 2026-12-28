@@ -116,20 +116,20 @@ def _game():
     spot = lambda pid, team, pos: {"playerId": pid, "teamId": team, "positionCode": pos,  # noqa: E731
                                    "firstName": {"default": "P"}, "lastName": {"default": str(pid)}}
     skater = lambda pid, toi, **kw: {"playerId": pid, "toi": toi, "goals": 0, "assists": 0, "points": 0, "sog": 0,  # noqa: E731
-                                     "powerPlayGoals": 0, **kw}
+                                     "powerPlayGoals": 0, "hits": 0, "blockedShots": 0, **kw}
     box = {"id": 2026020001, "gameDate": "2026-10-01", "homeTeam": {"id": 10, "abbrev": "AAA"},
            "awayTeam": {"id": 20, "abbrev": "BBB"},
            "playerByGameStats": {
-               "homeTeam": {"forwards": [skater(1, "20:00", goals=1, points=1, sog=2, powerPlayGoals=1)],
+               "homeTeam": {"forwards": [skater(1, "20:00", goals=1, points=1, sog=2, powerPlayGoals=1, hits=3)],
                             "defense": [skater(2, "10:00", assists=1, points=1)], "goalies": [{"playerId": 9}]},
-               "awayTeam": {"forwards": [skater(5, "20:00"), skater(6, "00:00")], "defense": [], "goalies": [{"playerId": 8}]}}}
+               "awayTeam": {"forwards": [skater(5, "20:00", blockedShots=1), skater(6, "00:00")], "defense": [], "goalies": [{"playerId": 8}]}}}
     play = lambda kind, code="1551", period="REG", **d: {  # noqa: E731
         "typeDescKey": kind, "situationCode": code, "periodDescriptor": {"periodType": period}, "details": d}
     pbp = {"rosterSpots": [spot(1, 10, "C"), spot(2, 10, "D"), spot(9, 10, "G"), spot(5, 20, "L"), spot(6, 20, "R"),
                            spot(8, 20, "G")],
            "plays": [play("shot-on-goal", shootingPlayerId=1), play("missed-shot", shootingPlayerId=1),
                      play("blocked-shot", shootingPlayerId=1, blockingPlayerId=5),
-                     play("penalty", committedByPlayerId=5, drawnByPlayerId=2),
+                     play("penalty", committedByPlayerId=5, drawnByPlayerId=2), play("faceoff", winningPlayerId=5),
                      play("goal", "1451", scoringPlayerId=1, assist1PlayerId=2, eventOwnerTeamId=10),
                      play("goal", period="SO", scoringPlayerId=1, eventOwnerTeamId=10), {"typeDescKey": "stoppage",
                                                                                        "periodDescriptor": {"periodType": "REG"}}]}
@@ -148,11 +148,23 @@ def test_skater_game_rows_from_the_game_pages():
     assert (one.attempts, one.missed, one.blocked, one.shots, one.goals, one.pp_goals, one.pp_points) == (4, 1, 1, 2, 1, 1, 1)
     assert (one.team, one.opp, one.home, one.pos, one["name"], one.toi) == ("AAA", "BBB", 1, "C", "P 1", 20.0)
     assert df.at[2, "pp_points"] == 1 and df.at[2, "pen_drawn"] == 1 and df.at[5, "pen_taken"] == 1
+    assert one.hits == 3 and df.at[5, "blocks"] == 1 and list(df["fow"]) == [0, 0, 1] and list(df["gwg"]) == [1, 0, 0]
     assert tuple(df.loc[1, ["ev_toi", "pp_toi", "sh_toi"]]) == (8.33, 11.67, 0.0)
     assert tuple(df.loc[5, ["ev_toi", "pp_toi", "sh_toi"]]) == (8.33, 0.0, 11.67)
     # No complete shift chart yet: the row is there, its splits are empty.
     df = pd.DataFrame(fsg.game_rows(pbp, box, None))
     assert len(df) == 3 and df[["ev_toi", "pp_toi", "sh_toi"]].isna().all().all()
+
+
+def test_the_game_winner_is_the_first_goal_past_the_losers_total():
+    import fetch_skater_games as fsg
+    pbp, box = _game()                                                # 1-0 on a goal by 1, who also scores in the shootout
+    goal = lambda scorer, team: {"typeDescKey": "goal", "situationCode": "1551", "periodDescriptor": {"periodType": "REG"},  # noqa: E731
+                                 "details": {"scoringPlayerId": scorer, "eventOwnerTeamId": team}}
+    winners = lambda *goals: list(pd.DataFrame(fsg.game_rows({**pbp, "plays": pbp["plays"] + list(goals)}, box, None))  # noqa: E731
+                                  .set_index("player_id")["gwg"])     # players 1, 2, 5
+    assert winners(goal(5, 20), goal(2, 10), goal(1, 10)) == [0, 1, 0]     # 3-1: the second goal
+    assert winners(goal(5, 20)) == [0, 0, 0]                          # 1-1, settled in a shootout: nobody
 
 
 def test_a_pulled_goalie_is_not_a_power_play():
@@ -189,6 +201,12 @@ def test_skater_games_add_missing_games_and_keep_stored_ones(tmp_path, monkeypat
     got = pd.read_csv(tmp_path / season_file("skater_games"))
     assert sorted(got.game_id.unique()) == gid[:2] and len(got) == 4
     assert set(got.loc[got.player_id == 1, "name"]) == {"William Known"}      # one spelling per player
+    # A stored game with an empty column is read again.
+    got.assign(ev_toi=1, pp_toi=1, sh_toi=1, fow=got["fow"].where(got.game_id != gid[0])).to_csv(
+        tmp_path / season_file("skater_games"), index=False)
+    read.clear()
+    fsg.main(today=pd.Timestamp("2026-10-20").date())
+    assert set(read) == {gid[0], gid[2]}
 
 
 def test_rest_days_count_from_each_teams_last_game():

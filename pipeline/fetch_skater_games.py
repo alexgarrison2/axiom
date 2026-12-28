@@ -1,10 +1,12 @@
 """
-fetch_skater_games.py — one row per skater per game, for the props page.
+fetch_skater_games.py — one row per skater per game, for the props and milestones pages.
 
 Sources, for each finished regular-season game:
-  * boxscore (api-web): ice time, goals, assists, shots and power-play goals
-  * play-by-play (api-web): missed and blocked shot attempts, power-play points,
-    penalties drawn and taken
+  * boxscore (api-web): ice time, goals, assists, shots, power-play goals, hits
+    and shots he blocked (``blocks``)
+  * play-by-play (api-web): his missed and blocked shot attempts (``missed``,
+    ``blocked``), power-play points, game-winning goals, faceoff wins, penalties
+    drawn and taken
   * the shift chart in nhl_season_*_shifts.csv (fetch_shifts.py): even-strength,
     power-play and shorthanded minutes, from who is on the ice each second.
     Empty until the game's chart is complete.
@@ -16,11 +18,12 @@ player-games and the ice-time splits are 0.3 to 1 second off on average.
 
 Output: pipeline/nhl_season_<yyyy>_<yyyy>_skater_games.csv.  Each full run adds
 the games it lacks, reads the last RECHECK_DAYS again (stat corrections) and
-retries games whose shift chart was not complete.
+retries games with an empty column (no complete shift chart yet).  Seasons before
+2026-27 have no gwg, hits, blocks and fow.
 
 Columns: game_id, date, player_id, name, team, opp, home, pos, toi (minutes),
 goals, assists, points, shots, pp_goals, pp_points, attempts, missed, blocked,
-ev_toi, pp_toi, sh_toi (minutes), pen_drawn, pen_taken
+ev_toi, pp_toi, sh_toi (minutes), pen_drawn, pen_taken, gwg, hits, blocks, fow
 """
 from __future__ import annotations
 
@@ -43,7 +46,8 @@ THREADS = 4
 PERIOD_S = 1200
 COLUMNS = ["game_id", "date", "player_id", "name", "team", "opp", "home", "pos", "toi",
            "goals", "assists", "points", "shots", "pp_goals", "pp_points",
-           "attempts", "missed", "blocked", "ev_toi", "pp_toi", "sh_toi", "pen_drawn", "pen_taken"]
+           "attempts", "missed", "blocked", "ev_toi", "pp_toi", "sh_toi", "pen_drawn", "pen_taken",
+           "gwg", "hits", "blocks", "fow"]
 
 
 def games_file(start_year=START_YEAR):
@@ -103,12 +107,13 @@ def game_rows(pbp: dict, box: dict, shifts: pd.DataFrame | None) -> list[dict]:
                 "pos": who["positionCode"], "toi": _minutes(seconds), "goals": p["goals"], "assists": p["assists"],
                 "points": p["points"], "shots": p["sog"], "pp_goals": p["powerPlayGoals"], "pp_points": 0,
                 "attempts": 0, "missed": 0, "blocked": 0, "ev_toi": np.nan, "pp_toi": np.nan, "sh_toi": np.nan,
-                "pen_drawn": 0, "pen_taken": 0}
+                "pen_drawn": 0, "pen_taken": 0, "gwg": 0, "hits": p["hits"], "blocks": p["blockedShots"], "fow": 0}
 
     def count(player, column):
         if player in rows:
             rows[player][column] += 1
 
+    scorers = {t["id"]: [] for t in teams.values()}
     for play in pbp["plays"]:
         kind, d = play["typeDescKey"], play.get("details") or {}
         if play["periodDescriptor"]["periodType"] == "SO":
@@ -118,12 +123,20 @@ def game_rows(pbp: dict, box: dict, shifts: pd.DataFrame | None) -> list[dict]:
             count(shooter, "attempts")
             if kind in ("missed-shot", "blocked-shot"):
                 count(shooter, kind.split("-")[0])
-        if kind == "goal" and _on_power_play(play["situationCode"], d["eventOwnerTeamId"] == teams["homeTeam"]["id"]):
-            for role in ("scoringPlayerId", "assist1PlayerId", "assist2PlayerId"):
-                count(d.get(role), "pp_points")
+        if kind == "goal":
+            scorers[d["eventOwnerTeamId"]].append(d["scoringPlayerId"])
+            if _on_power_play(play["situationCode"], d["eventOwnerTeamId"] == teams["homeTeam"]["id"]):
+                for role in ("scoringPlayerId", "assist1PlayerId", "assist2PlayerId"):
+                    count(d.get(role), "pp_points")
+        if kind == "faceoff":
+            count(d.get("winningPlayerId"), "fow")
         if kind == "penalty":
             count(d.get("drawnByPlayerId"), "pen_drawn")
             count(d.get("committedByPlayerId"), "pen_taken")
+    # The game-winner is the winner's first goal past the loser's total; a shootout has none.
+    lost, won = sorted(scorers.values(), key=len)
+    if len(won) > len(lost):
+        count(won[len(lost)], "gwg")
     if shifts is not None:
         for player, split in strength_minutes(shifts, is_home, goalies).items():
             if player in rows:
@@ -158,14 +171,14 @@ def _read(game_id, shifts) -> list[dict]:
 def main(today: date | None = None):
     path = games_file()
     old = (pd.read_csv(path, float_precision="round_trip") if os.path.exists(path)
-           else pd.DataFrame(columns=COLUMNS))
+           else pd.DataFrame()).reindex(columns=COLUMNS)
     games = read_season_csv("gamestats", path=pipeline_path(season_file("gamestats")), game_types=(REGULAR_SEASON,))
     if games.empty:
         return {"status": "skip", "rows_written": 0, "reason": "no games this season yet"}
     recent = str((today or today_local()) - timedelta(days=RECHECK_DAYS))
     dates = games.drop_duplicates("game_id").set_index("game_id")["game_date"].astype(str)
-    with_splits = set(old.loc[old["ev_toi"].notna(), "game_id"])
-    todo = [int(g) for g, d in dates.items() if d >= recent or g not in with_splits]
+    whole = set(old["game_id"]) - set(old.loc[old.isna().any(axis=1), "game_id"])
+    todo = [int(g) for g, d in dates.items() if d >= recent or g not in whole]
     charts = complete_shifts(todo)
     with ThreadPoolExecutor(THREADS) as ex:
         new = pd.DataFrame([row for rows in ex.map(lambda g: _read(g, charts.get(g)), todo) for row in rows],
