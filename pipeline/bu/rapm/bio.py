@@ -1,8 +1,9 @@
 """Skater bio table for aging and rookie priors (DESIGN §3.2.1).
 
-Source: NHL stats REST ``/stats/rest/en/skater/bios`` with an explicit ``seasonId`` (never
-``/now``), regular season and playoffs, one request each per season (free; no key).  Raw
-payloads are cached gzipped under ``<out>/bio`` and never re-fetched for closed seasons.
+Source: api-web ``/v1/player/{id}/landing`` of each skater who dressed in the season's lake games
+(the stats REST ``skater/bios`` report stopped serving season queries on 2026-12-17).  Payloads
+are kept in the lake (raw/player), so each player is fetched once; the season's rows are cached
+gzipped under ``<out>/bio`` in the report's own column names, so caches of older seasons still load.
 
 ``players.parquet``: player_id, birth_date, position (C/L/R/D), pos_group (F/D), shoots,
 draft_year, draft_overall (NaN = undrafted), first_season (first NHL regular season).
@@ -15,31 +16,54 @@ import os
 
 import pandas as pd
 
-BIOS_URL = ("https://api.nhle.com/stats/rest/en/skater/bios"
-            "?cayenneExp=seasonId={season}%20and%20gameTypeId={gt}")
+
+def _row(d: dict) -> dict:
+    """One player landing payload in the column names of the old bios report."""
+    draft = d.get("draftDetails") or {}
+    nhl = [int(s["season"]) for s in d.get("seasonTotals") or []
+           if s.get("leagueAbbrev") == "NHL" and s.get("gameTypeId") == 2]
+    name = " ".join((d.get(k) or {}).get("default") or "" for k in ("firstName", "lastName")).strip()
+    return {"playerId": int(d["playerId"]), "birthDate": d.get("birthDate"), "positionCode": d.get("position"),
+            "shootsCatches": d.get("shootsCatches"), "draftYear": draft.get("year"),
+            "draftOverall": draft.get("overallPick"), "firstSeasonForGameType": min(nhl) if nhl else None,
+            "skaterFullName": name, "gameTypeId": 2}
 
 
-def fetch_season(paths, season: str, *, refresh: bool = False) -> list[dict]:
+def fetch_season(paths, season: str, *, refresh: bool = False, known=()) -> list[dict]:
+    """Bio rows of the season's dressed skaters, except those in ``known`` (a season pack already
+    carries them).  Only players without a cached row are looked up; one that cannot be fetched
+    keeps his lake position with no draft slot, is reported, and is looked up again next time."""
+    from bu.lake.build import read_table
+    from bu.lake.fetch import Fetcher, Task, read_raw
     p = paths.bio_raw(season)
+    rows = []
     if os.path.exists(p) and not refresh:
         with gzip.open(p, "rt") as f:
-            return json.load(f)
-    from http_utils import get_nhl_stats_rows
-    rows = []
-    for gt in (2, 3):
-        got = get_nhl_stats_rows(BIOS_URL.format(season=season, gt=gt), sort=("playerId",), ua="plain")
-        rows.extend({**r, "gameTypeId": gt} for r in got)
+            rows = json.load(f)
+    lu = read_table(paths.lake, "players", [season], columns=["player_id", "position", "games_dressed"])
+    pos = {int(r.player_id): r.position for r in lu.itertuples() if r.games_dressed > 0 and r.position != "G"}
+    have = {int(r["playerId"]) for r in rows if r.get("playerId") is not None} | {int(k) for k in known}
+    need = sorted(set(pos) - have)
+    if not need:
+        return rows
+    Fetcher(paths.lake).run([Task("player", season, str(k)) for k in need], label="player bios")
+    raw = {k: paths.lake.raw_path("player", season, k) for k in need}
+    missing = [k for k in need if not os.path.exists(raw[k])]
+    if missing:
+        print(f"  [WARN] no bio for {len(missing)} of {len(need)} new skaters: {missing[:10]}")
+    rows = rows + [_row(read_raw(raw[k])) for k in need if k not in set(missing)]
     tmp = p + ".tmp"
     with gzip.open(tmp, "wt") as f:
         json.dump(rows, f)
     os.replace(tmp, p)
-    return rows
+    return rows + [{"playerId": k, "positionCode": pos[k], "gameTypeId": 2} for k in missing]
 
 
-def build_players(paths, seasons, *, refresh_current: str | None = None, write: bool = True) -> pd.DataFrame:
+def build_players(paths, seasons, *, refresh_current: str | None = None, write: bool = True,
+                  known=()) -> pd.DataFrame:
     recs = {}
     for s in sorted(str(x) for x in seasons):
-        for r in fetch_season(paths, s, refresh=(s == refresh_current)):
+        for r in fetch_season(paths, s, refresh=(s == refresh_current), known=known):
             pid = r.get("playerId")
             if pid is None:
                 continue

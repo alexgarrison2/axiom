@@ -2,7 +2,7 @@
 
     <out>/xg/season=S.parquet            per-shot xG (source tagged) + flurry-adjusted xG
     <out>/stints/season=S.parquet        stints with on-ice sets and per-side xG/goals
-    <out>/bio/season=S.json.gz           raw NHL stats REST skater bios
+    <out>/bio/season=S.json.gz           skater bios from the NHL player pages (bio.py)
     <out>/bio/players.parquet            one row per player: birth date, position, draft
     <out>/ratings/season=S.parquet       point-in-time ratings, one row per (asof, player)
     <out>/posterior/season=S.parquet     end-of-season posterior (prior for S+1)

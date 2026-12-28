@@ -112,7 +112,8 @@ def cmd_asof(args, paths, seasons):
         seed = Seed.load(args.seed)
         if len(seasons) != 1 or seasons[0] != seed.season:
             raise SystemExit(f"--seed {os.path.basename(args.seed)} is for {seed.season}; pass --seasons {seed.season[:4]}")
-        players = build_players(paths, seasons, refresh_current=args.refresh_bio, write=False)
+        players = build_players(paths, seasons, refresh_current=args.refresh_bio, write=False,
+                                known=seed.bio["player_id"])
         summ = A.run(paths, seasons, players, seed.hyper, source=args.xg, seed=args.seed)
         print(f"  [asof] seeded {seed.season}: {paths.ratings(seed.season)}")
         return summ
