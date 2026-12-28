@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-28T05:23:43.136199+00:00",
+ "generated_at": "2026-12-28T17:38:20.097165+00:00",
  "current_season": "2026-27",
  "notes": "Headline numbers use live pregame snapshots only. Retro (back-filled) rows are counted in n_retro_excluded and never mixed in. Market = de-vigged (power method).",
  "seasons": {
@@ -11175,9 +11175,9 @@
   "reasons": [
    "Backtest ROI 95% CI lower bound -9.5% is not above -2%.",
    "Backtest closing-line value -5.20% is not positive.",
-   "Only 75 graded games with market odds were predicted by the current model (logit-elo) so far (616 graded in 2026-27 in all); need 200 to compare it with the market."
+   "Rolling 200-game model log loss 0.6509265599214268 is worse than the market's 0.6480822371925973."
   ],
-  "reason": "Backtest ROI 95% CI lower bound -9.5% is not above -2%. Backtest closing-line value -5.20% is not positive. Only 75 graded games with market odds were predicted by the current model (logit-elo) so far (616 graded in 2026-27 in all); need 200 to compare it with the market.",
+  "reason": "Backtest ROI 95% CI lower bound -9.5% is not above -2%. Backtest closing-line value -5.20% is not positive. Rolling 200-game model log loss 0.6509265599214268 is worse than the market's 0.6480822371925973.",
   "backtest": {
    "n": 64,
    "roi": 0.1399,
@@ -11186,11 +11186,11 @@
    "clv_mean": -0.052
   },
   "rolling": {
-   "n": 75,
+   "n": 200,
    "window": 200,
-   "model_family": "logit-elo",
-   "model_log_loss": 0.7184,
-   "market_log_loss": 0.7174
+   "model_family": "sim-m5",
+   "model_log_loss": 0.6509,
+   "market_log_loss": 0.6481
   },
   "rule": {
    "min_ev": 0.03,
