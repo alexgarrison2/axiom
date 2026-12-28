@@ -11,13 +11,21 @@ import { blockingAxeViolations, formatAxe, horizontalOverflow, settle } from './
  * PLAYWRIGHT_BASE_URL=http://localhost:3100 npx playwright test tests/e2e/players.spec.ts
  */
 
-const doc = JSON.parse(readFileSync(join(process.cwd(), 'public/data/player_ratings.json'), 'utf8')) as { columns: string[] };
+const doc = JSON.parse(readFileSync(join(process.cwd(), 'public/data/player_ratings.json'), 'utf8')) as {
+    columns: string[];
+    rows: (string | number | boolean | null)[][];
+};
 const HAS_IMPACT = doc.columns.includes('impact');
 const HAS_PEN = doc.columns.includes('pen_impact');
 const HAS_PP = doc.columns.includes('pp_off');
 /** The descriptive production score (prod / gs_pg appended to the file): PROD right after the headline. */
 const HAS_PROD = HAS_IMPACT && doc.columns.includes('prod');
 const HEAD = HAS_IMPACT ? 'IMPACT' : 'NET';
+/** The file's current-roster skaters, best headline rating first. */
+const RANKED = doc.rows
+    .map(r => Object.fromEntries(doc.columns.map((c, i) => [c, r[i]])))
+    .filter(p => p.roster && p.pos !== 'G')
+    .sort((a, b) => Number(b[HEAD.toLowerCase()]) - Number(a[HEAD.toLowerCase()]) || String(a.name).localeCompare(String(b.name)));
 
 const num = (s: string) => Number(s.replace('−', '-').replace(/[^\d.+-]/g, ''));
 const label = (t: string) => t.trim().replace(/\s+/g, ' ').toUpperCase();
@@ -61,8 +69,12 @@ test.describe('/players', () => {
         const top = (await column(page, HEAD)).map(num);
         expect(top.length).toBe(50);
         for (let i = 1; i < top.length; i++) expect(top[i]).toBeLessThanOrEqual(top[i - 1]);
-        const names = (await page.locator('tbody th[scope="row"]').allInnerTexts()).slice(0, 20).join(' ');
-        for (const n of ['McDavid', 'MacKinnon', 'Matthews']) expect(names).toContain(n);
+        // The top 20 is the ratings file's, in order (read from the links: phones shorten the names).
+        const ids = await page.locator('tbody th[scope="row"] a').evaluateAll(links => links.map(a => a.getAttribute('href')!.replace('/players/', '')));
+        const names = ids.slice(0, 20).map(id => RANKED.find(p => String(p.id) === id)?.name);
+        expect(names).toEqual(RANKED.slice(0, 20).map(p => p.name));
+        // A broken ratings file would agree with the page built from it, so one name stays pinned.
+        expect(names.slice(0, 5)).toContain('Connor McDavid');
         await expect(page.locator('body')).toContainText(/\d{3} skaters/i);
         expect(urls.filter(u => u.includes('player_impact.json'))).toHaveLength(0);
         if (isMobile) await expect(page.getByLabel('Columns')).toHaveValue(HAS_IMPACT ? 'impact' : 'rates');
