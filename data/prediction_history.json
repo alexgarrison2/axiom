@@ -75766,5 +75766,195 @@
         "market_p": 0.4776
       }
     }
+  },
+  {
+    "gameId": 2026020615,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-27",
+    "homeTeam": "Canadiens",
+    "awayTeam": "Stars",
+    "homeScore": 3,
+    "awayScore": 2,
+    "decision": "OT",
+    "homeXg": 2.76,
+    "awayXg": 3.22,
+    "homeWinProb": 42.3,
+    "predictedWinner": "Stars",
+    "actualWinner": "Canadiens",
+    "isCorrect": false,
+    "isLean": true,
+    "brierScore": 0.3329,
+    "logLoss": 0.8604,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-27T23:05:00Z",
+    "startUtc": "2026-12-28T00:00:00Z",
+    "marketHomeProb": 48.1,
+    "modelHomeProb": 40.8,
+    "homeOdds": -102.0,
+    "awayOdds": -118.0,
+    "modelVersion": "logit-elo-v5-20261001",
+    "simStatus": "poisson_fallback",
+    "simHomeProb": null,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 1,
+        "p": 0.166,
+        "ll": 1.7958,
+        "naive_ll": 1.7965,
+        "market_p": 0.2551
+      },
+      "puckline": {
+        "outcome": 0,
+        "p": 0.673,
+        "ll": 0.396,
+        "naive_ll": 0.3953,
+        "market_p": 0.7131
+      },
+      "total": {
+        "outcome": 2,
+        "p": 0.467,
+        "ll": 0.7614,
+        "naive_ll": 0.7631,
+        "market_p": 0.5454
+      },
+      "p1_3w": {
+        "outcome": 1,
+        "p": 0.311,
+        "ll": 1.168,
+        "naive_ll": 1.1671,
+        "market_p": 0.361
+      }
+    }
+  },
+  {
+    "gameId": 2026020616,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-27",
+    "homeTeam": "Devils",
+    "awayTeam": "Bruins",
+    "homeScore": 1,
+    "awayScore": 4,
+    "decision": "REG",
+    "homeXg": 3.74,
+    "awayXg": 2.77,
+    "homeWinProb": 65.1,
+    "predictedWinner": "Devils",
+    "actualWinner": "Bruins",
+    "isCorrect": false,
+    "isLean": true,
+    "brierScore": 0.4238,
+    "logLoss": 1.0527,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-27T23:05:00Z",
+    "startUtc": "2026-12-28T00:00:00Z",
+    "marketHomeProb": 64.6,
+    "modelHomeProb": 65.2,
+    "homeOdds": -198.0,
+    "awayOdds": 164.0,
+    "modelVersion": "logit-elo-v5-20261001",
+    "simStatus": "poisson_fallback",
+    "simHomeProb": null,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 2,
+        "p": 0.281,
+        "ll": 1.2694,
+        "naive_ll": 1.2685,
+        "market_p": 0.2796
+      },
+      "puckline": {
+        "outcome": 2,
+        "p": 0.593,
+        "ll": 0.5226,
+        "naive_ll": 0.5228,
+        "market_p": 0.5768
+      },
+      "total": {
+        "outcome": 2,
+        "p": 0.495,
+        "ll": 0.7032,
+        "naive_ll": 0.704,
+        "market_p": 0.4654
+      },
+      "p1_3w": {
+        "outcome": 1,
+        "p": 0.292,
+        "ll": 1.231,
+        "naive_ll": 1.2325,
+        "market_p": 0.3202
+      }
+    }
+  },
+  {
+    "gameId": 2026020617,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-27",
+    "homeTeam": "Islanders",
+    "awayTeam": "Senators",
+    "homeScore": 2,
+    "awayScore": 1,
+    "decision": "REG",
+    "homeXg": 2.56,
+    "awayXg": 3.33,
+    "homeWinProb": 37.2,
+    "predictedWinner": "Senators",
+    "actualWinner": "Islanders",
+    "isCorrect": false,
+    "isLean": true,
+    "brierScore": 0.3944,
+    "logLoss": 0.9889,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-27T23:05:00Z",
+    "startUtc": "2026-12-28T00:00:00Z",
+    "marketHomeProb": 35.4,
+    "modelHomeProb": 37.6,
+    "homeOdds": 164.0,
+    "awayOdds": -198.0,
+    "modelVersion": "logit-elo-v5-20261001",
+    "simStatus": "poisson_fallback",
+    "simHomeProb": null,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 0,
+        "p": 0.298,
+        "ll": 1.2107,
+        "naive_ll": 1.2103,
+        "market_p": 0.2716
+      },
+      "puckline": {
+        "outcome": 0,
+        "p": 0.629,
+        "ll": 0.4636,
+        "naive_ll": 0.464,
+        "market_p": 0.5993
+      },
+      "total": {
+        "outcome": 2,
+        "p": 0.481,
+        "ll": 0.7319,
+        "naive_ll": 0.7314,
+        "market_p": 0.4884
+      },
+      "p1_3w": {
+        "outcome": 2,
+        "p": 0.411,
+        "ll": 0.8892,
+        "naive_ll": 0.89,
+        "market_p": 0.3786
+      },
+      "p1_2w": {
+        "outcome": 1,
+        "p": 0.597,
+        "ll": 0.5158,
+        "naive_ll": 0.5161,
+        "market_p": 0.5922
+      }
+    }
   }
 ]

@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-28T02:05:31.630622+00:00",
+ "generated_at": "2026-12-28T03:05:12.991886+00:00",
  "unit": "Every pick bet to win 1 unit: a -120 favourite risks 1.2u, a +150 underdog risks 0.67u",
  "disclaimer": "For information and entertainment only. Past results do not predict future results.",
  "source": "graded live picks in prediction_history.json at the price shown when the pick was published",
@@ -9456,29 +9456,29 @@
   },
   "2026-27": {
    "summary": {
-    "n_bets": 560,
-    "n_graded": 560,
+    "n_bets": 563,
+    "n_graded": 563,
     "n_pending": 0,
-    "record": "349-211",
+    "record": "349-214",
     "wins": 349,
-    "losses": 211,
-    "units_staked": 960.6134,
-    "units_profit": 11.3725,
-    "roi": 0.0118,
+    "losses": 214,
+    "units_staked": 965.7534,
+    "units_profit": 6.2325,
+    "roi": 0.0065,
     "roi_ci": [
-     -0.0504,
-     0.075
+     -0.0538,
+     0.0684
     ],
     "clv_mean": -0.0324,
-    "clv_n": 560,
+    "clv_n": 563,
     "by_ev_bucket": [
      {
       "bucket": "<0%",
-      "n": 329,
-      "record": "203-126",
-      "units_staked": 565.6,
-      "units_profit": -3.07,
-      "roi": -0.0054
+      "n": 331,
+      "record": "203-128",
+      "units_staked": 569.56,
+      "units_profit": -7.03,
+      "roi": -0.0123
      },
      {
       "bucket": "0-5%",
@@ -9490,11 +9490,11 @@
      },
      {
       "bucket": "5-10%",
-      "n": 63,
-      "record": "44-19",
-      "units_staked": 113.5157,
-      "units_profit": 16.0337,
-      "roi": 0.1412
+      "n": 64,
+      "record": "44-20",
+      "units_staked": 114.6957,
+      "units_profit": 14.8537,
+      "roi": 0.1295
      },
      {
       "bucket": "10-20%",
@@ -9530,11 +9530,11 @@
      },
      {
       "bucket": "1.1-2u",
-      "n": 406,
-      "record": "239-167",
-      "units_staked": 597.33,
-      "units_profit": -1.63,
-      "roi": -0.0027
+      "n": 409,
+      "record": "239-170",
+      "units_staked": 602.47,
+      "units_profit": -6.77,
+      "roi": -0.0112
      },
      {
       "bucket": "2u+",
@@ -23545,6 +23545,81 @@
      "decision": "REG",
      "closing_price": -135.0,
      "clv": -0.0345,
+     "model_version": "logit-elo-v5-20261001"
+    },
+    {
+     "gameId": 2026020615,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-12-27",
+     "startUtc": "2026-12-28T00:00:00Z",
+     "snapshotUtc": "2026-12-27T23:05:00Z",
+     "team": "Stars",
+     "opponent": "Canadiens",
+     "side": "away",
+     "stake_units": 1.18,
+     "price": -118.0,
+     "decimal_price": 1.8475,
+     "ev_at_bet": 0.066,
+     "ev_bucket": "5-10%",
+     "stake_bucket": "1.1-2u",
+     "model_prob": 0.577,
+     "result": "loss",
+     "profit_units": -1.18,
+     "final": "2-3",
+     "decision": "OT",
+     "closing_price": -118.0,
+     "clv": -0.042,
+     "model_version": "logit-elo-v5-20261001"
+    },
+    {
+     "gameId": 2026020616,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-12-27",
+     "startUtc": "2026-12-28T00:00:00Z",
+     "snapshotUtc": "2026-12-27T23:05:00Z",
+     "team": "Devils",
+     "opponent": "Bruins",
+     "side": "home",
+     "stake_units": 1.98,
+     "price": -198.0,
+     "decimal_price": 1.5051,
+     "ev_at_bet": -0.0202,
+     "ev_bucket": "<0%",
+     "stake_bucket": "1.1-2u",
+     "model_prob": 0.651,
+     "result": "loss",
+     "profit_units": -1.98,
+     "final": "4-1",
+     "decision": "REG",
+     "closing_price": -198.0,
+     "clv": -0.0279,
+     "model_version": "logit-elo-v5-20261001"
+    },
+    {
+     "gameId": 2026020617,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-12-27",
+     "startUtc": "2026-12-28T00:00:00Z",
+     "snapshotUtc": "2026-12-27T23:05:00Z",
+     "team": "Senators",
+     "opponent": "Islanders",
+     "side": "away",
+     "stake_units": 1.98,
+     "price": -198.0,
+     "decimal_price": 1.5051,
+     "ev_at_bet": -0.0548,
+     "ev_bucket": "<0%",
+     "stake_bucket": "1.1-2u",
+     "model_prob": 0.628,
+     "result": "loss",
+     "profit_units": -1.98,
+     "final": "1-2",
+     "decision": "REG",
+     "closing_price": -198.0,
+     "clv": -0.0279,
      "model_version": "logit-elo-v5-20261001"
     }
    ]
