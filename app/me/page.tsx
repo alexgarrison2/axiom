@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { PageHeading } from '@/components/ui/page-heading';
-import { SESSION_COOKIE, sessionValid } from '@/lib/bets/auth';
+import { SESSION_COOKIE, pinIsNumeric, sessionValid } from '@/lib/bets/auth';
 import { LoginForm, LogoutButton } from './LoginForm';
 
 /** The owner's login: it puts the bet tracker on the home page's cards. Unlinked and not indexed. */
@@ -17,7 +17,7 @@ export default async function MePage() {
                     <LogoutButton />
                 </div>
             ) : (
-                <LoginForm />
+                <LoginForm numeric={pinIsNumeric()} />
             )}
         </main>
     );

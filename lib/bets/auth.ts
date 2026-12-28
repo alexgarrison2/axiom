@@ -2,39 +2,48 @@ import 'server-only';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 
 /**
- * One owner, one passcode (env OWNER_PASSCODE). Logging in sets a signed,
- * expiring, HttpOnly cookie; changing the passcode logs every device out.
+ * One owner, one PIN (env OWNER_PASSCODE, 4 characters or more). Logging in
+ * sets a signed, expiring, HttpOnly cookie; changing the PIN logs every device
+ * out. Guesses are limited by ./attempts.
  */
 export const SESSION_COOKIE = 'pony_owner';
 export const SESSION_SECONDS = 180 * 24 * 60 * 60;
-/** Nothing throttles guesses, so a short passcode is refused outright. */
-export const MIN_PASSCODE = 12;
 
-const passcode = () => {
-    const p = process.env.OWNER_PASSCODE ?? '';
-    return p.length >= MIN_PASSCODE ? p : null;
+const pin = () => {
+    const p = process.env.OWNER_PASSCODE?.trim() ?? '';
+    return p.length >= 4 ? p : null;
+};
+
+/** There are only 10,000 PINs, so a cookie signed with one could be forged by trying them all: the key also needs the store's secret. */
+const signingKey = () => {
+    const p = pin();
+    const secret = process.env.BLOB_READ_WRITE_TOKEN;
+    return p && secret ? createHmac('sha256', secret).update(`pony-owner-key:${p}`).digest() : null;
 };
 
 const same = (a: string, b: string) => timingSafeEqual(createHash('sha256').update(a).digest(), createHash('sha256').update(b).digest());
-const sign = (key: string, exp: string) => createHmac('sha256', key).update(`pony-owner:${exp}`).digest('base64url');
+const sign = (key: Buffer, exp: string) => createHmac('sha256', key).update(`pony-owner:${exp}`).digest('base64url');
 
-export const loginReady = () => passcode() !== null;
+export const loginReady = () => signingKey() !== null;
+/** Digits only: phones can show the number pad. */
+export const pinIsNumeric = () => /^\d+$/.test(pin() ?? '');
 
-export function passcodeMatches(input: unknown): boolean {
-    const p = passcode();
-    return p !== null && typeof input === 'string' && same(input, p);
+/** Only after spendAttempt() has allowed the try. */
+export function pinMatches(input: string): boolean {
+    const p = pin();
+    return p !== null && same(input.trim(), p);
 }
 
 export function newSession(now = Date.now()): string {
-    const p = passcode();
-    if (!p) throw new Error('OWNER_PASSCODE is not set');
+    const key = signingKey();
+    if (!key) throw new Error('OWNER_PASSCODE or BLOB_READ_WRITE_TOKEN is not set');
     const exp = String(Math.floor(now / 1000) + SESSION_SECONDS);
-    return `${exp}.${sign(p, exp)}`;
+    return `${exp}.${sign(key, exp)}`;
 }
 
 export function sessionValid(token: string | undefined, now = Date.now()): boolean {
-    const p = passcode();
+    const key = signingKey();
     const [exp, sig, extra] = (token ?? '').split('.');
-    if (!p || !exp || !sig || extra !== undefined || !/^\d+$/.test(exp)) return false;
-    return same(sig, sign(p, exp)) && Number(exp) * 1000 > now;
+    if (!key || !exp || !sig || extra !== undefined || !/^\d+$/.test(exp)) return false;
+    return same(sig, sign(key, exp)) && Number(exp) * 1000 > now;
 }
