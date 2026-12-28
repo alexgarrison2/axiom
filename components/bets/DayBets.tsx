@@ -1,13 +1,10 @@
 import { useId } from 'react';
 import type { Bets } from '@/hooks/useBets';
 import { money } from '@/lib/bets/format';
-import type { GradedSlip, Status } from '@/lib/bets/types';
+import { isOpen, likeliest } from '@/lib/bets/order';
+import type { GradedSlip } from '@/lib/bets/types';
 import { cn } from '@/lib/utils';
-import { Slip, isOpen } from './Slip';
-
-const ORDER: Record<Status, number> = { live: 0, pending: 1, won: 2, lost: 3, push: 4, void: 4 };
-
-const legsLeft = (s: GradedSlip) => s.legs.filter(isOpen).length;
+import { Slip } from './Slip';
 
 function Total({ label, children, className }: { label: string; children: string; className?: string }) {
     return (
@@ -18,7 +15,7 @@ function Total({ label, children, className }: { label: string; children: string
     );
 }
 
-/** Every bet of the day in one card under the games, each with all its legs: open slips first, the closest to cashing on top. */
+/** Every bet of the day in one card under the games, each with all its legs: the likeliest to cash on top. */
 export function DayBets({ bets: { slips, games, date } }: { bets: Bets }) {
     const id = useId();
     const open = slips.filter(isOpen);
@@ -43,11 +40,9 @@ export function DayBets({ bets: { slips, games, date } }: { bets: Bets }) {
                 </dl>
             </div>
             <ul className="gap-x-8 md:columns-2 xl:columns-3">
-                {[...slips]
-                    .sort((a, b) => ORDER[a.status] - ORDER[b.status] || legsLeft(a) - legsLeft(b))
-                    .map(s => (
-                        <Slip key={s.id} slip={s} games={games} date={date} />
-                    ))}
+                {likeliest(slips, games).map(s => (
+                    <Slip key={s.id} slip={s} games={games} date={date} />
+                ))}
             </ul>
         </section>
     );

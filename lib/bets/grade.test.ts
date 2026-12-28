@@ -244,6 +244,9 @@ describe('what a row shows', () => {
         expect([null, 0, 1, 2, 5].map(v => show(points, v))).toEqual(['○○', '○○', '●○', '●●', '●●']);
         expect(show(points, 1, 'lost')).toBe('●○');
         expect(show(points, 1, 'void')).toBeNull();
+        // A future has nothing to show until it is settled by hand.
+        const future: Leg = { kind: 'manual', games: [], text: 'Oilers win the Cup', date: '2026-12-28' };
+        expect([show(future, null, 'pending'), show(future, null, 'won'), show(future, null, 'lost')]).toEqual([null, '●', '○']);
         // An under shows what it allows; once it has won, it is full.
         expect([0, 2, 3].map(v => show(prop({ side: 'under', line: 2.5 }), v))).toEqual(['○○', '●●', '●●']);
         expect(show(prop({ side: 'under', line: 2.5 }), 1, 'won')).toBe('●●');

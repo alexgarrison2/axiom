@@ -1,4 +1,5 @@
 import type { Facts } from './facts';
+import { decimal } from './format';
 import type { GradedLeg, GradedSlip, Leg, Slip, Status } from './types';
 
 export type FactsByGame = ReadonlyMap<string, Facts>;
@@ -78,8 +79,6 @@ export function gradeLeg(leg: Leg, games: FactsByGame): GradedLeg {
     const starts = leg.games.flatMap(g => games.get(g.gameId)?.feed.box.startTimeUTC ?? []);
     return { leg, ...outcome(leg, games), startsAt: starts.sort()[0] ?? null };
 }
-
-const decimal = (american: number) => 1 + (american > 0 ? american / 100 : 100 / -american);
 
 export function gradeSlip(slip: Slip, games: FactsByGame): GradedSlip {
     const legs = slip.legs.map(l => gradeLeg(l, games));

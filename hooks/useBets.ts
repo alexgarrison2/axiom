@@ -1,13 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ownerHint } from '@/lib/bets/hint';
-import type { BetsPayload, GradedLeg, GradedSlip } from '@/lib/bets/types';
+import type { Placed } from '@/lib/bets/order';
+import type { BetsPayload, GradedSlip } from '@/lib/bets/types';
 import type { LiveMap } from '@/lib/matchup/lifecycle';
-
-/** A leg and the slip it is on. */
-export interface Placed {
-    g: GradedLeg;
-    slip: GradedSlip;
-}
 
 export interface Bets {
     /** The slate day. */
