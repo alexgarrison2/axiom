@@ -3019,7 +3019,7 @@
                 "id": 305,
                 "ppUnit": 1,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
+                "gameTimeDecision": true,
                 "movement": null
             }
         ],
@@ -3051,7 +3051,7 @@
                 "id": 2128,
                 "ppUnit": 2,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
+                "gameTimeDecision": true,
                 "movement": null
             }
         ],
@@ -3191,6 +3191,24 @@
                 "ppUnit": null,
                 "injuryStatus": "out",
                 "gameTimeDecision": false
+            },
+            {
+                "name": "Patrick Kane",
+                "number": 88,
+                "pos": "ir3",
+                "id": 305,
+                "ppUnit": 1,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
+            },
+            {
+                "name": "Teuvo Teravainen",
+                "number": 86,
+                "pos": "ir4",
+                "id": 2128,
+                "ppUnit": 2,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
             }
         ],
         "pk1": [
@@ -3270,8 +3288,8 @@
             }
         ],
         "lineup_source": "Ben Pope",
-        "updated_at": "2026-12-28T16:50:56.350Z",
-        "fetched_at": "2026-12-28T17:02:05Z"
+        "updated_at": "2026-12-28T17:54:42.627Z",
+        "fetched_at": "2026-12-28T18:01:48Z"
     },
     "PHI": {
         "f1": [
@@ -6344,7 +6362,7 @@
                 "number": 49,
                 "pos": "lw",
                 "id": 38466,
-                "ppUnit": 2,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -6354,7 +6372,7 @@
                 "number": 38,
                 "pos": "c",
                 "id": 2161,
-                "ppUnit": 1,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -6392,14 +6410,14 @@
                 "movement": null
             },
             {
-                "name": "Michael McCarron",
-                "number": 47,
+                "name": "Rieger Lorenz",
+                "number": 61,
                 "pos": "rw",
-                "id": 2156,
+                "id": 31571,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             }
         ],
         "f4": [
@@ -6414,14 +6432,14 @@
                 "movement": null
             },
             {
-                "name": "Nico Sturm",
-                "number": 78,
+                "name": "Michael McCarron",
+                "number": 47,
                 "pos": "c",
-                "id": 27037,
+                "id": 2156,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             },
             {
                 "name": "Nick Foligno",
@@ -6497,7 +6515,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             }
         ],
         "g": [
@@ -6598,11 +6616,11 @@
                 "gameTimeDecision": false
             },
             {
-                "name": "Nico Sturm",
-                "number": 78,
+                "name": "Matt Boldy",
+                "number": 12,
                 "pos": "sk2",
-                "id": 27037,
-                "ppUnit": null,
+                "id": 30421,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
@@ -6625,9 +6643,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-26)",
-        "updated_at": "2026-12-27T18:48:27.406Z",
-        "fetched_at": "2026-12-27T19:01:48Z"
+        "lineup_source": "Projected",
+        "updated_at": "2026-12-28T17:59:26.134Z",
+        "fetched_at": "2026-12-28T18:01:48Z"
     },
     "WSH": {
         "f1": [
