@@ -6,9 +6,9 @@ import type { Prediction } from '@/types/prediction';
 import type { OddsEntry } from '@/app/api/odds-history/route';
 import type { Phase } from '@/lib/matchup/lifecycle';
 import { loadJson } from '@/lib/client-data';
-import { fmtOdds, fmtTime, sourceLabel } from '@/lib/matchup/format';
+import { fmtOdds, fmtTime, lastName, sourceLabel } from '@/lib/matchup/format';
 import { fairLine } from '@/lib/matchup/parse';
-import { hasMarket, hasPrediction, recommendedBet } from '@/lib/matchup/edge';
+import { hasMarket, hasPrediction, holdNote, recommendedBet } from '@/lib/matchup/edge';
 import { cn } from '@/lib/utils';
 import { GlossLink } from '@/components/ui/gloss-link';
 import { BrandMark } from '@/components/ui/brand-mark';
@@ -88,6 +88,7 @@ export function OddsPanel({ p, phase }: { p: Prediction; phase: Phase }) {
     const pure = hasPrediction(p) && (p.away.modelWinPct != null || p.home.modelWinPct != null) ? pair1(p.away.modelWinPct, p.home.modelWinPct) : null;
     const market = priced0 ? pair1(p.away.marketWinPct, p.home.marketWinPct) : null;
     const edge = phase === 'pre' ? recommendedBet(p) : null;
+    const hold = holdNote(p);
     const priced = priced0;
     const infoOnly = hasInfoOnlyEv(marketRows(p));
 
@@ -121,11 +122,20 @@ export function OddsPanel({ p, phase }: { p: Prediction; phase: Phase }) {
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         {edge ? (
                             <span className="flex flex-wrap items-center gap-2">
-                                <span className="rounded-chip border border-pos/40 bg-pos/10 px-2 py-0.5 text-micro font-bold uppercase tracking-chip text-pos">
+                                <span
+                                    className={cn(
+                                        'rounded-chip border px-2 py-0.5 text-micro font-bold uppercase tracking-chip',
+                                        hold ? 'border-warn/40 bg-warn/10 text-warn' : 'border-pos/40 bg-pos/10 text-pos',
+                                    )}
+                                >
                                     +EV {edge.evPct.toFixed(1)}% {edge.tri}
                                     {edge.units != null ? ` · ${edge.units.toFixed(1)}u` : ''}
                                 </span>
-                                {edge.official ? null : (
+                                {hold ? (
+                                    <GlossLink href="/methodology#edge" desc={hold} className="label">
+                                        On hold · {lastName(p.edgeCheck[0].name)}
+                                    </GlossLink>
+                                ) : edge.official ? null : (
                                     <GlossLink href="/methodology#edge" desc={p.gateReason ?? undefined} className="label">
                                         Unofficial · gate closed
                                     </GlossLink>

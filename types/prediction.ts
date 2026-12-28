@@ -118,6 +118,13 @@ export interface TvBroadcast {
     country: 'US' | 'CA';
 }
 
+/** An unconfirmed player a +EV tag hangs on: the edge is gone unless he starts (goalie), plays or sits out. */
+export interface EdgeDoubt {
+    tri: string;
+    name: string;
+    need: 'starts' | 'plays' | 'sits';
+}
+
 export interface Prediction {
     /** 10-digit NHL game id — the join key everywhere. */
     id: string;
@@ -143,6 +150,8 @@ export interface Prediction {
     betSide: Side | null;
     units: number | null;
     gateReason: string | null;
+    /** Players the +EV tag hangs on, worst first; empty when the edge survives without them (or there is no tag). */
+    edgeCheck: EdgeDoubt[];
     marketSource: string | null;
     marketFetchedAt: string | null;
     expectedTotal: number | null;

@@ -154,7 +154,7 @@ def test_unofficial_bet_mirrors_the_site_rule():
 
 
 def test_suggested_ledger_adds_only_unofficial_bets():
-    import grade_bets as G
+    import market
     with open(os.path.join(ROOT, 'public', 'data', 'suggested_ledger.json')) as f:
         sug = json.load(f)
     with open(LEDGER) as f:
@@ -164,6 +164,6 @@ def test_suggested_ledger_adds_only_unofficial_bets():
         assert len(official) == len(led['seasons'].get(season, {}).get('bets', []))
         for b in v['bets']:
             if not b['official']:
-                assert b['stake_units'] >= G.REC_MIN_UNITS and b['ev_at_bet'] >= 0.03
+                assert b['stake_units'] >= market.REC_MIN_UNITS and b['ev_at_bet'] >= 0.03
                 assert b['snapshotUtc'] >= '2026-10-01'
         assert len({b['gameId'] for b in v['bets']}) == len(v['bets'])

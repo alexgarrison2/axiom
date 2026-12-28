@@ -369,11 +369,17 @@ export default function MethodologyPage() {
                                 <strong>Edge</strong> (EV) is the expected profit per unit staked: <strong>EV = forecast probability × decimal odds − 1</strong>,
                                 using the published, market-blended forecast. Edges are only highlighted, and <strong>units</strong> only suggested, when the
                                 model has shown over a meaningful sample that its disagreements with the market carry real information. Until that{' '}
-                                <strong>bet gate</strong> opens, new edges and stakes are hidden. The ledger on the Accuracy page grades every pick as a flat
+                                <strong>bet gate</strong> opens, new edges and stakes are marked unofficial. The ledger on the Accuracy page grades every pick as a flat
                                 bet to win 1u at the price shown when the pick was published: a −120 favourite risks 1.2u, a +150 underdog 0.67u.
                             </p>
                             <p>
                                 <strong>1 unit (1u) = 1% of bankroll.</strong> Stakes are quarter-Kelly, capped at 5u.
+                            </p>
+                            <p>
+                                When we disagree with the books by enough to show a bet, the lineups get a second look first. We price the game again with each
+                                unconfirmed player going against the bet: the other goalie starting, a day-to-day skater sitting, an opponent&apos;s injured
+                                skater returning. If the edge dies, it is <strong>on hold</strong>: an amber tag with the player&apos;s
+                                name, no stake and nothing in the ledger until that is settled.
                             </p>
                             {model.gate ? (
                                 <div className="panel px-3 py-2 text-caption">

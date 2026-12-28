@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { gateClosedSiteWide, gatedEdge, hasMarket, kellyUnits, marketPair, modelPair, pickForm, recommendedBet } from '../edge';
+import { gateClosedSiteWide, gatedEdge, hasMarket, holdNote, kellyUnits, marketPair, modelPair, pickForm, recommendedBet } from '../edge';
+import { parseRow } from '../parse';
 import { buildWaterfall, waterfallFor } from '../waterfall';
-import { fixture, withOverrides } from './fixtures';
+import { fixture, fixtureRows, withOverrides } from './fixtures';
 
 const all = [...fixture('opening_night'), ...fixture('week3'), ...fixture('playoffs')];
 
@@ -48,6 +49,19 @@ describe('model vs market (E4)', () => {
         expect(recommendedBet(at(0.04, 52, 100))).toEqual({ side: 'home', tri: p.home.team.triCode, evPct: 4, units: 1, official: false });
         // +3% EV on a long shot is a stake under 0.5u: no bet.
         expect(recommendedBet(at(0.03, 10.3, 900))).toBeNull();
+    });
+
+    it('takes the stake off a +EV tag that hangs on an unconfirmed player', () => {
+        const bet = { home: { ev: 0.04, winPct: 52, marketOdds: 100 }, away: { ev: -0.1, winPct: 48 } };
+        const row = fixtureRows('week3')[0];
+        const parsed = (cell: string) => withOverrides(parseRow({ ...row, edge_check: cell })!, { evGated: false }, bet);
+        const held = parsed('[{"tri": "PIT", "name": "Tristan Jarry", "need": "starts"}, {"tri": "PIT", "name": "Zach Hyman", "need": "plays"}]');
+        expect(recommendedBet(held)).toMatchObject({ side: 'home', evPct: 4, units: null });
+        expect(holdNote(held)).toBe('Edge holds only if Tristan Jarry starts and Zach Hyman plays');
+        for (const cell of ['', '[]', 'not json', '[{"name": "Tristan Jarry", "need": "sleeps"}]']) {
+            expect(recommendedBet(parsed(cell))?.units).toBe(1);
+            expect(holdNote(parsed(cell))).toBeNull();
+        }
     });
 
     it('reports the gate closed site-wide when no game is gated', () => {

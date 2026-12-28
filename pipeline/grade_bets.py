@@ -24,7 +24,6 @@ M-4 reads it).
 from __future__ import annotations
 
 import json
-import math
 import os
 import sys
 from datetime import datetime, timezone
@@ -48,8 +47,6 @@ SCHEMA_VERSION = 1
 EV_BUCKETS = [(-1e9, 0.0, '<0%'), (0.0, 0.05, '0-5%'), (0.05, 0.10, '5-10%'),
               (0.10, 0.20, '10-20%'), (0.20, 1e9, '20%+')]
 SUGGESTED_OUT_PATH = os.path.join(ROOT, 'public', 'data', 'suggested_ledger.json')
-# Smallest stake the site shows (lib/matchup/edge.ts REC_MIN_UNITS).
-REC_MIN_UNITS = 0.5
 # The site has shown gate-closed bets since this date (commit e5670a6fb); earlier games had none.
 UNOFFICIAL_FROM = pd.Timestamp('2026-10-01', tz='UTC')
 STAKE_BUCKETS = [(0, 0.55, '<=0.5u'), (0.55, 1.05, '0.6-1u'), (1.05, 2.05, '1.1-2u'), (2.05, 1e9, '2u+')]
@@ -129,25 +126,18 @@ def _num(v):
 
 
 def unofficial_bet(snap):
-    """(side, units) the site showed with the gate closed, or None.
+    """(side, units) the site showed with the gate closed (market.suggested_bet), or None.
 
-    Mirrors recommendedBet in lib/matchup/edge.ts: the side with the higher published
-    EV, when that EV is at least market.MIN_EV and its quarter-Kelly stake at the
-    snapshot price is at least REC_MIN_UNITS. A -110/-110 placeholder is not a market.
+    A tag on hold (``edge_check``: the edge hung on a player nobody had confirmed) carried no
+    stake, so it was never a bet. A -110/-110 placeholder is not a market.
     """
     ho, ao = _num(snap.get('home_odds')), _num(snap.get('away_odds'))
     p_home = _num(snap.get('p_home'))
-    if ho is None or ao is None or (ho == -110 and ao == -110) or p_home is None:
+    held = snap.get('edge_check')                    # NaN in snapshots older than the column
+    if ho is None or ao is None or (ho == -110 and ao == -110) or p_home is None or (isinstance(held, str) and held):
         return None
-    evs = {sd: _num(snap.get(f'{sd}_ev_pct')) for sd in ('home', 'away')}
-    if evs['home'] is None and evs['away'] is None:
-        return None
-    side = 'home' if (evs['home'] if evs['home'] is not None else -math.inf) >= \
-                     (evs['away'] if evs['away'] is not None else -math.inf) else 'away'
-    if evs[side] / 100 < market.MIN_EV:
-        return None
-    units = market.kelly_units(p_home if side == 'home' else 1 - p_home, ho if side == 'home' else ao)
-    return (side, units) if units >= REC_MIN_UNITS else None
+    ev_home, ev_away = (None if e is None else e / 100 for e in (_num(snap.get(f'{sd}_ev_pct')) for sd in ('home', 'away')))
+    return market.suggested_bet(p_home, ev_home, ev_away, ho, ao)
 
 
 def _snapshot_bets(allow_fetch=True, now=None, unofficial=False):

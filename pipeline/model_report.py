@@ -376,7 +376,7 @@ def build_report(history=None, now=None):
         'open': ok,
         'status': 'open' if ok else 'closed',
         'summary': ('Bet sizes are shown because the betting rule has a proven edge.' if ok else
-                    'Bet sizes are hidden: the model has not yet proven an edge over the betting market.'),
+                    'Bets are marked unofficial: the model has not yet proven an edge over the betting market.'),
         'reasons': reasons,
         'reason': ' '.join(reasons) if reasons else 'All gate conditions pass.',
         'backtest': bt,

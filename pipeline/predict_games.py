@@ -23,6 +23,8 @@ Pipeline for one game
    decides whether units are shown.  goal_model turns the published
    probability into xG and the 'why this pick' breakdown, whose parts add up
    to the displayed win % and xG.
+4. Edge check: a +EV tag is priced again with every unconfirmed goalie and
+   day-to-day skater going against it; one that dies is put on hold (edge_check).
 """
 from __future__ import annotations
 
@@ -33,7 +35,7 @@ import os
 import re
 import sys
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -44,6 +46,7 @@ import pandas as pd  # noqa: E402
 
 import goal_model  # noqa: E402
 import market  # noqa: E402
+from bu.lineup.crosswalk import OUT_STATUSES  # noqa: E402
 from bu.sim.live import COLUMNS as SIM_COLUMNS  # noqa: E402
 from bu.sim.state import norm_name  # noqa: E402
 from features import BU_COLUMNS  # noqa: E402
@@ -103,6 +106,8 @@ FROZEN_COLUMNS = [
     # Totals-anchor forward test (schema v2.5, additive, not displayed; bu/sim/prereg_totals_forward.json):
     # each candidate expected total's over / push / under on the posted line (bu/sim/totals_test.py)
     "totals_test",
+    # Edge check (schema v2.6, additive): the unconfirmed players tonight's +EV tag hangs on, see edge_check()
+    "edge_check",
 ]
 
 
@@ -259,6 +264,7 @@ class Inputs:
     lineups: dict = field(default_factory=dict)
     news: dict = field(default_factory=dict)
     injuries: dict = field(default_factory=dict)         # TRI -> [{name, status}]
+    positions: dict = field(default_factory=dict)        # (TRI, normalised name) -> position, rated skaters
     dfo_goalies: dict = field(default_factory=dict)
     team_goalies: dict = field(default_factory=dict)     # TRI -> roster goalies
     existing: dict = field(default_factory=dict)         # key -> previous CSV row
@@ -512,27 +518,31 @@ def news_rules_out(item, game_date) -> bool:
     return nd == gd
 
 
+def reported_out(injuries, news, game_date):
+    """{normalised name: (source, reported at)} of one team's players ESPN lists Out / IR /
+    suspended, or whose latest DFO news item rules them out of the game on ``game_date``."""
+    out, latest = {}, {}
+    for n in sorted(news or [], key=lambda x: x.get("timestamp") or x.get("date") or ""):
+        latest[norm_name(n.get("player"))] = n
+    for name, n in latest.items():
+        if game_date and news_rules_out(n, game_date):
+            out[name] = ("DFO news", _ts(n.get("timestamp") or n.get("date")))
+    for i in injuries or []:
+        if str(i.get("status") or "").strip().lower() in ESPN_OUT:
+            out[norm_name(i.get("name"))] = ("ESPN " + str(i.get("status")), _ts(i.get("date")))
+    return out
+
+
 def mark_unavailable(lineups, injuries, news, game_dates):
-    """Set ``injuryStatus = 'out'`` on projected skaters ESPN lists Out / IR / suspended or whose
-    latest DFO news item rules them out of the team's next game (``game_dates``: TRI -> date).
-    A beat-writer projection published after that report wins (the player is back); a
-    'Last Game' lineup never does.  Returns {TRI: [(name, source)]}."""
+    """Set ``injuryStatus = 'out'`` on projected skaters ``reported_out`` of the team's next game
+    (``game_dates``: TRI -> date).  A beat-writer projection published after that report wins
+    (the player is back); a 'Last Game' lineup never does.  Returns {TRI: [(name, source)]}."""
     marked = {}
     for tri, lu in (lineups or {}).items():
         if not isinstance(lu, dict):
             continue
         projected_at = None if str(lu.get("lineup_source") or "").startswith("Last Game") else _ts(lu.get("updated_at"))
-        out = {}                                                   # normalised name -> (source, reported at)
-        latest = {}
-        for n in sorted(news.get(tri) or [], key=lambda x: x.get("timestamp") or x.get("date") or ""):
-            latest[norm_name(n.get("player"))] = n
-        gd = game_dates.get(tri)
-        for name, n in latest.items():
-            if gd and news_rules_out(n, gd):
-                out[name] = ("DFO news", _ts(n.get("timestamp") or n.get("date")))
-        for i in injuries.get(tri) or []:
-            if str(i.get("status") or "").strip().lower() in ESPN_OUT:
-                out[norm_name(i.get("name"))] = ("ESPN " + str(i.get("status")), _ts(i.get("date")))
+        out = reported_out(injuries.get(tri), news.get(tri), game_dates.get(tri))
         for key, grp in lu.items():
             if not isinstance(grp, list) or not re.fullmatch(r"[fd]\d", str(key)):
                 continue
@@ -691,9 +701,9 @@ def _sim_goalies(game, ctx, inp):
     return out[0], out[1]
 
 
-def sim_run(game, ctx, inp, bf):
-    """(SimRun, None) when the simulator can run this game at its own rates, else (None, why).
-    Never raises."""
+def sim_run(game, ctx, inp, bf, n=None):
+    """(SimRun, None) when the simulator can run this game at its own rates (``n`` times, default the
+    server's), else (None, why).  Never raises."""
     if inp.sim is None:
         return None, "simulator not loaded"
     h, a = game.get("homeTeamAbbrev"), game.get("awayTeamAbbrev")
@@ -703,12 +713,110 @@ def sim_run(game, ctx, inp, bf):
         hg, ag = _sim_goalies(game, ctx, inp)
         return inp.sim.run(game.get("id"), h, a, h_goalie=hg, a_goalie=ag, bf=sim_lineup(game, inp, bf),
                            h_rest=rest["home"], a_rest=rest["away"],
-                           game_type=int(str(ctx.get("game_type") or "02")))
+                           game_type=int(str(ctx.get("game_type") or "02")), n=n)
     except Exception as e:
         print(f"  [WARN] simulator {a}@{h}: {e}")
         return None, f"error: {type(e).__name__}: {e}"
     finally:
         inp.sim_stats["seconds"] += time.time() - t0
+
+
+# ── edge check: a +EV tag has to survive what nobody has confirmed ────────────
+# A price away from the books' is the signal to go back to the lineups.  This season, at the last
+# run before 613 games (to 2026-12-28): a goalie priced without a confirmation did not start 17% of
+# the time, a flagged skater priced as playing sat out 16%, and a day-to-day skater left out of
+# the lines dressed 26% (41% of the good ones).
+
+DAY_TO_DAY = ("dtd", "day-to-day", "questionable", "doubtful")
+# Runs per re-simulation: one skater moves the win % by a few tenths of a point, a goalie by one or
+# two, and the 20,000 runs of a published game leave 0.45 of noise in that difference (0.2 here).
+CHECK_SIMS = 100_000
+
+
+def edge_doubts(game, ctx, inp, side):
+    """[(TRI, player, need, starters, lineups)]: the unconfirmed inputs that can go against a bet on
+    ``side``, each with what to price when it does: the ``ctx`` starter that changes and the
+    lineups.  ``need``, what the bet needs of the player:
+
+      starts  a goalie of either team who is not confirmed (else the other one starts)
+      plays   a projected skater of the bet's team who is a game-time decision or on the injury
+              report (else he is out)
+      sits    a day-to-day skater missing from the opponent's lines (else he takes the last spot
+              of his position)"""
+    tris = {s: game.get(f"{s}TeamAbbrev") for s in SIDES}
+    out = []
+    for s, tri in tris.items():
+        starter = ctx.get(f"{s}_goalie_confirmed")
+        if not starter or ctx.get(f"{s}_goalie_status") == "Confirmed":
+            continue
+        pair = [p.get("name") for p in (inp.lineups.get(tri) or {}).get("g") or []] + (inp.team_goalies.get(tri) or [])
+        other = next((n for n in pair if n and norm_name(n) != norm_name(starter)), None)
+        if other:
+            out.append((tri, starter, "starts", {f"{s}_goalie_confirmed": other}, inp.lineups))
+
+    def with_line(tri, key, line):
+        return {**inp.lineups, tri: {**inp.lineups[tri], key: line}}
+
+    tri = tris[side]
+    listed = {norm_name(i.get("name")) for i in inp.injuries.get(tri) or []}
+    for key, line in (inp.lineups.get(tri) or {}).items():
+        if not isinstance(line, list) or not re.fullmatch(r"[fd]\d", str(key)):
+            continue
+        for p in line:
+            if str(p.get("injuryStatus") or "").lower() in OUT_STATUSES:
+                continue
+            if p.get("gameTimeDecision") or norm_name(p.get("name")) in listed:
+                out.append((tri, p.get("name"), "plays", {},
+                            with_line(tri, key, [{**x, "injuryStatus": "out"} if x is p else x for x in line])))
+
+    tri = tris["away" if side == "home" else "home"]
+    lu, report = inp.lineups.get(tri) or {}, inp.injuries.get(tri) or []
+    settled = {norm_name(n) for n in lineup_names(lu)} | set(reported_out(report, inp.news.get(tri), game_date_of(game)))
+    for p, status in [(p, p.get("injuryStatus")) for p in lu.get("ir") or []] + [(i, i.get("status")) for i in report]:
+        name = norm_name(p.get("name"))
+        pos = p.get("position") or inp.positions.get((tri, name))      # neither: a goalie, or nobody we rate
+        key = max((k for k in lu if re.fullmatch(r"d\d" if pos == "D" else r"f\d", str(k)) and lu[k]), default=None)
+        if str(status or "").lower() not in DAY_TO_DAY or name in settled or pos in (None, "G") or not key:
+            continue
+        settled.add(name)
+        out.append((tri, p.get("name"), "sits", {},
+                    with_line(tri, key, lu[key][:-1] + [{"name": p.get("name"), "number": p.get("number")}])))
+    return out
+
+
+def edge_check(game, ctx, inp, priced, price, hp, ap):
+    """The players tonight's +EV tag hangs on, worst first ([{tri, name, need}]), or None: no tag, or
+    it survives.  Every ``edge_doubts`` input is played out against the bet on its own and the game
+    simulated again; the change (in logits) is applied to the model's win % and the game priced again
+    (``price``: model probability -> market.price_game).  The tag hangs on the player when the bet is
+    then gone.  Only for games the simulator priced."""
+    def shown(pr):
+        """Side of the bet the site shows at this pricing (its rounded numbers), or None."""
+        ev = [None if e is None else round(e, 4) for e in (pr["ev_home"], pr["ev_away"])]
+        bet = market.suggested_bet(round(pr["blended_prob_home"], 3), *ev, hp, ap)
+        return pr["bet_side"] or (bet[0] if bet else None)
+
+    def simulated(goalies, lineups):
+        """Logit P(home win) with these goalies and lineups, or None."""
+        run, _ = sim_run(game, {**ctx, **goalies}, replace(inp, lineups=lineups), None, n=CHECK_SIMS)
+        return _logit(run.p_home) if run is not None else None
+
+    side = shown(priced)
+    doubts = edge_doubts(game, ctx, inp, side) if side else []
+    base = simulated({}, inp.lineups) if doubts else None
+    held = []
+    for tri, name, need, goalies, lineups in doubts:
+        z = simulated(goalies, lineups)
+        if base is None or z is None:
+            continue
+        alt = price(1 / (1 + math.exp(base - z - _logit(priced["model_prob_home"]))))
+        if shown(alt) != side:
+            held.append((alt[f"ev_{side}"], {"tri": tri, "name": name, "need": need}))
+    held = [d for _, d in sorted(held, key=lambda x: x[0])]
+    if held:
+        print(f"  [edge] {game.get('awayTeamAbbrev')}@{game.get('homeTeamAbbrev')}: +EV on hold unless "
+              + ", ".join(f"{d['name']} {d['need']}" for d in held))
+    return held or None
 
 
 def sim_outputs(game, ctx, inp, p_pub, total_pub, go, bf, run=None, why=None):
@@ -924,8 +1032,16 @@ def build_model_outputs(game, ctx, inp):
     go = inp.odds.get(str(game.get("id"))) or {}
     hp = price_of(go.get("home_ml", go.get(home)))
     ap = price_of(go.get("away_ml", go.get(away)))
-    priced = market.price_game(p_model, hp, ap, ctx["home_gp"], ctx["away_gp"], state=inp.gate_state,
-                               market_source=go.get("source"), fetched_at=go.get("fetched_at"))
+
+    def price(p):
+        return market.price_game(p, hp, ap, ctx["home_gp"], ctx["away_gp"], state=inp.gate_state,
+                                 market_source=go.get("source"), fetched_at=go.get("fetched_at"))
+
+    priced = price(p_model)
+    held = edge_check(game, ctx, inp, priced, price, hp, ap) if engine == "sim" else None
+    if held and priced["bet_side"]:      # an official bet waits for the same answer
+        priced.update(ev_gated=False, bet_side=None, units=None,
+                      gate_reasons=[f"On hold: needs {held[0]['name']} to be settled."])
     q = priced["market_prob_home"]
     w = priced["blend_weight"]
     rows, p_final = goal_model.wp_breakdown(terms, total,
@@ -978,6 +1094,7 @@ def build_model_outputs(game, ctx, inp):
         "units": units if units else None,
         "wager_recommendation": wager,
         "gate_reason": (priced.get("gate_reasons") or [""])[0],
+        "edge_check": held,
         "market_source": priced.get("market_source") if q is not None else None,
         "market_fetched_at": priced.get("market_fetched_at") if q is not None else None,
         "home_xg": hx, "away_xg": ax, "expected_total": round(total, 2),
@@ -1112,6 +1229,10 @@ def load_inputs(now=None, schedule=None):
     inp.odds = _read_json(os.path.join(SCRIPT_DIR, "odds.json"), {}) or {}
     inp.dfo_goalies = _read_json(os.path.join(SCRIPT_DIR, "dailyfaceoff_goalies.json"), {}) or {}
     inp.team_goalies = _read_json(os.path.join(PUBLIC_DATA, "team_goalies.json"), {}) or {}
+    rated = _read_json(os.path.join(PUBLIC_DATA, "player_ratings.json"), {}) or {}
+    for r in rated.get("rows") or []:
+        r = dict(zip(rated["columns"], r))
+        inp.positions[(r["team"], norm_name(r["name"]))] = r["pos"]
     inj = _read_json(os.path.join(PUBLIC_DATA, "injuries.json"), []) or []
     if isinstance(inj, dict):
         inj = inj.get("players") or [p for v in inj.values() if isinstance(v, list) for p in v]

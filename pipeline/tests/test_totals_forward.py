@@ -243,7 +243,7 @@ def test_dry_run_approximation_of_a_reconstructed_row():
 def test_snapshot_carries_totals_test(tmp_path):
     import datetime as dt
     import snapshot_predictions as SP
-    assert SP.FIELDNAMES[-1] == "totals_test"
+    assert "totals_test" in SP.FIELDNAMES
     rec = TT.record("sim", 6.5, True, 0.45, 6.2, False, {"gm": {"t": 6.1, "o": 0.45, "p": 0.0, "u": 0.55}})
     pred = tmp_path / "p.csv"
     with open(pred, "w", newline="") as f:
