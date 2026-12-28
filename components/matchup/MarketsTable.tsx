@@ -28,7 +28,7 @@ function Ev({ o, gated }: { o: MarketOutcome | undefined; gated: boolean }) {
  * In a phone-width card the edge column and the touch gaps give a little back so the market labels keep their words whole.
  */
 const GRID =
-    'grid grid-cols-[minmax(4.25rem,7rem)_2.5rem_2.5rem_2.5rem_3.25rem] items-center gap-x-1.5 [@container(max-width:20.99rem)]:grid-cols-[minmax(3.75rem,7rem)_2.5rem_2.5rem_2.5rem_3.25rem] [@container(min-width:26rem)]:grid-cols-[minmax(4.25rem,7rem)_2.5rem_2.5rem_2.5rem_3.5rem] [@container(min-width:26rem)]:coarse:gap-x-2';
+    'grid grid-cols-[minmax(4rem,7rem)_2.5rem_2.5rem_2.5rem_3.25rem] items-center gap-x-1.5 [@container(max-width:20.99rem)]:grid-cols-[minmax(3.75rem,7rem)_2.5rem_2.5rem_2.5rem_3.25rem] [@container(min-width:26rem)]:grid-cols-[minmax(4.25rem,7rem)_2.5rem_2.5rem_2.5rem_3.5rem] [@container(min-width:26rem)]:coarse:gap-x-2';
 
 /** One outcome as one line: who, the book price, Pony's price, Pony's win %, and the edge when it is positive. */
 function Outcome({ o, tag, gated, tri }: { o: MarketOutcome | undefined; tag: string; gated: boolean; tri?: string }) {
