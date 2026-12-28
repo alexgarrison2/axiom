@@ -12,15 +12,18 @@
  * `vercel env pull .env.local` (gitignored). Keep slip files out of the repo: it is public.
  *
  * A slip, as read off the book's screenshot. Tricodes are the NHL's (SJS, LAK), "date" is the Eastern
- * slate date, prices are American (24.00 is 2300), and player and game ids are looked up:
+ * slate date, prices are American (24.00 is 2300), and player and game ids are looked up. A name may be as
+ * the book prints it (W. Smith) when one player on that team fits:
  *   { "id": "1234", "placedAt": "2026-10-10T15:55:00-05:00", "date": "2026-10-10", "stake": 5, "odds": 264, "toWin": 13.2, "legs": [
  *     { "kind": "player", "name": "Connor McDavid", "tri": "EDM", "stat": "assists", "side": "over", "line": 0.5, "odds": -110 },
  *     { "kind": "moneyline", "tri": "TOR", "odds": -110 } ] }
- * "allAction": true on a slip refunds all of it when one leg's player does not play (boosted specials).
+ * "allAction": true on a slip, beside its stake, refunds all of it when one leg's player does not play (boosted specials).
  * A leg has no "odds" when the slip shows none. Any leg may set "label" (its market text) and "result".
  *
  * Leg kinds. "per" is regulation, p1, p2, p3 or ot; leave it out for the whole game. "side" is over, under,
- * exactly, odd or even; "1+" is over 0.5, "4+" over 3.5. "stat" may be a list, added up (shots + hits).
+ * exactly, odd or even; "1+" is over 0.5, "4+" over 3.5. "stat" is goals (anytime scorer: a player over 0.5),
+ * assists, points, shots, hits, blocks, saves, goalsAgainst, giveaways, takeaways, pim, plusMinus, toi, ppGoals,
+ * ppPoints, shGoals, attempts, faceoffs or penalties, or a list of them, added up.
  *   player      name + tri (or players: [{ name, tri }], added up across games), stat, side, line, per, until (minutes)
  *   matchup     players against: [{ name, tri }], stat; "line" is the margin needed (0: a tie pushes)
  *   moneyline   tri, per; tieLoses: true for a 3-way price
@@ -39,7 +42,8 @@
  */
 import fs from 'node:fs';
 import { clearAttempts } from '../lib/bets/attempts';
-import { legName, marketLabel, money } from '../lib/bets/format';
+import { decimal, legDates, legName, marketLabel, money } from '../lib/bets/format';
+import { findPlayers, plain } from '../lib/bets/roster';
 import { readSlips, updateSlips } from '../lib/bets/store';
 import { BOX_STATS, EVENTS, PERIODS, PLAY_STATS, type GameRef, type Leg, type Result, type Slip, type Stat, type Who } from '../lib/bets/types';
 import { SEASON_ID } from '../lib/season';
@@ -55,6 +59,16 @@ function check(ok: unknown, message: string): asserts ok {
 }
 
 /* ── Reading fields ─────────────────────────────────────────────────────── */
+
+const SLIP_FIELDS = ['id', 'placedAt', 'date', 'stake', 'odds', 'toWin', 'allAction', 'legs'];
+const LEG_FIELDS =
+    'kind date odds label result name tri players against stat side line per until tieLoses nth scorer team within to event yes legs text'.split(' ');
+
+/** A misspelt or misplaced field would be dropped without a word, and the bet tracked wrong. */
+function known(o: Raw, fields: string[]) {
+    const stray = Object.keys(o).filter(k => !fields.includes(k));
+    check(!stray.length, `${stray.join(', ')} does not belong in ${JSON.stringify(o)}`);
+}
 
 const at = (o: Raw, k: string) => `${k} in ${JSON.stringify(o)}`;
 
@@ -120,14 +134,12 @@ async function gameOf(tri: string, date: string): Promise<GameRef> {
     return game;
 }
 
-const plain = (s: string) => s.normalize('NFD').replace(/[^a-zA-Z ]/g, '').toLowerCase().trim();
-
 async function player(name: string, tri: string): Promise<{ playerId: number; name: string }> {
     type Man = { id: number; firstName: { default: string }; lastName: { default: string } };
     const roster = Object.values(await nhl<Record<string, Man[]>>(`roster/${tri}/${SEASON_ID}`))
         .flat()
         .map(m => ({ playerId: m.id, name: `${m.firstName.default} ${m.lastName.default}` }));
-    const hits = roster.filter(m => plain(m.name) === plain(name));
+    const hits = findPlayers(name, roster);
     const last = plain(name).split(' ').at(-1)!;
     const near = roster.filter(m => plain(m.name).endsWith(last)).map(m => m.name);
     check(hits.length === 1, `${hits.length} players named ${name} on ${tri}${near.length ? ` (did the book mean ${near.join(' or ')}?)` : ''}`);
@@ -139,6 +151,7 @@ async function player(name: string, tri: string): Promise<{ playerId: number; na
 const unique = (games: GameRef[]) => [...new Map(games.map(g => [g.gameId, g])).values()];
 
 async function resolveLeg(raw: Raw, slipDate: unknown): Promise<Leg> {
+    known(raw, LEG_FIELDS);
     const date = typeof raw.date === 'string' ? raw.date : typeof slipDate === 'string' ? slipDate : '';
     const kind = text(raw, 'kind');
     const per = raw.per == null ? undefined : oneOf(raw, 'per', PERIODS);
@@ -248,9 +261,9 @@ async function resolveLeg(raw: Raw, slipDate: unknown): Promise<Leg> {
     }
 }
 
-const decimal = (american: number) => 1 + (american > 0 ? american / 100 : 100 / -american);
-
 async function resolveSlip(raw: Raw): Promise<Slip> {
+    known(raw, SLIP_FIELDS);
+    check(/T.+(Z|[+-]\d\d:\d\d)$/.test(text(raw, 'placedAt')) && Date.parse(text(raw, 'placedAt')), `Time with an offset expected: ${at(raw, 'placedAt')}`);
     const legs: Leg[] = [];
     for (const l of list(raw, 'legs')) legs.push(await resolveLeg(l, raw.date));
     const slip: Slip = { id: text(raw, 'id'), placedAt: text(raw, 'placedAt'), stake: num(raw, 'stake'), odds: price(raw), toWin: num(raw, 'toWin'), ...(raw.allAction === true ? { allAction: true } : {}), legs };
@@ -266,10 +279,13 @@ async function resolveSlip(raw: Raw): Promise<Slip> {
 
 /* ── Commands ───────────────────────────────────────────────────────────── */
 
+/** Everything a screenshot shows, to hold against it: the time placed is Central, as the owner's book prints it. */
 const show = (s: Slip) =>
     [
-        `${s.id}  ${money(s.stake)} at ${s.odds} to win ${money(s.toWin)}${s.allAction ? '  (all must play)' : ''}`,
-        ...s.legs.map((l, i) => `  ${i + 1}. ${legName(l)} ${marketLabel(l)}  ${l.odds ?? ''}  ${l.games.map(g => `${g.away}@${g.home}`).join(' ')}${l.result ? `  [${l.result}]` : ''}`),
+        `${s.id}  placed ${new Date(s.placedAt).toLocaleString('en-US', { timeZone: 'America/Chicago', dateStyle: 'short', timeStyle: 'short' })}  ${money(s.stake)} at ${s.odds} to win ${money(s.toWin)}${s.allAction ? '  (all must play)' : ''}`,
+        ...s.legs.map((l, i) =>
+            [`  ${i + 1}. ${legName(l)} ${marketLabel(l)}`, l.odds, l.games.map(g => `${g.away}@${g.home}`).join(' '), [...new Set(legDates(l))].join(' '), l.result && `[${l.result}]`].filter(Boolean).join('  '),
+        ),
     ].join('\n');
 
 async function readFileSlips(file: string): Promise<Slip[]> {
@@ -286,6 +302,7 @@ async function main() {
         const added = await readFileSlips(arg);
         if (cmd === 'add') await updateSlips(slips => [...slips.filter(s => !added.some(a => a.id === s.id)), ...added]);
         console.log(added.map(show).join('\n'));
+        console.log(cmd === 'add' ? `Saved ${added.length}` : 'Checked only, nothing saved');
     } else if (cmd === 'remove' && arg) {
         await updateSlips(slips => {
             check(slips.some(s => s.id === arg), `No slip ${arg}`);
