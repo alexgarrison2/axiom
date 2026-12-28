@@ -2,6 +2,8 @@
 
     data/lake/                       (gitignored; override with PONYXG_LAKE_DIR or --lake-dir)
       raw/{endpoint}/{season}/{key}.json.gz     immutable payloads, exactly as served
+      raw/schedule/, raw/shifts_alt/            assembled by backfill.py: the season's game list, and
+                                                the pipeline's own chart where the shift feed is empty
       raw/_manifest.jsonl                       append-only fetch log (resume + audit)
       raw/_manifest.parquet                     compacted manifest (last row per endpoint/key)
       parquet/{table}/season={season}/part-0.parquet   zstd, one partition per season

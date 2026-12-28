@@ -7,9 +7,10 @@ import time
 
 import pytest
 
-from bu.lake.backfill import parse_seasons, priority_order
-from bu.lake.build import sample_games
-from bu.lake.fetch import Fetcher, Task, compact_manifest, load_manifest
+from bu.lake import backfill as BF
+from bu.lake.backfill import parse_seasons, priority_order, refresh_game_list, stored_shift_charts
+from bu.lake.build import sample_games, schedule_games
+from bu.lake.fetch import Fetcher, Task, compact_manifest, load_manifest, read_raw
 from bu.lake.paths import Lake
 from bu.lake.ratelimit import RateLimiter
 from bu.lake.sources import ENDPOINTS
@@ -75,8 +76,9 @@ def test_rate_limiter_holds_the_rate_in_real_time():
 
 def test_endpoints_use_explicit_seasons_and_two_hosts():
     assert ENDPOINTS["roster"].url("TOR", "20102011").endswith("/roster/TOR/20102011")
-    assert "season=20262027" in ENDPOINTS["schedule"].url("20262027", "20262027")
-    assert {ENDPOINTS[e].host() for e in ("pbp", "boxscore", "rightrail", "roster")} == {"api-web.nhle.com"}
+    assert ENDPOINTS["week"].url("2026-10-06", "20262027").endswith("/schedule/2026-10-06")
+    assert {ENDPOINTS[e].host() for e in ("pbp", "boxscore", "rightrail", "roster", "week", "player")} == {
+        "api-web.nhle.com"}
     assert ENDPOINTS["shifts"].host() == "api.nhle.com"
     for e in ENDPOINTS.values():
         assert "/now" not in e.url("1", "20262027") and "current" not in e.url("1", "20262027")
@@ -178,3 +180,130 @@ def test_cli_helpers():
     ids = list(range(2023020001, 2023021313))
     s = sample_games(ids, 4)
     assert len(s) == 4 and s == sorted(s) and s[0] > ids[0] and s[-1] < ids[-1]
+
+
+# ------------------------------------------------------------------ the season's game list
+
+S27 = "20262027"
+
+
+def _week(day, nxt, *games):
+    """One /v1/schedule/{day} payload: games = (id, date, state[, season])."""
+    days = {}
+    for gid, d, state, *season in games:
+        days.setdefault(d, []).append({"id": gid, "season": int(season[0]) if season else int(S27), "gameType": 2,
+                                       "gameState": state, "homeTeam": {"id": 1}, "awayTeam": {"id": 2}})
+    return {"nextStartDate": nxt, "gameWeek": [{"date": d, "games": g} for d, g in days.items()]}
+
+
+def _league(weeks, calls, broken=()):
+    def req(url):
+        day = url.rsplit("/", 1)[1]
+        calls.append(day)
+        if day in broken:
+            raise HttpError(url, 400)
+        return json.dumps(weeks[day]).encode()
+    return req
+
+
+def test_game_list_is_read_from_the_weekly_schedule(tmp_path):
+    from datetime import date
+    lake, calls = Lake(str(tmp_path)), []
+    weeks = {
+        "2026-09-01": _week("2026-09-01", "2026-10-06"),
+        "2026-10-06": _week("2026-10-06", "2026-10-13", (2026020001, "2026-10-06", "OFF"),
+                            (2026020002, "2026-10-07", "FINAL")),
+        "2026-10-13": _week("2026-10-13", "2026-10-20", (2026020003, "2026-10-13", "OFF"),
+                            (2026020004, "2026-10-14", "LIVE")),
+        "2026-10-20": _week("2026-10-20", None, (2026020005, "2026-10-20", "FUT")),
+    }
+
+    def run(today, broken=()):
+        calls.clear()
+        f = Fetcher(lake, rps=500, retries=1, request_fn=_league(weeks, calls, broken), log=lambda *a: None)
+        return refresh_game_list(lake, f, S27, today=date.fromisoformat(today))
+
+    assert run("2026-10-14") == "ok"
+    assert calls == ["2026-09-01", "2026-10-06", "2026-10-13"]            # nothing past today
+    finals = lambda: schedule_games(lake, S27)["game_id"].tolist()   # noqa: E731  (final games only)
+    assert finals() == [2026020001, 2026020002, 2026020003]
+
+    # Finished weeks come from the lake; the week with an unfinished game is read again.
+    weeks["2026-10-13"]["gameWeek"][1]["games"][0]["gameState"] = "OFF"
+    assert run("2026-10-14") == "ok" and calls == ["2026-10-13"]
+    assert finals()[-1] == 2026020004
+
+    # A failed week is an error and leaves the stored list as it was.
+    before = read_raw(lake.raw_path("schedule", S27, S27))
+    assert run("2026-10-21", broken=("2026-10-20",)) == "error"
+    assert read_raw(lake.raw_path("schedule", S27, S27)) == before
+
+
+def test_backfill_stops_when_the_current_game_list_fails(tmp_path, monkeypatch):
+    """2026-12-02..16: a failed game list was a warning, so the season froze at 444 games while the
+    refresh kept succeeding."""
+    from season import START_YEAR
+    monkeypatch.setattr(BF, "refresh_game_list", lambda *a, **k: "error")
+    monkeypatch.setattr(BF, "build_season", lambda *a, **k: pytest.fail("built from an old game list"))
+    assert BF.main(["--seasons", str(START_YEAR), "--lake-dir", str(tmp_path), "--no-dq"]) == 1
+
+
+def test_empty_shift_feed_is_filled_from_the_pipelines_own_chart(tmp_path):
+    lake = Lake(str(tmp_path / "lake"))
+    rows = []
+
+    def chart(gid, upto=1200, pid0=100):
+        for team, base in ((1, pid0), (2, pid0 + 50)):
+            for p in (1, 2, 3):
+                rows.extend((gid, p, 0, upto, base + k, "x", team, "T") for k in range(6))
+    chart(2026020001)                       # complete
+    chart(2026020002, upto=300)             # a partial capture
+    chart(2026020003)                       # complete, but the REST feed has it
+    csv = tmp_path / "shifts.csv"
+    csv.write_text("game_id,period,start_seconds,end_seconds,player_id,player_name,team_id,team_abbrev\n"
+                   + "\n".join(",".join(map(str, r)) for r in rows))
+    p = lake.raw_path("shifts", S27, 2026020003)
+    os.makedirs(os.path.dirname(p))
+    with gzip.open(p, "wt") as f:
+        json.dump({"data": [{"typeCode": 517}]}, f)
+
+    ids = [2026020001, 2026020002, 2026020003, 2026020004]
+    assert stored_shift_charts(lake, S27, ids, csv_path=str(csv)) == 1
+    assert [os.path.exists(lake.raw_path("shifts_alt", S27, g)) for g in ids] == [True, False, False, False]
+    assert stored_shift_charts(lake, S27, ids, csv_path=str(csv)) == 0            # written once
+
+    from bu.lake.parse import parse_shifts
+    df, qa = parse_shifts(read_raw(lake.raw_path("shifts_alt", S27, 2026020001)), 2026020001, S27, {}, (1, 2))
+    assert len(df) == 36 and qa["n_shift_bad_times"] == 0
+    assert set(df["duration_s"]) == {1200} and df["game_end_s"].max() == 3600
+
+
+def test_bio_comes_from_player_pages_for_new_skaters_only(tmp_path, monkeypatch):
+    import pandas as pd
+    from bu.rapm.bio import build_players
+    from bu.rapm.paths import RapmPaths
+    lake = Lake(str(tmp_path))
+    paths = RapmPaths(lake)
+    t = lake.table_path("players", S27)
+    os.makedirs(os.path.dirname(t))
+    pd.DataFrame({"player_id": [1, 2, 3, 4, 5], "position": ["C", "D", "D", "G", "L"],
+                  "games_dressed": [3, 3, 3, 3, 0]}).to_parquet(t)
+    p = lake.raw_path("player", S27, 2)
+    os.makedirs(os.path.dirname(p))
+    with gzip.open(p, "wt") as f:
+        json.dump({"playerId": 2, "position": "D", "birthDate": "2006-01-02", "shootsCatches": "L",
+                   "firstName": {"default": "A"}, "lastName": {"default": "B"},
+                   "draftDetails": {"year": 2024, "overallPick": 7},
+                   "seasonTotals": [{"season": 20252026, "gameTypeId": 2, "leagueAbbrev": "AHL"},
+                                    {"season": 20262027, "gameTypeId": 2, "leagueAbbrev": "NHL"}]}, f)
+    asked = []
+    monkeypatch.setattr(Fetcher, "run", lambda self, tasks, label="": asked.extend(x.key for x in tasks))
+
+    # 1 is in the season pack, 4 is a goalie, 5 never dressed, 3's page cannot be fetched.
+    df = build_players(paths, [S27], write=False, known=[1]).set_index("player_id")
+    assert asked == ["2", "3"]
+    assert df.loc[2, ["pos_group", "draft_overall", "first_season", "name"]].tolist() == ["D", 7, 20262027, "A B"]
+    assert df.loc[3, "pos_group"] == "D" and pd.isna(df.loc[3, "draft_overall"])
+    asked.clear()
+    build_players(paths, [S27], write=False, known=[1])
+    assert asked == ["3"]                    # the one that failed is looked up again, the rest are cached

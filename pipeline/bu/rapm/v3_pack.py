@@ -362,7 +362,7 @@ def bundle_table(paths, season: str, pack_file: str | None = None, source: str |
     if players_cur is None:
         try:
             from .bio import build_players
-            players_cur = build_players(paths, [S], write=False)
+            players_cur = build_players(paths, [S], write=False, known=pk.bio["player_id"])
         except Exception as e:  # noqa: BLE001  (no bio payload: the pack's bio and F / undrafted)
             log(f"  [v3] no bio for {S}: {type(e).__name__}: {e}")
             players_cur = None

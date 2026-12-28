@@ -57,8 +57,12 @@ def _classify_shifts(d) -> str:
     return "ok"
 
 
-def _classify_schedule(d) -> str:
-    return "ok" if isinstance(d, dict) and isinstance(d.get("data"), list) and d["data"] else "empty"
+def _classify_week(d) -> str:
+    return "ok" if isinstance(d, dict) and isinstance(d.get("gameWeek"), list) else "empty"
+
+
+def _classify_player(d) -> str:
+    return "ok" if isinstance(d, dict) and d.get("playerId") and d.get("position") else "empty"
 
 
 def _classify_roster(d) -> str:
@@ -73,16 +77,17 @@ class Endpoint:
     name: str
     url: Callable[[object, str], str]   # (key, season_id) -> url
     classify: Callable[[object], str]
-    per: str                            # "game" | "season" | "team-season"
+    per: str                            # "game" | "week" | "player" | "team-season"
 
     def host(self, key="0", season="20252026") -> str:
         return urlparse(self.url(key, season)).netloc
 
 
 ENDPOINTS: dict[str, Endpoint] = {
-    "schedule": Endpoint(
-        "schedule", lambda key, season: f"{API_STATS}/game?cayenneExp=season={season}",
-        _classify_schedule, "season"),
+    # One week of the league schedule (key = its first day).  ``backfill.refresh_game_list`` joins
+    # the weeks into raw/schedule/<season>: the stats REST game list no longer takes a season.
+    "week": Endpoint(
+        "week", lambda key, season: f"{API_WEB}/schedule/{key}", _classify_week, "week"),
     "pbp": Endpoint(
         "pbp", lambda key, season: f"{API_WEB}/gamecenter/{key}/play-by-play", _classify_pbp, "game"),
     "boxscore": Endpoint(
@@ -95,10 +100,13 @@ ENDPOINTS: dict[str, Endpoint] = {
         _classify_shifts, "game"),
     "roster": Endpoint(
         "roster", lambda key, season: f"{API_WEB}/roster/{key}/{season}", _classify_roster, "team-season"),
+    # Birth date, draft slot and NHL seasons of one player (bu.rapm.bio).
+    "player": Endpoint(
+        "player", lambda key, season: f"{API_WEB}/player/{key}/landing", _classify_player, "player"),
 }
 
 GAME_ENDPOINTS = ("pbp", "boxscore", "rightrail", "shifts")
-DEFAULT_ENDPOINTS = ("pbp", "boxscore", "rightrail", "shifts", "roster")
+DEFAULT_ENDPOINTS = ("pbp", "boxscore", "rightrail", "shifts", "roster")   # what ``backfill --endpoints`` takes
 
 
 def season_id(start_year: int) -> str:

@@ -86,7 +86,8 @@ def parse_one(args) -> dict | None:
     if pbp is None:
         return None
     try:
-        return parse_game(pbp, _load(lake, "shifts", season, gid), _load(lake, "boxscore", season, gid),
+        shifts = _load(lake, "shifts", season, gid) or _load(lake, "shifts_alt", season, gid)
+        return parse_game(pbp, shifts, _load(lake, "boxscore", season, gid),
                           _load(lake, "rightrail", season, gid), season=season)
     except Exception as e:  # keep the season build going; the DQ gate reports the gap
         return {"error": f"{gid}: {e!r}"[:300]}

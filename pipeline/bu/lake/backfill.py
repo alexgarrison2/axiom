@@ -7,8 +7,9 @@
 
 ``--seasons`` takes season *start* years (2010 = 2010-11).  Phases:
 
-  0. game lists       api.nhle.com/stats/rest/en/game?cayenneExp=season=...   (1 call / season;
-                      always refreshed for the current season)
+  0. game lists       api-web /v1/schedule/{date}, week by week (finished weeks stay in the
+                      lake; always refreshed for the current season, and the run stops with
+                      exit 1 when that fails: an old list would freeze the season silently)
   1. per game         pbp, boxscore, right-rail (api-web) ∥ shift charts (api.nhle.com);
                       final games of the requested types only; priority window first
   2. team rosters     api-web /v1/roster/{team}/{season}  (crosswalk + bio)
@@ -23,16 +24,18 @@ printed at the end and written to data/lake/dq/throughput_latest.json.
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import os
 import sys
 import time
 from collections import defaultdict
+from datetime import date
 
 from .build import build_season, sample_games, schedule_games
 from .fetch import Fetcher, Task, compact_manifest, read_raw
-from .paths import Lake
-from .sources import DEFAULT_ENDPOINTS, ENDPOINTS, GAME_ENDPOINTS, season_id
+from .paths import PIPELINE_DIR, Lake
+from .sources import DEFAULT_ENDPOINTS, ENDPOINTS, FINAL_STATES, GAME_ENDPOINTS, season_id
 
 # Mean gzip bytes per payload measured on the 2026-10-01 validation sample; used
 # for disk projections before the run has its own numbers.
@@ -70,6 +73,77 @@ def priority_order(start_years, priority_from: int) -> list[int]:
     hi = sorted((s for s in start_years if s >= priority_from), reverse=True)
     lo = sorted((s for s in start_years if s < priority_from), reverse=True)
     return hi + lo
+
+
+def _week_games(week: dict) -> list[dict]:
+    return [dict(g, gameDate=d.get("date")) for d in week.get("gameWeek") or [] for g in d.get("games") or []]
+
+
+def refresh_game_list(lake: Lake, fetcher: Fetcher, season: str, today: date | None = None) -> str:
+    """Write raw/schedule/<season> (the games ``build.schedule_games`` reads) from the weekly
+    schedule, up to ``today``.  A week whose games are all final is read from the lake, any other
+    is fetched again.  Returns "ok", or "error" when a week could not be fetched: the stored
+    list is then left as it was, and is not the season's current list."""
+    today = today or date.today()
+    rows: dict[int, dict] = {}
+    day = f"{season[:4]}-09-01"
+    while day and day <= today.isoformat():
+        path = lake.raw_path("week", season, day)
+        if not (os.path.exists(path) and all(g.get("gameState") in FINAL_STATES for g in _week_games(read_raw(path)))):
+            if fetcher.fetch_one(Task("week", season, day), force=True) != "ok":
+                return "error"
+        week = read_raw(path)
+        games = _week_games(week)
+        for g in games:
+            if str(g.get("season")) == season:
+                rows[int(g["id"])] = {
+                    "id": int(g["id"]), "season": int(season), "gameType": g.get("gameType"), "gameDate": g["gameDate"],
+                    "gameStateId": 7 if g.get("gameState") in FINAL_STATES else 1,
+                    "homeTeamId": g["homeTeam"]["id"], "visitingTeamId": g["awayTeam"]["id"]}
+        if any(str(g.get("season")) > season for g in games):
+            break
+        nxt = week.get("nextStartDate")
+        day = nxt if nxt and nxt > day else None
+    if not rows:
+        return "error"
+    path = lake.raw_path("schedule", season, season)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with gzip.open(path + ".tmp", "wt") as f:
+        json.dump({"data": [rows[k] for k in sorted(rows)]}, f)
+    os.replace(path + ".tmp", path)
+    return "ok"
+
+
+def stored_shift_charts(lake: Lake, season: str, game_ids, csv_path: str | None = None) -> int:
+    """raw/shifts_alt/<season>/<game>: the pipeline's own shift chart, in the shape of the REST feed,
+    for each game that feed serves empty (every game of 2026-12-02..17).  ``fetch_shifts.py`` keeps
+    the season's charts in the shifts CSV and falls back to the official HTML time-on-ice reports.
+    Only complete charts with every player id are taken.  Returns how many were written."""
+    from season import season_file
+    csv_path = csv_path or os.path.join(PIPELINE_DIR, season_file("shifts", int(season[:4])))
+    need = [int(g) for g in game_ids if not os.path.exists(lake.raw_path("shifts", season, g))
+            and not os.path.exists(lake.raw_path("shifts_alt", season, g))]
+    if not need or not os.path.exists(csv_path):
+        return 0
+    import pandas as pd
+    from fetch_shifts import coverage_by_game, is_complete
+    df = pd.read_csv(csv_path)
+    df = df[df["game_id"].isin(need)]
+    cover = coverage_by_game(df) if len(df) else {}
+    clock = lambda s: f"{int(s) // 60:02d}:{int(s) % 60:02d}"   # noqa: E731
+    n = 0
+    for gid, g in df.groupby("game_id"):
+        if g["player_id"].isna().any() or not is_complete(cover.get(int(gid), 0.0)):
+            continue
+        path = lake.raw_path("shifts_alt", season, int(gid))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with gzip.open(path + ".tmp", "wt") as f:
+            json.dump({"data": [{"typeCode": 517, "playerId": int(r.player_id), "teamId": int(r.team_id),
+                                 "period": int(r.period), "startTime": clock(r.start_seconds),
+                                 "endTime": clock(r.end_seconds)} for r in g.itertuples(index=False)]}, f)
+        os.replace(path + ".tmp", path)
+        n += 1
+    return n
 
 
 def season_teams(lake: Lake, season: str, game_ids) -> list[str]:
@@ -175,7 +249,7 @@ def main(argv=None) -> int:
     years = parse_seasons(args.seasons) if args.seasons else [cur]
     gtypes = tuple(int(x) for x in args.game_types.split(",") if x.strip())
     endpoints = [e.strip() for e in args.endpoints.split(",") if e.strip()]
-    unknown = [e for e in endpoints if e not in ENDPOINTS or e == "schedule"]
+    unknown = [e for e in endpoints if e not in DEFAULT_ENDPOINTS]
     if unknown:
         raise SystemExit(f"unknown endpoints: {unknown}")
     explicit = {int(g) for g in args.games.split(",") if g.strip()}
@@ -192,10 +266,12 @@ def main(argv=None) -> int:
     # Phase 0: game lists.
     if not args.build_only:
         for s in seasons:
-            t = Task("schedule", s, s)
-            st = fetcher.fetch_one(t, force=int(s[:4]) >= cur)
-            if st not in ("ok", "cached"):
-                print(f"  [WARN] game list for {s}: {st}")
+            if int(s[:4]) < cur and os.path.exists(lake.raw_path("schedule", s, s)):
+                continue
+            if refresh_game_list(lake, fetcher, s) != "ok":
+                print(f"  [ERROR] game list for {s} could not be fetched")
+                if int(s[:4]) >= cur:
+                    return 1
     plan: dict[str, list[int]] = {}
     full_plan: dict[str, list[int]] = {}
     for s in seasons:
@@ -225,9 +301,15 @@ def main(argv=None) -> int:
     # Phase 1 + 2: per-game endpoints (all hosts in parallel), then rosters.
     if not args.build_only:
         game_eps = [e for e in endpoints if e in GAME_ENDPOINTS]
-        tasks = [Task(ep, s, str(g)) for s in seasons for g in plan[s] for ep in game_eps]
+        tasks = [Task(ep, s, str(g)) for s in seasons for g in plan[s] for ep in game_eps
+                 if not (ep == "shifts" and os.path.exists(lake.raw_path("shifts_alt", s, g)))]
         res = fetcher.run(tasks, label="games")
         print(f"  games phase: {res}")
+        if "shifts" in game_eps:
+            for s in seasons:
+                n = stored_shift_charts(lake, s, plan[s])
+                if n:
+                    print(f"  {s}: {n} shift charts taken from the season shifts CSV (REST feed empty)")
         if "roster" in endpoints:
             rtasks = [Task("roster", s, abbr) for s in seasons for abbr in season_teams(lake, s, plan[s])]
             res = fetcher.run(rtasks, label="rosters")
