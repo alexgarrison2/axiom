@@ -1,4 +1,5 @@
 /** The owner's tracked bets: one slip holds one or more legs. */
+import type { LiveMap } from '@/lib/matchup/lifecycle';
 
 export const BOX_STATS = ['goals', 'assists', 'points', 'shots', 'hits', 'blocks', 'saves', 'goalsAgainst', 'giveaways', 'takeaways', 'pim', 'plusMinus', 'toi'] as const;
 export const PLAY_STATS = ['ppGoals', 'ppPoints', 'shGoals', 'attempts', 'faceoffs', 'penalties'] as const;
@@ -101,6 +102,8 @@ export interface GradedSlip {
 /** GET /api/bets?date= */
 export interface BetsPayload {
     slips: GradedSlip[];
+    /** Clock and score by game id, from the same feed the legs are graded on. */
+    games: LiveMap;
     /** Seconds until the next poll is worth making. */
     poll: number;
 }

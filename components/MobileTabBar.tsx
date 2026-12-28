@@ -4,9 +4,10 @@ import * as React from 'react';
 import { IntentLink } from './IntentLink';
 import { usePathname } from 'next/navigation';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { BookOpen, Ellipsis, ListOrdered, Newspaper, Shield, Target, Ticket, Trophy, Users } from 'lucide-react';
+import { BookOpen, Ellipsis, ListOrdered, LogIn, Newspaper, Shield, Target, Ticket, Trophy, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { DialogClose } from '@/components/ui/dialog';
+import { ownerHint } from '@/lib/bets/hint';
 import { NAV_ITEMS, isActive, isItemActive, playoffsLink, type NavItem } from './nav-items';
 
 /** Rink-and-puck glyph for "Tonight". */
@@ -30,6 +31,7 @@ const ICONS: Record<string, React.ComponentType<React.SVGProps<SVGSVGElement>>> 
     news: Newspaper,
     playoffs: Trophy,
     methodology: BookOpen,
+    me: LogIn,
 };
 
 /**
@@ -44,8 +46,10 @@ export function MobileTabBar({ playoffsSeason }: { playoffsSeason?: string | nul
     const primary = NAV_ITEMS.filter(i => i.primary);
     const secondary = NAV_ITEMS.filter(i => !i.primary);
     const archive = playoffsLink(playoffsSeason);
-    // Standings, Playoffs 25-26, News, How it works
-    const more: NavItem[] = archive ? [secondary[0], archive, ...secondary.slice(1)] : secondary;
+    // Standings, Playoffs 25-26, News, How it works, Log in
+    const sections: NavItem[] = archive ? [secondary[0], archive, ...secondary.slice(1)] : secondary;
+    // The owner's way in from the home-screen app, which has no address bar (the sheet renders in the browser only).
+    const more: NavItem[] = [...sections, { key: 'me', href: '/me', label: ownerHint() ? 'Logged in' : 'Log in' }];
     const moreActive = more.some(i => isItemActive(i, pathname));
 
     // The sheet's grab handle works: drag the sheet down past 64px to close it. Uses the

@@ -4,7 +4,7 @@ import { PageHeading } from '@/components/ui/page-heading';
 import { SESSION_COOKIE, pinIsNumeric, sessionValid } from '@/lib/bets/auth';
 import { LoginForm, LogoutButton } from './LoginForm';
 
-/** The owner's login: it puts the bet tracker on the home page's cards. Unlinked and not indexed. */
+/** The owner's login: it puts the bet tracker on the home page's cards. Linked from the phone's More sheet only, and not indexed. */
 export const metadata: Metadata = { title: 'Log in', robots: { index: false, follow: false } };
 
 export default async function MePage() {

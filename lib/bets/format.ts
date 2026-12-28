@@ -1,4 +1,6 @@
+import { otLengthOf, periodLength, readClock } from '@/lib/game/clock';
 import { lastName } from '@/lib/matchup/format';
+import type { LiveGame } from '@/lib/matchup/lifecycle';
 import type { GradedLeg, Leg, Per, Stat, Who } from './types';
 
 const STAT: Record<Stat, string> = {
@@ -89,13 +91,44 @@ export function marketLabel(leg: Leg): string {
     return total || Number.isInteger(line) ? join(when, `O ${line}`, what) : join(when, `${overTarget(line)}+`, what);
 }
 
-/** "0/1" toward an over, the count for an under, the margin for a team bet; null when there is no count. */
+/**
+ * What a leg shows as dots: how many it needs, and how many it has. 2+ points
+ * needs two; a moneyline one (filled while the team leads), a -1.5 puck line
+ * two; an under shows how many it allows. Null when there is nothing to show.
+ */
+export function dots({ leg, status, value }: GradedLeg): { need: number; have: number } | null {
+    if (leg.kind === 'manual' || status === 'push' || status === 'void') return null;
+    const row = (need: number, have: number) => ({ need, have: status === 'won' ? need : value == null ? 0 : Math.max(0, Math.min(have, need)) });
+    if (leg.kind !== 'count') return row(1, 0);
+    const v = value ?? 0;
+    const { side, line } = leg;
+    if (side === 'odd' || side === 'even') return row(1, (v % 2 !== 0) === (side === 'odd') ? 1 : 0);
+    if (leg.minus?.length) {
+        if (side === 'exactly') return row(1, v === line ? 1 : 0);
+        const need = Math.max(1, overTarget(line));
+        return row(need, v > line ? need : Math.min(v, need - 1));
+    }
+    return row(side === 'over' ? overTarget(line) : Math.max(1, Math.floor(line)), v);
+}
+
+/** How much of each period is gone, 0 to 1; overtime adds a fourth. */
+export function played(g: LiveGame): number[] {
+    const length = periodLength(g.period ?? 1, otLengthOf(g.id));
+    const c = readClock(g.period ?? 1, g.clock, g.intermission, length);
+    const now = c.intermission ? 1 : c.seconds == null ? 0 : 1 - c.seconds / length;
+    return Array.from({ length: Math.max(3, Math.min(4, c.period)) }, (_, i) => (i + 1 < c.period ? 1 : i + 1 === c.period ? now : 0));
+}
+
+/** "0/1" toward an over, the count for an under, "Up 2" for a team bet; null when there is no count. */
 export function progress({ leg, value }: GradedLeg): string | null {
     if (value == null || leg.kind !== 'count') return null;
-    if (leg.minus?.length) return value === 0 ? 'Tied' : signed(value);
+    if (leg.minus?.length) return value === 0 ? 'Tied' : `${value > 0 ? 'Up' : 'Down'} ${Math.abs(value)}`;
     const n = Number.isInteger(value) ? String(value) : value.toFixed(1);
     return leg.side === 'over' ? `${n}/${overTarget(leg.line)}` : n;
 }
+
+/** The same pick on two slips has the same key. */
+export const legKey = (leg: Leg) => `${legName(leg)} ${marketLabel(leg)}`;
 
 /** The crest beside a leg: its one team, or none. */
 export function legTeam(leg: Leg): string | null {
