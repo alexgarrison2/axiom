@@ -111,27 +111,84 @@ def test_pregame_features_use_previous_games_only():
     assert last.at[1, "lam_shots"] > last.at[2, "lam_shots"]
 
 
-def test_skater_game_frame_joins_attempts_and_toi_reports():
+def _game():
+    """A tiny game: home 1, 2 (skaters) and 9 (goalie) against away 5, 6 and 8."""
+    spot = lambda pid, team, pos: {"playerId": pid, "teamId": team, "positionCode": pos,  # noqa: E731
+                                   "firstName": {"default": "P"}, "lastName": {"default": str(pid)}}
+    skater = lambda pid, toi, **kw: {"playerId": pid, "toi": toi, "goals": 0, "assists": 0, "points": 0, "sog": 0,  # noqa: E731
+                                     "powerPlayGoals": 0, **kw}
+    box = {"id": 2026020001, "gameDate": "2026-10-01", "homeTeam": {"id": 10, "abbrev": "AAA"},
+           "awayTeam": {"id": 20, "abbrev": "BBB"},
+           "playerByGameStats": {
+               "homeTeam": {"forwards": [skater(1, "20:00", goals=1, points=1, sog=2, powerPlayGoals=1)],
+                            "defense": [skater(2, "10:00", assists=1, points=1)], "goalies": [{"playerId": 9}]},
+               "awayTeam": {"forwards": [skater(5, "20:00"), skater(6, "00:00")], "defense": [], "goalies": [{"playerId": 8}]}}}
+    play = lambda kind, code="1551", period="REG", **d: {  # noqa: E731
+        "typeDescKey": kind, "situationCode": code, "periodDescriptor": {"periodType": period}, "details": d}
+    pbp = {"rosterSpots": [spot(1, 10, "C"), spot(2, 10, "D"), spot(9, 10, "G"), spot(5, 20, "L"), spot(6, 20, "R"),
+                           spot(8, 20, "G")],
+           "plays": [play("shot-on-goal", shootingPlayerId=1), play("missed-shot", shootingPlayerId=1),
+                     play("blocked-shot", shootingPlayerId=1, blockingPlayerId=5),
+                     play("penalty", committedByPlayerId=5, drawnByPlayerId=2),
+                     play("goal", "1451", scoringPlayerId=1, assist1PlayerId=2, eventOwnerTeamId=10),
+                     play("goal", period="SO", scoringPlayerId=1, eventOwnerTeamId=10), {"typeDescKey": "stoppage",
+                                                                                       "periodDescriptor": {"periodType": "REG"}}]}
+    return pbp, box
+
+
+def test_skater_game_rows_from_the_game_pages():
     import fetch_skater_games as fsg
-    summary = [{"gameId": 1, "gameDate": "2026-10-01", "playerId": 7, "skaterFullName": "A B", "teamAbbrev": "AAA",
-                "opponentTeamAbbrev": "BBB", "homeRoad": "H", "positionCode": "C", "timeOnIcePerGame": 1200,
-                "goals": 1, "assists": 0, "points": 1, "shots": 4, "ppGoals": 0, "ppPoints": 0},
-               {"gameId": 1, "gameDate": "2026-10-01", "playerId": 8, "skaterFullName": "C D", "teamAbbrev": "AAA",
-                "opponentTeamAbbrev": "BBB", "homeRoad": "H", "positionCode": "D", "timeOnIcePerGame": 900,
-                "goals": 0, "assists": 0, "points": 0, "shots": 0, "ppGoals": 0, "ppPoints": 0}]
-    extra = {"realtime": [{"gameId": 1, "playerId": 7, "totalShotAttempts": 9, "missedShots": 3, "shotAttemptsBlocked": 2}],
-             "timeonice": [{"gameId": 1, "playerId": 7, "evTimeOnIce": 960, "ppTimeOnIce": 150,
-                           "shTimeOnIce": 90}]}
-    df = fsg._frame(summary, extra).set_index("player_id")
-    assert set(fsg.COLUMNS) <= set(df.reset_index().columns)
-    assert (df.at[7, "attempts"], df.at[7, "missed"], df.at[7, "blocked"]) == (9, 3, 2)
-    assert df.at[7, "ev_toi"] == 16.0 and df.at[7, "pp_toi"] == 2.5 and df.at[7, "sh_toi"] == 1.5
-    # A player missing from an extra report keeps the row, with the extra columns empty.
-    assert pd.isna(df.at[8, "attempts"]) and pd.isna(df.at[8, "pp_toi"])
-    # A field the API omits from a report is empty instead of failing the stage.
-    del extra["timeonice"][0]["shTimeOnIce"]
-    df = fsg._frame(summary, extra).set_index("player_id")
-    assert df.at[7, "pp_toi"] == 2.5 and pd.isna(df.at[7, "sh_toi"])
+    pbp, box = _game()
+    # Home 2 is off from 600 s: 2-on-1 before that, 1-on-1 after; away pulls its goalie for the last 100 s.
+    shifts = pd.DataFrame({"player_id": [1, 2, 9, 5, 8], "start": [0, 0, 0, 0, 0], "end": [1200, 600, 1200, 1200, 1100]})
+    df = pd.DataFrame(fsg.game_rows(pbp, box, shifts)).set_index("player_id")
+    assert set(fsg.COLUMNS) == set(df.reset_index().columns)
+    assert sorted(df.index) == [1, 2, 5]                              # goalies and 0:00 players have no row
+    one = df.loc[1]
+    assert (one.attempts, one.missed, one.blocked, one.shots, one.goals, one.pp_goals, one.pp_points) == (4, 1, 1, 2, 1, 1, 1)
+    assert (one.team, one.opp, one.home, one.pos, one["name"], one.toi) == ("AAA", "BBB", 1, "C", "P 1", 20.0)
+    assert df.at[2, "pp_points"] == 1 and df.at[2, "pen_drawn"] == 1 and df.at[5, "pen_taken"] == 1
+    assert tuple(df.loc[1, ["ev_toi", "pp_toi", "sh_toi"]]) == (8.33, 11.67, 0.0)
+    assert tuple(df.loc[5, ["ev_toi", "pp_toi", "sh_toi"]]) == (8.33, 0.0, 11.67)
+    # No complete shift chart yet: the row is there, its splits are empty.
+    df = pd.DataFrame(fsg.game_rows(pbp, box, None))
+    assert len(df) == 3 and df[["ev_toi", "pp_toi", "sh_toi"]].isna().all().all()
+
+
+def test_a_pulled_goalie_is_not_a_power_play():
+    from fetch_skater_games import _on_power_play
+    assert _on_power_play("1451", home=True) and not _on_power_play("1451", home=False)
+    assert not _on_power_play("0651", home=False) and not _on_power_play("0651", home=True)     # 6 on 5
+    assert _on_power_play("0641", home=False)                                                 # 6 on 4: a power play
+    assert not _on_power_play("1331", home=True)
+
+
+def test_skater_games_add_missing_games_and_keep_stored_ones(tmp_path, monkeypatch):
+    import fetch_skater_games as fsg
+    from season import START_YEAR, season_file
+    gid = [START_YEAR * 1000000 + 20000 + n for n in (1, 2, 3)]
+    monkeypatch.setattr(fsg, "pipeline_path", lambda f: str(tmp_path / f))
+    monkeypatch.setenv("PONYXG_MANIFEST_FILE", str(tmp_path / "manifest.json"))
+    pd.DataFrame({"game_id": gid, "game_date": ["2026-10-01", "2026-10-02", "2026-10-03"]}).to_csv(
+        tmp_path / season_file("gamestats"), index=False)
+    row = {c: 1 for c in fsg.COLUMNS} | {"name": "William Known", "team": "AAA", "opp": "BBB", "pos": "C"}
+    stored = pd.DataFrame([{**row, "game_id": gid[0], "date": "2026-10-01"}])
+    stored.to_csv(tmp_path / season_file("skater_games"), index=False)
+    read = []
+
+    def pages(url, **kw):
+        read.append(int(url.split("/")[-2]))
+        if read[-1] == gid[2]:
+            raise fsg.HttpError(url, 503)
+        pbp, box = _game()
+        return pbp if url.endswith("play-by-play") else {**box, "id": gid[1], "gameDate": "2026-10-02"}
+    monkeypatch.setattr(fsg, "get_json", pages)
+    res = fsg.main(today=pd.Timestamp("2026-10-20").date())
+    assert set(read) == {gid[1], gid[2]}                              # the stored game is not read again
+    assert res["status"] == "fail" and res["reason"].startswith("1 finished game")   # one game's pages were down
+    got = pd.read_csv(tmp_path / season_file("skater_games"))
+    assert sorted(got.game_id.unique()) == gid[:2] and len(got) == 4
+    assert set(got.loc[got.player_id == 1, "name"]) == {"William Known"}      # one spelling per player
 
 
 def test_rest_days_count_from_each_teams_last_game():
