@@ -857,23 +857,16 @@ def completeness_problem(player_impact: dict):
     return None
 
 
-def nhl_skater_names(season_ids=None) -> dict:
-    """{playerId(str): official NHL full name} from the stats API skater summary
-    (read in pages of 100).  Covers players who are on no current roster."""
-    from http_utils import HttpError, get_nhl_stats_rows
-    from season import SEASON_ID, PREV_SEASON_ID
+def nhl_skater_names() -> dict:
+    """{playerId(str): full name} from last season's and this season's skater game logs.
+    Covers players who are on no current roster."""
+    from fetch_skater_games import games_file
+    from season import PREV_START_YEAR, START_YEAR
     names = {}
-    for sid in season_ids or (PREV_SEASON_ID, SEASON_ID):
-        url = ("https://api.nhle.com/stats/rest/en/skater/summary?isAggregate=false&isGame=false"
-               f"&cayenneExp=seasonId={sid}%20and%20gameTypeId=2")
-        try:
-            rows = get_nhl_stats_rows(url, sort=("playerId",), ua="plain")
-        except HttpError as e:
-            print(f"  [WARN] {e}")
-            continue
-        for row in rows:
-            if row.get("playerId") and row.get("skaterFullName"):
-                names[str(row["playerId"])] = row["skaterFullName"]
+    for path in (games_file(PREV_START_YEAR), games_file(START_YEAR)):
+        if os.path.exists(path):
+            logs = pd.read_csv(path, usecols=["player_id", "name"])
+            names.update(zip(logs["player_id"].astype(str), logs["name"]))
     return names
 
 
