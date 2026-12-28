@@ -370,7 +370,7 @@ function Injuries({ injuries }: { injuries: TeamInjury[] }) {
                                 </span>
                             </p>
                             {i.type || i.note ? (
-                                <p className="line-clamp-2 text-micro leading-4 text-fg-3" title={i.note ?? undefined}>
+                                <p data-testid="injury-note" className="line-clamp-2 text-micro leading-4 text-fg-3" title={i.note ?? undefined}>
                                     {i.type ? <span className="font-semibold uppercase tracking-wide text-fg-2">{i.type}</span> : null}
                                     {i.type && i.note ? <span aria-hidden="true"> · </span> : null}
                                     {i.note}
