@@ -30,3 +30,4 @@ export function peekCached(url: string): boolean {
 export const leagueUrl = (season: string) => `/api/teams/league/${season}`;
 export const leagueGamesUrl = (season: string, periods = false) => `/api/teams/league/${season}/${periods ? 'games-full' : 'games'}`;
 export const teamUrl = (tri: string, season: string) => `/api/teams/${tri}/stats/${season}`;
+export const breakdownUrl = (tri: string, season: string) => `/api/teams/${tri}/breakdown/${season}`;

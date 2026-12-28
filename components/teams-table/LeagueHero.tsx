@@ -166,7 +166,7 @@ function IceMap({ pts, plot, rootRef }: { pts: Pt[]; plot: Plot; rootRef: React.
     return (
         <div ref={wrap} className="relative px-2 pb-1 md:px-3">
             {w > 0 ? (
-                <svg width={w} height={H} viewBox={`0 0 ${w} ${H}`} role="img" aria-label="Expected goals for and against per game, every team" className="ice-map block overflow-visible">
+                <svg width={w} height={H} viewBox={`0 0 ${w} ${H}`} role="group" aria-label="Expected goals for and against per game, every team" className="ice-map block overflow-visible">
                     {ticks(tx0, tx1).map(v => (
                         <g key={`x${v}`}>
                             <line x1={X(v)} x2={X(v)} y1={P.t} y2={H - P.b} className="stroke-line" />

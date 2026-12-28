@@ -162,11 +162,13 @@ export default function TeamHeader({ team, seasonLabel, standing, kpis, prevLabe
                                         </span>
                                     ) : null}
                                 </dt>
-                                <dd className={cn('font-display text-[24px] font-bold leading-none tabular-nums md:text-[30px]', v == null ? 'text-fg-3' : prior ? 'text-fg-2' : k.model ? 'text-model' : 'text-fg-1')}>
-                                    {v != null ? k.fmt(v) : '—'}
-                                    {prior ? <span className="sr-only"> ({prevLabel})</span> : null}
+                                <dd className="flex flex-col gap-1.5">
+                                    <span className={cn('font-display text-[24px] font-bold leading-none tabular-nums md:text-[30px]', v == null ? 'text-fg-3' : prior ? 'text-fg-2' : k.model ? 'text-model' : 'text-fg-1')}>
+                                        {v != null ? k.fmt(v) : '—'}
+                                        {prior ? <span className="sr-only"> ({prevLabel})</span> : null}
+                                    </span>
+                                    {v != null && set?.league?.[k.key]?.length ? <Spread value={v} league={set.league[k.key]} low={k.low} color={team.color} fmt={k.fmt} dim={prior || small} /> : null}
                                 </dd>
-                                {v != null && set?.league?.[k.key]?.length ? <Spread value={v} league={set.league[k.key]} low={k.low} color={team.color} fmt={k.fmt} dim={prior || small} /> : null}
                             </div>
                         );
                     })}
@@ -185,9 +187,12 @@ export default function TeamHeader({ team, seasonLabel, standing, kpis, prevLabe
                             return (
                                 <li key={g.id} className="min-w-0">
                                     <p className="flex items-baseline gap-2">
-                                        <span className={cn('truncate font-display text-[15px] font-semibold uppercase leading-5', goalieOut(g) ? 'text-fg-3' : state ? GOALIE_NAME[state] : 'text-fg-2')}>
-                                            <PlayerLink id={Number(g.id)}>{g.name}</PlayerLink>
-                                        </span>
+                                        <PlayerLink
+                                            id={Number(g.id)}
+                                            className={cn('-my-0.5 min-w-0 truncate font-display text-[15px] font-semibold uppercase leading-6', goalieOut(g) ? 'text-fg-3' : state ? GOALIE_NAME[state] : 'text-fg-2')}
+                                        >
+                                            {g.name}
+                                        </PlayerLink>
                                         {g.number != null ? <span className="text-micro text-fg-3">#{g.number}</span> : null}
                                         {g.injury ? <span className="text-micro font-bold text-neg">{injuryCode(g.injury.status)}</span> : null}
                                         {g.next ? <span className="sr-only"> next start {g.next.status}</span> : null}
@@ -250,8 +255,8 @@ function FormStrip({ games, tri }: { games: FormGame[]; tri: string }) {
     const s = streak(games);
     const max = Math.max(3, ...games.map(g => Math.abs(g.gf - g.ga)));
     return (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-            <ol className="flex h-11 items-stretch gap-1 md:h-12" aria-label={`Last ${games.length} games`}>
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+            <ol className="-ml-[3px] flex h-11 md:h-12" aria-label={`Last ${games.length} games`}>
                 {games.map(g => {
                     const win = WIN.has(g.result);
                     const late = LATE.has(g.result);
@@ -259,8 +264,8 @@ function FormStrip({ games, tri }: { games: FormGame[]; tri: string }) {
                     const h = `${Math.max(18, (margin / max) * 100)}%`;
                     const label = `${shortDate(g.date)} ${g.home ? 'vs' : 'at'} ${g.opp}: ${win ? 'W' : 'L'} ${g.gf}-${g.ga}${late ? (g.result.startsWith('SO') ? ' SO' : ' OT') : ''}, xG ${g.xgf.toFixed(1)}-${g.xga.toFixed(1)}`;
                     return (
-                        <li key={g.id} className="group relative flex w-3 flex-col md:w-3.5">
-                            <Link href={`/games/${g.id}`} aria-label={label} title={label} className="flex h-full w-full flex-col rounded-[2px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
+                        <li key={g.id} className="group">
+                            <Link href={`/games/${g.id}`} aria-label={label} title={label} className="flex h-full w-6 flex-col rounded-[2px] px-[3px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
                                 <span className="flex flex-1 items-end">
                                     {win ? <span className={cn('w-full rounded-t-[2px] bg-pos transition-opacity group-hover:opacity-100', late ? 'opacity-50' : 'opacity-85')} style={{ height: h }} /> : null}
                                 </span>
@@ -273,14 +278,16 @@ function FormStrip({ games, tri }: { games: FormGame[]; tri: string }) {
                     );
                 })}
             </ol>
-            <p className="flex items-baseline gap-2 text-micro uppercase tracking-label text-fg-3">
+            {/* Phones: three short lines, so the strip (24px a game, a full tap target) and its label share one row. */}
+            <p className="flex items-baseline gap-2 text-micro uppercase tracking-label text-fg-3 max-md:flex-col max-md:gap-0">
                 <span>L{games.length}</span>
                 <span className="font-semibold tabular-nums tracking-normal text-fg-1">
                     {w}-{games.length - w - otl}-{otl}
                 </span>
                 {s ? (
                     <span className="tabular-nums tracking-normal">
-                        · <span className={s.startsWith('W') ? 'text-pos' : 'text-fg-2'}>{s}</span>
+                        <span className="max-md:hidden">· </span>
+                        <span className={s.startsWith('W') ? 'text-pos' : 'text-fg-2'}>{s}</span>
                     </span>
                 ) : null}
                 <span className="sr-only">{tri} form</span>
@@ -297,20 +304,22 @@ function Spread({ value, league, low, color, fmt, dim }: { value: number; league
     const lo = Math.min(value, ...league);
     const hi = Math.max(value, ...league);
     const span = hi - lo || 1;
+    /** Percent along the track. */
     const x = (v: number) => {
         const t = (v - lo) / span;
-        return `${(low ? 1 - t : t) * 100}%`;
+        return (low ? 1 - t : t) * 100;
     };
     const avg = league.reduce((a, v) => a + v, 0) / league.length;
     return (
         <div className="mt-0.5 flex flex-col gap-1">
             <div className={cn('relative h-3.5', dim && 'opacity-70')} aria-hidden="true">
                 <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-line" />
-                {league.map((v, i) => (
-                    <span key={i} className="absolute top-1/2 h-1.5 w-px -translate-x-1/2 -translate-y-1/2 bg-fg-3/35" style={{ left: x(v) }} />
-                ))}
-                <span className="absolute top-0 h-full w-px -translate-x-1/2 bg-fg-2/70" style={{ left: x(avg) }} />
-                <span className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-bg" style={{ left: x(value), background: color, boxShadow: '0 0 0 1px rgb(var(--text-1-rgb, 232 238 248) / 0.55)' }} />
+                {/* One path for the ticks: an element per club and stat was a tenth of the page's HTML. */}
+                <svg viewBox="0 0 100 1" preserveAspectRatio="none" className="absolute inset-x-0 top-1/2 h-1.5 w-full -translate-y-1/2 overflow-visible stroke-fg-3/35">
+                    <path d={league.map(v => `M${x(v).toFixed(1)} 0v1`).join('')} vectorEffect="non-scaling-stroke" />
+                </svg>
+                <span className="absolute top-0 h-full w-px -translate-x-1/2 bg-fg-2/70" style={{ left: `${x(avg)}%` }} />
+                <span className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-bg" style={{ left: `${x(value)}%`, background: color, boxShadow: '0 0 0 1px rgb(var(--text-1-rgb, 232 238 248) / 0.55)' }} />
             </div>
             <span className="text-micro tabular-nums text-fg-3">
                 Lg {fmt(avg)}
@@ -344,7 +353,13 @@ function Injuries({ injuries }: { injuries: TeamInjury[] }) {
                                             <span className="sr-only">Recently in the lineup.</span>
                                         </span>
                                     ) : null}
-                                    <span className="truncate text-fg-1">{i.id ? <PlayerLink id={i.id}>{i.name}</PlayerLink> : i.name}</span>
+                                    {i.id ? (
+                                        <PlayerLink id={i.id} className="-my-1 min-w-0 truncate leading-6 text-fg-1">
+                                            {i.name}
+                                        </PlayerLink>
+                                    ) : (
+                                        <span className="truncate text-fg-1">{i.name}</span>
+                                    )}
                                     <span className="shrink-0 text-fg-3">{i.pos}</span>
                                 </span>
                                 <span className="shrink-0 text-micro uppercase tabular-nums">
