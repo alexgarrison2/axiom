@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-28T21:40:01Z",
+  "fetched_at": "2026-12-28T21:48:50Z",
   "source": "bovada",
   "games": {
     "2026020620": {
@@ -464,7 +464,7 @@
           ],
           "p1": 116,
           "p2": 550,
-          "a1": 210,
+          "a1": 200,
           "a2": 1100,
           "ppp1": 475
         },
@@ -509,8 +509,8 @@
           ],
           "p1": -148,
           "p2": 320,
-          "a1": 108,
-          "a2": 600,
+          "a1": 124,
+          "a2": 750,
           "ppp1": 200
         },
         "Ryan Shea": {
@@ -551,7 +551,7 @@
             }
           ],
           "p1": -385,
-          "p2": 118,
+          "p2": 114,
           "a1": -213,
           "a2": 235
         },
@@ -586,7 +586,7 @@
           "p1": -154,
           "p2": 300,
           "a1": 146,
-          "a2": 850,
+          "a2": 825,
           "ppp1": 325
         },
         "Mattias Ekholm": {
@@ -654,7 +654,7 @@
           ],
           "p1": -134,
           "p2": 350,
-          "a1": 164,
+          "a1": 158,
           "a2": 900,
           "ppp1": 240
         },
@@ -1480,7 +1480,7 @@
         },
         "Alexander Nikishin": {
           "tag": "CAR",
-          "atg": 650,
+          "atg": 625,
           "g2": 10000,
           "p1": 180,
           "ppp1": 650
@@ -1606,7 +1606,7 @@
         },
         "Taylor Hall": {
           "tag": "CAR",
-          "atg": 370,
+          "atg": 385,
           "g2": 3500,
           "sog": [
             {
@@ -2129,6 +2129,181 @@
         "Liam Ohgren": {
           "tag": "VAN",
           "ppp1": 300
+        }
+      }
+    },
+    "2026020630": {
+      "game_id": 2026020630,
+      "game_date": "2026-12-29",
+      "start_time_utc": "2026-12-30T00:00:00Z",
+      "home": "PIT",
+      "away": "CAR",
+      "players": {
+        "Atley Calvert": {
+          "tag": "PIT",
+          "atg": 800
+        },
+        "Evgeni Malkin": {
+          "tag": "PIT",
+          "atg": 245,
+          "g2": 2000
+        },
+        "Rutger McGroarty": {
+          "tag": "PIT",
+          "atg": 420,
+          "g2": 5000
+        },
+        "K'Andre Miller": {
+          "tag": "CAR",
+          "atg": 1000
+        },
+        "Taylor Hall": {
+          "tag": "CAR",
+          "atg": 365,
+          "g2": 3500
+        },
+        "Jordan Staal": {
+          "tag": "CAR",
+          "atg": 365,
+          "g2": 3500
+        },
+        "Sidney Crosby": {
+          "tag": "PIT",
+          "atg": 225,
+          "g2": 1700
+        },
+        "Sebastian Aho": {
+          "tag": "CAR",
+          "atg": 155,
+          "g2": 1000
+        },
+        "Bill Zonnon": {
+          "tag": "PIT",
+          "atg": 575,
+          "g2": 10000
+        },
+        "Andrei Svechnikov": {
+          "tag": "CAR",
+          "atg": 175,
+          "g2": 1200
+        },
+        "Jaccob Slavin": {
+          "tag": "CAR",
+          "atg": 1300
+        },
+        "Jordan Martinook": {
+          "tag": "CAR",
+          "atg": 575,
+          "g2": 7500
+        },
+        "Kris Letang": {
+          "tag": "PIT",
+          "atg": 1000
+        },
+        "Bryan Rust": {
+          "tag": "PIT",
+          "atg": 205,
+          "g2": 1600
+        },
+        "Eric Robinson": {
+          "tag": "CAR",
+          "atg": 575,
+          "g2": 8000
+        },
+        "Declan Carlile": {
+          "tag": "PIT",
+          "atg": 1600
+        },
+        "Nikolaj Ehlers": {
+          "tag": "CAR",
+          "atg": 265,
+          "g2": 2500
+        },
+        "Ville Koivunen": {
+          "tag": "PIT",
+          "atg": 575,
+          "g2": 8000
+        },
+        "Spencer Stastney": {
+          "tag": "PIT",
+          "atg": 1700
+        },
+        "Sean Walker": {
+          "tag": "CAR",
+          "atg": 725,
+          "g2": 10000
+        },
+        "Nicholas Robertson": {
+          "tag": "PIT",
+          "atg": 460,
+          "g2": 5000
+        },
+        "Mark Jankowski": {
+          "tag": "CAR",
+          "atg": 370,
+          "g2": 3500
+        },
+        "Alexander Nikishin": {
+          "tag": "CAR",
+          "atg": 575,
+          "g2": 8000
+        },
+        "Logan Stankoven": {
+          "tag": "CAR",
+          "atg": 265,
+          "g2": 2200
+        },
+        "Jalen Chatfield": {
+          "tag": "CAR",
+          "atg": 1200
+        },
+        "Shayne Gostisbehere": {
+          "tag": "CAR",
+          "atg": 500,
+          "g2": 5500
+        },
+        "Kaedan Korcak": {
+          "tag": "PIT",
+          "atg": 1900
+        },
+        "Erik Karlsson": {
+          "tag": "PIT",
+          "atg": 450,
+          "g2": 5500
+        },
+        "Seth Jarvis": {
+          "tag": "CAR",
+          "atg": 205,
+          "g2": 1700
+        },
+        "Jackson Blake": {
+          "tag": "CAR",
+          "atg": 193,
+          "g2": 1400
+        },
+        "William Carrier": {
+          "tag": "CAR",
+          "atg": 475,
+          "g2": 6500
+        },
+        "Elmer S\u00f6derblom": {
+          "tag": "PIT",
+          "atg": 700,
+          "g2": 8000
+        },
+        "Tommy Novak": {
+          "tag": "PIT",
+          "atg": 245,
+          "g2": 2000
+        },
+        "Ben Kindel": {
+          "tag": "PIT",
+          "atg": 325,
+          "g2": 3000
+        },
+        "Trevor van Riemsdyk": {
+          "tag": "PIT",
+          "atg": 1900
         }
       }
     },
