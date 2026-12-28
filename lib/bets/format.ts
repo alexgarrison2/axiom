@@ -1,33 +1,109 @@
-import type { GradedLeg, Leg, PlayerStat } from './types';
+import { lastName } from '@/lib/matchup/format';
+import type { GradedLeg, Leg, Per, Stat, Who } from './types';
 
-const STAT: Record<PlayerStat, string> = { assists: 'AST', goals: 'G', points: 'PTS', shots: 'SOG', hits: 'HIT', blocks: 'BLK', saves: 'SV' };
+const STAT: Record<Stat, string> = {
+    goals: 'G',
+    assists: 'AST',
+    points: 'PTS',
+    shots: 'SOG',
+    hits: 'HIT',
+    blocks: 'BLK',
+    saves: 'SV',
+    goalsAgainst: 'GA',
+    giveaways: 'GVA',
+    takeaways: 'TKA',
+    pim: 'PIM',
+    plusMinus: '+/−',
+    toi: 'MIN',
+    ppGoals: 'PPG',
+    ppPoints: 'PPP',
+    shGoals: 'SHG',
+    attempts: 'ATT',
+    faceoffs: 'FOW',
+    penalties: 'PEN',
+};
+
+const PER: Record<Per, string> = { game: '', regulation: 'REG', p1: 'P1', p2: 'P2', p3: 'P3', ot: 'OT' };
+const EVENT = { overtime: 'Overtime', shootout: 'Shootout', emptyNetGoal: 'Empty-net goal', fight: 'Fight' };
 
 const signed = (n: number) => (n > 0 ? `+${n}` : String(n).replace('-', '−'));
+const nth = (n: number) => `${n}${['th', 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] ?? 'th'}`;
+const join = (...parts: (string | false | undefined)[]) => parts.filter(Boolean).join(' ');
 
 /** Smallest count that wins an over: 0.5 → 1, 3 → 4. */
 export const overTarget = (line: number) => Math.floor(line) + 1;
 
-/** "1+ AST", "U 2.5 SOG", "ML", "−1.5", "O 6.5". */
-export function marketLabel(leg: Leg): string {
-    if (leg.kind === 'moneyline') return 'ML';
-    if (leg.kind === 'spread') return signed(leg.line);
-    if (leg.kind === 'total') return `${leg.side === 'over' ? 'O' : 'U'} ${leg.line}`;
-    const what = STAT[leg.stat];
-    if (leg.side === 'under') return `U ${leg.line} ${what}`;
-    return Number.isInteger(leg.line) ? `O ${leg.line} ${what}` : `${overTarget(leg.line)}+ ${what}`;
+/** A team against the other on goals: moneylines, puck lines, draws. */
+const isMargin = (leg: Leg) => leg.kind === 'count' && !!leg.minus?.length && !leg.of[0]?.playerId;
+
+function names(whos: Who[]): string {
+    if (whos.length === 1) return whos[0].name ?? whos[0].tri;
+    return whos.map(w => (w.name ? lastName(w.name) : w.tri)).join(' + ');
 }
 
-/** Who the leg is on: the player, the team, or the game for a total. */
+const gameName = (leg: Leg) => (leg.games.length === 1 ? `${leg.games[0].away} @ ${leg.games[0].home}` : `${leg.games.length} games`);
+
+/** Who the leg is on: the player(s), the team, or the game. */
 export function legName(leg: Leg): string {
-    if (leg.kind === 'player') return leg.name;
-    return leg.kind === 'total' ? `${leg.away} @ ${leg.home}` : leg.tri;
+    switch (leg.kind) {
+        case 'manual':
+            return leg.text;
+        case 'event':
+            return gameName(leg);
+        case 'any':
+            return [...new Set(leg.legs.map(legName))].join(' or ');
+        case 'count': {
+            if (isMargin(leg) && leg.side === 'exactly' && leg.line === 0) return gameName(leg);
+            const teams = leg.of.length > 1 && leg.of.every(w => !w.playerId);
+            return teams ? gameName(leg) : names(leg.of);
+        }
+        default:
+            return leg.who ? names([leg.who]) : leg.kind === 'goal' ? 'No goal' : 'Neither';
+    }
 }
 
-/** "0/1" toward an over, the count for an under, the goal margin for a team bet; null before puck drop. */
-export function progress({ leg, value }: GradedLeg): string | null {
-    if (value == null) return null;
-    if (leg.kind === 'moneyline' || leg.kind === 'spread') return value === 0 ? 'Tied' : signed(value);
-    return leg.side === 'over' ? `${value}/${overTarget(leg.line)}` : String(value);
+/** "1+ AST", "U 2.5 SOG", "ML", "−1.5", "P1 O 1.5", "1st goal". */
+export function marketLabel(leg: Leg): string {
+    if (leg.label) return leg.label;
+    if (leg.kind === 'manual') return '';
+    if (leg.kind === 'event') return `${EVENT[leg.event]}: ${leg.yes ? 'yes' : 'no'}`;
+    if (leg.kind === 'any') return [...new Set(leg.legs.map(marketLabel))].join(' / ');
+    const per = PER[leg.per ?? 'game'];
+    if (leg.kind === 'race') return join(per, `First to ${leg.to}`);
+    if (leg.kind === 'goal') return join(per, leg.nth === 'last' ? 'Last' : nth(leg.nth), leg.within, 'goal');
+
+    const when = join(per, leg.until != null && `first ${leg.until} min`);
+    const { side, line } = leg;
+    if (isMargin(leg)) {
+        if (side === 'exactly') return join(when, line === 0 ? 'Draw' : `Win by ${line}`);
+        const market = line === 0 ? 'ML' : line === 0.5 ? (leg.per && leg.per !== 'game' ? '3-way ML' : 'ML') : line === -0.5 ? 'Win or draw' : signed(-line);
+        return join(when, market);
+    }
+    // A plain goals total on the whole game needs no unit.
+    const total = leg.of.length > 1 && leg.of.every(w => !w.playerId) && leg.stats.join() === 'goals';
+    const what = total ? '' : leg.stats.map(s => STAT[s]).join(' + ');
+    if (leg.minus?.length) return join(when, `more ${what} than ${names(leg.minus)}`, line !== 0 && `(${signed(-line)})`);
+    if (side === 'odd' || side === 'even') return join(when, side === 'odd' ? 'Odd' : 'Even', what);
+    if (side === 'exactly') return join(when, `Exactly ${line}`, what);
+    if (side === 'under') return join(when, `U ${line}`, what);
+    return total || Number.isInteger(line) ? join(when, `O ${line}`, what) : join(when, `${overTarget(line)}+`, what);
 }
+
+/** "0/1" toward an over, the count for an under, the margin for a team bet; null when there is no count. */
+export function progress({ leg, value }: GradedLeg): string | null {
+    if (value == null || leg.kind !== 'count') return null;
+    if (leg.minus?.length) return value === 0 ? 'Tied' : signed(value);
+    const n = Number.isInteger(value) ? String(value) : value.toFixed(1);
+    return leg.side === 'over' ? `${n}/${overTarget(leg.line)}` : n;
+}
+
+/** The crest beside a leg: its one team, or none. */
+export function legTeam(leg: Leg): string | null {
+    const tris = leg.kind === 'count' ? leg.of.map(w => w.tri) : leg.kind === 'any' ? leg.legs.map(legTeam) : leg.kind === 'goal' || leg.kind === 'race' ? [leg.who?.tri ?? null] : [];
+    if (leg.kind === 'count' && isMargin(leg) && leg.side === 'exactly' && leg.line === 0) return null;
+    return tris.length && tris.every(t => t === tris[0]) ? tris[0] : null;
+}
+
+export const legDates = (leg: Leg): string[] => (leg.kind === 'manual' ? [leg.date] : leg.games.map(g => g.date));
 
 export const money = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });

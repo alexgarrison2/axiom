@@ -1,13 +1,15 @@
-import { unstable_cache } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 import { SESSION_COOKIE, sessionValid } from '@/lib/bets/auth';
-import { gradeSlip, isFinal, isLive, type Boxscore } from '@/lib/bets/grade';
+import { Facts, isFinal, isLive, needsPlays, type Boxscore, type Play } from '@/lib/bets/facts';
+import { legDates } from '@/lib/bets/format';
+import { gradeSlip } from '@/lib/bets/grade';
 import { readSlips } from '@/lib/bets/store';
-import type { BetsPayload } from '@/lib/bets/types';
+import type { BetsPayload, Slip } from '@/lib/bets/types';
 
 /**
  * The owner's slips with a leg on one slate day, graded against the live NHL
- * boxscores. Private: 401 without the owner's session, and never cached.
+ * boxscores (and play-by-play, for period and scorer bets). Private: 401
+ * without the owner's session, and never cached.
  *
  *   GET /api/bets?date=2026-12-28  →  BetsPayload
  */
@@ -16,18 +18,27 @@ const DAY_MS = 86_400_000;
 const HOT = 15;
 const IDLE = 60;
 
-// The page polls every 15s; two minutes between reads keeps the store inside its free quota.
-const cachedSlips = unstable_cache(async () => (await readSlips()).slips, ['bet-slips'], { revalidate: 120 });
+/*
+ * Next's data cache answers with its last copy and refreshes behind it, which
+ * would leave every poll one poll behind. So a live game is read from the NHL
+ * each time (one viewer, a handful of games), and the slips, whose store has a
+ * free quota, are kept here for two minutes.
+ */
+let kept: { at: number; slips: Slip[] } | null = null;
+async function recentSlips(): Promise<Slip[]> {
+    if (!kept || Date.now() - kept.at > 120_000) kept = { at: Date.now(), slips: await readSlips() };
+    return kept.slips;
+}
 
-async function boxscore(id: string, date: string): Promise<Boxscore> {
+async function gamecenter<T>(id: string, date: string, feed: 'boxscore' | 'play-by-play'): Promise<T> {
     const settled = Date.now() - Date.parse(`${date}T00:00:00Z`) > 3 * DAY_MS;
-    const res = await fetch(`https://api-web.nhle.com/v1/gamecenter/${id}/boxscore`, {
-        next: { revalidate: settled ? 86_400 : 10 },
+    const res = await fetch(`https://api-web.nhle.com/v1/gamecenter/${id}/${feed}`, {
+        ...(settled ? { next: { revalidate: 86_400 } } : { cache: 'no-store' }),
         signal: AbortSignal.timeout(6000),
         headers: { 'User-Agent': 'pony-xg (live scores)' },
     });
-    if (!res.ok) throw new Error(`NHL API ${res.status} for ${id}`);
-    return (await res.json()) as Boxscore;
+    if (!res.ok) throw new Error(`NHL API ${res.status} for ${id} ${feed}`);
+    return (await res.json()) as T;
 }
 
 export async function GET(request: NextRequest) {
@@ -35,13 +46,24 @@ export async function GET(request: NextRequest) {
     const date = request.nextUrl.searchParams.get('date') ?? '';
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return NextResponse.json({ error: 'date must be YYYY-MM-DD' }, { status: 400, headers: noStore });
     try {
-        const slips = (await cachedSlips()).filter(s => s.legs.some(l => l.date === date));
-        const games = new Map(slips.flatMap(s => s.legs).map(l => [l.gameId, l.date]));
+        const slips = (await recentSlips()).filter(s => s.legs.some(l => legDates(l).includes(date)));
+        const legs = slips.flatMap(s => s.legs);
+        const detailed = new Set(legs.filter(needsPlays).flatMap(l => l.games.map(g => g.gameId)));
+        const games = new Map(legs.flatMap(l => l.games).map(g => [g.gameId, g.date]));
         // One failed feed fails the request: the page keeps its last good numbers instead of dropping a leg back to pending.
-        const boxes = new Map(await Promise.all([...games].map(async ([id, d]) => [id, await boxscore(id, d)] as const)));
+        const facts = new Map(
+            await Promise.all(
+                [...games].map(async ([id, d]) => {
+                    const box = await gamecenter<Boxscore>(id, d, 'boxscore');
+                    const started = isLive(box) || isFinal(box);
+                    const plays = started && detailed.has(id) ? (await gamecenter<{ plays?: Play[] }>(id, d, 'play-by-play')).plays : undefined;
+                    return [id, new Facts({ box, plays })] as const;
+                }),
+            ),
+        );
         const soon = Date.now() + 10 * 60_000;
-        const hot = [...boxes.values()].some(b => isLive(b) || (!isFinal(b) && Date.parse(b.startTimeUTC ?? '') < soon));
-        const body: BetsPayload = { slips: slips.map(s => gradeSlip(s, boxes)), poll: hot ? HOT : IDLE };
+        const hot = [...facts.values()].some(({ feed: { box } }) => isLive(box) || (!isFinal(box) && Date.parse(box.startTimeUTC ?? '') < soon));
+        const body: BetsPayload = { slips: slips.map(s => gradeSlip(s, facts)), poll: hot ? HOT : IDLE };
         return NextResponse.json(body, { headers: noStore });
     } catch (e) {
         console.error('[bets]', e);

@@ -1,78 +1,105 @@
-import type { GradedLeg, GradedSlip, Leg, PlayerStat, Slip, Status } from './types';
+import type { Facts } from './facts';
+import type { GradedLeg, GradedSlip, Leg, Slip, Status } from './types';
 
-type StatLine = Partial<Record<'goals' | 'assists' | 'points' | 'sog' | 'hits' | 'blockedShots' | 'saves', number>> & { playerId: number; toi?: string };
+export type FactsByGame = ReadonlyMap<string, Facts>;
+type Outcome = { status: Status; value: number | null };
 
-/** The parts of the NHL gamecenter boxscore the grading reads. */
-export interface Boxscore {
-    gameState?: string;
-    startTimeUTC?: string;
-    awayTeam?: { abbrev?: string; score?: number };
-    homeTeam?: { abbrev?: string; score?: number };
-    playerByGameStats?: Partial<Record<'awayTeam' | 'homeTeam', Partial<Record<'forwards' | 'defense' | 'goalies', StatLine[]>>>>;
+const PENDING: Outcome = { status: 'pending', value: null };
+const LIVE: Outcome = { status: 'live', value: null };
+const settled = (win: boolean): Outcome => ({ status: win ? 'won' : 'lost', value: null });
+/** True once `yes` happens; false only when it no longer can. */
+const occurs = (happened: boolean, over: boolean, bettedYes: boolean): Outcome => (happened ? settled(bettedYes) : over ? settled(!bettedYes) : LIVE);
+
+function gradeCount(leg: Leg & { kind: 'count' }, games: FactsByGame): Outcome {
+    const whos = [...leg.of, ...(leg.minus ?? [])];
+    const facts = [...new Set(whos.map(w => w.gameId))].map(id => games.get(id));
+    if (facts.some(f => !f)) return PENDING;
+    if (whos.some(w => games.get(w.gameId)?.didNotPlay(w))) return { status: 'void', value: null };
+    const windows = facts.map(f => f!.window(leg.per, leg.until));
+    if (!windows.some(w => w.begun)) return PENDING;
+    if (whos.some(w => w.playerId) && facts.some(f => f!.started && !f!.hasPlayers)) return LIVE;
+
+    const sum = (list: typeof whos) =>
+        list.reduce((t, w) => t + (games.get(w.gameId)!.started ? leg.stats.reduce((s, stat) => s + games.get(w.gameId)!.count(w, stat, leg.per, leg.until), 0) : 0), 0);
+    const value = sum(leg.of) - sum(leg.minus ?? []);
+    const over = windows.every(w => w.over);
+    // A count that only goes up can settle before the end; a margin or plus-minus cannot.
+    const sure = over || (!leg.minus?.length && !leg.stats.includes('plusMinus'));
+    const at = (status: Status): Outcome => ({ status, value });
+    if (leg.side === 'odd' || leg.side === 'even') return at(!over ? 'live' : (value % 2 !== 0) === (leg.side === 'odd') ? 'won' : 'lost');
+    if (value > leg.line && sure) return at(leg.side === 'over' ? 'won' : 'lost');
+    if (!over) return at('live');
+    if (value === leg.line) return at(leg.side === 'exactly' ? 'won' : 'push');
+    return at(leg.side === 'under' ? 'won' : 'lost');
 }
 
-const FIELD: Record<PlayerStat, keyof Omit<StatLine, 'playerId' | 'toi'>> = {
-    assists: 'assists',
-    goals: 'goals',
-    points: 'points',
-    shots: 'sog',
-    hits: 'hits',
-    blocks: 'blockedShots',
-    saves: 'saves',
-};
-
-export const isFinal = (b: Boxscore | null) => b?.gameState === 'FINAL' || b?.gameState === 'OFF';
-export const isLive = (b: Boxscore | null) => b?.gameState === 'LIVE' || b?.gameState === 'CRIT';
-
-/** A count against a line. It only ever goes up, so an over can win (and an under lose) before the final. */
-function count(value: number, side: 'over' | 'under', line: number, final: boolean): Status {
-    if (value > line) return side === 'over' ? 'won' : 'lost';
-    if (!final) return 'live';
-    if (value === line) return 'push';
-    return side === 'over' ? 'lost' : 'won';
-}
-
-export function gradeLeg(leg: Leg, box: Boxscore | null): GradedLeg {
-    const final = isFinal(box);
-    if (!box || (!final && !isLive(box))) return { leg, status: 'pending', value: null };
-
-    if (leg.kind === 'player') {
-        const sides = [box.playerByGameStats?.awayTeam, box.playerByGameStats?.homeTeam];
-        const lines = sides.flatMap(t => [...(t?.forwards ?? []), ...(t?.defense ?? []), ...(t?.goalies ?? [])]);
-        // The feed can lead with a live state and no player table yet.
-        if (!lines.length) return { leg, status: 'live', value: null };
-        const line = lines.find(l => l.playerId === leg.playerId);
-        if (!line || (final && line.toi === '00:00')) return { leg, status: 'void', value: null };
-        const value = line[FIELD[leg.stat]] ?? 0;
-        return { leg, status: count(value, leg.side, leg.line, final), value };
+function outcome(leg: Leg, games: FactsByGame): Outcome {
+    if (leg.result) return { status: leg.result, value: null };
+    if (leg.kind === 'manual') return PENDING;
+    if (leg.kind === 'count') return gradeCount(leg, games);
+    if (leg.kind === 'any') {
+        const all = leg.legs.map(l => outcome(l, games).status);
+        if (all.includes('won')) return settled(true);
+        if (all.every(s => s === 'pending')) return PENDING;
+        if (all.some(s => s === 'pending' || s === 'live')) return LIVE;
+        return all.includes('lost') ? settled(false) : { status: 'void', value: null };
     }
 
-    const away = box.awayTeam?.score ?? 0;
-    const home = box.homeTeam?.score ?? 0;
-    if (leg.kind === 'total') return { leg, status: count(away + home, leg.side, leg.line, final), value: away + home };
+    const f = games.get(leg.games[0]?.gameId);
+    if (!f) return PENDING;
+    if (leg.kind === 'event') {
+        if (!f.started) return PENDING;
+        const happened = { overtime: f.period >= 4, shootout: f.shootout, emptyNetGoal: f.goals().some(g => g.emptyNet), fight: f.fight }[leg.event];
+        return occurs(happened, f.final, leg.yes);
+    }
 
-    const margin = leg.tri === leg.home ? home - away : away - home;
-    if (!final) return { leg, status: 'live', value: margin };
-    const covered = margin + (leg.kind === 'spread' ? leg.line : 0);
-    return { leg, status: covered > 0 ? 'won' : covered < 0 ? 'lost' : 'push', value: margin };
+    const { who } = leg;
+    if (who && f.didNotPlay(who)) return { status: 'void', value: null };
+    const { begun, over } = f.window(leg.per);
+    if (!begun) return PENDING;
+    const goals = f.goals(leg.per);
+    if (leg.kind === 'race') {
+        const tally = new Map<string | undefined, number>();
+        for (const g of goals) {
+            const n = (tally.get(g.tri) ?? 0) + 1;
+            tally.set(g.tri, n);
+            if (n >= leg.to) return settled(g.tri === who?.tri);
+        }
+        return over ? settled(who === null) : LIVE;
+    }
+    const pool = leg.within ? goals.filter(g => g.tri === leg.within) : goals;
+    if (leg.nth === 'last' && !over) return who === null && pool.length ? settled(false) : LIVE;
+    const goal = leg.nth === 'last' ? pool.at(-1) : pool[leg.nth - 1];
+    if (!goal) return over ? settled(who === null) : LIVE;
+    return settled(who !== null && (who.playerId ? goal.scorer === who.playerId : goal.tri === who.tri));
+}
+
+export function gradeLeg(leg: Leg, games: FactsByGame): GradedLeg {
+    const starts = leg.games.flatMap(g => games.get(g.gameId)?.feed.box.startTimeUTC ?? []);
+    return { leg, ...outcome(leg, games), startsAt: starts.sort()[0] ?? null };
 }
 
 const decimal = (american: number) => 1 + (american > 0 ? american / 100 : 100 / -american);
 
-export function gradeSlip(slip: Slip, boxes: ReadonlyMap<string, Boxscore | null>): GradedSlip {
-    const legs = slip.legs.map(l => gradeLeg(l, boxes.get(l.gameId) ?? null));
+export function gradeSlip(slip: Slip, games: FactsByGame): GradedSlip {
+    const legs = slip.legs.map(l => gradeLeg(l, games));
     const all = (...s: Status[]) => legs.every(l => s.includes(l.status));
-    const status: Status = legs.some(l => l.status === 'lost')
-        ? 'lost'
-        : all('push', 'void')
-          ? 'push'
-          : all('won', 'push', 'void')
-            ? 'won'
-            : all('pending')
-              ? 'pending'
-              : 'live';
+    const status: Status =
+        slip.allAction && legs.some(l => l.status === 'void')
+            ? 'push'
+            : legs.some(l => l.status === 'lost')
+              ? 'lost'
+              : all('push', 'void')
+                ? 'push'
+                : all('won', 'push', 'void')
+                  ? 'won'
+                  : all('pending')
+                    ? 'pending'
+                    : 'live';
     // A dropped leg leaves the slip at the price of the legs that still count.
     const kept = legs.filter(l => l.status !== 'push' && l.status !== 'void');
-    const toWin = kept.length === legs.length ? slip.toWin : slip.stake * (kept.reduce((d, l) => d * decimal(l.leg.odds), 1) - 1);
+    const priced = kept.every(l => l.leg.odds != null);
+    const toWin =
+        status === 'push' ? 0 : kept.length === legs.length ? slip.toWin : priced ? slip.stake * (kept.reduce((d, l) => d * decimal(l.leg.odds!), 1) - 1) : null;
     return { id: slip.id, stake: slip.stake, odds: slip.odds, toWin, status, legs };
 }
