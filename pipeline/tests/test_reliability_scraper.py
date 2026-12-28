@@ -109,16 +109,42 @@ def test_failed_game_is_retried_next_run(tmp_path, tmp_manifest, monkeypatch):
     assert r2["verify"]["status"] == "ok", r2["verify"]
 
 
+def test_special_teams_take_the_nhl_counts(tmp_path, monkeypatch):
+    """Rows on play-by-play counts and the last days' games are read from the right-rail; an older
+    game that still has no official count fails the stage."""
+    path, day = tmp_path / "gs.csv", {"now": date(2026, 1, 10)}
+    monkeypatch.setattr(sg, "today_local", lambda: day["now"])
+    games = [(2025020001, "2025-12-01", 1), (2025020002, "2025-12-02", 0), (2025020003, "2026-01-09", 1),
+             (2025020004, "2026-01-09", 0)]
+    pd.DataFrame([{"game_id": g, "game_date": d, "home_away": s, "pp_goals": 0, "pp_opportunities": 1, "pp_time": 90,
+                   "pp_goals_against": 0, "pk_opportunities": 1, "pk_time": 90, "st_official": o}
+                  for g, d, o in games for s in ("Home", "Away")]).to_csv(path, index=False)
+    read = []
+
+    def fetch(gid):
+        read.append(int(gid))
+        return None if gid == 2025020004 else {"Home": (1, 4), "Away": (0, 2)}
+    res = sg.patch_special_teams(str(path), season_id="20252026", fetch=fetch)
+    assert sorted(read) == [2025020002, 2025020003, 2025020004]
+    assert res["status"] == "ok" and res["pending"] == 2 and res["missing"] == 0
+    g = pd.read_csv(path).set_index(["game_id", "home_away"])
+    cols = ["pp_goals", "pp_opportunities", "pp_goals_against", "pk_opportunities", "st_official"]
+    assert list(g.loc[(2025020002, "Home"), cols]) == [1, 4, 0, 2, 1]
+    assert list(g.loc[(2025020002, "Away"), cols]) == [0, 2, 1, 4, 1]
+    assert list(g.loc[(2025020001, "Home"), cols]) == [0, 1, 0, 1, 1]           # official already: left alone
+    assert list(g.loc[(2025020004, "Home"), cols]) == [0, 1, 0, 1, 0]           # not published yet
+    assert (g.pp_time == 90).all()
+    day["now"] = date(2026, 1, 20)
+    res = sg.patch_special_teams(str(path), season_id="20252026", fetch=fetch)
+    assert res["status"] == "fail" and res["missing"] == 2
+
+
 @pytest.mark.skipif(OFFLINE, reason="network")
-def test_official_special_teams_totals(tmp_path, tmp_manifest):
+def test_official_power_plays_match_the_game_log():
+    """Three 2025-26 games against the counts stored from the NHL's per-game team report."""
     df = pd.read_csv(S2526, low_memory=False)
-    path = tmp_path / "gs.csv"
-    df.to_csv(path, index=False)
-    res = sg.patch_special_teams(str(path), season_id="20252026")
-    assert res["missing"] == 0, res
-    g = pd.read_csv(path)
-    reg = g[g.game_id.astype(str).str[4:6] == "02"]
-    tot = reg.groupby("team")["pp_opportunities"].sum()
-    assert tot["Rangers"] == 215 and tot["Stars"] == 248 and tot["Golden Knights"] == 236
-    # join covered 100% of team-games
-    assert res["matched"] == len(g)
+    for gid in (2025020010, 2025020700, 2025021300):
+        rows = df[df.game_id == gid].set_index("home_away")
+        got = sg.official_power_plays(gid)
+        assert got == {s: (rows.pp_goals[s], rows.pp_opportunities[s]) for s in ("Home", "Away")}, gid
+
