@@ -38,6 +38,12 @@ def test_block_splits_by_model_version():
     assert empty['n_legacy'] == 0 and empty['by_model']['current']['n'] == 0
 
 
+def test_a_game_on_a_bin_edge_belongs_to_the_bin_above():
+    """30%, 60% and 70% are the tenths a floating-point range overshoots; the Accuracy page bins them the same way."""
+    b = MR.block([_row(1, 30.0, True), _row(2, 60.0, True), _row(3, 70.0, True)], 0.536, 'test', {})
+    assert [r['bin'] for r in b['reliability'] if r['n']] == [3, 6, 7]
+
+
 def test_best_calls_need_a_real_lean():
     rows = [_row(1, 50.3, True), _row(2, 75.1, True), _row(3, 54.9, False), _row(4, 71.9, False)]
     b = MR.block(rows, 0.536, 'test', {})

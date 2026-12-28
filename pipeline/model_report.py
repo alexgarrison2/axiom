@@ -240,7 +240,7 @@ def block(rows, home_rate, home_rate_source, closing):
                    'model_accuracy_same_games': _acc(y[m], p[m]) if m.any() else None},
     }
     # reliability (10 equal-width bins of the home-win probability)
-    edges = np.linspace(0, 1, 11)
+    edges = np.arange(11) / 10          # exact tenths: linspace makes 0.6 slightly larger, so a 60.0% game fell in the bin below
     idx = np.clip(np.digitize(p, edges) - 1, 0, 9)
     out['reliability'] = [{'bin': b, 'lo': float(edges[b]), 'hi': float(edges[b + 1]), 'n': int((idx == b).sum()),
                            'mean_pred': float(p[idx == b].mean()) if (idx == b).any() else None,
