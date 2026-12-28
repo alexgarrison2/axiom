@@ -294,7 +294,7 @@
       "pen_t0": 400
     },
     "serving_bundle": "bu/lineup/out/serving_bundle.json.gz",
-    "max_age_h": 36.0,
+    "max_missing_days": 21,
     "min_rated": 14,
     "flag": "PONYXG_BU=on|off|nofin (off, stale bundle or coverage gate: the F1 rollback model shadow.f1 is published; the joint model is logged in bu_shadow_home_win_pct; nofin, or a bundle without FIN for a model with bu_d_fin: the RAPM model without FIN, shadow.rapm)",
     "gate": {

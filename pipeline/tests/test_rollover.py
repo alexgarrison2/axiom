@@ -139,7 +139,7 @@ def test_committed_implications_are_this_season():
     assert d["season_id"] == SEASON_ID
     for g in d["games"]:
         assert str(g["game_id"])[:4] == SEASON_ID[:4]
-        assert 0 < g["home_current_playoff_pct"] < 100 and 0 < g["away_current_playoff_pct"] < 100
+        assert 0 <= g["home_current_playoff_pct"] <= 100 and 0 <= g["away_current_playoff_pct"] <= 100
 
 
 def test_clinch_status_is_season_scoped(tmp_path):

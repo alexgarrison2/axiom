@@ -73,6 +73,21 @@ def test_exit_code_and_manifest(manifest, monkeypatch, capsys, fail):
         assert vo.check_manifest({"manifest_file": str(manifest)}) == []
 
 
+def test_a_failing_stage_stays_flagged_until_it_works(manifest, monkeypatch):
+    def run(status, at):
+        monkeypatch.setattr(rp, "utc_now_iso", lambda: at)
+        r = rp.StageRunner("full")
+        r.run("goalie_stats", lambda: {"status": status, "reason": "report closed" if status == "fail" else ""})
+        rp.write_manifest(r, "full", {})
+        return json.loads(manifest.read_text())
+    m = run("fail", "2026-12-17T12:00:00Z")
+    assert m["stale"] == {"goalie_stats": "report closed"} and m["ok"] is True       # not a required stage
+    m = run("fail", "2026-12-20T12:00:00Z")
+    assert m["stale_since"] == {"goalie_stats": "2026-12-17T12:00:00Z"}               # keeps the first failure's time
+    m = run("ok", "2026-12-21T12:00:00Z")
+    assert m["stale"] == {} and m["stale_since"] == {}
+
+
 def test_force_fail_env(monkeypatch):
     monkeypatch.setenv("PONYXG_FORCE_FAIL", "predict")
     r = rp.StageRunner("lite")
@@ -213,3 +228,54 @@ def test_freshness_check(tmp_path):
     m.write_text(json.dumps({"season_id": rp.SEASON_ID, "generated_at": "2026-07-01T13:00:00Z",
                              "phase": {"in_season": False}}))
     assert vo.check_freshness({"manifest_file": str(m), "now": now}) == []   # offseason
+
+
+def test_freshness_check_fails_on_stale_inputs(tmp_path):
+    """December 2026: every dead feed was listed under ``stale`` for 10 days while this check passed."""
+    m = tmp_path / "manifest.json"
+    now = datetime(2026, 12, 20, 17, 30, tzinfo=timezone.utc)
+
+    def probs(in_season=True, **stale):
+        m.write_text(json.dumps({"season_id": rp.SEASON_ID, "generated_at": "2026-12-20T17:00:00Z",
+                                 "phase": {"in_season": in_season},
+                                 "stale": {k: "why" for k in stale}, "stale_since": stale}))
+        return vo.check_freshness({"manifest_file": str(m), "now": now})
+    assert probs() == []
+    assert probs(skater_games="2026-12-19T12:00:00Z") == []                     # one bad day
+    assert probs(skater_games="2026-12-17T12:00:00Z") == ["skater_games: why (for 3.2 days)"]
+    for flag in vo.MODEL_FLAGS:                                                 # the picks: at once
+        assert probs(**{flag: "2026-12-20T17:00:00Z"}) == [f"{flag}: why (for 0.0 days)"]
+    assert probs(in_season=False, skater_games="2026-06-01T12:00:00Z") == []
+
+
+def test_ratings_that_miss_games_are_flagged(manifest, monkeypatch):
+    from bu.lineup import serve as SV
+    bundle = {"built_at": "2026-12-16T19:32:40+00:00", "season": rp.SEASON_ID, "n_games": 444,
+              "max_source_date": "2026-12-01"}
+    monkeypatch.setattr(SV, "read", lambda p: bundle)
+
+    def flag(*dates):
+        monkeypatch.setattr(SV, "finished_game_dates", lambda: ["2026-12-01", *dates])
+        rp.stage_bu_bundle()
+        d = json.loads(manifest.read_text())
+        assert d["sources"]["bu_bundle"]["n_games"] == 444
+        return (d.get("stale") or {}).get("serving_bundle.json.gz")
+    assert flag() is None and flag("2026-12-02") is None                        # this morning's refresh is due
+    assert flag("2026-12-02", "2026-12-03") == "player ratings end on 2026-12-01, 2 days of games missing"
+    assert flag("2026-12-02", "2026-12-27").endswith("fallback model published")
+    bundle["max_source_date"] = "2026-12-27"
+    assert flag("2026-12-02", "2026-12-27") is None
+
+
+def test_fallback_picks_are_flagged(manifest, monkeypatch):
+    import predict_games
+
+    def flag(pregame, fallback):
+        monkeypatch.setattr(predict_games, "predict", lambda: {"pregame": pregame, "fallback": fallback})
+        rp.stage_predict()
+        d = json.loads(manifest.read_text()) if manifest.exists() else {}
+        return (d.get("stale") or {}).get("win_pct")
+    assert flag(7, 0) is None and flag(7, 1) is None                            # one lineup not posted yet
+    assert flag(7, 7) == "7 of 7 games published by the fallback model, not the simulator"
+    assert flag(0, 0)                                                           # nothing to judge: keep it
+    assert flag(7, 0) is None

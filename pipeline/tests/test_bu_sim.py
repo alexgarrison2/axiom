@@ -413,10 +413,9 @@ def test_committed_sim_params_lineup_source():
 
 
 def test_check_sim_inputs(tmp_path, monkeypatch):
-    """validate_outputs sim_inputs: the committed state passes; a fresh bundle of this season without
+    """validate_outputs sim_inputs: the committed state passes; an up-to-date bundle without
     the simulator's ratings table fails when the parameters read one."""
     import gzip
-    from datetime import datetime, timezone
     import validate_outputs as Vo
     from bu.sim import params as PR
     from season import SEASON_ID
@@ -429,8 +428,9 @@ def test_check_sim_inputs(tmp_path, monkeypatch):
     alt = tmp_path / "p.json"
     PR.save_params(p, str(alt))
     monkeypatch.setenv(PR.PARAMS_ENV, str(alt))
+    from bu.lineup import serve as SV
     b = {"version": 1, "kind": "serving_bundle", "season": SEASON_ID,
-         "built_at": datetime.now(timezone.utc).isoformat()}
+         "max_source_date": (SV.finished_game_dates() or [None])[-1]}
     path = tmp_path / "b.json.gz"
     with gzip.open(path, "wt") as f:
         json.dump(b, f)

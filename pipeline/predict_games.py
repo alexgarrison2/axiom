@@ -655,7 +655,7 @@ def sim_lineup(game, inp, bf):
     if bf is None and term is not None:
         h, a = game.get("homeTeamAbbrev"), game.get("awayTeamAbbrev")
         try:
-            bf = term.features(h, a, inp.lineups.get(h), inp.lineups.get(a), now=inp.now)
+            bf = term.features(h, a, inp.lineups.get(h), inp.lineups.get(a))
         except Exception as e:
             print(f"  [WARN] sim lineup term {a}@{h}: {e}")
             bf = None
@@ -1250,7 +1250,9 @@ def predict(now=None):
     write_rows(rows)
     stamp = write_last_updated(now)
     print(f"Done. {len(rows)} games, refresh stamp {stamp}")
-    return {"status": "ok", "rows_written": len(rows)}
+    pregame = [r for r in rows if r["prediction_status"] == STATUS_PREGAME]
+    fallback = [r for r in pregame if r.get("winpct_engine") == "logit"] if winpct_mode(inp.sim) == "sim" else []
+    return {"status": "ok", "rows_written": len(rows), "pregame": len(pregame), "fallback": len(fallback)}
 
 
 if __name__ == "__main__":
