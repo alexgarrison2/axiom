@@ -6,7 +6,7 @@
  * is tested against exactly what the page renders.
  */
 import { TEAM_NAMES } from '../../components/ui/team-color';
-import type { GameState, MarketOutcome, Prediction, PredictionStatus, RecentGame, Side, SideData, SimMarkets, TeamRef, ThreeWayMarket, TvBroadcast, TwoWayMarket, WpFactor } from '../../types/prediction';
+import type { EdgeDoubt, GameState, MarketOutcome, Prediction, PredictionStatus, RecentGame, Side, SideData, SimMarkets, TeamRef, ThreeWayMarket, TvBroadcast, TwoWayMarket, WpFactor } from '../../types/prediction';
 
 export type RawRow = Record<string, string | undefined>;
 
@@ -188,6 +188,7 @@ export function parseRow(row: RawRow, tv?: TvBroadcast[] | string | null): Predi
         betSide: bs === 'home' || bs === 'away' ? bs : null,
         units: num(row.units),
         gateReason: str(row.gate_reason),
+        edgeCheck: json<EdgeDoubt[]>(row.edge_check, []).filter(d => d?.name && ['starts', 'plays', 'sits'].includes(d.need)),
         marketSource: str(row.market_source),
         marketFetchedAt: str(row.market_fetched_at),
         expectedTotal: num(row.expected_total),

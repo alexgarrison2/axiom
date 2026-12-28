@@ -8,8 +8,8 @@ import type { GameImplication } from '@/utils/implications';
 import { WinBar } from '@/components/ui/win-bar';
 import { clashSafePair } from '@/components/ui/team-color';
 import { cardAnchor, finalLabel, hasScore, modelCorrect, phaseOf, type LiveGame, type Phase } from '@/lib/matchup/lifecycle';
-import { forecastPair, hasMarket, hasPrediction, modelLean, recommendedBet } from '@/lib/matchup/edge';
-import { finalSentence, fmtOdds, isCoinFlip } from '@/lib/matchup/format';
+import { forecastPair, hasMarket, hasPrediction, holdNote, modelLean, recommendedBet } from '@/lib/matchup/edge';
+import { finalSentence, fmtOdds, isCoinFlip, lastName } from '@/lib/matchup/format';
 import { seriesChip, teamChip } from '@/lib/matchup/pills';
 import { glossaryHref } from '@/lib/glossary-href';
 import { cn } from '@/lib/utils';
@@ -108,32 +108,43 @@ export function Flag({ p, phase, live, compact = false }: { p: Prediction; phase
     if (phase !== 'pre') return null;
     const bet = recommendedBet(p);
     if (bet) {
+        const hold = holdNote(p);
+        const half = compact ? 'px-1' : 'px-1.5 py-0.5';
         return (
             <FlagLink
                 compact={compact}
                 href="/methodology#edge"
-                data-bet
+                data-bet={hold ? 'hold' : ''}
                 className={cn('px-0 font-bold uppercase', text, compact ? 'tracking-[0.04em]' : 'tracking-[0.1em]')}
-                title={bet.official ? 'Expected value at the book price, quarter-Kelly stake' : `Unofficial: the betting gate is closed (${p.gateReason ?? 'model not yet proven against the market'})`}
+                title={
+                    hold ??
+                    (bet.official ? 'Expected value at the book price, quarter-Kelly stake' : `Unofficial: the betting gate is closed (${p.gateReason ?? 'model not yet proven against the market'})`)
+                }
             >
-                {/* Tight pill: green EV half, black stake half in green type. */}
+                {/* Tight pill: EV half, black stake half. Green; on hold amber, the stake replaced by the player it waits for (the rail has room for the "?" only). */}
                 <span
                     className={cn(
-                        'inline-flex items-stretch overflow-hidden whitespace-nowrap border border-pos',
-                        compact ? 'rounded-[3px] leading-[16px]' : 'rounded-[4px] shadow-[0_0_10px_rgb(var(--pos-rgb)/0.35)]',
+                        'inline-flex items-stretch overflow-hidden whitespace-nowrap border',
+                        hold ? 'border-warn' : 'border-pos',
+                        compact ? 'rounded-[3px] leading-[16px]' : 'rounded-[4px]',
+                        !compact && !hold && 'shadow-[0_0_10px_rgb(var(--pos-rgb)/0.35)]',
                     )}
                 >
-                    <span className={cn('bg-pos text-black', compact ? 'px-1' : 'px-1.5 py-0.5')}>
+                    <span className={cn('text-black', hold ? 'bg-warn' : 'bg-pos', half)}>
                         +EV {bet.evPct.toFixed(1)}% {bet.tri}
                     </span>
-                    {bet.units != null ? (
-                        <span className={cn('bg-black text-pos', compact ? 'px-1' : 'px-1.5 py-0.5')}>
+                    {hold ? (
+                        <span aria-hidden="true" className={cn('bg-black text-warn', half)}>
+                            {compact ? null : lastName(p.edgeCheck[0].name)}?
+                        </span>
+                    ) : bet.units != null ? (
+                        <span className={cn('bg-black text-pos', half)}>
                             <span className="sr-only"> · </span>
                             {bet.units.toFixed(1)}u
                         </span>
                     ) : null}
                 </span>
-                {bet.official ? null : <span className="sr-only">, unofficial: the betting gate is closed</span>}
+                {hold ? <span className="sr-only">, on hold: {hold}</span> : bet.official ? null : <span className="sr-only">, unofficial: the betting gate is closed</span>}
             </FlagLink>
         );
     }
@@ -222,7 +233,20 @@ export function MatchupCard({ p, live, implication, playoffOdds, highlighted, se
     const chip = seriesChip(p, seriesScore);
     const awayChip = phase === 'pre' ? teamChip(p, 'away') : null;
     const homeChip = phase === 'pre' ? teamChip(p, 'home') : null;
+    // A phone-width card has no room for the +EV pill between the two odds stacks: it drops to its own row under them.
+    // On hold the pill carries a name, so it takes that row at every width.
     const betRow = phase === 'pre' && recommendedBet(p) != null;
+    const betInline = betRow && !holdNote(p);
+    const footer = cn(
+        'grid items-center gap-2',
+        betRow ? 'grid-cols-2 gap-y-2.5' : 'grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]',
+        betInline && '[@container(min-width:26rem)]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] [@container(min-width:26rem)]:gap-y-2',
+    );
+    const footerFlag = cn(
+        'text-center',
+        betRow && 'col-span-2 row-start-2',
+        betInline && '[@container(min-width:26rem)]:col-span-1 [@container(min-width:26rem)]:row-start-auto',
+    );
     const awayLost = phase === 'final' && scored && live.away.score < live.home.score;
     const homeLost = phase === 'final' && scored && live.home.score < live.away.score;
 
@@ -354,18 +378,10 @@ export function MatchupCard({ p, live, implication, playoffOdds, highlighted, se
                                 </div>
                             )}
 
-                            {/* Footer: tricode + book odds under each end of the bar, our odds and projected goals under them, the flag in the middle.
-                                A phone-width card has no room for the +EV pill between the two odds stacks: it drops to its own row under them. */}
-                            <div
-                                className={cn(
-                                    'grid items-center gap-2',
-                                    betRow
-                                        ? 'grid-cols-2 gap-y-2.5 [@container(min-width:26rem)]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] [@container(min-width:26rem)]:gap-y-2'
-                                        : 'grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]',
-                                )}
-                            >
+                            {/* Footer: tricode + book odds under each end of the bar, our odds and projected goals under them, the flag in the middle. */}
+                            <div className={footer}>
                                 <FooterSide p={p} side="away" phase={phase} />
-                                <span className={cn('text-center', betRow && 'col-span-2 row-start-2 [@container(min-width:26rem)]:col-span-1 [@container(min-width:26rem)]:row-start-auto')}>
+                                <span className={footerFlag}>
                                     <Flag p={p} phase={phase} live={live} />
                                 </span>
                                 <FooterSide p={p} side="home" phase={phase} />
@@ -456,18 +472,10 @@ export function MatchupCard({ p, live, implication, playoffOdds, highlighted, se
                         </div>
                     )}
 
-                    {/* Footer: tricode + book odds under each end of the bar, our odds and projected goals under them, the flag in the middle.
-                        A phone-width card has no room for the +EV pill between the two odds stacks: it drops to its own row under them. */}
-                    <div
-                        className={cn(
-                            'grid items-center gap-2',
-                            betRow
-                                ? 'grid-cols-2 gap-y-2.5 [@container(min-width:26rem)]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] [@container(min-width:26rem)]:gap-y-2'
-                                : 'grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]',
-                        )}
-                    >
+                    {/* Footer: tricode + book odds under each end of the bar, our odds and projected goals under them, the flag in the middle. */}
+                    <div className={footer}>
                         <FooterSide p={p} side="away" phase={phase} />
-                        <span className={cn('text-center', betRow && 'col-span-2 row-start-2 [@container(min-width:26rem)]:col-span-1 [@container(min-width:26rem)]:row-start-auto')}>
+                        <span className={footerFlag}>
                             <Flag p={p} phase={phase} live={live} />
                         </span>
                         <FooterSide p={p} side="home" phase={phase} />

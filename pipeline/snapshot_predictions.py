@@ -124,6 +124,8 @@ FIELDNAMES = [
     # Totals-anchor forward test (contract v2.5, bu/sim/prereg_totals_forward.json): the frozen
     # predictions_detailed totals_test JSON (every candidate total's over / push / under on the line).
     'totals_test',
+    # Edge check (contract v2.6): the unconfirmed players a +EV tag hung on; grade_bets.py logs no bet for it.
+    'edge_check',
 ]
 
 
@@ -264,6 +266,7 @@ def snapshot(predictions_path=None, history_dir=None, now_utc=None):
                 'logit_model%': format_pct(row.get('logit_model_win_pct', '')),
                 'logit%': format_pct(row.get('logit_home_win_pct', '')),
                 'totals_test': (row.get('totals_test') or '').strip(),
+                'edge_check': (row.get('edge_check') or '').strip(),
                 'awayteam': row.get('away_team', ''),
                 'hometeam': row.get('home_team', ''),
 

@@ -1,4 +1,4 @@
-# Predictions data contract (schema v2.5)
+# Predictions data contract (schema v2.6)
 
 v2.1 added the shadow columns, v2.2 the game simulator columns, v2.3 the win-% engine columns
 (`winpct_engine`, `logit_*`: the simulator became the engine of the model win %), v2.4 player
@@ -10,7 +10,8 @@ inputs (`sim_version` `sim-m5-v4-...`; rollback `PONYXG_SIM_INPUTS=v2`) (all add
 table `fin_pp`; still version 4) is additive too, as is the production score (`player_ratings.json`
 `prod` / `gs_pg` and key `prod`, the bundle's `prod` table; still version 4).  v2.5 adds the
 logged-only `totals_test` column (the totals-anchor forward test, `bu/sim/prereg_totals_forward.json`)
-to `predictions_detailed.csv` and SiteHistory; no published value changes.
+to `predictions_detailed.csv` and SiteHistory; no published value changes.  v2.6 adds `edge_check`
+(the unconfirmed players a +EV tag hangs on) to both; no published probability changes.
 
 `predictions_detailed.csv` is written by `pipeline/predict_games.py` to
 `data/predictions_detailed.csv` (server copy) and
@@ -102,6 +103,7 @@ All of these columns are empty unless `prediction_status` is `pregame` or `froze
 | `units` | float | yes | Quarter-Kelly stake in units (1u = 1% of bankroll, max 5). **Empty unless the gate is open.** |
 | `wager_recommendation` | string | yes | Legacy text: `Home 1.2 Units` / `No Bet`. Empty for `no_pregame_prediction` and `no_model` rows. |
 | `gate_reason` | string | yes | First reason the gate is closed, for the "no bets" note. |
+| `edge_check` | JSON list | yes | The +EV tag is **on hold** (v2.6; `predict_games.edge_check`): the players it hangs on, worst first, `[{tri, name, need}]`. `need` is what the bet needs of him: `starts` (a goalie of either team who is not `Confirmed`), `plays` (a projected skater of the bet's team who is a game-time decision or on the injury report) or `sits` (a day-to-day skater missing from the opponent's lines). Each is played out against the bet on its own (the other goalie starts, he sits, he takes the last spot of his position), the game simulated 100,000 times both ways and the change applied to `home_model_win_pct`; he is listed when no bet is left on that side (`market.suggested_bet`). The site shows the tag in amber with his name and no stake, `grade_bets.py` logs no bet, and with the gate open `ev_gated` / `units` / `bet_side` are pulled too. Empty: no tag, the tag survives, the logit published the game, or a row frozen before v2.6. |
 | `market_source` | string | yes | Odds source (`bovada`, `draftkings`, ...). |
 | `market_fetched_at` | ISO-8601 UTC | yes | When that line was fetched. |
 | `side_xg` | float goals | no | Expected goals, including the expected OT goal. Backed out of the published win % (`goal_model.display_xg`), so the xG favourite is always the win % favourite. |
@@ -379,6 +381,8 @@ schedule columns), `side_xg_sparkline`, `side_avg_speed`, `side_rr_rate`,
   became the win-% engine, for a rollback (`PONYXG_WINPCT=logit`) and the live comparison.
 * SiteHistory gains (v2.5) `totals_test`: the row's `totals_test` JSON as is, so the last pregame
   snapshot freezes every totals-anchor arm for `python -m bu.sim.totals_forward` (`bu/sim/prereg_totals_forward.json`).
+* SiteHistory gains (v2.6) `edge_check`: the row's `edge_check` JSON as is; `grade_bets.py` logs no
+  suggested bet for a game whose last pregame snapshot has it.
 * RAPM v2 lineup term (`pipeline/bu/lineup/out/serving_bundle.json.gz`, rebuilt by the daily
   `bu_refresh.yml` workflow, see `pipeline/bu/README.md`): `built_at`, `max_source_date`,
   `n_games`, current ratings, TOI-share state, team lineup histories, the DFO-name

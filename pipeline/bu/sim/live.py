@@ -273,8 +273,9 @@ class SimServer:
 
     # ---------------------------------------------------------------- one game
     def run(self, game_id, home_tri, away_tri, *, h_goalie=None, a_goalie=None, bf=None, h_rest=None,
-            a_rest=None, game_type=2):
-        """(SimRun, None) for a game the simulator can run, else (None, why).  Never raises."""
+            a_rest=None, game_type=2, n=None):
+        """(SimRun, None) for a game the simulator can run (``n`` times, default the server's), else
+        (None, why).  Never raises."""
         try:
             if not self.available:
                 return None, self.error or "simulator unavailable"
@@ -287,7 +288,7 @@ class SimServer:
                 return None, "non-finite simulator inputs"
             R = RT.build_rates(g, self.params)
             seed = EN.game_seed(BASE_SEED, int(game_id))
-            return SimRun(game_id, row, R, EN.simulate_game(R, 0, self.S, self.n, seed), seed), None
+            return SimRun(game_id, row, R, EN.simulate_game(R, 0, self.S, int(n or self.n), seed), seed), None
         except Exception as e:      # never break the prediction run
             return None, f"error: {type(e).__name__}: {e}"
 

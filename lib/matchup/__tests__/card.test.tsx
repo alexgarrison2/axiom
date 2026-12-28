@@ -3,6 +3,7 @@ import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MatchupCard } from '../../../components/matchup/MatchupCard';
 import { GoaliesPanel } from '../../../components/matchup/GoaliesPanel';
+import { OddsPanel } from '../../../components/matchup/OddsPanel';
 import { ArchiveCard } from '../../../components/matchup/ArchiveCard';
 import type { LiveGame } from '../lifecycle';
 import type { Prediction } from '../../../types/prediction';
@@ -229,6 +230,22 @@ describe('lifecycle states on the card (E1)', () => {
         expect(t).toContain('+EV 4.1% PIT');
         expect(t).toContain('0.8u');
         expect(t).not.toContain('unofficial');
+    });
+
+    it('names the player a +EV tag waits for instead of a stake', () => {
+        const p = withOverrides(
+            byTeams(opening, 'PIT', 'PHI'),
+            { edgeCheck: [{ tri: 'PIT', name: 'Tristan Jarry', need: 'starts' }] },
+            { away: { ev: 0.05, winPct: 52, marketOdds: 102 }, home: { ev: -0.1, winPct: 48, marketOdds: -115 } },
+        );
+        const flag = card(compactForClient(p)).querySelector<HTMLElement>('[data-bet]')!;
+        expect(visible(flag)).toBe('+EV 5.0% PIT Jarry?');
+        expect(flag.title).toBe('Edge holds only if Tristan Jarry starts');
+        expect(text(flag)).toContain('on hold: Edge holds only if Tristan Jarry starts');
+        const odds = text(render(<OddsPanel p={p} phase="pre" />).container);
+        expect(odds).toContain('+EV 5.0% PIT');
+        expect(odds).toContain('On hold · Jarry');
+        expect(odds).not.toMatch(/\du\b|Unofficial/);
     });
 });
 

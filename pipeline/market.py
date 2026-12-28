@@ -58,6 +58,7 @@ BACKTEST_PATH = os.path.join(SCRIPT_DIR, 'tests', 'out', 'market_backtest.json')
 MIN_EV = 0.03
 KELLY_FRACTION = 0.25
 MAX_UNITS = 5.0
+REC_MIN_UNITS = 0.5      # smallest stake the site shows (lib/matchup/edge.ts REC_MIN_UNITS)
 MIN_TEAM_GP = 10
 ROLLING_N = 200
 ROI_CI_FLOOR = -0.02
@@ -194,6 +195,19 @@ def kelly_units(p, price, fraction=KELLY_FRACTION, max_units=MAX_UNITS):
     if f <= 0:
         return 0.0
     return round(min(max_units, 100 * fraction * f), 1)
+
+
+def suggested_bet(p_home, ev_home, ev_away, home_price, away_price):
+    """(side, units) of the +EV tag the site shows while the gate is closed, or None.
+
+    Mirrors recommendedBet in lib/matchup/edge.ts: the side with the higher EV, when that EV is
+    at least MIN_EV and its quarter-Kelly stake at least REC_MIN_UNITS."""
+    ev = {'home': ev_home, 'away': ev_away}
+    side = max(ev, key=lambda s: -math.inf if ev[s] is None else ev[s])
+    if not passes_ev(ev[side]):
+        return None
+    units = kelly_units(p_home if side == 'home' else 1 - p_home, home_price if side == 'home' else away_price)
+    return (side, units) if units >= REC_MIN_UNITS else None
 
 
 # ─── Parameters / state ───────────────────────────────────────────────────────

@@ -79,7 +79,7 @@ export interface Edge {
     tri: string;
     /** EV in percent (4.1 = +4.1%). */
     evPct: number;
-    /** Units, only when the data has them. */
+    /** Units, only when the data has them; null while the edge is on hold (holdNote). */
     units: number | null;
     /** True when the pipeline's proven-edge gate is open (the bet is logged in the public ledger). */
     official: boolean;
@@ -137,7 +137,12 @@ export function recommendedBet(p: Prediction): Edge | null {
     if (ev < REC_MIN_EV) return null;
     const units = kellyUnits((p[side].winPct as number) / 100, p[side].marketOdds as number);
     if (units < REC_MIN_UNITS) return null;
-    return { side, tri: p[side].team.triCode, evPct: Math.round(ev * 1000) / 10, units, official: false };
+    return { side, tri: p[side].team.triCode, evPct: Math.round(ev * 1000) / 10, units: p.edgeCheck.length ? null : units, official: false };
+}
+
+/** What a +EV tag on hold is waiting for ("Edge holds only if Tristan Jarry starts"), or null when it survives. */
+export function holdNote(p: Prediction): string | null {
+    return p.edgeCheck.length ? `Edge holds only if ${p.edgeCheck.map(d => `${d.name} ${d.need}`).join(' and ')}` : null;
 }
 
 /** True when no game on the slate has an open gate (the "no bets" note). */
