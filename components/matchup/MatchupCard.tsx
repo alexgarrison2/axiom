@@ -5,6 +5,7 @@ import { useCallback, useId, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import type { Prediction } from '@/types/prediction';
 import type { GameImplication } from '@/utils/implications';
+import { GameBets } from '@/components/bets/context';
 import { WinBar } from '@/components/ui/win-bar';
 import { clashSafePair } from '@/components/ui/team-color';
 import { cardAnchor, finalLabel, hasScore, modelCorrect, phaseOf, type LiveGame, type Phase } from '@/lib/matchup/lifecycle';
@@ -485,6 +486,7 @@ export function MatchupCard({ p, live, implication, playoffOdds, highlighted, se
                     ) : null}
                     </>
                 )}
+                <GameBets gameId={p.id} />
             </div>
 
             <div id={detailsId} hidden={!open}>

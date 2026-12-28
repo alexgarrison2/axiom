@@ -107,8 +107,14 @@ Not viable, do not build on them:
 - **NHL stats reports by season** (`api.nhle.com/stats/rest/en/{skater,goalie,team}/...` with `seasonId=`, and the season game list): closed in December 2026, every query answers 400. Build season totals from our own game log or the `api-web` pages above.
 - NHL `.../now` endpoints (`club-stats/{team}/now`, `player/{id}/game-log/now`, `edge/*/now`) keep returning the previous season around opening night; always pass an explicit season id.
 
+## Owner's bet tracker
+Private to the site owner, on the home page's game cards. When the owner sends a screenshot of a bet slip, read it, write it as a slip file outside the repo (format in the header of `scripts/bets.ts`), and run `npx tsx scripts/bets.ts add <file>`; it shows on the site within about two minutes, with no deploy. The repo is public: never commit slips.
+- Storage: one private Vercel Blob file (store `pony-bets`, `lib/bets/store.ts`). The script needs `BLOB_READ_WRITE_TOKEN` in `.env.local` (`vercel link --project axiom`, then `vercel env pull .env.local`; both add a line to `.gitignore`, don't commit it).
+- Login: `/me`, one passcode (`OWNER_PASSCODE`, 12+ characters, set in Vercel by the owner), signed HttpOnly cookie (`lib/bets/auth.ts`).
+- Live: `/api/bets?date=` grades each leg from the NHL boxscore (`lib/bets/grade.ts`); `hooks/useBets.ts` polls it every 15s during games. Visitors who are not logged in never call it. Player legs cover assists, goals, points, shots, hits, blocks and saves; team legs cover moneyline, spread and total. Power-play points and period bets are not supported yet.
+
 ## Environment Variables
-Only the optional Supabase sync (`scripts/snapshot_predictions.py`, `scripts/sync_history_to_supabase.py`) needs credentials:
+The bet tracker needs `BLOB_READ_WRITE_TOKEN` (added by Vercel) and `OWNER_PASSCODE`. Otherwise only the optional Supabase sync (`scripts/snapshot_predictions.py`, `scripts/sync_history_to_supabase.py`) needs credentials:
 ```
 DB_HOST, DB_USER, DB_PASSWORD (required), DB_NAME, DB_PORT (optional)
 ```
