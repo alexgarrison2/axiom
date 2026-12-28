@@ -75637,5 +75637,73 @@
         "market_p": 0.3488
       }
     }
+  },
+  {
+    "gameId": 2026020614,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-27",
+    "homeTeam": "Blues",
+    "awayTeam": "Rangers",
+    "homeScore": 2,
+    "awayScore": 4,
+    "decision": "REG",
+    "homeXg": 3.34,
+    "awayXg": 2.93,
+    "homeWinProb": 56.6,
+    "predictedWinner": "Blues",
+    "actualWinner": "Rangers",
+    "isCorrect": false,
+    "isLean": true,
+    "brierScore": 0.3204,
+    "logLoss": 0.8347,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-27T21:02:00Z",
+    "startUtc": "2026-12-27T22:00:00Z",
+    "marketHomeProb": 55.5,
+    "modelHomeProb": 56.9,
+    "homeOdds": -135.0,
+    "awayOdds": 114.0,
+    "modelVersion": "logit-elo-v5-20261001",
+    "simStatus": "poisson_fallback",
+    "simHomeProb": null,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 2,
+        "p": 0.356,
+        "ll": 1.0328,
+        "naive_ll": 1.0317,
+        "market_p": 0.3483
+      },
+      "puckline": {
+        "outcome": 2,
+        "p": 0.677,
+        "ll": 0.3901,
+        "naive_ll": 0.3895,
+        "market_p": 0.6744
+      },
+      "total": {
+        "outcome": 2,
+        "p": 0.532,
+        "ll": 0.6311,
+        "naive_ll": 0.6315,
+        "market_p": 0.5046
+      },
+      "p1_3w": {
+        "outcome": 2,
+        "p": 0.314,
+        "ll": 1.1584,
+        "naive_ll": 1.1575,
+        "market_p": 0.3172
+      },
+      "p1_2w": {
+        "outcome": 1,
+        "p": 0.45,
+        "ll": 0.7985,
+        "naive_ll": 0.7968,
+        "market_p": 0.4776
+      }
+    }
   }
 ]
