@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-27T23:04:53.219650+00:00",
+ "generated_at": "2026-12-28T00:03:20.464913+00:00",
  "unit": "1 unit = 1% of bankroll, quarter-Kelly stake",
  "disclaimer": "For information and entertainment only. Past results do not predict future results. Unofficial bets were shown while the bet gate was closed: the model had not proven an edge over the market.",
  "source": "last pregame SiteHistory snapshot per NHL gameId (the bet shown earlier in the day can differ); results from NHL final scores",
@@ -6995,9 +6995,9 @@
   },
   "2026-27": {
    "summary": {
-    "n_bets": 160,
+    "n_bets": 161,
     "n_graded": 160,
-    "n_pending": 0,
+    "n_pending": 1,
     "record": "97-63",
     "wins": 97,
     "losses": 63,
@@ -11243,6 +11243,32 @@
      "decision": "REG",
      "closing_price": -155.0,
      "clv": -0.0321,
+     "model_version": "logit-elo-v5-20261001",
+     "official": false
+    },
+    {
+     "gameId": 2026020615,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-12-27",
+     "startUtc": "2026-12-28T00:00:00Z",
+     "snapshotUtc": "2026-12-27T23:05:00Z",
+     "team": "Stars",
+     "opponent": "Canadiens",
+     "side": "away",
+     "stake_units": 1.9,
+     "price": -118.0,
+     "decimal_price": 1.8475,
+     "ev_at_bet": 0.0664,
+     "ev_bucket": "5-10%",
+     "stake_bucket": "1.1-2u",
+     "model_prob": 0.577,
+     "result": "pending",
+     "profit_units": 0.0,
+     "final": null,
+     "decision": null,
+     "closing_price": -118.0,
+     "clv": -0.042,
      "model_version": "logit-elo-v5-20261001",
      "official": false
     }
