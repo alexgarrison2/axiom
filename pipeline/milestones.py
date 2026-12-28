@@ -28,17 +28,17 @@ goalies by their share of starts) and the team's next game. Only
 milestones he reaches this season at his pace are kept. Milestones crossed
 in the last 10 days are listed under ``recent``.
 
-Sources: NHL stats API (career, franchise and season aggregates and the Hall
-of Fame flag of its bios reports, read in pages, regular season only),
-records.nhl.com (franchises), the
-current rosters (fetch_player_bio), the season schedule
-(data/schedule_detail_<season>.json, fetch_schedule_detail.py), per-game
-skater logs (nhl_season_*_skater_games.csv), the shot archive for ixG,
-ESPN injuries (public/data/injuries.json) and, for the iron-man streak, each
-player's game logs and his clubs' schedules in earlier seasons
-(api-web.nhle.com). That walk ends at last season's final game and is cached
-in milestones_ironman.json (rebuilt when the season rolls over), so a daily
-run only extends it with this season's skater logs.
+Sources: milestones_base.json.gz (every NHL player's career by franchise
+through 2025-26, Hall of Famers; tools/build_milestones_base.py) plus every
+season since: skaters from our per-game logs (nhl_season_*_skater_games.csv),
+goalies from the NHL club pages. Then the current rosters (fetch_player_bio),
+the season schedule (data/schedule_detail_<season>.json,
+fetch_schedule_detail.py), the shot archive for ixG, ESPN injuries
+(public/data/injuries.json) and, for the iron-man streak, each player's game
+logs and his clubs' schedules in earlier seasons (api-web.nhle.com). That walk
+ends at last season's final game and is cached in milestones_ironman.json
+(rebuilt when the season rolls over), so a daily run only extends it with this
+season's skater logs.
 
 Output: public/data/milestones.json
     { season, built_at, since_ixg, players: {id: [first, last, pos, team, out]},
@@ -49,35 +49,36 @@ Run from pipeline/:  python3 milestones.py
 """
 from __future__ import annotations
 
+import gzip
+import json
 import math
 import os
 import time
 from datetime import date, timedelta
-from urllib.parse import quote
 
 import pandas as pd
 
+from fetch_nhl_goalie_stats import club_goalies
 from fetch_player_bio import fetch_rosters
-from http_utils import get_json, get_nhl_stats_rows
+from fetch_skater_games import games_file
+from http_utils import get_json
 from io_utils import atomic_write_json, keep_if_unchanged, read_json, utc_now_iso, VOLATILE_KEYS
 from paths import PIPELINE_DIR, PUBLIC_DATA_DIR
-from season import PREV_SEASON_ID, PREV_START_YEAR, SEASON_ID, START_YEAR, season_file, season_games, today_local
+from season import (PREV_SEASON_ID, PREV_START_YEAR, REGULAR_SEASON, SEASON_ID, START_YEAR, read_season_csv,
+                    season_file, season_games, today_local)
 
-STATS = "https://api.nhle.com/stats/rest/en"
-RECORDS = "https://records.nhl.com/site/api"
+BASE = os.path.join(PIPELINE_DIR, "milestones_base.json.gz")
 OUT = os.path.join(PUBLIC_DATA_DIR, "milestones.json")
 WEB = "https://api-web.nhle.com/v1"
 IRONMAN_CACHE = os.path.join(PIPELINE_DIR, "milestones_ironman.json")
 RECENT_DAYS = 10
 
-# Stat key -> (report, field) in the NHL stats API.
-SKATER_FIELDS = {
-    "gp": ("summary", "gamesPlayed"), "g": ("summary", "goals"), "a": ("summary", "assists"),
-    "p": ("summary", "points"), "ppg": ("summary", "ppGoals"), "ppp": ("summary", "ppPoints"),
-    "gwg": ("summary", "gameWinningGoals"), "sog": ("summary", "shots"),
-    "hit": ("realtime", "hits"), "blk": ("realtime", "blockedShots"), "fow": ("faceoffwins", "totalFaceoffWins"),
-}
-GOALIE_FIELDS = {"gp": "gamesPlayed", "w": "wins", "so": "shutouts", "sv": "saves"}
+# Stat key -> column of the per-game skater logs.
+SKATER_FIELDS = {"gp": "gp", "g": "goals", "a": "assists", "p": "points", "ppg": "pp_goals", "ppp": "pp_points",
+                 "gwg": "gwg", "sog": "shots", "hit": "hits", "blk": "blocks", "fow": "fow"}
+# No NHL page lists these for a career: the base has them for players whose whole career could be
+# counted, and how many players had reached each round number (``reached``).
+COUNTED = ("hit", "blk", "fow")
 
 
 def _r(lo, step, hi, extra=()):
@@ -134,49 +135,65 @@ RARE_CLUB = 100
 NEAR_GAMES = 30
 
 
-# ── Fetching ────────────────────────────────────────────────────────────────
+# ── Career totals ───────────────────────────────────────────────────────────
 
-def _stats(kind: str, report: str, exp: str, game: bool = False) -> list[dict]:
-    url = (f"{STATS}/{kind}/{report}?isAggregate={'false' if game else 'true'}&isGame={'true' if game else 'false'}"
-           f"&cayenneExp={quote(exp)}")
-    rows = get_nhl_stats_rows(url, sort=("gameId", "playerId") if game else ("playerId",), ua="plain")
-    if len(rows) >= 10000:
-        raise RuntimeError(f"{kind}/{report} hit the 10k row cap ({exp})")
-    return rows
+def load_base() -> dict:
+    with gzip.open(BASE, "rt", encoding="utf-8") as f:
+        return json.load(f)
 
 
-def _by_id(rows, field):
-    return {int(r["playerId"]): (r.get(field) or 0) for r in rows if r.get("playerId")}
+def skater_games(base: dict) -> pd.DataFrame:
+    """Every skater's games since the base (fetch_skater_games.py), oldest first, with our stat keys as columns."""
+    frames = []
+    for year in range(base["through"] + 1, START_YEAR + 1):
+        if year == START_YEAR and not os.path.exists(games_file()):
+            break   # its first games are not in yet; an earlier season's file must exist
+        df = pd.read_csv(games_file(year)).assign(gp=1, season=year)
+        df = df.rename(columns={column: key for key, column in SKATER_FIELDS.items()})
+        if df[list(SKATER_FIELDS)].isna().any(axis=None):
+            raise RuntimeError(f"{os.path.basename(games_file(year))} has games without every stat")
+        frames.append(df)
+    return pd.concat(frames, ignore_index=True).sort_values(["date", "game_id"])
 
 
-def skater_totals(exp: str) -> dict[str, dict[int, float]]:
-    reports = {rep: _stats("skater", rep, exp) for rep in {r for r, _ in SKATER_FIELDS.values()}}
-    return {k: _by_id(reports[rep], f) for k, (rep, f) in SKATER_FIELDS.items()}
+def goalie_seasons(base: dict) -> pd.DataFrame:
+    """Every goalie's line with each club in the seasons since the base, from the NHL club pages: they
+    carry the later shot corrections our stored boxscores miss."""
+    return pd.DataFrame([{"player_id": r["playerId"], "team": tri, "season": year, "gp": r["gamesPlayed"],
+                          "w": r["wins"], "so": r["shutouts"], "sv": r["saves"],
+                          "name": f"{r['firstName']['default']} {r['lastName']['default']}"}
+                         for year in range(base["through"] + 1, START_YEAR + 1)
+                         for tri, r in club_goalies(_sid(year))])
 
 
-def goalie_totals(exp: str) -> dict[str, dict[int, float]]:
-    rows = _stats("goalie", "summary", exp)
-    return {k: _by_id(rows, f) for k, f in GOALIE_FIELDS.items()}
+def goalie_games() -> pd.DataFrame:
+    """This season's goalie appearances, oldest first, from the stored boxscores (to date a crossing).
+    A shutout needs the whole game and no goal against the team."""
+    df = read_season_csv("player_stats", path=os.path.join(PUBLIC_DATA_DIR, season_file("player_stats")),
+                         game_types=(REGULAR_SEASON,))
+    if df.empty:
+        return df
+    goals = df.groupby(["game_id", "team"])["goals"].sum().rename("allowed").reset_index()
+    goals = goals.rename(columns={"team": "opp"})
+    df = df[(df["is_goalie"] == 1) & (df["toi"] != "00:00")].merge(goals, on="game_id")
+    df = df[df["team"] != df["opp"]].sort_values(["date", "game_id"])
+    alone = df.groupby(["game_id", "team"])["player_id"].transform("size") == 1
+    return df.assign(gp=1, w=(df["decision"] == "W").astype(int), so=(alone & (df["allowed"] == 0)).astype(int),
+                     sv=df["saves"].astype(int))
 
 
-def all_time_names() -> dict[int, str]:
-    names = {}
-    for kind, field in (("skater", "skaterFullName"), ("goalie", "goalieFullName")):
-        for r in _stats(kind, "summary", "gameTypeId=2"):
-            names[int(r["playerId"])] = r.get(field) or ""
-    return names
+def career_rows(base: dict, kind: str, keys, games: pd.DataFrame) -> pd.DataFrame:
+    """player_id, club, season and ``keys``: the base (its last season apart from all earlier ones,
+    which are season 0) and every game since."""
+    rows = pd.DataFrame(base[kind], columns=["player_id", "team", "last", *keys])
+    rows["season"] = rows.pop("last") * base["through"]
+    return pd.concat([rows, games], ignore_index=True)
 
 
-def hall_of_fame() -> set[int]:
-    """Player ids of Hockey Hall of Fame members who played in the NHL, from the stats API bios
-    reports (records.nhl.com removed ``Player.inHockeyHof`` in November 2026)."""
-    exp = 'gameTypeId=2 and isInHallOfFameYn="Y"'
-    return {int(r["playerId"]) for kind in ("skater", "goalie") for r in _stats(kind, "bios", exp) if r.get("playerId")}
-
-
-def franchises() -> dict[str, int]:
-    rows = (get_json(f"{RECORDS}/franchise?limit=100", ua="plain") or {}).get("data") or []
-    return {r["teamAbbrev"]: int(r["id"]) for r in rows if r.get("lastSeasonId") is None and r.get("teamAbbrev")}
+def totals(rows: pd.DataFrame, keys) -> dict[str, dict[int, int]]:
+    """{stat: {player id: total}}"""
+    t = rows.groupby("player_id")[list(keys)].sum().astype(int)
+    return {k: t[k].to_dict() for k in keys}
 
 
 # ── Local inputs ────────────────────────────────────────────────────────────
@@ -194,15 +211,6 @@ def team_schedules(season_id: str = SEASON_ID) -> dict[str, list[dict]]:
     for games in out.values():
         games.sort(key=lambda x: (x["start"] or x["date"], x["id"]))
     return out
-
-
-def skater_games() -> pd.DataFrame:
-    path = os.path.join(PIPELINE_DIR, season_file("skater_games"))
-    if not os.path.exists(path):
-        return pd.DataFrame()
-    df = pd.read_csv(path)
-    df = df[df["game_id"].astype(str).str[4:6] == "02"]
-    return df.sort_values(["player_id", "date", "game_id"])
 
 
 def ixg_since() -> tuple[int | None, dict[int, float], dict[int, float]]:
@@ -563,19 +571,38 @@ def build() -> dict:
                                 "last": (p.get("lastName") or {}).get("default", ""),
                                 "pos": p.get("positionCode", ""), "team": tri, "goalie": group == "goalies"}
 
-    alltime_exp = "gameTypeId=2"
-    cur_exp = f"gameTypeId=2 and seasonId={SEASON_ID}"
-    prev_exp = f"gameTypeId=2 and seasonId={PREV_SEASON_ID}"
-    sk = {"car": skater_totals(alltime_exp), "cur": skater_totals(cur_exp), "prev": skater_totals(prev_exp)}
-    gk = {"car": goalie_totals(alltime_exp), "cur": goalie_totals(cur_exp), "prev": goalie_totals(prev_exp)}
-    names = all_time_names()
-    hof = hall_of_fame()
-    fr = franchises()
-    fr_sk = {tri: skater_totals(f"gameTypeId=2 and franchiseId={fid}") for tri, fid in fr.items()}
-    fr_gk = {tri: goalie_totals(f"gameTypeId=2 and franchiseId={fid}") for tri, fid in fr.items()}
+    base = load_base()
+    logs, lines = skater_games(base), goalie_seasons(base)
+    sk_rows = career_rows(base, "skaters", SKATER_FIELDS, logs)
+    gk_rows = career_rows(base, "goalies", GOALIE_CAREER, lines)
+
+    def tables(rows, keys):
+        by = {"car": rows, "cur": rows[rows["season"] == START_YEAR], "prev": rows[rows["season"] == PREV_START_YEAR]}
+        return {k: totals(r, keys) for k, r in by.items()}
+
+    sk, gk = tables(sk_rows, SKATER_FIELDS), tables(gk_rows, GOALIE_CAREER)
+    fr_sk = {tri: totals(sk_rows[sk_rows["team"] == tri], SKATER_FRANCHISE) for tri in ctx.sched}
+    fr_gk = {tri: totals(gk_rows[gk_rows["team"] == tri], GOALIE_FRANCHISE) for tri in ctx.sched}
+    before = totals(sk_rows[sk_rows["season"] <= base["through"]], COUNTED)
+    for key in COUNTED:   # a career counted in part would show the wrong number
+        for pid in base["uncounted"][key]:
+            sk["car"][key].pop(pid, None)
+
+    def reached(key: str, target: int, goalie: bool) -> int:
+        """Players in NHL history at or past ``target``."""
+        car = (gk if goalie else sk)["car"][key]
+        if key not in COUNTED:
+            return club_size(target, car.values())
+        return base["reached"][key][str(target)] + sum(1 for p, v in car.items() if before[key].get(p, 0) < target <= v)
+
+    names = {int(k): v for k, v in base["names"].items()}
+    for rows in (logs, lines):
+        for pid, name in zip(rows["player_id"], rows["name"]):
+            names.setdefault(pid, name)
+    hof = set(base["hof"])
     since, ixg_tot, ixg_two = ixg_since()
     print(f"  milestones inputs: {len(players)} rostered, {len(names)} all-time, {len(hof)} HOF, "
-          f"{len(fr)} franchises, {time.time() - t0:.1f}s")
+          f"career base through {base['through']}, {time.time() - t0:.1f}s")
 
     prev_games = season_games(PREV_START_YEAR)
     at_groups = {("g" if gl else "s", k): top_groups((gk if gl else sk)["car"][k], FULL)
@@ -636,14 +663,16 @@ def build() -> dict:
             continue
         # Career round numbers.
         for key in (GOALIE_CAREER if goalie else SKATER_CAREER):
-            have = t["car"][key].get(pid, 0)
-            target = next_rung(have, LADDERS[key])
+            if pid not in t["car"][key]:
+                continue
+            have = t["car"][key][pid]
+            target = next_rung(have, sorted(map(int, base["reached"][key])) if key in COUNTED else LADDERS[key])
             if target is None:
                 continue
             rate, basis = rate_for(pid, key, goalie)
             if key == "fow" and have < 100:
                 continue
-            add(pid, "career", key, have, target, rate, basis, goalie, club=club_size(target, t["car"][key].values()))
+            add(pid, "career", key, have, target, rate, basis, goalie, club=reached(key, target, goalie))
 
         # All-time and franchise lists: the next name, breaking into the top N,
         # and (all-time) the highest Hall of Famer within reach this season.
@@ -720,12 +749,12 @@ def build() -> dict:
                         add(pid, "season", key, have, target, have / gp, gp, goalie, race=1)
 
     # Streaks from the per-game logs.
-    sg = skater_games()
+    sg = logs[logs["season"] == START_YEAR]
     if not sg.empty:
         best_p = best_g = (0, None)
         runs = []
         for pid, g in sg.groupby("player_id"):
-            pts, gls = list(g["points"] > 0), list(g["goals"] > 0)
+            pts, gls = list(g["p"] > 0), list(g["g"] > 0)
             lp, lg = longest(pts), longest(gls)
             if lp > best_p[0]:
                 best_p = (lp, int(pid))
@@ -758,44 +787,23 @@ def build() -> dict:
                 continue
             add(pid, "streak", "ironman", have, target, 1.0, have, False, best=best)
 
-    # Recently crossed round numbers.
+    # Recently crossed round numbers: each player's total walked forward through his games in the window.
     recent = []
     cutoff = (ctx.today - timedelta(days=RECENT_DAYS)).isoformat()
-    if not sg.empty:
-        col = {"gp": None, "g": "goals", "a": "assists", "p": "points", "ppg": "pp_goals", "ppp": "pp_points"}
-        for pid, g in sg.groupby("player_id"):
-            pid = int(pid)
-            if pid not in players or players[pid]["goalie"]:
-                continue
-            for key, c in col.items():
-                car = sk["car"][key].get(pid, 0)
-                vals = [1] * len(g) if c is None else list(g[c])
-                run = car - sum(vals)
-                for (_, row), v in zip(g.iterrows(), vals):
-                    before, run = run, run + v
-                    m = next_rung(before, LADDERS[key])
-                    if v and m is not None and run >= m and row["date"] >= cutoff:
-                        recent.append({"p": pid, "stat": key, "target": m, "date": row["date"],
-                                       "game": int(row["game_id"]), "opp": row["opp"],
-                                       "club": club_size(m, sk["car"][key].values())})
-    gg = _stats("goalie", "summary", cur_exp, game=True)
-    by_goalie: dict[int, list[dict]] = {}
-    for r in gg:
-        by_goalie.setdefault(int(r["playerId"]), []).append(r)
-    for pid, rows in by_goalie.items():
-        if pid not in players:
+    for goalie, games, keys in ((False, sg, ("gp", "g", "a", "p", "ppg", "ppp")), (True, goalie_games(), GOALIE_CAREER)):
+        if games.empty:
             continue
-        rows.sort(key=lambda r: (r["gameDate"], r["gameId"]))
-        for key, f in GOALIE_FIELDS.items():
-            car = gk["car"][key].get(pid, 0)
-            run = car - sum(r.get(f) or 0 for r in rows)
-            for r in rows:
-                v = r.get(f) or 0
-                before, run = run, run + v
-                m = next_rung(before, LADDERS[key])
-                if v and m is not None and run >= m and r["gameDate"] >= cutoff:
-                    recent.append({"p": pid, "stat": key, "target": m, "date": r["gameDate"], "game": int(r["gameId"]),
-                                   "opp": r.get("opponentTeamAbbrev"), "club": club_size(m, gk["car"][key].values())})
+        for pid, g in games[games["date"] >= cutoff].groupby("player_id"):
+            if pid not in players or players[pid]["goalie"] != goalie:
+                continue
+            for key in keys:
+                total = (gk if goalie else sk)["car"][key][pid] - g[key].sum()
+                for v, day, game, opp in g[[key, "date", "game_id", "opp"]].itertuples(index=False, name=None):
+                    m = next_rung(total, LADDERS[key])
+                    total += v
+                    if m is not None and total >= m:
+                        recent.append({"p": int(pid), "stat": key, "target": m, "date": day, "game": int(game), "opp": opp,
+                                       "club": reached(key, m, goalie)})
     recent.sort(key=lambda r: (r["date"], r["club"] * -1), reverse=True)
 
     # Players referenced, and each team's next game.

@@ -634,9 +634,10 @@ export default function MethodologyPage() {
                         <Section id="milestones" index={++i} title="Milestones">
                             <p>
                                 <strong>Milestones</strong> (Players, Milestones) lists every rostered player who reaches one this season at his
-                                pace. Career totals, all-time and franchise lists are the NHL&apos;s own regular-season numbers (NHL stats API and
-                                records.nhl.com), refreshed after each game day; hits and blocks are counted from 2005-06 and faceoffs from 1997-98,
-                                as the NHL tracks them.
+                                pace. Career totals, all-time and franchise lists are the NHL&apos;s own regular-season numbers through 2025-26 plus
+                                every game since, refreshed after each game day. Hits, blocks and faceoff wins are counted from play-by-play and
+                                shown only for players whose whole career is covered; hits and blocks start in 2005-06 and faceoffs in 1997-98, as
+                                the NHL tracks them.
                             </p>
                             <ul className="list-disc space-y-1 pl-5">
                                 <li>

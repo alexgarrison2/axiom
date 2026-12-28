@@ -57,14 +57,19 @@ def _name(r):
     return "".join(c for c in unicodedata.normalize("NFKD", full) if not unicodedata.combining(c))
 
 
-def season_lines(season_id):
-    """{full name: line} for every goalie with a game, from the 32 club pages."""
+def club_goalies(season_id):
+    """[(tricode, row)] for every goalie with a game, from the 32 club pages."""
     with open(os.path.join(PIPELINE_DIR, "nhl_teams.csv")) as f:
         tris = [r["Team Tricode"] for r in csv.DictReader(f)]
     with ThreadPoolExecutor(4) as ex:
         clubs = list(ex.map(lambda tri: _club(tri, season_id), tris))
+    return [(tri, r) for tri, rows in zip(tris, clubs) for r in rows if r.get("gamesPlayed")]
+
+
+def season_lines(season_id):
+    """{full name: line} for every goalie with a game."""
     by_goalie = {}
-    for r in (r for club in clubs for r in club if r.get("gamesPlayed")):
+    for _, r in club_goalies(season_id):
         by_goalie.setdefault(r["playerId"], []).append(r)
     return {_name(rows[0]): to_line(rows) for rows in by_goalie.values()}
 
