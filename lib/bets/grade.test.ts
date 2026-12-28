@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { Facts, needsPlays, type Boxscore, type Play } from './facts';
-import { legName, marketLabel, progress } from './format';
+import { dots, legName, marketLabel, played, progress } from './format';
 import { gradeLeg, gradeSlip } from './grade';
+import type { LiveGame } from '@/lib/matchup/lifecycle';
 import type { GameRef, Leg, Slip, Status, Who } from './types';
 
 /* SJS (id 1) at WPG (id 2). Skaters 11, 12 and goalie 19 for SJS; 21, 22 and 29 for WPG. */
@@ -229,6 +230,41 @@ describe('goal order, events and the rest', () => {
         expect(gradeLeg(manual, new Map()).status).toBe('pending');
         expect(gradeLeg({ ...manual, result: 'won' }, new Map()).status).toBe('won');
         expect(status(prop({ result: 'void' }), box({ stats: { 11: { assists: 1 } } }))).toBe('void');
+    });
+});
+
+describe('what a row shows', () => {
+    const show = (leg: Leg, value: number | null, status: Status = 'live') => {
+        const d = dots({ leg, status, value, startsAt: null });
+        return d && '●'.repeat(d.have) + '○'.repeat(d.need - d.have);
+    };
+
+    it('has a dot for each thing the leg needs', () => {
+        const points = prop({ stats: ['points'], line: 1.5 });
+        expect([null, 0, 1, 2, 5].map(v => show(points, v))).toEqual(['○○', '○○', '●○', '●●', '●●']);
+        expect(show(points, 1, 'lost')).toBe('●○');
+        expect(show(points, 1, 'void')).toBeNull();
+        // An under shows what it allows; once it has won, it is full.
+        expect([0, 2, 3].map(v => show(prop({ side: 'under', line: 2.5 }), v))).toEqual(['○○', '●●', '●●']);
+        expect(show(prop({ side: 'under', line: 2.5 }), 1, 'won')).toBe('●●');
+    });
+
+    it('fills a team bet by its lead', () => {
+        expect([null, -1, 0, 1, 3].map(v => show(margin('WPG', 0), v))).toEqual(['○', '○', '○', '●', '●']);
+        expect([0, 1, 2].map(v => show(margin('WPG', 1.5), v))).toEqual(['○○', '●○', '●●']);
+        expect([null, -2, -1, 0].map(v => show(margin('WPG', -1.5), v))).toEqual(['○', '○', '●', '●']);
+        expect([0, 1].map(v => show(margin('WPG', 0, { side: 'exactly' }), v))).toEqual(['●', '○']);
+        expect([-2, 0, 1].map(value => progress({ leg: margin('WPG', 0), status: 'live', value, startsAt: null }))).toEqual(['Down 2', 'Tied', 'Up 1']);
+    });
+
+    it('fills the game line period by period', () => {
+        const at = (period: number, clock: string, intermission = false): LiveGame => ({ id: game.gameId, state: 'LIVE', period, periodType: 'REG', clock, intermission, lastPeriodType: null, away: { score: 0, sog: 0 }, home: { score: 0, sog: 0 } });
+        expect(played(at(1, '15:00'))).toEqual([0.25, 0, 0]);
+        expect(played(at(2, '14:30', true))).toEqual([1, 1, 0]);
+        // The break's countdown under the next period's number: that period has not begun.
+        expect(played(at(2, '20:11'))).toEqual([1, 0, 0]);
+        expect(played(at(4, '02:30'))).toEqual([1, 1, 1, 0.5]);
+        expect(played(at(5, '00:00'))).toHaveLength(4);
     });
 });
 

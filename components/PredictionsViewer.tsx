@@ -219,7 +219,7 @@ export default function PredictionsViewer({
     const legend = !offFile && slate.some(p => hasPrediction(p));
 
     return (
-        <BetsContext.Provider value={bets.byGame}>
+        <BetsContext.Provider value={bets}>
         <div className="flex flex-col gap-4">
             {/* Date rail: heading · day chips · legend. Phones: heading + legend, chips on their own row. */}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 md:gap-x-5">
@@ -326,7 +326,7 @@ export default function PredictionsViewer({
                         ) : null}
                     </div>
                 )}
-                {bets.slips.length ? <DayBets slips={bets.slips} live={live} date={headDate} /> : null}
+                {bets.slips.length ? <DayBets bets={bets} /> : null}
                 <PonyNight date={headDate} />
             </div>
         </div>

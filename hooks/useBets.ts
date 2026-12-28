@@ -1,19 +1,34 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ownerHint } from '@/lib/bets/hint';
 import type { BetsPayload, GradedLeg, GradedSlip } from '@/lib/bets/types';
+import type { LiveMap } from '@/lib/matchup/lifecycle';
 
-export type LegsByGame = ReadonlyMap<string, GradedLeg[]>;
+/** A leg and the slip it is on. */
+export interface Placed {
+    g: GradedLeg;
+    slip: GradedSlip;
+}
 
-const NONE: GradedSlip[] = [];
+export interface Bets {
+    /** The slate day. */
+    date: string;
+    slips: GradedSlip[];
+    /** Clock and score of the games they are on. */
+    games: LiveMap;
+    /** The legs on each game. */
+    byGame: ReadonlyMap<string, Placed[]>;
+}
+
+export const NO_BETS: Bets = { date: '', slips: [], games: {}, byGame: new Map() };
 
 /**
- * The owner's bets for one slate day: the slips, and their legs by game id.
+ * The owner's bets for one slate day.
  * Makes no request at all unless this browser has logged in (/me). Polls at
  * the pace the server asks for (15s while a game is on), pauses while the tab
  * is hidden and catches up when it returns.
  */
-export function useBets(date: string | null): { slips: GradedSlip[]; byGame: LegsByGame } {
-    const [data, setData] = useState<{ date: string; slips: GradedSlip[] } | null>(null);
+export function useBets(date: string | null): Bets {
+    const [data, setData] = useState<(BetsPayload & { date: string }) | null>(null);
 
     useEffect(() => {
         if (!date || !ownerHint()) return;
@@ -31,7 +46,7 @@ export function useBets(date: string | null): { slips: GradedSlip[]; byGame: Leg
                 if (res.ok) {
                     const body = (await res.json()) as BetsPayload;
                     wait = body.poll;
-                    setData({ date, slips: body.slips });
+                    setData({ date, ...body });
                 }
             } catch {
                 /* network hiccup: keep the last numbers, the next tick retries */
@@ -51,10 +66,10 @@ export function useBets(date: string | null): { slips: GradedSlip[]; byGame: Leg
         };
     }, [date]);
 
-    const slips = data && data.date === date ? data.slips : NONE;
     return useMemo(() => {
-        const byGame = new Map<string, GradedLeg[]>();
-        for (const l of slips.flatMap(s => s.legs)) for (const g of l.leg.games) byGame.set(g.gameId, [...(byGame.get(g.gameId) ?? []), l]);
-        return { slips, byGame };
-    }, [slips]);
+        if (!data || data.date !== date) return NO_BETS;
+        const byGame = new Map<string, Placed[]>();
+        for (const slip of data.slips) for (const g of slip.legs) for (const { gameId } of g.leg.games) byGame.set(gameId, [...(byGame.get(gameId) ?? []), { g, slip }]);
+        return { date: data.date, slips: data.slips, games: data.games, byGame };
+    }, [data, date]);
 }

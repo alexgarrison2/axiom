@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { trimGame } from '@/app/api/scores/route';
 import { SESSION_COOKIE, sessionValid } from '@/lib/bets/auth';
 import { Facts, isFinal, isLive, needsPlays, type Boxscore, type Play } from '@/lib/bets/facts';
 import { legDates } from '@/lib/bets/format';
@@ -63,7 +64,8 @@ export async function GET(request: NextRequest) {
         );
         const soon = Date.now() + 10 * 60_000;
         const hot = [...facts.values()].some(({ feed: { box } }) => isLive(box) || (!isFinal(box) && Date.parse(box.startTimeUTC ?? '') < soon));
-        const body: BetsPayload = { slips: slips.map(s => gradeSlip(s, facts)), poll: hot ? HOT : IDLE };
+        const clocks = Object.fromEntries([...facts].flatMap(([id, f]) => { const g = trimGame(f.feed.box); return g ? [[id, g]] : []; }));
+        const body: BetsPayload = { slips: slips.map(s => gradeSlip(s, facts)), games: clocks, poll: hot ? HOT : IDLE };
         return NextResponse.json(body, { headers: noStore });
     } catch (e) {
         console.error('[bets]', e);
