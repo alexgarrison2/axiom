@@ -1,21 +1,22 @@
 """
 fetch_skater_games.py — one row per skater per game, for the props page.
 
-Source: NHL stats REST ``skater/summary`` with ``isGame=true``, joined with
-the ``skater/realtime`` (shot attempts, missed and blocked) and
-``skater/timeonice`` (even-strength, power-play and shorthanded minutes) and
-``skater/penalties`` (penalties drawn and taken) reports for the
-same player-games. The API serves 100 rows per request, so each report is read
-in pages (``http_utils.get_nhl_stats_rows``), and paging past 10,000 rows
-returns nothing, so seasons are fetched in weekly ``gameDate`` windows
-(~2,000 rows each). Unlike the boxscore scrape it carries power-play
-points, so PPP props can be graded. The current season is refreshed
-incrementally from a few days before its last stored game; a file written
-before a column existed is refetched whole.
+Sources, for each finished regular-season game:
+  * boxscore (api-web): ice time, goals, assists, shots and power-play goals
+  * play-by-play (api-web): missed and blocked shot attempts, power-play points,
+    penalties drawn and taken
+  * the shift chart in nhl_season_*_shifts.csv (fetch_shifts.py): even-strength,
+    power-play and shorthanded minutes, from who is on the ice each second.
+    Empty until the game's chart is complete.
+A pulled goalie's extra skater never makes a power play.
 
-Output: pipeline/nhl_season_<yyyy>_<yyyy>_skater_games.csv for the current
-season (rewritten every full run) and, once, for the previous season (the
-props windows reach back into it early in a season).
+These replace the NHL stats API reports, closed in December 2026.  Against the
+report's own rows for 547 games of 2026-27 the counts are equal for over 99% of
+player-games and the ice-time splits are 0.3 to 1 second off on average.
+
+Output: pipeline/nhl_season_<yyyy>_<yyyy>_skater_games.csv.  Each full run adds
+the games it lacks, reads the last RECHECK_DAYS again (stat corrections) and
+retries games whose shift chart was not complete.
 
 Columns: game_id, date, player_id, name, team, opp, home, pos, toi (minutes),
 goals, assists, points, shots, pp_goals, pp_points, attempts, missed, blocked,
@@ -24,156 +25,165 @@ ev_toi, pp_toi, sh_toi (minutes), pen_drawn, pen_taken
 from __future__ import annotations
 
 import os
-import sys
-import urllib.parse
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 
+import numpy as np
 import pandas as pd
 
-from http_utils import HttpError, get_nhl_stats_rows
-from io_utils import atomic_write_csv, mark_stale, record_source, clear_stale, utc_now_iso
+from fetch_shifts import coverage_by_game, is_complete, time_to_seconds
+from http_utils import HttpError, get_json
+from io_utils import atomic_write_csv
 from paths import pipeline_path
-from season import START_YEAR, PREV_START_YEAR, season_file
+from season import REGULAR_SEASON, START_YEAR, read_season_csv, season_file, today_local
 
-REPORT_URL = "https://api.nhle.com/stats/rest/en/skater/{}"
-WINDOW_DAYS = 7
-OVERLAP_DAYS = 3        # re-fetch the last few stored days (late stat corrections)
+GAME_URL = "https://api-web.nhle.com/v1/gamecenter/{}/{}"
+RECHECK_DAYS = 2
+THREADS = 4
+PERIOD_S = 1200
 COLUMNS = ["game_id", "date", "player_id", "name", "team", "opp", "home", "pos", "toi",
            "goals", "assists", "points", "shots", "pp_goals", "pp_points",
            "attempts", "missed", "blocked", "ev_toi", "pp_toi", "sh_toi", "pen_drawn", "pen_taken"]
-# Extra reports joined onto ``summary``: {report: {api field: (column, seconds -> minutes)}}.
-EXTRA = {
-    "realtime": {"totalShotAttempts": ("attempts", False), "missedShots": ("missed", False),
-                 "shotAttemptsBlocked": ("blocked", False)},
-    "timeonice": {"evTimeOnIce": ("ev_toi", True), "ppTimeOnIce": ("pp_toi", True), "shTimeOnIce": ("sh_toi", True)},
-    "penalties": {"penaltiesDrawn": ("pen_drawn", False), "penalties": ("pen_taken", False)},
-}
 
 
 def games_file(start_year=START_YEAR):
     return pipeline_path(season_file("skater_games", start_year))
 
 
-def _window_url(season_id: str, lo: date, hi: date, report: str = "summary") -> str:
-    q = {
-        "isAggregate": "false", "isGame": "true",
-        "cayenneExp": f'seasonId={season_id} and gameTypeId=2 and gameDate>="{lo}" and gameDate<="{hi}"',
-    }
-    return f"{REPORT_URL.format(report)}?{urllib.parse.urlencode(q)}"
+def _minutes(seconds) -> float:
+    return round(int(seconds) / 60, 2)
 
 
-def _frame(rows: list, extra: dict | None = None) -> pd.DataFrame:
-    """Summary rows as COLUMNS; ``extra`` maps report -> its rows for the same window."""
-    if not rows:
-        return pd.DataFrame(columns=COLUMNS)
-    df = pd.DataFrame(rows)
-    out = pd.DataFrame({
-        "game_id": df["gameId"].astype(int),
-        "date": df["gameDate"].astype(str),
-        "player_id": df["playerId"].astype(int),
-        "name": df["skaterFullName"].astype(str),
-        "team": df["teamAbbrev"].astype(str),
-        "opp": df["opponentTeamAbbrev"].astype(str),
-        "home": (df["homeRoad"] == "H").astype(int),
-        "pos": df["positionCode"].astype(str),
-        "toi": (df["timeOnIcePerGame"].fillna(0) / 60).round(2),
-    })
-    for src, dst in [("goals", "goals"), ("assists", "assists"), ("points", "points"), ("shots", "shots"),
-                     ("ppGoals", "pp_goals"), ("ppPoints", "pp_points")]:
-        out[dst] = df[src].fillna(0).astype(int)
-    for report, fields in EXTRA.items():
-        part = pd.DataFrame((extra or {}).get(report) or [])
-        if part.empty:
-            for col, _ in fields.values():
-                out[col] = pd.NA
-            continue
-        part = part.drop_duplicates(["gameId", "playerId"]).set_index(["gameId", "playerId"])
-        key = pd.MultiIndex.from_arrays([df["gameId"].astype(int), df["playerId"].astype(int)])
-        for src, (col, minutes) in fields.items():
-            v = part.reindex(columns=[src])[src].reindex(key).to_numpy(dtype=float)  # a field the API omits -> NA
-            out[col] = (v / 60).round(2) if minutes else pd.array(v, dtype="Int64")
+def _on_power_play(situation_code, home: bool) -> bool:
+    """Has this side more skaters?  situationCode: away goalie, away skaters, home skaters, home goalie."""
+    ag, a, h, hg = (int(c) for c in str(situation_code))
+    lead = (h - (hg == 0)) - (a - (ag == 0))
+    return lead > 0 if home else lead < 0
+
+
+def strength_minutes(shifts: pd.DataFrame, is_home: dict, goalies: set) -> dict:
+    """{skater: (even, power-play, shorthanded) minutes} of one game.  ``shifts`` has player_id and
+    start / end in game seconds; ``is_home`` maps every player who dressed to his side."""
+    length = int(shifts["end"].max())
+    ice = {}
+    for player, start, end in shifts[["player_id", "start", "end"]].itertuples(index=False, name=None):
+        if player in is_home:
+            ice.setdefault(int(player), np.zeros(length, bool))[int(start):int(end)] = True
+    lead = np.zeros(length, int)                  # home skaters minus away skaters, extra attackers left out
+    for home, sign in ((True, 1), (False, -1)):
+        side = [p for p in ice if is_home[p] is home]
+        in_net = np.any([ice[p] for p in side if p in goalies] or [np.zeros(length, bool)], axis=0)
+        lead += sign * (sum(ice[p].astype(int) for p in side if p not in goalies) - ~in_net)
+    out = {}
+    for p, on in ice.items():
+        if p not in goalies:
+            mine = lead if is_home[p] else -lead
+            out[p] = tuple(_minutes((on & at).sum()) for at in (mine == 0, mine > 0, mine < 0))
     return out
 
 
-def _report(url: str, label: str) -> list | None:
-    """Every row of one report window, or None when it cannot be read whole."""
-    try:
-        return get_nhl_stats_rows(url, sort=("gameId", "playerId"), retries=3, timeout=60)
-    except HttpError as e:
-        print(f"  [WARN] skater games {label}: {e}")
-        return None
+def game_rows(pbp: dict, box: dict, shifts: pd.DataFrame | None) -> list[dict]:
+    """COLUMNS rows of every skater who played (``shifts`` None: no complete chart, splits empty)."""
+    roster = {s["playerId"]: s for s in pbp["rosterSpots"]}
+    teams = {"homeTeam": box["homeTeam"], "awayTeam": box["awayTeam"]}
+    rows, is_home, goalies = {}, {}, set()
+    for side, opp in (("homeTeam", "awayTeam"), ("awayTeam", "homeTeam")):
+        stats = box["playerByGameStats"][side]
+        goalies |= {g["playerId"] for g in stats["goalies"]}
+        is_home |= {p["playerId"]: side == "homeTeam" for group in stats.values() for p in group}
+        for p in stats["forwards"] + stats["defense"]:
+            seconds = time_to_seconds(p["toi"])
+            if not seconds:
+                continue
+            who = roster[p["playerId"]]
+            rows[p["playerId"]] = {
+                "game_id": box["id"], "date": box["gameDate"], "player_id": p["playerId"],
+                "name": f"{who['firstName']['default']} {who['lastName']['default']}",
+                "team": teams[side]["abbrev"], "opp": teams[opp]["abbrev"], "home": int(side == "homeTeam"),
+                "pos": who["positionCode"], "toi": _minutes(seconds), "goals": p["goals"], "assists": p["assists"],
+                "points": p["points"], "shots": p["sog"], "pp_goals": p["powerPlayGoals"], "pp_points": 0,
+                "attempts": 0, "missed": 0, "blocked": 0, "ev_toi": np.nan, "pp_toi": np.nan, "sh_toi": np.nan,
+                "pen_drawn": 0, "pen_taken": 0}
 
+    def count(player, column):
+        if player in rows:
+            rows[player][column] += 1
 
-def fetch_range(start_year: int, lo: date, hi: date) -> pd.DataFrame | None:
-    """Regular-season player-game rows dated lo..hi, or None on a fetch failure."""
-    season_id = f"{start_year}{start_year + 1}"
-    frames, d = [], lo
-    while d <= hi:
-        end = min(hi, d + timedelta(days=WINDOW_DAYS - 1))
-        label = f"{d}..{end}"
-        rows = _report(_window_url(season_id, d, end), label)
-        if rows is None:
-            return None
-        extra = {}
-        if rows:
-            for report in EXTRA:
-                extra[report] = _report(_window_url(season_id, d, end, report), f"{report} {label}")
-                if extra[report] is None:
-                    return None
-        frames.append(_frame(rows, extra))
-        d = end + timedelta(days=1)
-    frames = [f for f in frames if len(f)]
-    return pd.concat(frames, ignore_index=True) if frames else _frame([])
-
-
-def refresh_season(start_year: int, today: date | None = None) -> pd.DataFrame | None:
-    """The season's file merged with freshly fetched rows (None on a fetch failure)."""
-    path = games_file(start_year)
-    old = pd.read_csv(path) if os.path.exists(path) else pd.DataFrame(columns=COLUMNS)
-    season_lo = date(start_year, 9, 1)
-    season_hi = min(today or date.today(), date(start_year + 1, 6, 30))
-    lo = season_lo
-    # A file from before a column existed is refetched whole so every row carries it.
-    if len(old) and set(COLUMNS) <= set(old.columns):
-        lo = max(season_lo, date.fromisoformat(str(old["date"].max())) - timedelta(days=OVERLAP_DAYS))
-    new = fetch_range(start_year, lo, season_hi)
-    if new is None:
-        return None
-    keep = old[old["date"].astype(str) < str(lo)]
-    df = pd.concat([f for f in (keep, new) if len(f)], ignore_index=True) if len(keep) or len(new) else new
-    return df.drop_duplicates(["game_id", "player_id"], keep="last").sort_values(
-        ["date", "game_id", "player_id"])[COLUMNS]
-
-
-def main(argv=None):
-    """Refresh the current season; fetch the previous season when its file is missing or
-    lacks a column. ``--season YYYY`` fetches that season only."""
-    argv = argv or []
-    if "--season" in argv:
-        years = [int(argv[argv.index("--season") + 1])]
-    else:
-        years = [START_YEAR]
-        prev = games_file(PREV_START_YEAR)
-        if "--prev" in argv or not os.path.exists(prev) or not set(COLUMNS) <= set(pd.read_csv(prev, nrows=0).columns):
-            years.append(PREV_START_YEAR)
-    written = 0
-    for y in years:
-        df = refresh_season(y)
-        if df is None:
-            mark_stale("skater_games", f"stats API fetch failed for {y}")
-            print(f"  [WARN] skater games {y}: fetch failed, keeping the previous file")
+    for play in pbp["plays"]:
+        kind, d = play["typeDescKey"], play.get("details") or {}
+        if play["periodDescriptor"]["periodType"] == "SO":
             continue
-        old = pd.read_csv(games_file(y)) if os.path.exists(games_file(y)) else None
-        # Never shrink: a short page from the API must not erase graded games.
-        min_rows = 0 if old is None else int(len(old) * 0.95)
-        if atomic_write_csv(games_file(y), df, min_rows=min_rows, label="skater_games"):
-            written += len(df)
-            print(f"  skater games {y}-{(y + 1) % 100:02d}: {len(df)} rows, {df['game_id'].nunique()} games")
-    if written:
-        clear_stale("skater_games")
-        record_source("skater_games", fetched_at=utc_now_iso())
-    return {"status": "ok" if written else "fail", "rows_written": written}
+        if kind in ("shot-on-goal", "goal", "missed-shot", "blocked-shot"):
+            shooter = d.get("scoringPlayerId") or d.get("shootingPlayerId")
+            count(shooter, "attempts")
+            if kind in ("missed-shot", "blocked-shot"):
+                count(shooter, kind.split("-")[0])
+        if kind == "goal" and _on_power_play(play["situationCode"], d["eventOwnerTeamId"] == teams["homeTeam"]["id"]):
+            for role in ("scoringPlayerId", "assist1PlayerId", "assist2PlayerId"):
+                count(d.get(role), "pp_points")
+        if kind == "penalty":
+            count(d.get("drawnByPlayerId"), "pen_drawn")
+            count(d.get("committedByPlayerId"), "pen_taken")
+    if shifts is not None:
+        for player, split in strength_minutes(shifts, is_home, goalies).items():
+            if player in rows:
+                rows[player].update(zip(("ev_toi", "pp_toi", "sh_toi"), split))
+    return list(rows.values())
+
+
+def complete_shifts(games) -> dict:
+    """{game_id: shifts in game seconds} for the ``games`` whose stored chart is complete."""
+    path = pipeline_path(season_file("shifts"))
+    if not os.path.exists(path):
+        return {}
+    s = pd.read_csv(path)
+    s = s[s["game_id"].isin(games)]
+    done = {g for g, share in coverage_by_game(s).items() if is_complete(share)}
+    done -= set(s.loc[s["player_id"].isna(), "game_id"])
+    before = (s["period"] - 1) * PERIOD_S
+    s = s.assign(start=before + s["start_seconds"], end=before + s["end_seconds"])
+    return {g: part for g, part in s.groupby("game_id") if g in done}
+
+
+def _read(game_id, shifts) -> list[dict]:
+    """A game's rows, [] when its pages cannot be read (it is retried on the next run)."""
+    try:
+        pbp, box = (get_json(GAME_URL.format(game_id, page), ua="plain") for page in ("play-by-play", "boxscore"))
+        return game_rows(pbp, box, shifts)
+    except (HttpError, KeyError, TypeError, ValueError) as e:
+        print(f"  [WARN] skater games {game_id}: {type(e).__name__} {e}")
+        return []
+
+
+def main(today: date | None = None):
+    path = games_file()
+    old = (pd.read_csv(path, float_precision="round_trip") if os.path.exists(path)
+           else pd.DataFrame(columns=COLUMNS))
+    games = read_season_csv("gamestats", path=pipeline_path(season_file("gamestats")), game_types=(REGULAR_SEASON,))
+    if games.empty:
+        return {"status": "skip", "rows_written": 0, "reason": "no games this season yet"}
+    recent = str((today or today_local()) - timedelta(days=RECHECK_DAYS))
+    dates = games.drop_duplicates("game_id").set_index("game_id")["game_date"].astype(str)
+    with_splits = set(old.loc[old["ev_toi"].notna(), "game_id"])
+    todo = [int(g) for g, d in dates.items() if d >= recent or g not in with_splits]
+    charts = complete_shifts(todo)
+    with ThreadPoolExecutor(THREADS) as ex:
+        new = pd.DataFrame([row for rows in ex.map(lambda g: _read(g, charts.get(g)), todo) for row in rows],
+                           columns=COLUMNS)
+    # One spelling per player: the lineup and sportsbook names are matched to it.
+    known = old.drop_duplicates("player_id", keep="last").set_index("player_id")["name"]
+    new["name"] = new["player_id"].map(known).fillna(new["name"])
+    kept = old[~old["game_id"].isin(new["game_id"])]
+    df = pd.concat([f for f in (kept, new) if len(f)] or [old], ignore_index=True)
+    df = df.sort_values(["date", "game_id", "player_id"])[COLUMNS]
+    if not atomic_write_csv(path, df, min_rows=int(len(old) * 0.95), label="skater_games"):
+        return {"status": "fail", "rows_written": 0, "reason": f"{len(df)} rows built, {len(old)} stored"}
+    missing = len(set(dates.index) - set(df["game_id"]))
+    print(f"  skater games: {len(todo)} games read, {df['game_id'].nunique()} stored ({len(df)} rows), {missing} missing, "
+          f"{len(set(new['game_id']) - set(charts))} without a complete shift chart")
+    return {"status": "fail" if missing else "ok", "rows_written": len(new),
+            "reason": f"{missing} finished games have no skater rows" if missing else ""}
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    print(main())

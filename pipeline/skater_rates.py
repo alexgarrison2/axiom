@@ -12,7 +12,7 @@ shrinkage and no model, built from the same sources as the game pages.
         xg_pct           on-ice xGF%
         rel              on-ice xGF% minus his team's xGF% with him off the ice
         ixg60            his own 5v5 shots' xG per 60
-    All situations (NHL stats API, nhl_season_*_skater_games.csv)
+    All situations (nhl_season_*_skater_games.csv)
         pen60            penalties drawn minus taken per 60
         ev_toi, pp_toi, pk_toi   seconds per game
 

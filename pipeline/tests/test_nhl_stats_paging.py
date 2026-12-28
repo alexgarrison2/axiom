@@ -50,12 +50,3 @@ def test_a_short_report_raises_instead_of_returning_part(monkeypatch):
     monkeypatch.setattr(H, "get_json", lambda url, **kw: ["not", "a", "report"])
     with pytest.raises(H.HttpError, match="badshape"):
         H.get_nhl_stats_rows("https://x/report", sort=("playerId",))
-
-
-def test_skater_game_windows_keep_the_old_file_when_a_report_is_short(monkeypatch):
-    import fetch_skater_games as fsg
-
-    def boom(url, **kw):
-        raise H.HttpError(url, "short", "100 of 1116 rows")
-    monkeypatch.setattr(fsg, "get_nhl_stats_rows", boom)
-    assert fsg._report("https://x/report", "2026-11-19..2026-11-22") is None
