@@ -4,7 +4,7 @@
         "gameDate": "2026-12-28",
         "startTimeUTC": "2026-12-28T19:00:00Z",
         "gameType": 2,
-        "gameState": "FINAL",
+        "gameState": "OFF",
         "homeTeam": "Wild",
         "awayTeam": "Golden Knights",
         "homeTeamAbbrev": "MIN",
@@ -127,8 +127,8 @@
         "awayGoalieConfirmed": "Juuse Saros",
         "awayGoalieStatus": "Unconfirmed",
         "awayGoalieSource": "dailyfaceoff",
-        "awayGoalieConflict": false,
-        "awayGoalieAlt": null,
+        "awayGoalieConflict": true,
+        "awayGoalieAlt": "Justus Annunen",
         "tvNetwork": "",
         "tvDisplay": [
             {

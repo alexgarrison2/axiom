@@ -76024,5 +76024,73 @@
         "market_p": 0.4167
       }
     }
+  },
+  {
+    "gameId": 2026020619,
+    "season": "2026-27",
+    "gameType": "02",
+    "date": "2026-12-28",
+    "homeTeam": "Wild",
+    "awayTeam": "Golden Knights",
+    "homeScore": 4,
+    "awayScore": 3,
+    "decision": "OT",
+    "homeXg": 3.32,
+    "awayXg": 2.92,
+    "homeWinProb": 56.6,
+    "predictedWinner": "Wild",
+    "actualWinner": "Wild",
+    "isCorrect": true,
+    "isLean": true,
+    "brierScore": 0.1884,
+    "logLoss": 0.5692,
+    "retro": false,
+    "source": "live_snapshot",
+    "snapshotUtc": "2026-12-28T18:13:00Z",
+    "startUtc": "2026-12-28T19:00:00Z",
+    "marketHomeProb": 57.7,
+    "modelHomeProb": 56.3,
+    "homeOdds": -148.0,
+    "awayOdds": 124.0,
+    "modelVersion": "sim-m5-v4_st-20261003",
+    "simStatus": "sim",
+    "simHomeProb": 56.3,
+    "simMarkets": {
+      "reg3": {
+        "outcome": 1,
+        "p": 0.221,
+        "ll": 1.5096,
+        "naive_ll": 1.8153,
+        "market_p": 0.2437
+      },
+      "puckline": {
+        "outcome": 2,
+        "p": 0.665,
+        "ll": 0.408,
+        "naive_ll": 0.3889,
+        "market_p": 0.654
+      },
+      "total": {
+        "outcome": 0,
+        "p": 0.463,
+        "ll": 0.77,
+        "naive_ll": 0.7657,
+        "market_p": 0.4654
+      },
+      "p1_3w": {
+        "outcome": 0,
+        "p": 0.372,
+        "ll": 0.9889,
+        "naive_ll": 0.9608,
+        "market_p": 0.3563
+      },
+      "p1_2w": {
+        "outcome": 0,
+        "p": 0.55,
+        "ll": 0.5978,
+        "naive_ll": 0.5992,
+        "market_p": 0.5447
+      }
+    }
   }
 ]
