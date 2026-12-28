@@ -1,8 +1,11 @@
 name: Data freshness
 
-# Daily watchdog independent of the data job: fails (and opens/updates an
-# issue) when public/data/manifest.json on main is more than 26 h old during
-# the season, i.e. the pipeline has silently stopped committing.
+# Daily watchdog independent of the data job.  In season it fails when the pipeline has
+# stopped committing (manifest.json older than 26 h), when the player ratings miss 2 or more
+# days of games, when the fallback model publishes the picks instead of the simulator, or when
+# any other input has been flagged stale for more than 48 h (validate_outputs.check_freshness).
+# It keeps its own issue: update_data.yml closes "Data pipeline failing" after the next clean
+# hourly run, which hid the December 2026 outage.  This one stays open until this check passes.
 
 on:
   schedule:
@@ -36,7 +39,7 @@ jobs:
         with:
           python-version: '3.13'
 
-      - name: Check manifest age
+      - name: Check the data behind the picks
         run: python pipeline/validate_outputs.py --freshness
 
       - name: Open or update the stale-data issue
@@ -45,8 +48,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          title="Data pipeline failing"
-          body=$(printf 'Freshness check %s failed: public/data/manifest.json is older than 26 h in season.\n\n```\n%s\n```\n' \
+          title="Stale data behind the picks"
+          body=$(printf 'Freshness check %s failed.\n\n```\n%s\n```\n' \
                    "$RUN_URL" "$(python pipeline/validate_outputs.py --freshness 2>&1 | tail -20)")
           num=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" \
                   --json number,title --jq "map(select(.title == \"$title\")) | .[0].number // empty")
@@ -54,4 +57,17 @@ jobs:
             gh issue comment "$num" --repo "$GITHUB_REPOSITORY" --body "$body"
           else
             gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
+          fi
+
+      - name: Close the stale-data issue once the check passes
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Stale data behind the picks"
+          num=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" \
+                  --json number,title --jq "map(select(.title == \"$title\")) | .[0].number // empty")
+          if [ -n "$num" ]; then
+            gh issue close "$num" --repo "$GITHUB_REPOSITORY" --comment "Fresh again: $RUN_URL"
           fi

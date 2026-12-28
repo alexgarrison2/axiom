@@ -52,10 +52,9 @@ Checks (each is named; ``--allow`` or $PONYXG_VALIDATE_ALLOW can downgrade one):
   goal_splits    current-season goals_ev + goals_pp + goals_sh + emptynet_goalsfor == goals_for
   bu_bundle      when the live game model uses the RAPM v2 lineup term: its serving bundle
                  (bu/lineup/out/serving_bundle.json.gz) is readable, carries the model's
-                 columns, was built after its source data and, when fresh, is of this season
-                 (age: manifest stale flag; with a stale bundle the F1 rollback model is published)
+                 columns and was built after its source data (games it misses: manifest stale flag)
   sim_inputs     the game simulator's lineup source: its point-in-time table is committed, its
-                 regressions were fitted on it and a fresh bundle carries its ratings table (v4)
+                 regressions were fitted on it and a bundle in use carries its ratings table (v4)
                  with rows and meta.intercept
   player_ratings public/data/player_ratings.json (ratings v3: impact headline + per-60 rates): every row named,
                  >= 600 current-roster skaters on >= 28 teams, v2 signs (def = xGA/60 prevented,
@@ -871,11 +870,14 @@ def check_gamestats_goals(ctx):
 
 
 FRESHNESS_MAX_HOURS = 26
+STALE_MAX_HOURS = 48                                    # one bad day is a hiccup; longer is a broken feed
+MODEL_FLAGS = ("serving_bundle.json.gz", "win_pct")     # the picks themselves: reported at once
 
 
 def check_freshness(ctx):
-    """In season, manifest.generated_at must be under FRESHNESS_MAX_HOURS old
-    (used by .github/workflows/freshness.yml, not by the commit gate)."""
+    """In season, manifest.generated_at must be under FRESHNESS_MAX_HOURS old, no input may stay
+    flagged stale for more than STALE_MAX_HOURS, and a MODEL_FLAGS flag fails at once (used by
+    .github/workflows/freshness.yml, not by the commit gate)."""
     now = ctx.get("now") or datetime.now(timezone.utc)
     m = _json(ctx.get("manifest_file", MANIFEST_FILE))
     if not isinstance(m, dict):
@@ -891,14 +893,19 @@ def check_freshness(ctx):
                      f"at {m.get('generated_at')}; last full run {m.get('last_full_run')}")
     if m.get("season_id") and m["season_id"] != SEASON_ID:
         probs.append(f"manifest season_id {m['season_id']} != {SEASON_ID} (rollover has not run)")
+    for name, reason in sorted((m.get("stale") or {}).items()) if in_season else ():
+        since = _dt((m.get("stale_since") or {}).get(name))
+        hours = (now - since).total_seconds() / 3600 if since else None
+        if name in MODEL_FLAGS or hours is None or hours > STALE_MAX_HOURS:
+            probs.append(f"{name}: {reason}" + (f" (for {hours / 24:.1f} days)" if since else ""))
     return probs
 
 
 def check_bu_bundle(ctx):
     """The RAPM v2 lineup bundle, when the live game model uses the term: readable, a serving
     bundle of this season with the model's lineup columns and built after its source data.
-    Age is reported by the pipeline stage (manifest stale flag), not failed here: with a stale
-    bundle predict_games publishes the F1 rollback model."""
+    Missing games are reported by the pipeline stage (manifest stale flag), not failed here: a
+    bundle too old to use (``serve.stale_reason``) leaves the F1 rollback model published."""
     meta = _json(os.path.join(PIPELINE_DIR, "game_model_meta.json"), {}) or {}
     from features import BU_COLUMNS
     used = [c for c in (meta.get("feature_columns") or []) if c in BU_COLUMNS]
@@ -915,21 +922,17 @@ def check_bu_bundle(ctx):
     if b.get("kind") != "serving_bundle" or int(b.get("version", 0)) != SV.BUNDLE_VERSION:
         errs.append(f"{rel}: not a v{SV.BUNDLE_VERSION} serving bundle")
     built = _dt(b.get("built_at"))
-    fresh = built is not None and (datetime.now(timezone.utc) - built).total_seconds() / 3600 <= SV.MAX_AGE_H
-    if str(b.get("season")) != SEASON_ID and fresh:
-        # a stale bundle of last season means the F1 rollback model is published; a FRESH
-        # one of another season means the refresh is pointed at the wrong season pack
-        errs.append(f"{rel}: freshly built for season {b.get('season')} != {SEASON_ID}")
+    in_use = SV.stale_reason(b) is None
     cols = set(b.get("columns") or [])
     from features import BU_FIN_COLUMNS
     rapm_used = [c for c in used if c not in BU_FIN_COLUMNS]
     fin_used = [c for c in used if c in BU_FIN_COLUMNS]
     if not set(rapm_used) <= cols:
         errs.append(f"{rel}: columns {b.get('columns')} do not cover the model's {rapm_used}")
-    if fin_used and fresh and not (set(fin_used) <= cols and ((b.get("fin") or {}).get("rows"))):
-        # served by the no-FIN rollback model (shadow.rapm): a fresh bundle without FIN means the
+    if fin_used and in_use and not (set(fin_used) <= cols and ((b.get("fin") or {}).get("rows"))):
+        # served by the no-FIN rollback model (shadow.rapm): a bundle without FIN means the
         # refresh ran without the season's fin pack (bu/lineup/out/fin_pack_<S>.json.gz)
-        errs.append(f"{rel}: freshly built without a FIN table (columns {b.get('columns')}); the model uses "
+        errs.append(f"{rel}: built without a FIN table (columns {b.get('columns')}); the model uses "
                     f"{fin_used}, so the no-FIN rollback model is published: commit the season's fin pack")
     src = b.get("max_source_date")
     if built is None:
@@ -939,15 +942,15 @@ def check_bu_bundle(ctx):
     if not (b.get("players") or {}).get("rows"):
         errs.append(f"{rel}: no player ratings")
     v3 = b.get("v3") or {}
-    if fresh and str(b.get("season")) == SEASON_ID and not v3.get("rows"):
-        # the site's player ratings (v3) come from this table; a fresh bundle without it means the
+    if in_use and not v3.get("rows"):
+        # the site's player ratings (v3) come from this table; a bundle without it means the
         # refresh ran without the season's ratings pack (bu/lineup/out/ratings_pack_<S>.json.gz)
-        errs.append(f"{rel}: freshly built without a v3 ratings table: commit the season's ratings pack "
+        errs.append(f"{rel}: built without a v3 ratings table: commit the season's ratings pack "
                     "(python -m bu.rapm.v3_pack pack --season <S>)")
     v4p = os.path.join(PIPELINE_DIR, "bu", "lineup", "out", f"ratings_pack_v4_{b.get('season')}.json.gz")
-    if fresh and str(b.get("season")) == SEASON_ID and os.path.exists(v4p) and not (b.get("v4") or {}).get("rows"):
+    if in_use and os.path.exists(v4p) and not (b.get("v4") or {}).get("rows"):
         # ratings v4 (site file version 4 and the simulator's ratings) come from this table
-        errs.append(f"{rel}: freshly built without a v4 ratings table although {os.path.basename(v4p)} is "
+        errs.append(f"{rel}: built without a v4 ratings table although {os.path.basename(v4p)} is "
                     "committed (bu.lineup serve: v4_table failed?)")
     return errs
 
@@ -956,8 +959,8 @@ def check_sim_inputs(ctx):
     """The game simulator's lineup source (bu/sim/lineup_source.py, named in the active parameters:
     out/sim_params.json, or PONYXG_SIM_INPUTS / PONYXG_SIM_PARAMS): its point-in-time table is
     committed and, when the source reads a ratings table of the serving bundle other than v2
-    (ratings v4 since 2026-10-03), a fresh bundle of this season carries that table with rows and
-    its intercept (otherwise every game falls back to the logit, flagged)."""
+    (ratings v4 since 2026-10-03), a bundle in use carries that table with rows and its intercept
+    (otherwise every game falls back to the logit, flagged)."""
     try:
         from bu.sim import lineup_source as LS
         from bu.sim.params import load_params, params_path
@@ -983,10 +986,8 @@ def check_sim_inputs(ctx):
     except Exception as e:
         return errs + [f"{src['serving_bundle']}: unreadable ({type(e).__name__}: {e}); the simulator reads its "
                        f"{table} table"]
-    built = _dt(b.get("built_at"))
-    fresh = built is not None and (datetime.now(timezone.utc) - built).total_seconds() / 3600 <= SV.MAX_AGE_H
     t = b.get(table) or {}
-    if fresh and str(b.get("season")) == SEASON_ID:
+    if SV.stale_reason(b) is None:
         if not t.get("rows"):
             errs.append(f"{src['serving_bundle']}: no {table} ratings table: the simulator ({p.get('version')}) "
                         "falls back to the logit on every game")
@@ -1263,7 +1264,8 @@ def main(argv=None):
     ap.add_argument("--only", default="", help="comma-separated checks to run")
     ap.add_argument("--print-schema", action="store_true")
     ap.add_argument("--freshness", action="store_true",
-                    help=f"only check that the manifest is < {FRESHNESS_MAX_HOURS}h old in season")
+                    help=f"only check that the manifest is < {FRESHNESS_MAX_HOURS}h old in season and no "
+                         "input behind the picks is stale")
     args = ap.parse_args(argv)
     if args.print_schema:
         print(json.dumps(MANIFEST_SCHEMA, indent=2))

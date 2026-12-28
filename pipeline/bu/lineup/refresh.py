@@ -11,9 +11,8 @@ and refits the season from the committed season pack:
   3. ``python -m bu.lineup serve --season <S> --seed <pack>``
      the bundle: pack + this season's games + current ratings + DFO-name crosswalk + the FIN
      table (committed ``fin_pack_<S>.json.gz`` + this season's games, ``bu_d_fin``)
-  4. publish ``bu/lineup/out/serving_bundle.json.gz`` when its content changed or the
-     committed copy is older than ``REPUBLISH_H`` (so ``built_at`` never ages past the
-     36 h serving limit while the content is unchanged, e.g. over a break)
+  4. publish ``bu/lineup/out/serving_bundle.json.gz`` when its content changed (its freshness is
+     the last game in it, ``serve.missing_days``, so an unchanged bundle is never republished)
   5. export the site's player ratings ``public/data/player_ratings.json``
      (``bu.lineup.ratings_export``; rewritten only when its content changed)
 
@@ -23,9 +22,9 @@ Run from ``pipeline/``:
   python -m bu.lineup.refresh --lake-dir /tmp/lake --dry-run          # local: no publish
 
 Every step runs as a subprocess with a timeout; the first failure stops the refresh and
-leaves the committed bundle untouched (the live term then goes neutral once the bundle is
-older than 36 h: ``LiveLineupTerm``).  Exit 0 on success (published or unchanged), 1 on a
-failed step.  A JSON summary is printed on the last line and written to
+leaves the committed bundle untouched (the daily data-freshness check raises an alert once it
+misses ``serve.ALERT_MISSING_DAYS`` days of games; the live term is dropped after
+``serve.MAX_MISSING_DAYS``).  Exit 0 on success (published or unchanged), 1 on a failed step.  A JSON summary is printed on the last line and written to
 ``<lake>/state/rapm/lineup/refresh_last.json``.
 """
 from __future__ import annotations
@@ -44,7 +43,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PIPELINE_DIR = os.path.dirname(os.path.dirname(HERE))
 OUT_DIR = os.path.join(HERE, "out")
 BUNDLE = os.path.join(OUT_DIR, "serving_bundle.json.gz")
-REPUBLISH_H = 12.0
 STEP_TIMEOUT_S = {"backfill": 15 * 60, "asof": 10 * 60, "serve": 10 * 60}
 VOLATILE = ("built_at", "dfo_coverage")   # bundle keys that change without new information
 
@@ -65,14 +63,9 @@ def _content(b: dict) -> dict:
     return {k: v for k, v in b.items() if k not in VOLATILE}
 
 
-def _age_h(b: dict, now=None) -> float:
-    now = now or datetime.now(timezone.utc)
-    return (now - datetime.fromisoformat(b["built_at"])).total_seconds() / 3600.0
-
-
-def decide_publish(new: dict, old: dict | None, now=None, republish_h: float = REPUBLISH_H) -> tuple[bool, str]:
-    """(publish?, why).  Publish when there is no committed bundle, its season differs, its
-    content changed, or it is older than ``republish_h`` hours."""
+def decide_publish(new: dict, old: dict | None) -> tuple[bool, str]:
+    """(publish?, why).  Publish when there is no committed bundle, its season differs or its
+    content changed."""
     if old is None:
         return True, "no committed bundle"
     if str(old.get("season")) != str(new.get("season")):
@@ -80,10 +73,7 @@ def decide_publish(new: dict, old: dict | None, now=None, republish_h: float = R
     if _content(new) != _content(old):
         return True, (f"content changed: games {old.get('n_games')} -> {new.get('n_games')}, max_source_date "
                       f"{old.get('max_source_date')} -> {new.get('max_source_date')}")
-    age = _age_h(old, now)
-    if age > republish_h:
-        return True, f"unchanged content, committed bundle {age:.1f} h old (> {republish_h:.0f} h)"
-    return False, f"unchanged content, committed bundle {age:.1f} h old"
+    return False, f"unchanged content, through {old.get('max_source_date')}"
 
 
 def _log(msg):

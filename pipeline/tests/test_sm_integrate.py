@@ -3,7 +3,7 @@ merge, the PONYXG_BU switch, shadow columns, bundle publish rule, validate check
 import gzip
 import json
 import os
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 import numpy as np
 import pandas as pd
@@ -334,15 +334,12 @@ def _bundle(built_at, n_games=10, season="20262027", **kw):
 
 def test_decide_publish():
     from bu.lineup.refresh import decide_publish
-    now = datetime(2026, 10, 2, 12, tzinfo=timezone.utc)
-    iso = lambda h: (now - timedelta(hours=h)).isoformat(timespec="seconds")  # noqa: E731
-    new = _bundle(iso(0))
-    assert decide_publish(new, None, now)[0]
-    assert not decide_publish(new, _bundle(iso(3)), now)[0]                         # same content, fresh
-    assert decide_publish(new, _bundle(iso(13)), now)[0]                            # same content, > 12 h
-    assert decide_publish(new, _bundle(iso(3), n_games=9), now)[0]                  # new games
-    assert decide_publish(new, _bundle(iso(3), season="20252026"), now)[0]
-    assert not decide_publish(dict(new, dfo_coverage=0.9), _bundle(iso(3), dfo_coverage=0.8), now)[0]
+    new, old = _bundle("2026-10-02T12:00:00+00:00"), "2026-09-30T12:00:00+00:00"
+    assert decide_publish(new, None)[0]
+    assert not decide_publish(new, _bundle(old))[0]                # same content: never dressed up as new
+    assert decide_publish(new, _bundle(old, n_games=9))[0]         # new games
+    assert decide_publish(new, _bundle(old, season="20252026"))[0]
+    assert not decide_publish(dict(new, dfo_coverage=0.9), _bundle(old, dfo_coverage=0.8))[0]
 
 
 def _write_gz(path, obj):
@@ -355,13 +352,12 @@ def test_check_bu_bundle(tmp_path, monkeypatch):
     meta = {"feature_columns": ["d_elo", "bu_d_net", "bu_d_delta"]}
     monkeypatch.setattr(V, "_json", lambda p, d=None: meta if p.endswith("game_model_meta.json") else d)
     p = tmp_path / "b.json.gz"
+    from bu.lineup import serve as SV
+    monkeypatch.setattr(SV, "finished_game_dates", lambda: ["2026-09-30", "2026-10-31"])
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     _write_gz(p, _bundle(now, season=V.SEASON_ID))
     assert V.check_bu_bundle({"bu_bundle_path": str(p)}) == []
-    _write_gz(p, _bundle(now, season="20202021"))
-    assert any("season" in e for e in V.check_bu_bundle({"bu_bundle_path": str(p)}))
-    old = (datetime.now(timezone.utc) - timedelta(hours=80)).isoformat(timespec="seconds")
-    _write_gz(p, _bundle(old, season="20202021", max_source_date=old[:10]))   # stale: served neutral
+    _write_gz(p, _bundle(now, season="20202021", v3=None))                    # not used: served neutral
     assert V.check_bu_bundle({"bu_bundle_path": str(p)}) == []
     _write_gz(p, _bundle(now, season=V.SEASON_ID, columns=["bu_d_net"]))
     assert any("columns" in e for e in V.check_bu_bundle({"bu_bundle_path": str(p)}))
@@ -370,14 +366,15 @@ def test_check_bu_bundle(tmp_path, monkeypatch):
     _write_gz(p, _bundle(now, season=V.SEASON_ID, v4=None))                         # v4 pack committed, no table
     assert any("v4" in e for e in V.check_bu_bundle({"bu_bundle_path": str(p)}))
     assert any("unreadable" in e for e in V.check_bu_bundle({"bu_bundle_path": str(tmp_path / "x.gz")}))
-    # a model with bu_d_fin: a fresh bundle must carry the FIN table (else the no-FIN model is served)
+    # a model with bu_d_fin: a bundle in use must carry the FIN table (else the no-FIN model is served)
     meta["feature_columns"] = ["d_elo", "bu_d_net", "bu_d_delta", "bu_d_fin"]
     _write_gz(p, _bundle(now, season=V.SEASON_ID))
     assert any("FIN" in e for e in V.check_bu_bundle({"bu_bundle_path": str(p)}))
     _write_gz(p, _bundle(now, season=V.SEASON_ID, columns=["bu_d_net", "bu_d_delta", "bu_d_fin"],
                          fin={"columns": ["player_id", "fin_f", "fin_d"], "rows": [[1, 0.1, 0.05]]}))
     assert V.check_bu_bundle({"bu_bundle_path": str(p)}) == []
-    _write_gz(p, _bundle(old, season=V.SEASON_ID, max_source_date=old[:10]))        # stale: F1 published
+    monkeypatch.setattr(SV, "finished_game_dates", lambda: ["2026-10-01", "2026-10-31"])
+    _write_gz(p, _bundle(now, season=V.SEASON_ID))                            # too many games missing: F1 published
     assert V.check_bu_bundle({"bu_bundle_path": str(p)}) == []
     meta["feature_columns"] = ["d_elo"]
     assert V.check_bu_bundle({"bu_bundle_path": str(tmp_path / "x.gz")}) == []      # model without the term

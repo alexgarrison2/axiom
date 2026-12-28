@@ -7,16 +7,15 @@ name: RAPM lineup bundle refresh
 #      release asset (tens of MB; never committed, never in the Actions cache: D4)
 #   2. python -m bu.lineup.refresh: gap-driven ingest of new final games (<= 2 rps per
 #      host), season refit from the committed season pack with the live xG v2 target,
-#      bundle rebuild; publishes only when the content changed or the committed bundle
-#      is older than 12 h
+#      bundle rebuild; publishes only when the content changed
 #   3. save the lake back to the release (second copy for the next run)
 #   4. commit the bundle and public/data/player_ratings.json (the site's player ratings,
 #      exported from the bundle by bu.lineup.ratings_export inside the refresh)
 #
 # Runs before the morning full refresh (update_data.yml, 12:00-14:59 UTC) and twice
-# more as a fallback (GitHub cron can fire late or not at all).  When the bundle is
-# older than 36 h (bu.lineup.serve.MAX_AGE_H) predict_games publishes the F1 rollback
-# model (the incumbent without the term) by itself.
+# more as a fallback (GitHub cron can fire late or not at all).  A bundle that misses 2 or
+# more days of games opens the "Stale data behind the picks" issue (freshness.yml); after
+# 21 (bu.lineup.serve.MAX_MISSING_DAYS) predict_games publishes the F1 rollback model.
 #
 # Rollback switch (no code change): repository variable PONYXG_BU=off makes
 # update_data.yml publish the F1 rollback model (the joint model's probability is

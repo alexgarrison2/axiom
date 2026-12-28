@@ -231,7 +231,7 @@ def test_committed_v4_files():
     assert sh == V4.SHRINK and pk["config"]["features"] == V4.FEATURES and pk["pen_value"] > 0
     b = SV.read(os.path.join(root, "pipeline", "bu", "lineup", "out", "serving_bundle.json.gz"))
     assert b["v4"]["columns"] == P4.LIVE_COLUMNS and len(b["v4"]["rows"]) > 1000
-    term = SV.LiveLineupTerm(b, max_age_h=1e9, ratings="v4")
+    term = SV.LiveLineupTerm(b, ratings="v4")
     assert len(term.ratings) == len(b["v4"]["rows"]) and set(term.rookie) == {"F", "D"}
 
 

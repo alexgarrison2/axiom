@@ -555,8 +555,7 @@ def test_seeded_refit_and_live_term_match_the_backtest(synth, tmp_path):
     assert rolled["shares"] != bundle["shares"]
 
 
-def _bundle(now, built_hours_ago=1.0):
-    from datetime import timedelta
+def _bundle(now):
     from bu.lineup import serve as SV
     from bu.lineup.toi import ShareState
     rows, cw = [], []
@@ -566,7 +565,7 @@ def _bundle(now, built_hours_ago=1.0):
             rows.append([p, q, -q, True])
             cw.append([p, f"player {p}", str(p), abbrev, k + 1, 0])
     return {"version": SV.BUNDLE_VERSION, "kind": "serving_bundle", "season": "20262027",
-            "built_at": (now - timedelta(hours=built_hours_ago)).isoformat(), "max_source_date": None,
+            "built_at": now.isoformat(), "max_source_date": None,
             "n_games": 0, "hyper": {}, "columns": list(SV.LIVE_COLUMNS),
             "covariates": {"intercept": 2.5, "home": 0.1}, "rookie": {"F": [0.0, 0.0], "D": [0.0, 0.0]},
             "players": {"columns": ["player_id", "o", "d", "rated"], "rows": rows},
@@ -590,24 +589,43 @@ def test_live_term_dfo_names_and_guards():
     from bu.lineup import serve as SV
     now = datetime(2026, 10, 1, 18, tzinfo=timezone.utc)
     term = SV.LiveLineupTerm(_bundle(now))
-    out = term.features("AAA", "BBB", _dfo(1), _dfo(2), now=now)
+    out = term.features("AAA", "BBB", _dfo(1), _dfo(2))
     assert out["bu_ok"] and out["home"]["n"] == 18 and out["home"]["rated"] == 18
     assert out["bu_d_net"] == pytest.approx(2 * (5 * 0.2 + 5 * 0.2), rel=1e-9)   # shares sum to 5 per side
     assert out["bu_d_delta"] == 0.0                                                # no baseline yet
     # injured (IR) skaters are dropped; under 14 rated -> neutral, with the reason
     F, D, _ = _players(1)
     hurt = set(F[:5])
-    out = term.features("AAA", "BBB", _dfo(1, out=hurt), _dfo(2), now=now)
+    out = term.features("AAA", "BBB", _dfo(1, out=hurt), _dfo(2))
     assert out["home"]["n"] == 13 and not out["bu_ok"] and out["bu_d_net"] == 0.0 and "coverage" in out["reason"]
     # unknown names / unknown team: neutral, never raises
-    out = term.features("ZZZ", "BBB", _dfo(9), _dfo(2), now=now)
+    out = term.features("ZZZ", "BBB", _dfo(9), _dfo(2))
     assert not out["bu_ok"] and out["bu_d_net"] == 0.0 and "mapped" in out["reason"]
-    out = term.features("AAA", "BBB", None, {"f1": "garbage"}, now=now)
+    out = term.features("AAA", "BBB", None, {"f1": "garbage"})
     assert not out["bu_ok"] and out["bu_d_net"] == 0.0
-    # stale bundle (DESIGN §3.2.2 bu_state_freshness: > 36 h) -> neutral
-    stale = SV.LiveLineupTerm(_bundle(now, built_hours_ago=40))
-    out = stale.features("AAA", "BBB", _dfo(1), _dfo(2), now=now)
-    assert not out["bu_ok"] and out["bu_d_net"] == 0.0 and "stale" in out["reason"]
+
+
+def test_live_term_freshness_counts_missing_games_not_file_age(tmp_path, monkeypatch):
+    """2026-12-02..16: the refresh read no new games but kept writing new files, which a check of the
+    file's age accepted; from Dec 18 a 36-hour-old file then switched the simulator off although
+    ratings weeks old still beat the fallback model."""
+    from datetime import date, datetime, timedelta, timezone
+    from bu.lineup import serve as SV
+    from season import SEASON_ID
+    b = dict(_bundle(datetime.now(timezone.utc)), season=SEASON_ID, max_source_date="2026-12-01")
+    day = lambda n: (date(2026, 12, 1) + timedelta(days=n)).isoformat()   # noqa: E731
+    assert SV.missing_days(b, ["2026-11-30", day(0)]) == 0
+    assert SV.missing_days(b, [day(0), day(1)]) == 1
+    assert SV.missing_days(b, [day(0), day(5)]) == 1                    # first night after a break
+    assert SV.missing_days(b, [day(k) for k in range(12)]) == 11
+    assert SV.missing_days(dict(b, max_source_date=None), [day(0), day(1)]) == 2      # no game in it yet
+    assert SV.stale_reason(dict(b, season="20202021"), []) == "bundle is for season 20202021"
+
+    path = SV.write_bundle(str(tmp_path / "b.json.gz"), b)
+    for n, used in ((SV.MAX_MISSING_DAYS, True), (SV.MAX_MISSING_DAYS + 1, False)):
+        monkeypatch.setattr(SV, "finished_game_dates", lambda n=n: [day(k) for k in range(n + 1)])
+        out = SV.LiveLineupTerm.load(path).features("AAA", "BBB", _dfo(1), _dfo(2))
+        assert out["bu_ok"] is used and (used or ("stale" in out["reason"] and out["bu_d_net"] == 0.0))
 
 
 def test_live_term_fin_table_and_missing_fin():
@@ -621,16 +639,16 @@ def test_live_term_fin_table_and_missing_fin():
         F, D, _ = _players(team)
         rows += [[p, sign * 0.1, sign * 0.04] for p in F + D]
     b["fin"] = {"columns": ["player_id", "fin_f", "fin_d"], "rows": rows}
-    out = SV.LiveLineupTerm(b).features("AAA", "BBB", _dfo(1), _dfo(2), now=now)
+    out = SV.LiveLineupTerm(b).features("AAA", "BBB", _dfo(1), _dfo(2))
     # forwards' shares sum to 3 and defencemen's to 2: each side 3 x fin_f + 2 x fin_d
     assert out["bu_ok"] and out["fin_ok"]
     assert out["bu_d_fin"] == pytest.approx(2 * (3 * 0.1 + 2 * 0.04), rel=1e-9)
     # a player outside the table has FIN 0, as in the backtest's FinState
     b["fin"]["rows"] = rows[1:]
-    assert SV.LiveLineupTerm(b).features("AAA", "BBB", _dfo(1), _dfo(2), now=now)["bu_d_fin"] < out["bu_d_fin"]
+    assert SV.LiveLineupTerm(b).features("AAA", "BBB", _dfo(1), _dfo(2))["bu_d_fin"] < out["bu_d_fin"]
     # no FIN table (older bundle): term on, FIN unavailable (never a silent zero for a FIN model)
     plain = SV.LiveLineupTerm(_bundle(now))
-    o2 = plain.features("AAA", "BBB", _dfo(1), _dfo(2), now=now)
+    o2 = plain.features("AAA", "BBB", _dfo(1), _dfo(2))
     assert o2["bu_ok"] and not o2["fin_ok"] and o2["bu_d_fin"] == 0.0
 
     class Stub(MP.MLPredictor):

@@ -14,7 +14,7 @@ cannot: CI has no historical lake.  So the state is cut in two small JSON files:
     (``ratings/latest_season=S`` from ``python -m bu.rapm asof --seed <pack>``; the season
     prior for every carried player who has not played yet), share state, team histories,
     the fitted intercept and home term, rookie means and the NHL-id crosswalk for DailyFaceoff
-    names.  ``built_at`` drives the DESIGN §3.2.2 freshness rule.
+    names.  ``max_source_date`` (its last game) drives the freshness rule: ``missing_days``.
 
 ``LiveLineupTerm.features(home, away, dfo_home, dfo_away)`` turns tonight's DFO projected
 lines (minus out / IR / suspended) into ``bu_d_net``, ``bu_d_delta`` and ``bu_d_fin`` with exactly
@@ -24,7 +24,7 @@ bundle's ``fin`` table: each player's FIN (``bu.rapm.finishing``) from the seaso
 it has FIN 0, as in the backtest.  A bundle without a ``fin`` table (older code, no fin pack for
 the season) gives ``fin_ok = False``: a model that uses ``bu_d_fin`` is then not served with a
 zero-filled FIN (``ml_predict.MLPredictor.bu_features``).  It never raises on bad input:
-a stale bundle (older than ``MAX_AGE_H``), an unknown team or fewer than ``MIN_RATED`` mapped
+a stale bundle (``stale_reason``), an unknown team or fewer than ``MIN_RATED`` mapped
 and rated skaters on either side gives ``bu_ok = False`` and neutral (0) model features, the
 same policy the walk-forward used (``evaluate.attach``).
 
@@ -40,7 +40,7 @@ import gzip
 import json
 import os
 from collections import defaultdict, deque
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 import numpy as np
 import pandas as pd
@@ -54,11 +54,44 @@ from .features import BASELINE_GAMES, MIN_RATED, lineup_tables, side_term
 from .toi import ShareState, game_shares
 
 BUNDLE_VERSION = 1
-MAX_AGE_H = 36.0
+# Freshness counts the results the ratings have not seen, never the age of the file: a refresh that
+# reads no new games still writes a new file (2026-12-02..16: 14 bundles, all ending on Dec 1).
+# Old ratings beat the fallback model for weeks.  Distance of the model win % from the simulator on
+# up-to-date ratings, games of 2026-12-17..27: 0.4 points at 1 day, 0.7 at 7, 1.2 at 14, 1.3 at
+# 17-26; the fallback model 3.2.  So the live term keeps running and the pipeline raises an alert.
+ALERT_MISSING_DAYS = 2      # normal is 0 or 1 (a refresh every morning)
+MAX_MISSING_DAYS = 21       # beyond the range measured above the term is dropped
 RAPM_COLUMNS = ("bu_d_net", "bu_d_delta")   # the dev-selected candidate (lineup_eval.json)
 FIN_COLUMNS = ("bu_d_fin",)                 # retrain.py --fin (retrain_fin.json)
 LIVE_COLUMNS = RAPM_COLUMNS + FIN_COLUMNS
 MIN_SKATERS = 10
+
+
+# ----------------------------------------------------------------------- freshness
+
+def finished_game_dates() -> list[str]:
+    """Dates of this season's finished games (the season gamestats)."""
+    from season import read_season_csv
+    gs = read_season_csv("gamestats", usecols=["game_id", "game_date"])
+    return sorted(set(gs["game_date"].astype(str).str[:10])) if len(gs) else []
+
+
+def missing_days(bundle: dict, game_dates) -> int:
+    """Days of results the bundle's ratings have not seen: from the first finished game after its
+    last one to the latest finished game, both included (0 = nothing missing; days without games
+    before the first missing one, e.g. a break, do not count)."""
+    seen = str(bundle.get("max_source_date") or "")[:10]
+    new = sorted(d for d in game_dates if d > seen)
+    return (date.fromisoformat(new[-1]) - date.fromisoformat(new[0])).days + 1 if new else 0
+
+
+def stale_reason(bundle: dict, game_dates=None) -> str | None:
+    """Why the bundle must not be used for this season's games, or None."""
+    from season import SEASON_ID
+    if str(bundle.get("season")) != SEASON_ID:
+        return f"bundle is for season {bundle.get('season')}"
+    n = missing_days(bundle, finished_game_dates() if game_dates is None else game_dates)
+    return f"stale ratings ({n} days of games missing, limit {MAX_MISSING_DAYS})" if n > MAX_MISSING_DAYS else None
 
 
 # ----------------------------------------------------------------------- lake replay helpers
@@ -301,7 +334,7 @@ def team_ids_from_lake(lake, seasons) -> dict:
 class LiveLineupTerm:
     """Tonight's lineup term from a serving bundle (see module docstring)."""
 
-    def __init__(self, bundle: dict, max_age_h: float = MAX_AGE_H, ratings: str = "v2"):
+    def __init__(self, bundle: dict, ratings: str = "v2"):
         """``ratings``: the player ratings the model was trained on (game_model_meta.json
         ``bu_lineup.ratings``): 'v2' = the bundle's ``players`` / ``rookie`` / ``fin`` tables (RAPM v2),
         'v3' / 'v4' = the bundle's ``v3`` / ``v4`` table (o, d, rated, fin; rookies at its
@@ -309,8 +342,7 @@ class LiveLineupTerm:
         if int(bundle.get("version", 0)) != BUNDLE_VERSION or bundle.get("kind") != "serving_bundle":
             raise ValueError("not a serving bundle of version %s" % BUNDLE_VERSION)
         self.b = bundle
-        self.max_age_h = float(max_age_h)
-        self.built_at = datetime.fromisoformat(bundle["built_at"])
+        self.stale: str | None = None        # set by ``load``: why the bundle must not be used live
         self.ratings_source = str(ratings or "v2")
         rt = None
         if self.ratings_source != "v2":
@@ -365,11 +397,10 @@ class LiveLineupTerm:
 
     @classmethod
     def load(cls, path: str, **kw) -> "LiveLineupTerm":
-        return cls(_read(path), **kw)
-
-    def age_hours(self, now: datetime | None = None) -> float:
-        now = now or datetime.now(timezone.utc)
-        return (now - self.built_at).total_seconds() / 3600.0
+        """The bundle at ``path`` for live use: checked against this season's finished games."""
+        term = cls(_read(path), **kw)
+        term.stale = stale_reason(term.b)
+        return term
 
     def _rate(self, pids, groups):
         o, d, rated = [], [], 0
@@ -418,18 +449,16 @@ class LiveLineupTerm:
         return out
 
     def features(self, home: str, away: str, dfo_home: dict | None, dfo_away: dict | None,
-                 now: datetime | None = None, ids_home=None, ids_away=None) -> dict:
+                 ids_home=None, ids_away=None) -> dict:
         """Model features (neutral when ``bu_ok`` is False) plus per-side detail.
 
         ``ids_home`` / ``ids_away``: optional already-resolved ``[(player_id, 'F'|'D'), ...]``
         lists that replace the DFO lookup (e.g. a confirmed boxscore lineup)."""
         out = {c: 0.0 for c in LIVE_COLUMNS}
-        out.update({"bu_ok": False, "fin_ok": self.fin_ok, "reason": None, "bundle_built_at": self.b["built_at"],
-                    "bundle_age_h": round(self.age_hours(now), 2), "home": None, "away": None})
+        out.update({"bu_ok": False, "fin_ok": self.fin_ok, "reason": self.stale, "home": None, "away": None})
+        if self.stale:
+            return out
         try:
-            if out["bundle_age_h"] > self.max_age_h:
-                out["reason"] = f"stale bundle ({out['bundle_age_h']:.0f} h > {self.max_age_h:.0f} h)"
-                return out
             sides = {}
             for key, team, dfo, ids in (("home", home, dfo_home, ids_home), ("away", away, dfo_away, ids_away)):
                 if ids is not None:

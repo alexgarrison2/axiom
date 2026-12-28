@@ -446,7 +446,7 @@ def bu_config(cols, prev_meta=None):
             'training_table': os.path.relpath(BU_FEATURES_PATH, SCRIPT_DIR), 'training_table_sha256': sha,
             'rapm_xg_source': fmeta.get('xg_source'), 'rapm_code_version': fmeta.get('code_version'),
             'rapm_hyper': fmeta.get('hyper'),
-            'serving_bundle': 'bu/lineup/out/serving_bundle.json.gz', 'max_age_h': SV.MAX_AGE_H,
+            'serving_bundle': 'bu/lineup/out/serving_bundle.json.gz', 'max_missing_days': SV.MAX_MISSING_DAYS,
             'min_rated': SV.MIN_RATED,
             'flag': ('PONYXG_BU=on|off|nofin (off, stale bundle or coverage gate: the F1 rollback model shadow.f1 '
                      'is published; the joint model is logged in bu_shadow_home_win_pct; nofin, or a bundle '

@@ -495,9 +495,10 @@ def stage_ratings_freshness(phase):
 
 
 def stage_bu_bundle():
-    """Freshness of the RAPM v2 lineup bundle the live model reads (bu_refresh.yml rebuilds it):
-    manifest ``sources.bu_bundle`` and a ``stale`` flag past ``serve.MAX_AGE_H`` (predict_games
-    then publishes the F1 rollback model, so this never fails the run)."""
+    """Freshness of the player ratings the live models read (bu_refresh.yml rebuilds the bundle):
+    manifest ``sources.bu_bundle`` and, once it misses ``serve.ALERT_MISSING_DAYS`` days of games, a
+    ``stale`` flag that fails the daily check (validate_outputs.py --freshness).  Never fails the
+    run: the ratings stay usable for ``serve.MAX_MISSING_DAYS``, then the fallback model publishes."""
     meta = read_json(os.path.join(PIPELINE_DIR, "game_model_meta.json"), {}) or {}
     from features import BU_COLUMNS
     if not any(c in (meta.get("feature_columns") or []) for c in BU_COLUMNS):
@@ -506,12 +507,15 @@ def stage_bu_bundle():
     from ml_predict import bu_mode
     rel = (meta.get("bu_lineup") or {}).get("serving_bundle") or "bu/lineup/out/serving_bundle.json.gz"
     b = SV.read(os.path.join(PIPELINE_DIR, rel))
-    age = (datetime.now(timezone.utc) - datetime.fromisoformat(b["built_at"])).total_seconds() / 3600
+    dates = SV.finished_game_dates()
+    missing, unusable = SV.missing_days(b, dates), SV.stale_reason(b, dates)
     record_source("bu_bundle", built_at=b["built_at"], max_source_date=b.get("max_source_date"),
-                  n_games=b.get("n_games"), season=b.get("season"), age_h=round(age, 1), flag=bu_mode())
-    msg = f"built {age:.1f}h ago, {b.get('n_games')} games of {b.get('season')}, PONYXG_BU={bu_mode()}"
-    if age > SV.MAX_AGE_H:
-        mark_stale("serving_bundle.json.gz", f"built {age:.0f}h ago (> {SV.MAX_AGE_H:.0f}h): F1 rollback model published")
+                  n_games=b.get("n_games"), season=b.get("season"), missing_days=missing, flag=bu_mode())
+    msg = (f"{b.get('n_games')} games of {b.get('season')}, through {b.get('max_source_date')}, "
+           f"PONYXG_BU={bu_mode()}")
+    if unusable or missing >= SV.ALERT_MISSING_DAYS:
+        mark_stale("serving_bundle.json.gz", f"{unusable}: fallback model published" if unusable else
+                   f"player ratings end on {b.get('max_source_date')}, {missing} days of games missing")
         return {"status": "ok", "reason": "STALE " + msg}
     clear_stale("serving_bundle.json.gz")
     return {"status": "ok", "reason": msg}
@@ -586,8 +590,15 @@ def stage_upcoming():
 
 
 def stage_predict():
+    """Predictions, plus a ``stale`` flag (daily check) while the fallback model publishes at least
+    half of the coming games instead of the simulator."""
     from predict_games import predict
-    predict()
+    res = predict()
+    n, fallback = res["pregame"], res["fallback"]
+    if n and 2 * fallback >= n:
+        mark_stale("win_pct", f"{fallback} of {n} games published by the fallback model, not the simulator")
+    elif n:
+        clear_stale("win_pct")
     return {"status": "ok", "rows_written": len(read_json(os.path.join(PIPELINE_DIR, "upcoming_games.json"), []) or [])}
 
 
@@ -694,7 +705,7 @@ def run_full(r, phase, rescore_all=False):
     state = {}
     r.run("rollover_check", stage_rollover)
     r.run("scrape_games", stage_scrape, required=True, title="Scrape completed games")
-    r.run("special_teams", stage_special_teams, title="Official PP/PK counts")
+    r.run("special_teams", stage_special_teams, title="Official PP goals and opportunities")
     r.run("rosters_bio_goalies", _call, "fetch_player_bio", title="Rosters, bios, team_goalies")
     r.run("xg_rescore", stage_rescore_xg, state, rescore_all, required=True, title="Idempotent xG")
     r.run("gamestats_update", stage_update_gamestats, state, required=True, title="xG + HD into gamestats")
@@ -762,7 +773,15 @@ def write_manifest(r, mode, phase):
         m[f"last_{mode}_attempt"] = finished
         if not failed:
             m[f"last_{mode}_run"] = finished      # auto mode keys off successful full runs
-        m.setdefault("stale", {})
+        # A stage that keeps failing leaves its output behind: flag it, so the daily check reports it.
+        stale, since = m.setdefault("stale", {}), m.setdefault("stale_since", {})
+        for s in r.stages:
+            if s["status"] == "fail":
+                stale[s["stage"]] = s.get("error") or s.get("reason") or "stage failed"
+                since.setdefault(s["stage"], finished)
+            else:
+                stale.pop(s["stage"], None)
+                since.pop(s["stage"], None)
         m.setdefault("sources", {})
     update_manifest(mut)
     print(f"Wrote manifest.json ({mode}, {len(r.stages)} stages, "

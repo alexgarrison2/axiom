@@ -103,7 +103,7 @@ def test_live_term_adds_side_special_teams():
     path = resolve("bu/lineup/out/serving_bundle.json.gz")
     if not os.path.exists(path):
         pytest.skip("no serving bundle")
-    t = LiveLineupTerm.load(path, ratings="v4", max_age_h=1e9)
+    t = LiveLineupTerm.load(path, ratings="v4")
     if t.st_lookup is None:
         pytest.skip("bundle v4 table without special-teams columns")
     team = next(iter(t.teams))

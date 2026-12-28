@@ -48,6 +48,8 @@ Runs via GitHub Actions (`.github/workflows/update_data.yml`), hourly 12:00-07:0
 
 The workflow commits the changed data files to `main`, which deploys to Vercel.
 
+Every stage's result is in `public/data/manifest.json`. A failing stage, or model inputs that miss finished games, is flagged under `stale`; `freshness.yml` (daily) opens the issue "Stale data behind the picks" when a flag is older than 48 h, or at once for the player ratings and the win % engine.
+
 Key pipeline scripts:
 | Script | Purpose |
 |--------|---------|
@@ -93,7 +95,7 @@ Tailwind CSS with the "Neon Arcade" tokens in `app/globals.css` (palette: cyan b
 
 ## Data sources
 
-Working, free sources: NHL `api-web.nhle.com` and `api.nhle.com` (schedule, boxscores, PBP, shifts, standings, rosters, and DraftKings odds via `partner-game` and `schedule/{date}`), MoneyPuck (player data; credit required), DailyFaceoff (lines, goalies, news; needs a browser UA), ESPN site API (scoreboard, injuries, probables; use a plain non-browser UA).
+Working, free sources: NHL `api-web.nhle.com` (schedule, boxscores, PBP, gamecenter right-rail with the official power-play counts, `club-stats/{TRI}/{season}/2`, `player/{id}/landing`, standings, rosters, and DraftKings odds via `partner-game` and `schedule/{date}`), NHL `api.nhle.com/stats/rest` for one game at a time only (`shiftcharts?cayenneExp=gameId=`), MoneyPuck (player data; credit required), DailyFaceoff (lines, goalies, news; needs a browser UA), ESPN site API (scoreboard, injuries, probables; use a plain non-browser UA).
 
 Not viable, do not build on them:
 - **Natural Stat Trick**: Cloudflare challenge (403 "Just a moment...") on every headless request.
@@ -102,6 +104,7 @@ Not viable, do not build on them:
 - **PuckPedia**: 403 for scripted requests. `fetch_contracts.py` still targets it, so `contracts.json` is sparse; replace it with the per-player `cap` object in the DailyFaceoff line-combination pages the pipeline already downloads, backfilled from CapWages.
 - **Nitter / X scraping**: all public nitter instances are dead.
 - **NHL transactions/injuries endpoint**: does not exist (`/v1/transactions/now` is 404); use ESPN injuries.
+- **NHL stats reports by season** (`api.nhle.com/stats/rest/en/{skater,goalie,team}/...` with `seasonId=`, and the season game list): closed in December 2026, every query answers 400. Build season totals from our own game log or the `api-web` pages above.
 - NHL `.../now` endpoints (`club-stats/{team}/now`, `player/{id}/game-log/now`, `edge/*/now`) keep returning the previous season around opening night; always pass an explicit season id.
 
 ## Environment Variables
