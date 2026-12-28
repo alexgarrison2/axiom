@@ -15,6 +15,9 @@ name: Odds close snapshots
 # Set the repository variable SNAPSHOT_CRON=off once the Worker is live to
 # stop the close crons (skipped jobs bill no minutes); the morning sweep keeps
 # running either way.
+#
+# The Worker's dispatch also prices the slate one last time (job `reprice`): 98% of
+# the starters are confirmed by then, against 86% at the last hourly data update.
 
 on:
   schedule:
@@ -53,6 +56,20 @@ permissions:
   contents: read
 
 jobs:
+  # Published 5-10 min before the start.  update_data.yml runs it in its own queue, next to
+  # the capture below (GITHUB_TOKEN is allowed to start a workflow_dispatch).
+  reprice:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write   # start update_data.yml
+    steps:
+      - name: Start a lite data update
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run update_data.yml --repo "$GITHUB_REPOSITORY" --ref main -f mode=lite
+
   snapshot:
     if: >-
       github.event_name != 'schedule' ||

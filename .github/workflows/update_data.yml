@@ -1,6 +1,7 @@
 name: Update NHL Data
 
-# One job per hour during the NHL day.  pipeline/refresh_pipeline.py --mode auto
+# One job per hour during the NHL day, and a lite one about 10 minutes before each start
+# time (odds_close.yml starts it).  pipeline/refresh_pipeline.py --mode auto
 # picks the mode: a full ingest once per morning (12:00-14:59 UTC, retried on the
 # next hour of that window if it fails, and as a catch-up after 36 h without a
 # successful full run), otherwise the pregame "lite" refresh.  The pipeline
@@ -46,6 +47,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
+          # The branch as it is now, not as it was when this run was queued: a run that waited
+          # behind another one would lose its results to that one's commit at the push below.
+          ref: ${{ github.ref }}
           persist-credentials: false   # the token is handed only to the push step
 
       - name: Set up Python

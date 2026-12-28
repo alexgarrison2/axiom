@@ -910,8 +910,9 @@ export default function MethodologyPage() {
                                 <Key sample={<span className="label text-fg-1">Bovada</span>}>Player prop prices, refreshed hourly before puck drop.</Key>
                             </dl>
                             <p>
-                                The data pipeline runs hourly from late morning to late evening Eastern on game days. The dot in the top bar shows when it
-                                last finished and turns red only if a scheduled run was missed. Times show in your time zone.
+                                The data pipeline runs hourly from late morning to late evening Eastern on game days, and once more about 10 minutes
+                                before each start time. The dot in the top bar shows when it last finished and turns red only if a scheduled run was
+                                missed. Times show in your time zone.
                             </p>
                         </Section>
 

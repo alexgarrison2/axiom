@@ -24,7 +24,8 @@ movement, blend vs close) have timestamped data. Design: DESIGN.md §2.4
   game gets a row inside the 15-minute "close" window. GitHub crons at :17 and
   :47 (15:00-03:59 UTC) are the fallback for the usual :30 / :00 start slots.
   Set the repository variable `SNAPSHOT_CRON=off` to stop the fallback crons
-  once the Worker is live.
+  once the Worker is live. The Worker's dispatch also starts a lite
+  `update_data.yml` run, so the last published price has the confirmed starters.
 - **Slate sweep** (window 24 h): 15:07 UTC every day, all of today's games.
   This is the earliest game-day price (q0) for the line-movement test.
 - **Manual:** Actions → *Odds close snapshots* → *Run workflow*

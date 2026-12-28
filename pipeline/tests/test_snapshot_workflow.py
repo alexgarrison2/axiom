@@ -33,12 +33,26 @@ def test_triggers_permissions_and_concurrency(wf):
     assert set(on["workflow_dispatch"]["inputs"]) == {"window", "games", "trigger"}
     assert wf["permissions"] == {"contents": "read"}
     assert wf["concurrency"]["group"] and wf["concurrency"]["cancel-in-progress"] is False
-    (job,) = wf["jobs"].values()
+    job = wf["jobs"]["snapshot"]
     assert job["permissions"] == {"contents": "write"}
     assert job["timeout-minutes"] <= 10
     assert "SNAPSHOT_CRON" in job["if"] and "7 15 * * *" in job["if"]
     checkout = job["steps"][0]
     assert checkout["uses"].startswith("actions/checkout@") and checkout["with"]["persist-credentials"] is False
+
+
+def test_a_dispatch_also_prices_the_slate_once_more(wf):
+    """One lite data update per start time, and it works on main as it is when it runs: it may
+    have waited behind another update, whose commit would otherwise win over its results."""
+    job = wf["jobs"]["reprice"]
+    assert job["if"] == "github.event_name == 'workflow_dispatch'"
+    assert job["permissions"] == {"actions": "write"}
+    (step,) = job["steps"]
+    assert "gh workflow run update_data.yml" in step["run"] and "-f mode=lite" in step["run"]
+    with open(os.path.join(os.path.dirname(WF), "update_data.yml"), encoding="utf-8") as fh:
+        update = pytest.importorskip("yaml").safe_load(fh)
+    assert "lite" in (update.get(True) or update["on"])["workflow_dispatch"]["inputs"]["mode"]["options"]
+    assert update["jobs"]["update-data"]["steps"][0]["with"]["ref"] == "${{ github.ref }}"
 
 
 def test_actions_pinned_and_only_the_builtin_token(text):
@@ -49,7 +63,7 @@ def test_actions_pinned_and_only_the_builtin_token(text):
 
 
 def _capture_script(wf):
-    (job,) = wf["jobs"].values()
+    job = wf["jobs"]["snapshot"]
     step = next(s for s in job["steps"] if s.get("id") == "capture")
     return step["run"]
 
@@ -90,7 +104,7 @@ def test_capture_step_rejects_bad_inputs(wf, tmp_path, env):
 # ── push step: a queued run with a stale checkout must not lose its rows ─────
 
 def _push_script(wf):
-    (job,) = wf["jobs"].values()
+    job = wf["jobs"]["snapshot"]
     return next(s for s in job["steps"] if s.get("id") == "push")["run"]
 
 
