@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import dynamic from 'next/dynamic';
 import { Crest } from '@/components/ui/crest';
 import { cn } from '@/lib/utils';
 import { mmss, pct3, shortDate, signed } from '@/utils/team-stats/format';
@@ -8,8 +9,35 @@ import type { GameRow, PeriodFilter } from '@/utils/team-stats/types';
 import { HeaderCell, type SortDir } from '@/components/teams-table/HeaderCell';
 import { CELL_BG, HEAD_CELL, STICKY_EDGE } from '@/components/teams-table/table-style';
 import { PINNED_HEAD_HIDE, StickyHead, TableScroller } from '@/components/teams-table/TableScroller';
-import GameDigest from './GameDigest';
 import { flags, gameGsax, resultLabel, resultTone, score, stat, totals } from './game-log-model';
+
+// The game analytics behind an opened row: only fetched once a row is opened.
+const GameDigest = dynamic(() => import('./GameDigest'), {
+    ssr: false,
+    loading: () => (
+        <p className="label min-h-24" role="status">
+            Loading
+        </p>
+    ),
+});
+
+/** Games drawn at first. The rest of the season keeps its room (a row's height each) and is drawn once the reader gets near it. */
+const FIRST_ROWS = 12;
+const PHONE_ROW = 45;
+const TABLE_ROW = 37;
+
+function useRows(rows: GameRow[]) {
+    const [all, setAll] = React.useState(false);
+    const rest = React.useCallback((el: Element | null) => {
+        if (!el) return;
+        if (typeof IntersectionObserver === 'undefined') return setAll(true);
+        const io = new IntersectionObserver(([e]) => e.isIntersecting && setAll(true), { rootMargin: '600px 0px' });
+        io.observe(el);
+        return () => io.disconnect();
+    }, []);
+    const drawn = all ? rows : rows.slice(0, FIRST_ROWS);
+    return [drawn, rows.length - drawn.length, rest] as const;
+}
 
 interface GamesLogTableProps {
     games: GameRow[];
@@ -24,7 +52,7 @@ interface GamesLogTableProps {
 
 const TONE: Record<string, string> = {
     win: 'text-pos',
-    otl: 'text-neg/70',
+    otl: 'text-neg/90',
     loss: 'text-neg',
 };
 
@@ -81,7 +109,7 @@ function Pair({ f, a, dp, max, color, model }: { f: number; a: number; dp: numbe
                     <span className="absolute inset-y-0 left-0 bg-fg-2" style={{ width: w(a), opacity: lead === 'a' ? 0.75 : 0.3 }} />
                 </span>
             </span>
-            <span className={cn('text-left', model ? 'text-model/80' : lead === 'a' ? 'font-bold text-fg-1' : 'text-fg-2')}>{fmt(a)}</span>
+            <span className={cn('text-left', model ? 'text-model/85' : lead === 'a' ? 'font-bold text-fg-1' : 'text-fg-2')}>{fmt(a)}</span>
         </span>
     );
 }
@@ -240,6 +268,9 @@ export default function GamesLogTable({ games, showSummary = true, period, seaso
         });
     }, [games, sort, period]);
 
+    const [phoneRows, phoneLeft, phoneRest] = useRows(sorted);
+    const [tableRows, tableLeft, tableRest] = useRows(sorted);
+
     const t = React.useMemo(() => totals(games, period), [games, period]);
 
     const toggle = (id: string) => {
@@ -305,7 +336,7 @@ export default function GamesLogTable({ games, showSummary = true, period, seaso
                             PAIRS[c.key as PairKey] ? (
                                 <span className="inline-flex items-baseline gap-1.5">
                                     {c.label}
-                                    <span className="text-fg-disabled">F·A</span>
+                                    <span className="text-fg-3">F·A</span>
                                 </span>
                             ) : (
                                 c.label
@@ -375,7 +406,7 @@ export default function GamesLogTable({ games, showSummary = true, period, seaso
                 <>
                     {/* phones: compact rows */}
                     <ol className="panel flex flex-col overflow-hidden md:hidden" aria-label={`${seasonLabel} games`}>
-                        {sorted.map(g => {
+                        {phoneRows.map(g => {
                             const [gf, ga] = score(g, period);
                             const xf = stat(g, 'xgf', period);
                             const xa = stat(g, 'xga', period);
@@ -416,6 +447,7 @@ export default function GamesLogTable({ games, showSummary = true, period, seaso
                                 </li>
                             );
                         })}
+                        {phoneLeft ? <li ref={phoneRest} aria-hidden="true" style={{ height: phoneLeft * PHONE_ROW - 1 }} /> : null}
                     </ol>
 
                     {/* md+: dense table. Below lg (and on short screens) the page scrolls the rows under a pinned header copy. */}
@@ -433,7 +465,7 @@ export default function GamesLogTable({ games, showSummary = true, period, seaso
                                 <thead className={PINNED_HEAD_HIDE}>{headCells}</thead>
                                 <tbody>
                                     {games.length > 1 ? avgRow : null}
-                                    {sorted.map(g => {
+                                    {tableRows.map(g => {
                                         const isOpen = open.has(g.id);
                                         return (
                                             <React.Fragment key={g.id}>
@@ -484,6 +516,11 @@ export default function GamesLogTable({ games, showSummary = true, period, seaso
                                             </React.Fragment>
                                         );
                                     })}
+                                    {tableLeft ? (
+                                        <tr ref={tableRest} aria-hidden="true">
+                                            <td colSpan={cols.length + 1} className="p-0" style={{ height: tableLeft * TABLE_ROW }} />
+                                        </tr>
+                                    ) : null}
                                 </tbody>
                             </table>
                         </TableScroller>

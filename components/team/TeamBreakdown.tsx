@@ -18,6 +18,8 @@ import { mergeSeason } from '@/lib/game/season';
 import type { GameModel } from '@/lib/game/types';
 import type { LeagueRates } from '@/lib/game/league-ranks';
 import { ALL_TEAMS, conferenceOf, DIVISIONS, divisionOf } from '@/lib/pony/teams';
+import { breakdownUrl, fetchJsonCached } from '@/utils/team-stats/client-cache';
+import { seasonLabel } from '@/utils/team-stats/season';
 
 /**
  * The game page's views over a stretch of a team's season: every game is
@@ -38,6 +40,12 @@ export interface SeasonGame {
     result: 'W' | 'L' | 'OTL';
     /** The team's goalie credited with the decision (OTL as 'O'). */
     decision: { goalie: number; result: 'W' | 'L' | 'O' } | null;
+}
+
+/** /api/teams/[tri]/breakdown/[season]: a season's games with a pony xG build, and the league per-game rates for the team-stat ranks. */
+export interface BreakdownPayload {
+    games: SeasonGame[];
+    league: LeagueRates | null;
 }
 
 const SELECT =
@@ -63,7 +71,31 @@ interface Filters {
     last: number;
 }
 
-export function TeamBreakdown({ tri, games, league }: { tri: string; games: SeasonGame[]; league: LeagueRates | null }) {
+/** The tab itself: the season's game list and league rates load when it opens (the page would carry them for every visit). */
+export function TeamBreakdown({ tri, season }: { tri: string; season: string }) {
+    const [data, setData] = React.useState<BreakdownPayload | null>(null);
+    const [error, setError] = React.useState(false);
+    React.useEffect(() => {
+        let live = true;
+        fetchJsonCached<BreakdownPayload>(breakdownUrl(tri, season))
+            .then(d => live && setData(d))
+            .catch(() => live && setError(true));
+        return () => {
+            live = false;
+        };
+    }, [tri, season]);
+
+    if (error)
+        return (
+            <p role="alert" className="text-micro uppercase tracking-label text-neg">
+                {seasonLabel(season)} breakdown unavailable
+            </p>
+        );
+    if (!data) return <div className="panel h-64 animate-pulse" role="status" aria-label="Loading the breakdown" />;
+    return <Breakdown tri={tri} games={data.games} league={data.league} />;
+}
+
+function Breakdown({ tri, games, league }: { tri: string; games: SeasonGame[]; league: LeagueRates | null }) {
     const n = games.length;
     const init: Filters = { from: '', to: '', lo: 1, hi: n, venue: 'all', result: 'all', vs: 'all', last: 0 };
     const [f, setF] = React.useState<Filters>(init);

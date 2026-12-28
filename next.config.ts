@@ -158,6 +158,9 @@ const nextConfig: NextConfig = {
     // neither optimises images, so the sharp binaries are dead weight.
     "/playoffs": ["public/data/SiteHistory/**", "public/data/*.csv", "node_modules/@img/**", "node_modules/sharp/**"],
     "/api/teams/**": ["public/data/SiteHistory/**"],
+    // The pony season files (12MB, growing nightly) only feed the Breakdown
+    // route, which is prerendered for every club and season.
+    "/teams": ["public/data/pony/**"],
   },
   outputFileTracingIncludes: {
     // The site-wide data stamp (root layout) reads these. manifest.json is
@@ -168,7 +171,7 @@ const nextConfig: NextConfig = {
     // the pipeline's season schedule at request time (both fail soft, so a
     // missing file would silently drop the Next game line on Vercel).
     "/news": RUNTIME_SCHEDULE,
-    "/teams/[teamAbbr]": [...RUNTIME_SCHEDULE, "public/data/pony/2*.json"],
+    "/teams/[teamAbbr]": RUNTIME_SCHEDULE,
     "/opengraph-image": OG_RUNTIME,
     "/api/odds-history": ["public/data/SiteHistory/*.csv"],
     // The game page reads pony xG per shot (nightly file, else the xG v2
