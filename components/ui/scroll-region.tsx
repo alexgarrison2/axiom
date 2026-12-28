@@ -32,9 +32,13 @@ export const ScrollRegion = React.forwardRef<HTMLDivElement, ScrollRegionProps>(
     }, []);
 
     React.useEffect(() => {
-        update();
         const el = ref.current;
-        if (!el || typeof ResizeObserver === 'undefined') return;
+        if (!el) return;
+        if (typeof ResizeObserver === 'undefined') {
+            update();
+            return;
+        }
+        // The observer reports once when it starts, after layout. Measuring here as well would force that layout early.
         const ro = new ResizeObserver(update);
         ro.observe(el);
         if (el.firstElementChild) ro.observe(el.firstElementChild);
