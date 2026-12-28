@@ -196,6 +196,19 @@ def test_row_first_predicted_after_start_blocks_commit(tmp_path, monkeypatch):
     assert vo.check_after_start({"now": now, "baseline": {rel: header}}) == []
 
 
+@pytest.mark.parametrize("moved, blocks", [(0, False), (1, False), (vo.ROSTER_MOVES, False), (vo.ROSTER_MOVES + 1, True)])
+def test_a_goalie_move_during_the_run_does_not_block_the_commit(tmp_path, monkeypatch, moved, blocks):
+    import http_utils
+    from fetch_player_bio import NHL_TEAMS
+    monkeypatch.setattr(vo, "PUBLIC_DATA_DIR", str(tmp_path))
+    (tmp_path / "team_goalies.json").write_text(json.dumps(
+        {t: ["Al Starter"] + ["Bo Callup"] * (i < moved) for i, t in enumerate(NHL_TEAMS)}))
+    monkeypatch.setattr(http_utils, "try_get_json", lambda url, **kw: {
+        "goalies": [{"firstName": {"default": "Al"}, "lastName": {"default": "Starter"}}]})
+    errs = vo.check_goalies({})
+    assert len(errs) == (moved if blocks else 0)
+
+
 def test_gamestats_type_and_season(tmp_path):
     p = tmp_path / "g.csv"
     p.write_text("game_id,team\n2026020001,BOS\n2026010001,BOS\n2025020001,BOS\n")
