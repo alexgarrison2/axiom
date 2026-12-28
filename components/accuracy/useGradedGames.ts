@@ -42,7 +42,9 @@ export function useGradedGames(season: string, seasons: string[]): GradedGamesSt
         const labels = season === 'all' ? seasons : [season];
         Promise.all(labels.map(l => loadSeason(l, epoch)))
             .then(lists => {
-                if (alive) setGames({ key, rows: lists.flat().sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id) });
+                const rows = lists.flat().sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+                // A transition renders the season's list in slices. In one go it blocked slow phones for over 200 ms.
+                if (alive) React.startTransition(() => setGames({ key, rows }));
             })
             .catch(() => alive && setGames({ key, rows: [], failed: true }));
         return () => {
