@@ -157,8 +157,7 @@ def skater_games(base: dict) -> pd.DataFrame:
 
 
 def goalie_seasons(base: dict) -> pd.DataFrame:
-    """Every goalie's line with each club in the seasons since the base, from the NHL club pages: they
-    carry the later shot corrections our stored boxscores miss."""
+    """Every goalie's line with each club in the seasons since the base, from the NHL club pages."""
     return pd.DataFrame([{"player_id": r["playerId"], "team": tri, "season": year, "gp": r["gamesPlayed"],
                           "w": r["wins"], "so": r["shutouts"], "sv": r["saves"],
                           "name": f"{r['firstName']['default']} {r['lastName']['default']}"}

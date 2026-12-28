@@ -634,7 +634,8 @@ def pregame_stages(r, phase, mode):
     phase.update(season_phase())
     r.run("injuries", _call, "fetch_injuries", "fetch_injuries", title="ESPN injury report")
     r.run("clinch_status", _call, "fetch_clinch_status", title="Clinch indicators")
-    r.run("player_boxscores", _call, "backfill_player_stats", title="Per-player boxscore stats")
+    # The full run also re-reads the last days' box scores: the NHL corrects them after the game.
+    r.run("player_boxscores", _call, "backfill_player_stats", recheck=mode == "full", title="Per-player boxscore stats")
     r.run("odds", _call, "fetch_odds", "fetch_odds", title="Pregame odds + closing lines")
     r.run("player_props", _call, "fetch_props", "fetch_props", title="Bovada player props")
     # Goalie season lines move with every game, so the lite run refreshes them too.

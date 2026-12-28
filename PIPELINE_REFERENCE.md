@@ -154,8 +154,8 @@ Calls `generate_history.py`:
 Calls `backfill_player_stats.py`:
 - Finds any game IDs in gamestats not yet in `player_stats.csv`
 - Fetches boxscore from NHL API for each
-- **Incremental:** skips already-processed games. Fast unless there were new games overnight.
-- Writes: `nhl_season_2025_2026_player_stats.csv`
+- **Incremental:** skips already-processed games. A full run also re-reads the last two days' games (and any older one without a winning goalie), because the NHL corrects box scores after the game.
+- Writes: `nhl_season_<yyyy>_<yyyy>_player_stats.csv`
 
 ---
 
@@ -247,7 +247,9 @@ EV = (model_win_prob × decimal_odds) − 1
 > Runs: **Every run** (incremental — fast unless new games exist)
 
 - Checks which `game_id`s in `gamestats.csv` are missing from `player_stats.csv`
-- Fetches NHL API boxscore for each missing game
+- Fetches NHL API boxscore for each missing game, at most 2 a second
+- Full run: also re-reads the games of the last two days and any older game without a winning goalie, so the NHL's later corrections (scorers, shots, decisions) replace the first capture
+- To read a whole season again, delete the CSV and run the script
 - Parses skater stats: G, A, Pts, +/−, TOI, shots, hits, blocks, PIM, PPG, SHG
 - Parses goalie stats: SA, SV, GA, SV%, W/L/OT decision
 - **Frontend impact:** Powers the player stats grid and availability strip in the UI

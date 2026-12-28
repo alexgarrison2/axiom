@@ -1,28 +1,35 @@
-from season import season_file
-import urllib.request
-import json
-import csv
+"""
+backfill_player_stats.py — one row per dressed player per game, from the NHL box score.
+
+The team pages, the Players page, goalie records and the milestones read it.  Every
+run adds the games it lacks.  The NHL corrects scorers, shots, ice time and goalie
+decisions after the final horn, so a full run also reads again the games of the last
+RECHECK_DAYS and any older game that still has no winning goalie.
+
+Output: public/data/nhl_season_<yyyy>_<yyyy>_player_stats.csv.  Delete it and run this
+script to read the whole season again (2 games a second).
+"""
+from __future__ import annotations
+
 import os
-from datetime import datetime
-import time
+from datetime import date, timedelta
+
 import pandas as pd
 
-# Constants
-BASE_URL = "https://api-web.nhle.com/v1"
-_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # axiom root
-OUTPUT_FILENAME = os.path.join(_ROOT, "public", "data", season_file("player_stats"))
-GAME_STATS_FILE = os.path.join(_ROOT, "pipeline", season_file("gamestats"))
+from bu.lake.ratelimit import RateLimiter
+from http_utils import try_get_json
+from io_utils import atomic_write_csv
+from paths import pipeline_path, public_path
+from season import read_season_csv, season_file, today_local
 
-
-def get_url(url):
-    """Helper to fetch URL with proper headers and error handling."""
-    from http_utils import try_get_json
-    return try_get_json(url, ua="plain")
+BOX_URL = "https://api-web.nhle.com/v1/gamecenter/{}/boxscore"
+RECHECK_DAYS = 2
 
 
 def get_boxscore(game_id):
-    """Fetch boxscore for a specific game ID."""
-    return get_url(f"{BASE_URL}/gamecenter/{game_id}/boxscore")
+    """The game's box score, None when it cannot be read."""
+    return try_get_json(BOX_URL.format(game_id), ua="plain")
+
 
 def parse_boxscore(game_id, boxscore):
     """Parse boxscore JSON into flat list of player stats."""
@@ -130,90 +137,51 @@ def parse_boxscore(game_id, boxscore):
              
     return rows
 
-def main():
-    print("--- Backfilling Player Stats ---")
-    
-    # 1. Get List of Game IDs from processed gamestats
-    if not os.path.exists(GAME_STATS_FILE):
-        print(f"Error: {GAME_STATS_FILE} not found. Scrape games first.")
-        return
 
-    df_games = pd.read_csv(GAME_STATS_FILE)
-    if 'game_id' not in df_games.columns:
-        print("Error: game_id column missing in gamestats.csv")
-        return
-        
-    game_ids = sorted(df_games['game_id'].unique())
-    print(f"Found {len(game_ids)} games to process.")
-    
-    all_rows = []
-    processed_files = set()
-    existing_columns = None  # Track column order of existing CSV to prevent schema drift
+def undecided(df: pd.DataFrame) -> pd.DataFrame:
+    """The rows of games without a winning goalie."""
+    return df[~df["game_id"].isin(df.loc[df["decision"] == "W", "game_id"])]
 
-    # Check if some already exist (resume capability)
-    if os.path.exists(OUTPUT_FILENAME):
-        try:
-            df_existing = pd.read_csv(OUTPUT_FILENAME, nrows=0)  # header only
-            existing_columns = list(df_existing.columns)
-            df_existing_full = pd.read_csv(OUTPUT_FILENAME)
-            processed_files = set(df_existing_full['game_id'].unique())
-            print(f"  Already have stats for {len(processed_files)} games. Skipping them.")
-            print(f"  Existing schema: {len(existing_columns)} columns.")
-        except Exception as e:
-            print(f"  Warning: could not read existing file: {e}")
 
-    def save_batch(rows, is_first_write):
-        """Save a batch of rows, ensuring column alignment with existing CSV."""
-        if not rows:
-            return
-        df_new = pd.DataFrame(rows)
-        if is_first_write:
-            # Fresh file — write with header
-            df_new.to_csv(OUTPUT_FILENAME, mode='w', header=True, index=False)
-        else:
-            # Append — reindex to match the existing column order exactly
-            if existing_columns:
-                # Add any missing columns (e.g. saves/shots_against for skater rows) as NaN
-                for col in existing_columns:
-                    if col not in df_new.columns:
-                        df_new[col] = None
-                # Select only columns present in existing file, in the right order
-                df_new = df_new[existing_columns]
-            df_new.to_csv(OUTPUT_FILENAME, mode='a', header=False, index=False)
+def main(recheck: bool = False, today: date | None = None) -> dict:
+    """Add the games the file lacks; ``recheck`` also reads the recent and the undecided ones again."""
+    games = read_season_csv("gamestats", path=pipeline_path(season_file("gamestats")), usecols=["game_id", "game_date"])
+    if games.empty:
+        return {"status": "skip", "rows_written": 0, "reason": "no games this season yet"}
+    path = public_path(season_file("player_stats"))
+    old = (pd.read_csv(path, float_precision="round_trip") if os.path.exists(path)
+           else pd.DataFrame(columns=["game_id", "date", "decision"]))
+    dates = games.drop_duplicates("game_id").set_index("game_id")["game_date"].astype(str)
+    recent = str((today or today_local()) - timedelta(days=RECHECK_DAYS))
+    stored = set(old["game_id"])
+    todo = set(dates.index) - stored
+    if recheck:
+        todo |= set(dates.index[dates >= recent]) | set(undecided(old)["game_id"])
 
-    count = 0
-    for game_id in game_ids:
-        if game_id in processed_files:
-            continue
+    limiter, new = RateLimiter(2), []
+    for game_id in sorted(int(g) for g in todo):
+        limiter.wait()
+        rows = parse_boxscore(game_id, get_boxscore(game_id))
+        # A page without a winning goalie is not final yet: it never replaces stored rows.
+        if game_id not in stored or any(r.get("decision") == "W" for r in rows):
+            new += rows
+    df = old
+    if new:
+        kept = old[~old["game_id"].isin({r["game_id"] for r in new})]
+        df = pd.concat([f for f in (kept, pd.DataFrame(new)) if len(f)], ignore_index=True)
+        df["number"] = df["number"].astype("Int64")      # one missing number must not turn 11 into 11.0
+        df = df.sort_values(["date", "game_id"], kind="stable")
+        if not atomic_write_csv(path, df, min_rows=int(len(old) * 0.95), label="player_stats"):
+            return {"status": "fail", "rows_written": 0, "reason": f"{len(df)} rows built, {len(old)} stored"}
 
-        print(f"Fetching Boxscore for {game_id} ({count+1}/{len(game_ids) - len(processed_files)})...", end="", flush=True)
-        boxscore = get_boxscore(game_id)
+    missing = len(set(dates.index) - set(df["game_id"]))
+    late = undecided(df)
+    late = late.loc[late["date"].astype(str) < recent, "game_id"].nunique()
+    print(f"  box scores: {len(todo)} games read, {df['game_id'].nunique()} stored ({len(df)} rows), {missing} missing, "
+          f"{late} older than {RECHECK_DAYS} days without a winning goalie")
+    return {"status": "fail" if missing or late else "ok", "rows_written": len(new),
+            "reason": f"{missing} finished games not stored, {late} without a winning goalie" if missing or late else ""}
 
-        if boxscore:
-            rows = parse_boxscore(game_id, boxscore)
-            all_rows.extend(rows)
-            print(f" Found {len(rows)} player records.")
-        else:
-            print(" Failed.")
-
-        count += 1
-        # Rate limit
-        time.sleep(0.3)
-
-        # Batch Save every 50 games
-        if count % 50 == 0:
-            is_first_write = not os.path.exists(OUTPUT_FILENAME)
-            save_batch(all_rows, is_first_write)
-            print(f"  --> Saved batch of {len(all_rows)} rows.")
-            all_rows = []  # Clear buffer
-
-    # Final Save
-    if all_rows:
-        is_first_write = not os.path.exists(OUTPUT_FILENAME)
-        save_batch(all_rows, is_first_write)
-        print(f"  --> Saved final batch of {len(all_rows)} rows.")
-
-    print("Backfill Complete.")
 
 if __name__ == "__main__":
-    main()
+    print(main(recheck=True))
