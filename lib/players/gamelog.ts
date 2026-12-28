@@ -15,8 +15,8 @@ export const mmss = (s: number) => {
 export const share = (f: number, a: number): number | null => (f + a > 0 ? (100 * f) / (f + a) : null);
 
 /** ".923", a perfect night "1.000"; null without shots. */
-export function svPct(sa: number, ga: number): string | null {
-    return sa > 0 ? ((sa - ga) / sa).toFixed(3).replace(/^0/, '') : null;
+export function svPct(sv: number, sa: number): string | null {
+    return sa > 0 ? (sv / sa).toFixed(3).replace(/^0/, '') : null;
 }
 
 /** "4–2" from the player's team's side. */
@@ -41,7 +41,7 @@ export const notable = (k: SkaterNotable, v: number | null | undefined) => v != 
 
 /** Goalie nights: a shutout (most of the game) and a save rate of .950 on 25+ shots. */
 export const shutout = (g: GoalieGame) => g.ga === 0 && g.toi >= 3000;
-export const bigSaves = (g: GoalieGame) => g.sa >= 25 && (g.sa - g.ga) / g.sa >= 0.95;
+export const bigSaves = (g: GoalieGame) => g.sa >= 25 && g.sv / g.sa >= 0.95;
 
 /* ── Footer ───────────────────────────────────────────────────────────── */
 
@@ -131,15 +131,17 @@ export interface GoalieFoot {
     /** W-L-O from his decisions. */
     record: string;
     sa: number;
+    sv: number;
     ga: number;
     xga: number;
     ps: number;
     hdSa: number;
+    hdSv: number;
     hdGa: number;
     evSa: number;
-    evGa: number;
+    evSv: number;
     pkSa: number;
-    pkGa: number;
+    pkSv: number;
     toi: number;
     /** Goals against per 60. */
     gaa: number | null;
@@ -154,15 +156,17 @@ export function goalieFoot(rows: GoalieGame[]): GoalieFoot {
         gp: rows.length,
         record: recordOf(rows.map(r => r.box?.decision ?? null)),
         sa: sum(r => r.sa),
+        sv: sum(r => r.sv),
         ga,
         xga: sum(r => r.xga),
         ps: sum(r => r.ps),
         hdSa: bsum(b => b.hdSa),
+        hdSv: bsum(b => b.hdSv),
         hdGa: bsum(b => b.hdGa),
         evSa: bsum(b => b.evSa),
-        evGa: bsum(b => b.evGa),
+        evSv: bsum(b => b.evSv),
         pkSa: bsum(b => b.pkSa),
-        pkGa: bsum(b => b.pkGa),
+        pkSv: bsum(b => b.pkSv),
         toi,
         gaa: toi > 0 ? (ga * 3600) / toi : null,
     };

@@ -80,19 +80,22 @@ export interface SkaterBox {
 }
 export interface GoalieGame extends Common {
     sa: number;
+    sv: number;
     ga: number;
     xga: number;
     /** Box-score extras (GOALIE_EXTRA); null for a game stored before them. */
     box: GoalieBox | null;
 }
 export interface GoalieBox {
-    /** High-danger shots and goals against. */
+    /** High-danger shots, saves and goals against. */
     hdSa: number;
+    hdSv: number;
     hdGa: number;
     evSa: number;
-    evGa: number;
+    evSv: number;
     /** While his team is shorthanded. */
     pkSa: number;
+    pkSv: number;
     pkGa: number;
     decision: 'W' | 'L' | 'O' | null;
 }
@@ -213,11 +216,11 @@ export function loadPonySeason(season: string): PonySeason | null {
     }
     const gc = Object.fromEntries(doc.goalie_cols.map((c, i) => [c, i]));
     const goalieBox = (r: (string | number)[]): GoalieBox | null => {
-        const v = ['hd_sa', 'hd_ga', 'ev_sa', 'ev_ga', 'pk_sa', 'pk_ga'].map(k => opt(r, gc[k]));
+        const v = ['hd_sa', 'hd_sv', 'hd_ga', 'ev_sa', 'ev_sv', 'pk_sa', 'pk_sv', 'pk_ga'].map(k => opt(r, gc[k]));
         if (v.some(x => x == null)) return null;
-        const [hdSa, hdGa, evSa, evGa, pkSa, pkGa] = v as number[];
+        const [hdSa, hdSv, hdGa, evSa, evSv, pkSa, pkSv, pkGa] = v as number[];
         const d = gc.dec != null ? String(r[gc.dec] ?? '') : '';
-        return { hdSa, hdGa, evSa, evGa, pkSa, pkGa, decision: d === 'W' || d === 'L' || d === 'O' ? d : null };
+        return { hdSa, hdSv, hdGa, evSa, evSv, pkSa, pkSv, pkGa, decision: d === 'W' || d === 'L' || d === 'O' ? d : null };
     };
     const goalies: GoalieGame[] = [];
     for (const r of doc.goalies) {
@@ -236,6 +239,7 @@ export function loadPonySeason(season: string): PonySeason | null {
             toi: Number(r[gc.toi]),
             ps: Number(r[gc.ps]),
             sa: Number(r[gc.sa]),
+            sv: Number(r[gc.sv]),
             ga: Number(r[gc.ga]),
             xga: Number(r[gc.xga]),
             box: goalieBox(r),
@@ -348,8 +352,8 @@ export interface LeaderRow {
     def: number;
     /** Average of each part per game (skaters). */
     parts: Record<GsPart, number> | null;
-    /** Goalies: shots against, goals against, xG against. */
-    goalie: { sa: number; ga: number; xga: number } | null;
+    /** Goalies: shots against, saves, xG against. */
+    goalie: { sa: number; sv: number; xga: number } | null;
     /** Last ten scores, oldest first. */
     form: number[];
     best: { ps: number; game: number; date: string; opp: string } | null;
@@ -404,12 +408,12 @@ export function leaderboard(data: PonySeason, f: PonyFilters): LeaderRow[] {
         for (const [id, rows] of grouped(data.goalies, f)) {
             add(id, rows, rs => {
                 const g = rs as GoalieGame[];
-                const sum = (k: 'sa' | 'ga' | 'xga') => g.reduce((a, r) => a + r[k], 0);
-                return { parts: null, off: 0, def: g.reduce((a, r) => a + r.ps, 0) / g.length, goalie: { sa: sum('sa'), ga: sum('ga'), xga: sum('xga') } };
+                const sum = (k: 'sa' | 'sv' | 'xga') => g.reduce((a, r) => a + r[k], 0);
+                return { parts: null, off: 0, def: g.reduce((a, r) => a + r.ps, 0) / g.length, goalie: { sa: sum('sa'), sv: sum('sv'), xga: sum('xga') } };
             });
         }
     }
-    const sv = (r: LeaderRow) => (r.goalie?.sa ? (r.goalie.sa - r.goalie.ga) / r.goalie.sa : 0);
+    const sv = (r: LeaderRow) => (r.goalie?.sa ? r.goalie.sv / r.goalie.sa : 0);
     const KEY: Record<SortKey, (r: LeaderRow) => number> = {
         avg: r => r.avg,
         total: r => r.total,

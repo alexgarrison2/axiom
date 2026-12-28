@@ -202,7 +202,7 @@ const PIN_EDGE = "max-lg:after:pointer-events-none max-lg:after:absolute max-lg:
                 <tbody>
                     {rows.map((r, i) => {
                         const ring = teamPalette(r.team).primary;
-                        const sv = r.goalie && r.goalie.sa ? ((r.goalie.sa - r.goalie.ga) / r.goalie.sa).toFixed(3).replace(/^0/, '') : '—';
+                        const sv = r.goalie && r.goalie.sa ? (r.goalie.sv / r.goalie.sa).toFixed(3).replace(/^0/, '') : '—';
                         return (
                             <tr key={r.player.id} className="group border-b border-line/60 hover:bg-surface-2/60">
                                 <td className={cn(TD, 'text-fg-3 max-sm:px-1')}>{start + i + 1}</td>

@@ -145,7 +145,7 @@ function SkaterCard({ r, d, rank }: { r: GameScoreRow; d: number; rank: string }
 
 function GoalieCard({ g }: { g: GoalieScoreRow }) {
     const { m } = useGame();
-    const sv = g.sa ? ((g.sa - g.ga) / g.sa).toFixed(3).replace(/^0/, '') : '—';
+    const sv = g.sa ? (g.sv / g.sa).toFixed(3).replace(/^0/, '') : '—';
     return (
         <div className="flex w-64 max-w-full flex-col gap-3">
             <div className="flex items-center gap-2.5">

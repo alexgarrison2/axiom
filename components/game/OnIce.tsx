@@ -114,7 +114,7 @@ function TeamIce({ side, skaters, goalie }: { side: Side; skaters: SkaterSnap[];
                                     <span className="inline-flex flex-wrap justify-end gap-x-4">
                                         <Stat k="SA" v={String(goalie.sa)} />
                                         <Stat k="GA" v={String(goalie.ga)} />
-                                        <Stat k="SV%" v={goalie.sa ? ((goalie.sa - goalie.ga) / goalie.sa).toFixed(3).replace(/^0/, '') : '–'} />
+                                        <Stat k="SV%" v={goalie.sa ? (goalie.sv / goalie.sa).toFixed(3).replace(/^0/, '') : '–'} />
                                         {hasXg ? (
                                             <>
                                                 <Stat k="xGA" v={goalie.xga.toFixed(2)} model />
@@ -184,7 +184,7 @@ function RailTeam({ side, skaters, goalie }: { side: Side; skaters: SkaterSnap[]
     const tri = m.teams[side].tri;
     // Blank slots (a team short a skater) go below the goalie, so he stays with his own skaters.
     const blanks = Math.max(0, RAIL_SLOTS - skaters.length);
-    const svp = goalie && goalie.sa ? ((goalie.sa - goalie.ga) / goalie.sa).toFixed(3).replace(/^0/, '') : '–';
+    const svp = goalie && goalie.sa ? (goalie.sv / goalie.sa).toFixed(3).replace(/^0/, '') : '–';
     // No shot scored yet (xG comes after the nightly run): blank, not GSAx = −GA.
     const gsax = goalie && m.events.some(e => e.xg != null) ? goalie.xga - goalie.ga : null;
     return (

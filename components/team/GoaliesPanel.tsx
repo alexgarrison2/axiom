@@ -150,7 +150,7 @@ function LastStarts({ g, prevLabel }: { g: GoalieLine; prevLabel: string }) {
                             title={shortDate(s.date)}
                             className={cn('rounded-chip border px-1.5 py-0.5 text-micro tabular-nums', win ? 'border-pos/40 text-pos' : otl ? 'border-warn/40 text-warn' : 'border-neg/40 text-neg')}
                         >
-                            <span className="text-fg-3">{s.home ? 'vs' : '@'}</span> {s.opp} {s.sa > 0 ? `${s.sa - s.ga}/${s.sa}` : `${s.ga} GA`}
+                            <span className="text-fg-3">{s.home ? 'vs' : '@'}</span> {s.opp} {s.sa > 0 ? `${s.sv}/${s.sa}` : `${s.ga} GA`}
                         </li>
                     );
                 })}

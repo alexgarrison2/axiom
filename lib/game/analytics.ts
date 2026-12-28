@@ -32,7 +32,12 @@ export type PeriodFilter = 'all' | number;
 
 export const isAttempt = (e: GameEvent) => e.type === 'goal' || e.type === 'shot' || e.type === 'miss' || e.type === 'block';
 export const isUnblocked = (e: GameEvent) => e.type === 'goal' || e.type === 'shot' || e.type === 'miss';
-export const isOnGoal = (e: GameEvent) => e.type === 'goal' || e.type === 'shot';
+/**
+ * Shots on goal as the NHL counts them: a goal the feed gives no shot type is an own goal, credited to the
+ * last attacker without a shot. It counts against the goalie but is no shot he faced, so saves are counted
+ * on their own (never shots less goals).
+ */
+export const isOnGoal = (e: GameEvent) => e.type === 'shot' || (e.type === 'goal' && e.shotType != null);
 /** High-danger chance: an unblocked attempt worth 0.15 xG or more. */
 export const HD_XG = 0.15;
 
@@ -1064,15 +1069,18 @@ export interface GoalieRow {
     player: Player;
     toi: number;
     sa: number;
+    /** Saves. */
+    sv: number;
     ga: number;
     xga: number;
     /** Unblocked attempts faced. */
     fa: number;
     hdSa: number;
+    hdSv: number;
     hdGa: number;
     /** xG of the high-danger unblocked attempts faced (same basis as xGA). */
     hdXga: number;
-    byStrength: Record<'ev' | 'pp' | 'sh', { sa: number; ga: number; xga: number }>;
+    byStrength: Record<'ev' | 'pp' | 'sh', { sa: number; sv: number; ga: number; xga: number }>;
 }
 
 export function goalieRows(m: GameModel, side: Side): GoalieRow[] {
@@ -1083,13 +1091,15 @@ export function goalieRows(m: GameModel, side: Side): GoalieRow[] {
                 player: p,
                 toi: (m.shifts[p.id] ?? []).reduce((a, [s, e]) => a + e - s, 0),
                 sa: 0,
+                sv: 0,
                 ga: 0,
                 xga: 0,
                 fa: 0,
                 hdSa: 0,
+                hdSv: 0,
                 hdGa: 0,
                 hdXga: 0,
-                byStrength: { ev: { sa: 0, ga: 0, xga: 0 }, pp: { sa: 0, ga: 0, xga: 0 }, sh: { sa: 0, ga: 0, xga: 0 } },
+                byStrength: { ev: { sa: 0, sv: 0, ga: 0, xga: 0 }, pp: { sa: 0, sv: 0, ga: 0, xga: 0 }, sh: { sa: 0, sv: 0, ga: 0, xga: 0 } },
             };
             for (const e of m.events) {
                 if (e.side === side || !isUnblocked(e) || e.other !== p.id) continue;
@@ -1103,6 +1113,11 @@ export function goalieRows(m: GameModel, side: Side): GoalieRow[] {
                     r.sa += 1;
                     r.byStrength[st].sa += 1;
                     if ((e.xg ?? 0) >= HD_XG) r.hdSa += 1;
+                }
+                if (e.type === 'shot') {
+                    r.sv += 1;
+                    r.byStrength[st].sv += 1;
+                    if ((e.xg ?? 0) >= HD_XG) r.hdSv += 1;
                 }
                 if (e.type === 'goal') {
                     r.ga += 1;
@@ -1396,6 +1411,7 @@ export interface GoalieSnap {
     player: Player;
     toi: number;
     sa: number;
+    sv: number;
     ga: number;
     xga: number;
 }
@@ -1480,11 +1496,12 @@ export function iceAt(m: GameModel, t: number): IceSnapshot | null {
         const id = seg.goalie[side];
         const player = id != null ? byId.get(id) : undefined;
         if (!player || id == null) return null;
-        const r: GoalieSnap = { player, toi: shiftInfo(id).toi, sa: 0, ga: 0, xga: 0 };
+        const r: GoalieSnap = { player, toi: shiftInfo(id).toi, sa: 0, sv: 0, ga: 0, xga: 0 };
         for (const e of past) {
             if (e.side === side || !isUnblocked(e) || e.other !== id) continue;
             r.xga += e.xg ?? 0;
             if (isOnGoal(e)) r.sa += 1;
+            if (e.type === 'shot') r.sv += 1;
             if (e.type === 'goal') r.ga += 1;
         }
         return r;
@@ -1559,6 +1576,7 @@ export interface GoalieScoreRow {
     player: Player;
     toi: number;
     sa: number;
+    sv: number;
     ga: number;
     xga: number;
     /** Goals saved above expected (k × xGA − GA). */
@@ -1720,7 +1738,7 @@ export function gameScores(m: GameModel, side: Side, C: PonyConstants): { skater
         skaters.push({ player, total: GS_PARTS.reduce((a, k2) => a + parts[k2], 0), parts, raw: x });
     }
 
-    const goalies = goalieRows(m, side).map(g => ({ player: g.player, toi: g.toi, sa: g.sa, ga: g.ga, xga: g.xga, total: C.k * g.xga - g.ga }));
+    const goalies = goalieRows(m, side).map(g => ({ player: g.player, toi: g.toi, sa: g.sa, sv: g.sv, ga: g.ga, xga: g.xga, total: C.k * g.xga - g.ga }));
     return { skaters: skaters.sort((a, b) => b.total - a.total), goalies };
 }
 

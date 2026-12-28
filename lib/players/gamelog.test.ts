@@ -45,9 +45,10 @@ const gl = (o: Partial<GoalieGame> = {}): GoalieGame => ({
     toi: 3600,
     ps: 0,
     sa: 30,
+    sv: 28,
     ga: 2,
     xga: 2.5,
-    box: { hdSa: 5, hdGa: 1, evSa: 24, evGa: 1, pkSa: 5, pkGa: 1, decision: 'W' },
+    box: { hdSa: 5, hdSv: 4, hdGa: 1, evSa: 24, evSv: 23, pkSa: 5, pkSv: 4, pkGa: 1, decision: 'W' },
     ...o,
 });
 
@@ -57,8 +58,8 @@ describe('formatting', () => {
         expect(mmss(59)).toBe('0:59');
         expect(share(3, 1)).toBe(75);
         expect(share(0, 0)).toBeNull();
-        expect(svPct(30, 2)).toBe('.933');
-        expect(svPct(9, 0)).toBe('1.000');
+        expect(svPct(28, 30)).toBe('.933');
+        expect(svPct(9, 9)).toBe('1.000');
         expect(svPct(0, 0)).toBeNull();
     });
     it('gives the score from the player team side', () => {
@@ -78,8 +79,8 @@ describe('highlights', () => {
         expect(notable('shp', null)).toBe(false);
         expect(shutout(gl({ ga: 0 }))).toBe(true);
         expect(shutout(gl({ ga: 0, toi: 1500 }))).toBe(false);
-        expect(bigSaves(gl({ sa: 40, ga: 2 }))).toBe(true);
-        expect(bigSaves(gl({ sa: 20, ga: 0 }))).toBe(false);
+        expect(bigSaves(gl({ sa: 40, sv: 38 }))).toBe(true);
+        expect(bigSaves(gl({ sa: 20, sv: 20 }))).toBe(false);
     });
     it('shows faceoffs for players who take draws', () => {
         expect(takesDraws([sk({ box: { foW: 8, foL: 6 } }), sk({ box: { foW: 0, foL: 1 } })])).toBe(true);
@@ -116,9 +117,9 @@ describe('footers', () => {
         expect(f.xgf5).toBeCloseTo(50);
     });
     it('aggregates goalie games', () => {
-        const f = goalieFoot([gl(), gl({ sa: 20, ga: 4, xga: 1.5, toi: 1800, box: { hdSa: 3, hdGa: 2, evSa: 18, evGa: 3, pkSa: 2, pkGa: 1, decision: 'L' } }), gl({ box: null, ga: 0, sa: 10 })]);
+        const f = goalieFoot([gl(), gl({ sa: 20, sv: 16, ga: 4, xga: 1.5, toi: 1800, box: { hdSa: 3, hdSv: 1, hdGa: 2, evSa: 18, evSv: 15, pkSa: 2, pkSv: 1, pkGa: 1, decision: 'L' } }), gl({ box: null, ga: 0, sa: 10, sv: 10 })]);
         expect(f.record).toBe('1–1–0');
-        expect(f).toMatchObject({ gp: 3, sa: 60, ga: 6, hdSa: 8, hdGa: 3, evSa: 42, evGa: 4, pkSa: 7, pkGa: 2, toi: 9000 });
+        expect(f).toMatchObject({ gp: 3, sa: 60, sv: 54, ga: 6, hdSa: 8, hdSv: 5, hdGa: 3, evSa: 42, evSv: 38, pkSa: 7, pkSv: 5, toi: 9000 });
         expect(f.xga).toBeCloseTo(6.5);
         expect(f.gaa).toBeCloseTo(2.4);
     });
@@ -146,10 +147,10 @@ describe('season file', () => {
                     [...row, 1, 0, 7, 1, 2, 9, 6, 24, 15, 10, 0.8, 0.4],
                     [2026020002, ...row.slice(1)],
                 ],
-                goalie_cols: ['game', 'player', 'team', 'opp', 'home', 'toi', 'sa', 'ga', 'xga', 'ps', 'hd_sa', 'hd_ga', 'ev_sa', 'ev_ga', 'pk_sa', 'pk_ga', 'dec'],
+                goalie_cols: ['game', 'player', 'team', 'opp', 'home', 'toi', 'sa', 'ga', 'xga', 'ps', 'hd_sa', 'hd_ga', 'ev_sa', 'ev_ga', 'pk_sa', 'pk_ga', 'dec', 'sv', 'hd_sv', 'ev_sv', 'pk_sv'],
                 goalies: [
-                    [2026020001, 1, 'COL', 'DAL', 1, 3600, 30, 2, 2.5, 0.5, 4, 1, 25, 1, 4, 1, 'W'],
-                    [2026020002, 1, 'COL', 'VGK', 0, 3600, 30, 4, 2.5, -1.5, 4, 1, 25, 1, 4, 1, ''],
+                    [2026020001, 1, 'COL', 'DAL', 1, 3600, 30, 2, 2.5, 0.5, 4, 1, 25, 1, 4, 1, 'W', 29, 3, 25, 3], // one own goal
+                    [2026020002, 1, 'COL', 'VGK', 0, 3600, 30, 4, 2.5, -1.5, 4, 1, 25, 1, 4, 1, '', 26, 3, 24, 3],
                 ],
             }),
         );
@@ -161,7 +162,8 @@ describe('season file', () => {
         expect(skater[0].box).toEqual({ ppp: 1, shp: 0, att: 7, gv: 1, tk: 2, foW: 9, foL: 6, shifts: 24, cf5: 15, ca5: 10, xgf5: 0.8, xga5: 0.4 });
         expect(skater[1].box).toBeNull();
         const g = playerGames(data, 1).goalie;
-        expect(g[0].box).toEqual({ hdSa: 4, hdGa: 1, evSa: 25, evGa: 1, pkSa: 4, pkGa: 1, decision: 'W' });
+        expect([g[0].sa, g[0].sv, g[0].ga]).toEqual([30, 29, 2]);
+        expect(g[0].box).toEqual({ hdSa: 4, hdSv: 3, hdGa: 1, evSa: 25, evSv: 25, pkSa: 4, pkSv: 3, pkGa: 1, decision: 'W' });
         expect(g[1].box?.decision).toBeNull();
         cwd.mockRestore();
         fs.rmSync(dir, { recursive: true, force: true });

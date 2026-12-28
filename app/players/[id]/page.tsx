@@ -179,15 +179,15 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
 
     // Goalies: save % against the league that season, and the model rating (GSAx per game, shrunk).
     const gSa = games.goalie.reduce((a, r) => a + r.sa, 0);
-    const gGa = games.goalie.reduce((a, r) => a + r.ga, 0);
+    const gSv = games.goalie.reduce((a, r) => a + r.sv, 0);
     const leagueSv = goalie && data ? (() => {
         const sa = data.goalies.reduce((a, r) => a + r.sa, 0);
-        return sa ? 1 - data.goalies.reduce((a, r) => a + r.ga, 0) / sa : null;
+        return sa ? data.goalies.reduce((a, r) => a + r.sv, 0) / sa : null;
     })() : null;
     const ratings = goalie ? goalieRatings() : {};
     const model = goalie ? ratings[`${first} ${last}`.trim()] ?? null : null;
     const modelRank = model?.gsax_per_game != null ? Object.values(ratings).filter(r => (r.gsax_per_game ?? -Infinity) > model.gsax_per_game!).length + 1 : null;
-    const nights: GoalieNight[] = games.goalie.map(r => ({ game: r.game, date: r.date, opp: r.opp, home: r.home, ps: r.ps, sa: r.sa, ga: r.ga, xga: r.xga, toi: r.toi, decision: r.box?.decision ?? null }));
+    const nights: GoalieNight[] = games.goalie.map(r => ({ game: r.game, date: r.date, opp: r.opp, home: r.home, ps: r.ps, sa: r.sa, sv: r.sv, ga: r.ga, xga: r.xga, toi: r.toi, decision: r.box?.decision ?? null }));
     const sv3 = (v: number) => v.toFixed(3).replace(/^0/, '');
 
     return (
@@ -270,7 +270,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
                                 accent
                             />
                             {goalie ? (
-                                <Tile k="Save %" v={gSa ? sv3(1 - gGa / gSa) : '—'} sub={leagueSv != null ? [`league ${sv3(leagueSv)}`, `${fmtInt(gSa)} shots`, ...(priorPony ? [priorPony] : [])] : undefined} />
+                                <Tile k="Save %" v={gSa ? sv3(gSv / gSa) : '—'} sub={leagueSv != null ? [`league ${sv3(leagueSv)}`, `${fmtInt(gSa)} shots`, ...(priorPony ? [priorPony] : [])] : undefined} />
                             ) : (
                                 <Tile k="Pony total" v={gp ? signed(total) : '—'} sub={cur ? [`${gp} games`, seasonLabel(cur.s)] : undefined} />
                             )}

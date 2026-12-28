@@ -136,8 +136,8 @@ function skaterCols(games: Map<number, PonyGame>, draws: boolean): Col<SkaterGam
 }
 
 function goalieCols(games: Map<number, PonyGame>): Col<GoalieGame, GoalieFoot>[] {
-    const sv = (sa: number, ga: number, cls = 'text-fg-2'): Cell => {
-        const v = svPct(sa, ga);
+    const pct = (sv: number, sa: number, cls = 'text-fg-2'): Cell => {
+        const v = svPct(sv, sa);
         return v == null ? null : { v, cls };
     };
     return [
@@ -154,17 +154,17 @@ function goalieCols(games: Map<number, PonyGame>): Col<GoalieGame, GoalieFoot>[]
             total: f => ({ v: f.record, cls: 'text-fg-2' }),
         },
         { key: 'sa', head: 'SA', name: 'Shots against', group: 'Shots', lead: 2, cell: r => count(r.sa), total: f => count(f.sa), per: f => dec(f.sa / Math.max(1, f.gp), 1) },
-        { key: 'sv', head: 'SV', name: 'Saves', group: 'Shots', cell: r => count(r.sa - r.ga), total: f => count(f.sa - f.ga), per: f => dec((f.sa - f.ga) / Math.max(1, f.gp), 1) },
+        { key: 'sv', head: 'SV', name: 'Saves', group: 'Shots', cell: r => count(r.sv), total: f => count(f.sv), per: f => dec(f.sv / Math.max(1, f.gp), 1) },
         { key: 'ga', head: 'GA', name: 'Goals against', group: 'Shots', lead: 4, cell: r => (shutout(r) ? { v: <Hi>0</Hi> } : count(r.ga, { strong: true })), total: f => count(f.ga, { strong: true }), per: f => (f.gaa == null ? null : { v: f.gaa.toFixed(2), cls: 'text-fg-2', title: 'Goals against per 60' }) },
-        { key: 'svp', head: 'SV%', name: 'Save percentage', group: 'Shots', lead: 3, cell: r => (bigSaves(r) ? { v: <Hi>{svPct(r.sa, r.ga)}</Hi> } : sv(r.sa, r.ga, 'text-fg-1')), per: f => sv(f.sa, f.ga, 'text-fg-1') },
+        { key: 'svp', head: 'SV%', name: 'Save percentage', group: 'Shots', lead: 3, cell: r => (bigSaves(r) ? { v: <Hi>{svPct(r.sv, r.sa)}</Hi> } : pct(r.sv, r.sa, 'text-fg-1')), per: f => pct(f.sv, f.sa, 'text-fg-1') },
         { key: 'xga', head: 'xGA', name: 'Expected goals against (pony xG)', group: 'Shots', cell: r => ({ v: r.xga.toFixed(2), cls: 'text-model' }), total: f => ({ v: f.xga.toFixed(2), cls: 'text-model' }), per: f => ({ v: (f.xga / Math.max(1, f.gp)).toFixed(2), cls: 'text-model' }) },
         { key: 'hdsa', head: 'HDSA', name: 'High-danger shots against', group: 'High danger', cell: r => count(r.box?.hdSa), total: f => count(f.hdSa), per: f => dec(f.hdSa / Math.max(1, f.gp), 1) },
         { key: 'hdga', head: 'HDGA', name: 'High-danger goals against', group: 'High danger', cell: r => count(r.box?.hdGa), total: f => count(f.hdGa) },
-        { key: 'hdsv', head: 'HDSV%', name: 'High-danger save percentage', group: 'High danger', cell: r => (r.box ? sv(r.box.hdSa, r.box.hdGa) : null), per: f => sv(f.hdSa, f.hdGa) },
+        { key: 'hdsv', head: 'HDSV%', name: 'High-danger save percentage', group: 'High danger', cell: r => (r.box ? pct(r.box.hdSv, r.box.hdSa) : null), per: f => pct(f.hdSv, f.hdSa) },
         { key: 'evsa', head: 'EVSA', name: 'Even-strength shots against', group: 'Even', cell: r => count(r.box?.evSa), total: f => count(f.evSa) },
-        { key: 'evsv', head: 'EVSV%', name: 'Even-strength save percentage', group: 'Even', cell: r => (r.box ? sv(r.box.evSa, r.box.evGa) : null), per: f => sv(f.evSa, f.evGa) },
+        { key: 'evsv', head: 'EVSV%', name: 'Even-strength save percentage', group: 'Even', cell: r => (r.box ? pct(r.box.evSv, r.box.evSa) : null), per: f => pct(f.evSv, f.evSa) },
         { key: 'pksa', head: 'PKSA', name: 'Shots against on the penalty kill', group: 'Shorthanded', cell: r => count(r.box?.pkSa), total: f => count(f.pkSa) },
-        { key: 'pksv', head: 'PKSV%', name: 'Save percentage on the penalty kill', group: 'Shorthanded', cell: r => (r.box ? sv(r.box.pkSa, r.box.pkGa) : null), per: f => sv(f.pkSa, f.pkGa) },
+        { key: 'pksv', head: 'PKSV%', name: 'Save percentage on the penalty kill', group: 'Shorthanded', cell: r => (r.box ? pct(r.box.pkSv, r.box.pkSa) : null), per: f => pct(f.pkSv, f.pkSa) },
         { key: 'toi', head: 'TOI', name: 'Time on ice', group: 'Time', cell: r => time(r.toi), per: f => time(f.toi / Math.max(1, f.gp)) },
     ];
 }

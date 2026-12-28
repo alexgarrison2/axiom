@@ -35,11 +35,11 @@ const pbp = {
     rosterSpots: roster,
     plays: [
         // Home shoots in period 1 at x = 80 (home defends left, attacks right): stays at +80.
-        play(1, 1, '05:00', 'goal', { xCoord: 80, yCoord: 10, scoringPlayerId: 21, assist1PlayerId: 22, eventOwnerTeamId: 2, goalieInNetId: 19 }),
+        play(1, 1, '05:00', 'goal', { xCoord: 80, yCoord: 10, scoringPlayerId: 21, assist1PlayerId: 22, eventOwnerTeamId: 2, goalieInNetId: 19, shotType: 'wrist' }),
         // Away shoots in period 2 with sides swapped (home defends right): raw +80 is the right net, normalized to the left.
         play(2, 2, '10:00', 'shot-on-goal', { xCoord: 80, yCoord: -5, shootingPlayerId: 11, eventOwnerTeamId: 1, goalieInNetId: 29 }, '1551', 'right'),
         // Away goal with the goalie pulled: 6 on 5, not a power play.
-        play(3, 3, '19:00', 'goal', { xCoord: -80, yCoord: 0, scoringPlayerId: 12, eventOwnerTeamId: 1 }, '0651'),
+        play(3, 3, '19:00', 'goal', { xCoord: -80, yCoord: 0, scoringPlayerId: 12, eventOwnerTeamId: 1, shotType: 'snap' }, '0651'),
     ],
 };
 
@@ -103,8 +103,7 @@ describe('game model', () => {
         expect(scorer.toi).toBe(1000);
         expect(scorer.shiftNo).toBe(1);
         expect(later.skaters.home.find(r => r.player.id === 22)!.a).toBe(1);
-        expect(later.goalie.away!.ga).toBe(1);
-        expect(later.goalie.away!.sa).toBe(1);
+        expect(later.goalie.away).toMatchObject({ sa: 1, sv: 0, ga: 1 });
     });
 
     it('reads a whistle moment from the players on for it, not the faceoff group after', () => {
