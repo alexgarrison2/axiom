@@ -24,3 +24,6 @@ export function useMediaQuery(query: string): boolean {
 
 /** Tailwind's `xl` breakpoint: the width where the home slate switches to the rail + pane. */
 export const XL_QUERY = '(min-width: 1280px)';
+
+/** Below Tailwind's `md` breakpoint: the phone layouts. */
+export const PHONE_QUERY = '(max-width: 767.98px)';

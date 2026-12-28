@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 import { fmtInt } from '@/components/views/format';
 import { LocalTime } from '@/components/ui/local-time';
 import { formatTime, formatTimeET } from '@/lib/format/time';
-import { KIND_LABEL, matchesFilter, type NewsCard, type NewsFilter, type NewsGroup, type NewsKind } from './model';
+import { countByFilter, KIND_LABEL, matchesFilter, REST_PAGE, type NewsCard, type NewsFilter, type NewsGroup, type NewsKind } from './model';
 
 /** A group whose timestamps were formatted on the server (no hydration drift). */
 export interface FeedGroup extends Omit<NewsGroup, 'cards'> {
@@ -35,24 +35,53 @@ const KIND_STYLE: Record<NewsKind, string> = {
     other: 'border-line-strong text-fg-3',
 };
 
-/** The league list holds 30 days of news (hundreds of cards): the newest page first, More for the rest. */
-const REST_PAGE = 60;
-
 const KIND_SHORT: Record<NewsKind, string> = { goalie: 'G', injury: 'INJ', returning: 'BACK', lineup: 'LINE', transaction: 'TXN', other: 'NEWS' };
 
-export function NewsFeed({ groups, dayLabel }: { groups: FeedGroup[]; dayLabel: string | null }) {
+export interface NewsFeedProps {
+    /** The first screen: every game's cards and the league list's newest page. */
+    preview: FeedGroup[];
+    /** Cards per filter in the full list. */
+    previewCounts: Record<NewsFilter, number>;
+    /** URL of the full list, fetched after first paint. */
+    src: string;
+    dayLabel: string | null;
+}
+
+export function NewsFeed({ preview, previewCounts, src, dayLabel }: NewsFeedProps) {
     const [filter, setFilter] = React.useState<NewsFilter>('all');
     const [shown, setShown] = React.useState(REST_PAGE);
     React.useEffect(() => setShown(REST_PAGE), [filter]);
-    const counts = React.useMemo(() => {
-        const all = groups.flatMap(g => g.cards);
-        return Object.fromEntries(FILTERS.map(f => [f.value, all.filter(c => matchesFilter(c.kind, f.value)).length])) as Record<NewsFilter, number>;
-    }, [groups]);
-    const visible = groups
-        .map(g => ({ ...g, cards: g.cards.filter(c => matchesFilter(c.kind, filter)) }))
-        .filter(g => g.cards.length > 0);
-    const games = visible.filter(g => g.game);
-    const rest = visible.find(g => !g.game);
+
+    // The full list; on failure the preview stays up with a retry once a reader wants more of it.
+    const [full, setFull] = React.useState<FeedGroup[] | null>(null);
+    const [failed, setFailed] = React.useState(false);
+    const [attempt, setAttempt] = React.useState(0);
+    React.useEffect(() => {
+        let alive = true;
+        fetch(src)
+            .then(r => {
+                if (!r.ok) throw new Error(String(r.status));
+                return r.json() as Promise<FeedGroup[]>;
+            })
+            .then(list => {
+                if (!alive) return;
+                setFailed(false);
+                setFull(list);
+            })
+            .catch(() => alive && setFailed(true));
+        return () => {
+            alive = false;
+        };
+    }, [src, attempt]);
+
+    const counts = React.useMemo(() => (full ? countByFilter(full) : previewCounts), [full, previewCounts]);
+    const matching = (full ?? preview).map(g => ({ ...g, cards: g.cards.filter(c => matchesFilter(c.kind, filter)) }));
+    const games = matching.filter(g => g.game && g.cards.length > 0);
+    const rest = matching.find(g => !g.game);
+    const restTotal = counts[filter] - games.reduce((n, g) => n + g.cards.length, 0);
+    const listed = Math.min(shown, rest?.cards.length ?? 0);
+    /** Out of cards while the full list failed to load. */
+    const partial = failed && listed < shown;
 
     const chips = (
         // One row: scrolls sideways on narrow phones instead of wrapping a chip onto its own line.
@@ -70,7 +99,7 @@ export function NewsFeed({ groups, dayLabel }: { groups: FeedGroup[]; dayLabel: 
             <PageHeading title="News" tag={dayLabel ?? undefined} actions={<div className="hidden sm:block">{chips}</div>} />
             <div className="sm:hidden">{chips}</div>
 
-            {visible.length === 0 ? <p className="panel label px-3 py-3">0 items</p> : null}
+            {counts[filter] === 0 ? <p className="panel label px-3 py-3">0 items</p> : null}
 
             {games.length ? (
                 <div className="grid items-start gap-3 lg:grid-cols-2">
@@ -80,30 +109,30 @@ export function NewsFeed({ groups, dayLabel }: { groups: FeedGroup[]; dayLabel: 
                 </div>
             ) : null}
 
-            {rest ? (
+            {rest && restTotal > 0 ? (
                 <section aria-labelledby={`${rest.key}-h`} className="panel overflow-hidden">
                     <header className="flex h-10 items-center border-b border-line px-3">
                         <h2 id={`${rest.key}-h`} className="heading-sub">
                             {rest.title}
                         </h2>
-                        <span className="label ml-2">{rest.cards.length}</span>
+                        <span className="label ml-2">{fmtInt(restTotal)}</span>
                     </header>
                     <ul className="grid lg:grid-cols-2 lg:gap-x-px lg:bg-line">
-                        {rest.cards.slice(0, shown).map(c => (
+                        {rest.cards.slice(0, listed).map(c => (
                             <NewsRow key={c.id} card={c} showTeam />
                         ))}
                     </ul>
-                    {rest.cards.length > shown ? (
+                    {restTotal > listed ? (
                         <div className="flex items-center justify-between gap-3 border-t border-line px-3 py-2">
                             <p className="label">
-                                {fmtInt(shown)} / {fmtInt(rest.cards.length)}
+                                {fmtInt(listed)} / {fmtInt(restTotal)}
                             </p>
                             <button
                                 type="button"
-                                onClick={() => setShown(n => n + REST_PAGE)}
+                                onClick={() => (partial ? setAttempt(a => a + 1) : setShown(n => n + REST_PAGE))}
                                 className="rounded-control border border-line-strong px-4 py-1.5 text-micro font-medium uppercase tracking-[0.14em] text-fg-1 transition-colors hover:border-brand hover:text-brand coarse:min-h-11"
                             >
-                                More
+                                {partial ? 'Retry' : 'More'}
                             </button>
                         </div>
                     ) : null}

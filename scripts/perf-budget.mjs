@@ -116,6 +116,7 @@ export const RUNTIME_TRACE_REQUIREMENTS = {
         'public/data/gamestats.csv', 'data/prediction_history.json', ...STAMP_FILES],
     '/methodology': ['public/data/model_report.json', ...STAMP_FILES],
     '/news': ['pipeline/data/nhl_schedule_*.json', ...READ_DATA, ...STAMP_FILES],
+    '/news/feed': ['pipeline/data/nhl_schedule_*.json', ...READ_DATA],
     '/players': ['public/data/player_ratings.json', 'public/data/player_bio.json', ...STAMP_FILES],
     '/standings': [...READ_DATA, ...STAMP_FILES],
     '/teams/[teamAbbr]': ['pipeline/data/nhl_schedule_*.json', 'public/data/upcoming_games.json',

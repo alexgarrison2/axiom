@@ -11,6 +11,7 @@ import { SortHeader } from '@/components/ui/sort-header';
 import { TEAM_CODES } from '@/components/ui/team-color';
 import { TeamLogo } from '@/components/views/TeamLogo';
 import { cn } from '@/lib/utils';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/useMediaQuery';
 import { scrollBehavior } from '@/lib/scroll';
 import { glossaryHref } from '@/lib/glossary-href';
 import { signed } from '@/lib/players/ratings';
@@ -67,12 +68,13 @@ const mmss = (sec: number | null) => {
 };
 const thousands = (n: number) => n.toLocaleString('en-US');
 
-/** A signed rating, toned past `strong` with a real sample; `muted` greys it (no role there). */
+/** A signed rating, toned past `strong` with a real sample; `muted` greys it (no role there). A value in the cell's own colour is bare text: 50 rows of these add up. */
 function Rating({ v, p, strong, digits = 2, muted = false }: { v: number | null | undefined; p: Skater; strong: number; digits?: number; muted?: boolean }) {
     if (v == null) return <span className="text-fg-3">—</span>;
     const t = muted ? null : ratingTone(v, p, strong);
+    if (!t && p.rated && !muted) return signed(v, digits);
     return (
-        <span className={cn(t ? TONE[t] : p.rated && !muted ? 'text-fg-2' : 'text-fg-3')}>
+        <span className={t ? TONE[t] : 'text-fg-3'}>
             {signed(v, digits)}
             {!p.rated ? <span className="sr-only"> (rookie prior)</span> : null}
         </span>
@@ -99,7 +101,7 @@ const COLUMNS: Column[] = [
     { key: 'pp', label: 'PP', title: 'Power-play xG for per 60 added, vs his position average (grey: under 0:30 PP a game)', group: 'rate', sets: ['rates'], render: p => <Rating v={p.pp} p={p} strong={STRONG.pp} muted={lowPp(p)} /> },
     { key: 'pk', label: 'PK', title: 'Penalty-kill xG against per 60 prevented, vs his position average (grey: under 0:30 PK a game)', group: 'rate', sets: ['rates'], render: p => <Rating v={p.pk} p={p} strong={STRONG.pk} muted={lowPk(p)} /> },
     { key: 'fin', label: 'FIN', title: 'Finishing: EV goals above xG per 60 on his own shots, shrunk', group: 'rate', sets: ['rates'], render: p => <Rating v={p.fin} p={p} strong={STRONG.fin} /> },
-    { key: 'evMin', label: 'EV MIN', title: 'Even-strength minutes behind the rating (last three seasons + this one)', group: 'rate', sets: ['rates'], render: p => <span className={p.evMin < COLOR_MIN_EV ? 'text-fg-3' : undefined}>{thousands(p.evMin)}</span> },
+    { key: 'evMin', label: 'EV MIN', title: 'Even-strength minutes behind the rating (last three seasons + this one)', group: 'rate', sets: ['rates'], render: p => (p.evMin < COLOR_MIN_EV ? <span className="text-fg-3">{thousands(p.evMin)}</span> : thousands(p.evMin)) },
     {
         key: 'form',
         label: 'FORM',
@@ -153,6 +155,8 @@ export default function SkaterStatsTable({ preview, src, asOf, seasons, ponySeas
     const [open, setOpen] = React.useState<ReadonlySet<string>>(() => new Set());
     const ids = { search: React.useId(), team: React.useId(), ev: React.useId(), cols: React.useId(), form: React.useId() };
     const tableTop = React.useRef<HTMLDivElement>(null);
+    /** Phones have no room for the headline's waterfall; not mounted there (8 elements a row). */
+    const phone = useMediaQuery(PHONE_QUERY);
     // The table region's visible width: an open drawer is pinned to it.
     const [regionW, setRegionW] = React.useState(0);
     const observer = React.useRef<ResizeObserver | null>(null);
@@ -564,7 +568,7 @@ export default function SkaterStatsTable({ preview, src, asOf, seasons, ponySeas
                                             </span>
                                         </th>
                                         <td className={cn(CELL_BG, OPEN_BG, 'h-8 border-b border-line px-2')}>
-                                            {headline === 'impact' ? <ImpactBar p={p} /> : <NetBar p={p} />}
+                                            {headline === 'impact' ? <ImpactBar p={p} phone={phone} /> : <NetBar p={p} phone={phone} />}
                                         </td>
                                         {columns.map(c => (
                                             <td key={c.key} className={cn(CELL_BG, OPEN_BG, 'h-8 whitespace-nowrap border-b border-line px-2 text-right text-fg-2', colClass(c))}>
@@ -667,7 +671,7 @@ function Headline({ v, p, strong, digits }: { v: number | null; p: Skater; stron
 }
 
 /** IMPACT (goals / 82): OFF + DEF, ±20 goals full scale. */
-function ImpactBar({ p }: { p: Skater }) {
+function ImpactBar({ p, phone }: { p: Skater; phone: boolean }) {
     const dim = !p.rated || p.evMin < COLOR_MIN_EV;
     const off = p.offImp ?? 0;
     const def = p.defImp ?? 0;
@@ -675,18 +679,18 @@ function ImpactBar({ p }: { p: Skater }) {
     const sd = p.sd != null ? ` ± ${p.sd.toFixed(1)}` : '';
     return (
         <span className="flex items-center justify-end gap-2">
-            <Waterfall off={off} def={def} total={total} scale={20} dim={dim} title={`OFF ${signed(off, 1)} + DEF ${signed(def, 1)} = IMPACT ${signed(total, 1)}${sd}`} />
+            {phone ? null : <Waterfall off={off} def={def} total={total} scale={20} dim={dim} title={`OFF ${signed(off, 1)} + DEF ${signed(def, 1)} = IMPACT ${signed(total, 1)}${sd}`} />}
             <Headline v={p.impact} p={p} strong={STRONG.impact} digits={1} />
         </span>
     );
 }
 
 /** NET (EV xG / 60, v2 files): EV OFF + EV DEF, ±1.0 full scale. */
-function NetBar({ p }: { p: Skater }) {
+function NetBar({ p, phone }: { p: Skater; phone: boolean }) {
     const dim = !p.rated || p.evMin < COLOR_MIN_EV;
     return (
         <span className="flex items-center justify-end gap-2">
-            <Waterfall off={p.evOff} def={p.evDef} total={p.net} scale={1} dim={dim} title={`EV OFF ${signed(p.evOff)} + EV DEF ${signed(p.evDef)} = NET ${signed(p.net)}`} />
+            {phone ? null : <Waterfall off={p.evOff} def={p.evDef} total={p.net} scale={1} dim={dim} title={`EV OFF ${signed(p.evOff)} + EV DEF ${signed(p.evDef)} = NET ${signed(p.net)}`} />}
             <Headline v={p.net} p={p} strong={STRONG.net} digits={2} />
         </span>
     );

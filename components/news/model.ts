@@ -15,6 +15,9 @@ export interface RawNewsItem {
 export type NewsKind = 'goalie' | 'injury' | 'returning' | 'lineup' | 'transaction' | 'other';
 export type NewsFilter = 'all' | 'goalies' | 'injuries' | 'lineups';
 
+/** The league list holds 30 days of news (hundreds of cards): the newest page first, More for the rest. */
+export const REST_PAGE = 60;
+
 export interface NewsUpdate {
     text: string;
     category: string;
@@ -127,6 +130,13 @@ export function matchesFilter(kind: NewsKind, f: NewsFilter): boolean {
     if (f === 'goalies') return kind === 'goalie';
     if (f === 'injuries') return kind === 'injury' || kind === 'returning';
     return kind === 'lineup';
+}
+
+/** Cards per filter, for the chips. */
+export function countByFilter(groups: Pick<NewsGroup, 'cards'>[]): Record<NewsFilter, number> {
+    const cards = groups.flatMap(g => g.cards);
+    const n = (f: NewsFilter) => cards.filter(c => matchesFilter(c.kind, f)).length;
+    return { all: cards.length, goalies: n('goalies'), injuries: n('injuries'), lineups: n('lineups') };
 }
 
 const norm = (s: string) => s.replace(/\s+/g, ' ').trim().toLowerCase();
