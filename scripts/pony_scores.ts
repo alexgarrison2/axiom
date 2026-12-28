@@ -8,11 +8,15 @@
  * games already in the output are skipped unless --force. Feeds come straight
  * from the NHL API (play-by-play, shift charts, boxscore).
  *
+ * The NHL corrects scorers, shots and goalie decisions after the final horn:
+ * --recheck N reads the games of the last N days again and replaces the rows of
+ * those it has corrected.
+ *
  * Writes
  *   public/data/pony/<season>.json        games, players, skater and goalie rows (columnar)
  *   public/data/pony/<season>_days.json   per date: the night's top / bottom skaters and best goalie
  *
- * Usage:  npx tsx scripts/pony_scores.ts [--season 20262027] [--force] [--limit 50]
+ * Usage:  npx tsx scripts/pony_scores.ts [--season 20262027] [--recheck 2] [--force] [--limit 50]
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -31,6 +35,7 @@ const arg = (k: string) => {
 const SEASON = arg('--season') ?? SEASON_ID;
 const FORCE = args.includes('--force');
 const LIMIT = Number(arg('--limit') ?? Infinity);
+const RECHECK = arg('--recheck');
 const UA = { 'User-Agent': 'pony-xg (pony score build)' };
 
 /*
@@ -60,8 +65,11 @@ export const SKATER_COLS = [
 ] as const;
 export const GOALIE_COLS = ['game', 'player', 'team', 'opp', 'home', 'toi', 'sa', 'ga', 'xga', 'ps', ...GOALIE_EXTRA] as const;
 
+/** Columns that also move with our own xG and ratings: a stored game is not rescored for those. */
+const MODEL_COLS = new Set<string>(['ps', ...GS_PARTS, 'ixg', 'xgf5', 'xga5', 'xga', 'hd_sa', 'hd_ga']);
+
 type Row = (string | number)[];
-interface SeasonDoc {
+export interface SeasonDoc {
     version: 1;
     season: string;
     built_at: string;
@@ -75,8 +83,18 @@ interface SeasonDoc {
 
 const r3 = (v: number) => Math.round(v * 1000) / 1000;
 
+/** Request starts to one host are half a second apart (at most 2 a second, pipeline/bu/README.md). */
+const nextStart = new Map<string, number>();
+async function myTurn(url: string) {
+    const { host } = new URL(url);
+    const at = Math.max(Date.now(), nextStart.get(host) ?? 0);
+    nextStart.set(host, at + 500);
+    await new Promise(r => setTimeout(r, at - Date.now()));
+}
+
 async function getJson(url: string): Promise<unknown | null> {
     for (let attempt = 0; attempt < 3; attempt++) {
+        await myTurn(url);
         try {
             const res = await fetch(url, { headers: UA, signal: AbortSignal.timeout(15_000) });
             if (res.ok) return await res.json();
@@ -133,7 +151,7 @@ function extrasFor(m: GameModel, side: Side, dec: Map<number, string>): { skater
     return { skaters, goalies };
 }
 
-function rowsFor(m: GameModel, C: PonyConstants, doc: SeasonDoc, dec: Map<number, string>) {
+export function rowsFor(m: GameModel, C: PonyConstants, doc: SeasonDoc, dec: Map<number, string>) {
     const id = String(m.id);
     doc.games[id] = [m.date, m.teams.away.tri, m.teams.home.tri, m.teams.away.score, m.teams.home.score, m.outcome ?? 'REG'];
     for (const p of m.players) {
@@ -166,17 +184,39 @@ function rowsFor(m: GameModel, C: PonyConstants, doc: SeasonDoc, dec: Map<number
 }
 
 /** A stored game whose rows predate the appended columns: add them, leave every stored value as it is. */
-function augment(m: GameModel, doc: SeasonDoc, dec: Map<number, string>, oldSkater: number, oldGoalie: number) {
+export function augment(m: GameModel, doc: SeasonDoc, dec: Map<number, string>) {
     const ex = { away: extrasFor(m, 'away', dec), home: extrasFor(m, 'home', dec) };
     const pick = (k: 'skaters' | 'goalies', player: number) => ex.away[k].get(player) ?? ex.home[k].get(player) ?? null;
     for (const r of doc.skaters) {
-        if (Number(r[0]) !== m.id || r.length !== oldSkater) continue;
-        r.push(...(pick('skaters', Number(r[1])) ?? SKATER_EXTRA.map(() => 0)));
+        const lacks = SKATER_COLS.length - r.length;
+        if (Number(r[0]) !== m.id || !lacks) continue;
+        r.push(...(pick('skaters', Number(r[1])) ?? SKATER_EXTRA.map(() => 0)).slice(-lacks));
     }
     for (const r of doc.goalies) {
-        if (Number(r[0]) !== m.id || r.length !== oldGoalie) continue;
-        r.push(...(pick('goalies', Number(r[1])) ?? [0, 0, 0, 0, 0, 0, '']));
+        const lacks = GOALIE_COLS.length - r.length;
+        if (Number(r[0]) !== m.id || !lacks) continue;
+        r.push(...(pick('goalies', Number(r[1])) ?? [0, 0, 0, 0, 0, 0, '']).slice(-lacks));
     }
+}
+
+/** What the NHL counted in a stored game, for telling whether it has corrected anything. */
+function counted(doc: SeasonDoc, id: string): string {
+    const pick = (cols: readonly string[], rows: Row[]) =>
+        rows.filter(r => String(r[0]) === id).map(r => r.filter((_, i) => !MODEL_COLS.has(cols[i])).join()).sort();
+    return JSON.stringify([doc.games[id], pick(doc.skater_cols, doc.skaters), pick(doc.goalie_cols, doc.goalies)]);
+}
+
+/** A stored game read again: replaces its rows when the NHL has corrected anything in it, and says whether it had. */
+export function correct(m: GameModel, C: PonyConstants, doc: SeasonDoc, dec: Map<number, string>): boolean {
+    const id = String(m.id);
+    const fresh: SeasonDoc = { ...doc, games: {}, players: {}, skaters: [], goalies: [] };
+    rowsFor(m, C, fresh, dec);
+    if (counted(fresh, id) === counted(doc, id)) return false;
+    doc.games[id] = fresh.games[id];
+    doc.players = { ...fresh.players, ...doc.players }; // a player's club is his latest game's, not this one's
+    doc.skaters = doc.skaters.filter(r => String(r[0]) !== id).concat(fresh.skaters);
+    doc.goalies = doc.goalies.filter(r => String(r[0]) !== id).concat(fresh.goalies);
+    return true;
 }
 
 /** Per date: the night's five best and five worst skaters (10+ minutes) and best goalie. */
@@ -250,8 +290,6 @@ async function main() {
     // A file written before the appended columns keeps its rows; those games get the new columns added.
     const prefix = (a: readonly string[] | undefined, b: readonly string[]) => !!a && a.length <= b.length && a.every((c, i) => c === b[i]);
     const keep = prior && prefix(prior.skater_cols, SKATER_COLS) && prefix(prior.goalie_cols, GOALIE_COLS);
-    const oldSkater = keep ? prior.skater_cols.length : SKATER_COLS.length;
-    const oldGoalie = keep ? prior.goalie_cols.length : GOALIE_COLS.length;
     const doc: SeasonDoc = keep
         ? { ...prior, built_at: new Date().toISOString(), skater_cols: SKATER_COLS, goalie_cols: GOALIE_COLS }
         : { version: 1, season: SEASON, built_at: new Date().toISOString(), games: {}, players: {}, skater_cols: SKATER_COLS, skaters: [], goalie_cols: GOALIE_COLS, goalies: [] };
@@ -259,14 +297,17 @@ async function main() {
     for (const r of doc.skaters) if (r.length < SKATER_COLS.length) stale.add(String(r[0]));
     for (const r of doc.goalies) if (r.length < GOALIE_COLS.length) stale.add(String(r[0]));
 
+    const since = RECHECK ? new Date(Date.now() - Number(RECHECK) * 86_400_000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) : '9999';
+
     const todo = Object.keys(xgDoc)
-        .filter(id => /^\d{4}02\d{4}$/.test(id) && (!doc.games[id] || stale.has(id)))
+        .filter(id => /^\d{4}02\d{4}$/.test(id) && (!doc.games[id] || stale.has(id) || doc.games[id][0] >= since))
         .sort()
         .slice(0, LIMIT);
-    console.log(`${SEASON}: ${Object.keys(doc.games).length} games stored (${stale.size} missing box columns), ${todo.length} to build`);
+    console.log(`${SEASON}: ${Object.keys(doc.games).length} games stored (${stale.size} missing box columns), ${todo.length} to read`);
 
     let done = 0;
     let skipped = 0;
+    let corrected = 0;
     const queue = [...todo];
     const worker = async () => {
         for (let id = queue.shift(); id; id = queue.shift()) {
@@ -277,14 +318,17 @@ async function main() {
             ]);
             const p = pbp as RawFeeds['pbp'] | null;
             const shiftRows = (shifts as { data?: unknown[] } | null)?.data;
-            if (!p?.id || (p.gameState !== 'OFF' && p.gameState !== 'FINAL') || !shiftRows?.length || shiftCoverage(shiftRows) < MIN_SHIFT_COVERAGE) {
+            const dec = decisions(box);
+            // Without its two goalie decisions the boxscore is missing or not official yet.
+            if (!p?.id || (p.gameState !== 'OFF' && p.gameState !== 'FINAL') || dec.size < 2 || !shiftRows?.length || shiftCoverage(shiftRows) < MIN_SHIFT_COVERAGE) {
                 skipped++;
                 continue;
             }
             const xg = new Map(xgDoc[id]);
             const m = buildGame({ pbp: p, shifts: shifts as RawFeeds['shifts'], box: box as RawFeeds['box'] }, xg, null, { ratings });
-            if (doc.games[id]) augment(m, doc, decisions(box), oldSkater, oldGoalie);
-            else rowsFor(m, C, doc, decisions(box));
+            if (stale.has(id)) augment(m, doc, dec);
+            else if (doc.games[id]) corrected += Number(correct(m, C, doc, dec));
+            else rowsFor(m, C, doc, dec);
             done++;
             if (done % 50 === 0) console.log(`  ${done} / ${todo.length}`);
         }
@@ -307,10 +351,12 @@ async function main() {
         path.join(outDir, `${SEASON}_days.json`),
         JSON.stringify({ season: SEASON, skater_cols: ['game', 'player', 'team', 'opp', 'ps', ...GS_PARTS], goalie_cols: ['game', 'player', 'team', 'opp', 'ps', 'sa', 'ga'], players, days: d }),
     );
-    console.log(`built ${done}, skipped ${skipped} (not final or shift chart incomplete); ${Object.keys(doc.games).length} games, ${doc.skaters.length} skater rows -> ${path.relative(ROOT, outFile)}`);
+    console.log(`read ${done} (${corrected} corrected by the NHL), skipped ${skipped} (not official yet or shift chart incomplete); ${Object.keys(doc.games).length} games, ${doc.skaters.length} skater rows -> ${path.relative(ROOT, outFile)}`);
 }
 
-main().catch(e => {
-    console.error(e);
-    process.exit(1);
-});
+if (process.argv[1]?.endsWith('pony_scores.ts')) {
+    main().catch(e => {
+        console.error(e);
+        process.exit(1);
+    });
+}
