@@ -40,9 +40,26 @@ async function slateGames(page: Page): Promise<CardInfo[]> {
 /** The last slate in the predictions file: every game on it is still pregame, whatever the clock says. */
 function pregameSlate(): string {
     const [head, ...lines] = readFileSync(join(process.cwd(), 'public/data/predictions_detailed.csv'), 'utf8').trim().split('\n');
-    const col = head.split(',').indexOf('game_date');
-    const dates = lines.map(l => l.split(',')[col]).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
-    return `/?date=${dates[dates.length - 1]}`;
+    const cols = head.split(',');
+    const col = cols.indexOf('game_date');
+    const games = lines.map(l => l.split(',')).filter(g => /^\d{4}-\d{2}-\d{2}$/.test(g[col]));
+    const last = games.map(g => g[col]).sort().at(-1);
+    // Except on the eve of a day without games: the last slate is then tonight's.
+    const starts = games.filter(g => g[col] === last).map(g => Date.parse(g[cols.indexOf('start_time_utc')]));
+    test.skip(Math.max(...starts) + 2 * 3600_000 < Date.now(), 'every game in the predictions file may be over');
+    return `/?date=${last}`;
+}
+
+/** The cards that expand. A finished game's card is a link to its game page instead. */
+const expandable = (page: Page) => page.locator('article[id]').filter({ has: page.locator('h2 button[aria-expanded]') });
+
+/** Tonight's slate, or the next one once every game tonight is over: a page with cards to expand at any hour. */
+async function openSlate(page: Page) {
+    await page.goto('/');
+    await settle(page);
+    if (await expandable(page).count()) return;
+    await page.goto(pregameSlate());
+    await settle(page);
 }
 
 function scoresFor(route: Route, games: { id: string; state: string; away: number; home: number; period: number; periodType: string; clock: string; last?: string }[]) {
@@ -184,8 +201,7 @@ test.describe('home slate', () => {
     test('expanding cards loads player data once and never player_impact.json', async ({ page }) => {
         const urls: string[] = [];
         page.on('request', r => urls.push(r.url()));
-        await page.goto('/');
-        await settle(page);
+        await openSlate(page);
         expect(urls.filter(u => u.includes('player_impact.json'))).toHaveLength(0);
         const toggles = page.locator('article h2 button[aria-expanded]');
         const n = await toggles.count();
@@ -261,8 +277,7 @@ test.describe('home slate', () => {
 
     test('Collapse hands keyboard focus back to the card toggle, without smooth scroll under reduced motion', async ({ page }) => {
         await page.emulateMedia({ reducedMotion: 'reduce' });
-        await page.goto('/');
-        await settle(page);
+        await openSlate(page);
         const behaviours: string[] = [];
         await page.exposeFunction('__scrollBehaviour', (b: string) => behaviours.push(b));
         await page.evaluate(() => {
@@ -272,7 +287,7 @@ test.describe('home slate', () => {
                 return orig.call(this, arg);
             };
         });
-        const cardsOnPage = page.locator('article[id]');
+        const cardsOnPage = expandable(page);
         const n = Math.min(await cardsOnPage.count(), 3);
         const names = new Set<string>();
         for (let i = 0; i < n; i++) {
@@ -296,7 +311,7 @@ test.describe('home slate', () => {
     });
 
     test('the legend opens Reading a card, and a Why-tab chip opens its glossary entry', async ({ page }) => {
-        await page.goto('/');
+        await openSlate(page);
         const legend = page.locator('a[href="/methodology#reading"]').first();
         if (await legend.count()) {
             await legend.click();
@@ -304,7 +319,7 @@ test.describe('home slate', () => {
             await expect(page.locator('#reading')).toBeInViewport();
             await page.goBack();
         }
-        const card = page.locator('article[id]').first();
+        const card = expandable(page).first();
         await card.locator('h2 button[aria-expanded]').click();
         await card.getByRole('radio', { name: 'Preview' }).click();
         // Anchors G3 is still adding (term-opener, term-wt, term-lean) are skipped here.
@@ -327,9 +342,8 @@ test.describe('home slate', () => {
             hits++;
             return route.fulfill({ json: { entries } });
         });
-        await page.goto('/');
-        await settle(page);
-        const card = page.locator('article[id]').filter({ has: page.locator('[role="img"][aria-label*="Market:"]') }).first();
+        await openSlate(page);
+        const card = expandable(page).filter({ has: page.locator('[role="img"][aria-label*="Market:"]') }).first();
         test.skip((await card.count()) === 0, 'no game with a market on this slate');
         await card.locator('h2 button[aria-expanded]').click();
         await card.getByRole('radio', { name: 'Odds' }).click();
@@ -387,7 +401,7 @@ test.describe('home slate', () => {
                 await settle(page, 300);
             }
             // Tapping the bar still expands the card.
-            const first = page.locator('article[id]').filter({ has: page.locator('h2 button[aria-expanded]') }).first();
+            const first = expandable(page).first();
             if (!(await first.count())) continue;   // a slate of finals
             // goBack restores the scroll position of the link above, so the first card can be
             // off-screen: a tap at off-screen coordinates lands on nothing.
@@ -418,10 +432,12 @@ test.describe('home slate', () => {
 
     test('expanded cards never scroll sideways: 10 expand/collapse cycles on every tab (fix4 F4-5)', async ({ page }, info) => {
         test.skip(info.project.name !== 'desktop', '1440px check');
-        await page.goto('/');
-        await settle(page, 300);
-        const arts = page.locator('article[id]');
+        // No score updates: a game that ends during these minutes would take its card's toggle away.
+        await page.route('**/api/scores?**', route => route.abort());
+        await openSlate(page);
+        const arts = expandable(page);
         const n = await arts.count();
+        expect(n).toBeGreaterThan(0);
         // ~40 toggles and tab switches per card: the budget follows the slate size
         // (a flat 3 min ran out at card 12 of a 13-game slate on the CI runner).
         test.setTimeout(60_000 + n * 30_000);
@@ -450,7 +466,7 @@ test.describe('home slate', () => {
     test('Odds tab: simulator markets per outcome, derivative edges info only with no units', async ({ page }) => {
         await page.goto('/');
         await settle(page, 300);
-        const card = page.locator('article[id]').filter({ has: page.locator('h2 button[aria-expanded]') }).first();
+        const card = expandable(page).first();
         test.skip((await card.count()) === 0, 'no pregame or live game on the slate');
         await card.locator('h2 button[aria-expanded]').click();
         await card.getByRole('radio', { name: 'Odds' }).click();
@@ -488,7 +504,7 @@ test.describe('home slate', () => {
         await page.setViewportSize({ width: 375, height: 812 });
         await page.goto('/');
         await settle(page, 300);
-        const arts = page.locator('article[id]').filter({ has: page.locator('h2 button[aria-expanded]') });
+        const arts = expandable(page);
         const n = await arts.count();
         test.skip(n === 0, 'no pregame or live game on the slate');
         for (let i = 0; i < n; i++) {
@@ -521,7 +537,7 @@ test.describe('home slate', () => {
         await page.goto('/');
         await settle(page, 300);
         // Every expandable card tonight (finals don't expand), not one fixed date that goes final.
-        const games = page.locator('article[id]').filter({ has: page.locator('h2 button[aria-expanded]') });
+        const games = expandable(page);
         const n = await games.count();
         test.skip(n === 0, 'no pregame or live game on the slate');
         for (let i = 0; i < n; i++) {
@@ -546,7 +562,8 @@ test.describe('home slate', () => {
         await settle(page);
         let axe = await blockingAxeViolations(page);
         expect(axe, formatAxe(axe)).toEqual([]);
-        await page.locator('article h2 button[aria-expanded]').first().click();
+        await openSlate(page);
+        await expandable(page).first().locator('h2 button[aria-expanded]').click();
         await settle(page);
         axe = await blockingAxeViolations(page);
         expect(axe, formatAxe(axe)).toEqual([]);
