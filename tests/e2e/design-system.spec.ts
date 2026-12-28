@@ -163,6 +163,15 @@ test.describe('app shell', () => {
         expect(manifest.icons.some((i: { sizes: string }) => i.sizes === '512x512')).toBe(true);
     });
 
+    test('the iPhone home-screen icon is in the first <head>', async ({ request }) => {
+        const html = await (await request.get('/')).text();
+        const head = html.slice(0, html.indexOf('</head>'));
+        expect(head).toContain('rel="apple-touch-icon"');
+        expect(html.match(/<link[^>]*rel="apple-touch-icon"/g)).toHaveLength(1);
+        const res = await request.get('/apple-touch-icon.png');
+        expect(res.headers()['content-type']).toContain('image/png');
+    });
+
     test('no runtime fetch of /ponyxG_full.svg and no hidden SSR wrapper', async ({ page, request }) => {
         const html = await (await request.get('/methodology')).text();
         expect(html).not.toMatch(/<div[^>]*style="opacity:0/);

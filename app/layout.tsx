@@ -98,6 +98,11 @@ export default function RootLayout({
     >
       {/* viewport-fit=cover: in landscape the notch side is padded so nothing sits under it (0 elsewhere). */}
       <body className="pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] antialiased">
+        {/* Here, not app/apple-icon.png: streamed metadata lands that tag deep in
+            <body>, where iOS missed it and drew a letter "P" on the home screen.
+            React hoists this one into the first <head>. The file name is also the
+            path iOS tries by itself. Art: scripts/app-icons.mjs. */}
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
         <link rel="expect" href={RENDER_AFTER_PARSE} blocking="render" />
         <script dangerouslySetInnerHTML={{ __html: WARM_INTL }} />
         <a
