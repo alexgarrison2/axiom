@@ -17,7 +17,7 @@ Sources
   the last-N record, head-to-head, home/road record, games played and the
   full-schedule fatigue flags (scheduled games count, so a team that played
   last night is on a back-to-back even before last night's game is scraped).
-* Special teams   api.nhle.com stats team/powerplay + team/penaltykill.
+* Special teams   our game log: the NHL's PP/PK counts per game (scrape_games.patch_special_teams).
 * Standings       api-web /v1/standings/{date} (games played for all 32).
 """
 from __future__ import annotations
@@ -27,8 +27,8 @@ import os
 import time
 from datetime import date, datetime, timedelta, timezone
 
-from season import (SEASON_ID, PREV_SEASON_ID, START_YEAR, SEASON_START_DATE, PLAYOFFS,
-                    REGULAR_SEASON, today_local)
+from season import (SEASON_ID, START_YEAR, SEASON_START_DATE, PLAYOFFS, REGULAR_SEASON,
+                    read_season_csv, season_file, today_local)
 
 PIPELINE_DIR = os.path.dirname(os.path.abspath(__file__))
 CACHE_DIR = os.path.join(PIPELINE_DIR, "cache", "club_schedule")
@@ -351,27 +351,35 @@ def fatigue(games, tri, game_id, game_date):
 
 # ── special teams ────────────────────────────────────────────────────────────
 
-def special_teams_table(pp_rows, pk_rows, gp_by_tri, id_to_tri, all_tris,
-                        min_gp=ST_MIN_GP, prior_opps=ST_PRIOR_OPPS):
+ST_TOTALS = ["pp_goals", "pp_opportunities", "pp_goals_against", "pk_opportunities"]
+
+
+def special_teams_totals(start_year=START_YEAR):
+    """{TRI: {column of ST_TOTALS: season total}} over a season's regular-season games in our game log."""
+    import pandas as pd
+    gs = read_season_csv("gamestats", path=os.path.join(PIPELINE_DIR, season_file("gamestats", start_year)),
+                         game_types=(REGULAR_SEASON,), start_year=start_year, low_memory=False)
+    teams = pd.read_csv(os.path.join(PIPELINE_DIR, "nhl_teams.csv"))
+    tri = gs["team"].map(dict(zip(teams["Common Name"], teams["Team Tricode"])))
+    return gs.groupby(tri)[ST_TOTALS].sum().astype(int).to_dict("index")
+
+
+def special_teams_table(totals, gp_by_tri, all_tris, min_gp=ST_MIN_GP, prior_opps=ST_PRIOR_OPPS):
     """PP/PK context for every team.
 
-    pp_rows / pk_rows: stats API team/powerplay and team/penaltykill rows
-    (teams with >= 1 GP).  All 32 teams are ranked on the REGRESSED rate
+    totals: special_teams_totals (teams with >= 1 GP).  All 32 teams are
+    ranked on the REGRESSED rate
     (goals + prior_opps x league rate) / (opportunities + prior_opps), so a
     1-for-2 night cannot top the table.  Ranks are published only when every
     team has >= ``min_gp`` games; otherwise pp_rank/pk_rank are None.
     pp_pct / pk_pct are the actual season rates (fractions) for tooltips,
     None without opportunities."""
-    pp = {id_to_tri.get(r.get("teamId")): r for r in pp_rows or []}
-    pk = {id_to_tri.get(r.get("teamId")): r for r in pk_rows or []}
-    tot_g = sum((r.get("powerPlayGoalsFor") or 0) for r in pp.values())
-    tot_o = sum((r.get("ppOpportunities") or 0) for r in pp.values())
+    tot_g = sum(t["pp_goals"] for t in totals.values())
+    tot_o = sum(t["pp_opportunities"] for t in totals.values())
     league_pp = (tot_g + ST_LEAGUE_PRIOR_OPPS * ST_LEAGUE_PRIOR_PP) / (tot_o + ST_LEAGUE_PRIOR_OPPS)
     table = {}
     for tri in all_tris:
-        p, k = pp.get(tri) or {}, pk.get(tri) or {}
-        ppg, ppo = p.get("powerPlayGoalsFor") or 0, p.get("ppOpportunities") or 0
-        ga, sh = k.get("ppGoalsAgainst") or 0, k.get("timesShorthanded") or 0
+        ppg, ppo, ga, sh = (totals.get(tri, {}).get(c, 0) for c in ST_TOTALS)
         table[tri] = {
             "gp": int(gp_by_tri.get(tri, 0) or 0),
             "pp_opps": int(ppo), "pk_opps": int(sh),
@@ -393,47 +401,16 @@ def special_teams_table(pp_rows, pk_rows, gp_by_tri, id_to_tri, all_tris,
     return table
 
 
-def rank_season_table(summary_rows, id_to_tri):
-    """Final PP/PK ranks of a completed season from stats team/summary rows
-    (ranked on the raw season rates, which is what the NHL publishes)."""
-    rows = [r for r in summary_rows or [] if id_to_tri.get(r.get("teamId"))]
-    pp = sorted(rows, key=lambda r: -(r.get("powerPlayPct") or 0))
-    pk = sorted(rows, key=lambda r: -(r.get("penaltyKillPct") or 0))
-    out = {}
-    for i, r in enumerate(pp):
-        out.setdefault(id_to_tri[r["teamId"]], {})["pp_rank"] = i + 1
-        out[id_to_tri[r["teamId"]]]["pp_pct"] = round(r.get("powerPlayPct") or 0, 4)
-    for i, r in enumerate(pk):
-        out[id_to_tri[r["teamId"]]]["pk_rank"] = i + 1
-        out[id_to_tri[r["teamId"]]]["pk_pct"] = round(r.get("penaltyKillPct") or 0, 4)
+def rank_season_table(totals):
+    """{TRI: PP/PK rank and rate} of a completed season (ranked on the raw season rates, which is
+    what the NHL publishes)."""
+    rate = {"pp": {t: g["pp_goals"] / g["pp_opportunities"] for t, g in totals.items()},
+            "pk": {t: 1 - g["pp_goals_against"] / g["pk_opportunities"] for t, g in totals.items()}}
+    out = {t: {} for t in totals}
+    for k, by_team in rate.items():
+        for i, t in enumerate(sorted(by_team, key=by_team.get, reverse=True)):
+            out[t].update({f"{k}_rank": i + 1, f"{k}_pct": round(by_team[t], 4)})
     return out
-
-
-def _stats_rows(report, season_id):
-    from http_utils import get_nhl_stats_rows
-    url = (f"https://api.nhle.com/stats/rest/en/team/{report}?isAggregate=false&isGame=false"
-           f"&cayenneExp=gameTypeId=2%20and%20seasonId={season_id}")
-    return get_nhl_stats_rows(url, sort=("teamId",), ua="plain")
-
-
-def fetch_special_teams(gp_by_tri, id_to_tri, all_tris, season_id=SEASON_ID):
-    """Current-season table (see special_teams_table); {} on failure."""
-    try:
-        pp, pk = _stats_rows("powerplay", season_id), _stats_rows("penaltykill", season_id)
-    except Exception as e:
-        print(f"  [WARN] special teams stats unavailable: {e}")
-        pp, pk = [], []
-    return special_teams_table(pp, pk, gp_by_tri, id_to_tri, all_tris)
-
-
-def fetch_prev_season_ranks(id_to_tri, season_id=PREV_SEASON_ID):
-    """Final regular-season PP/PK ranks of the previous season (these match
-    the gamecenter right-rail teamSeasonStats ranks); {} on failure."""
-    try:
-        return rank_season_table(_stats_rows("summary", season_id), id_to_tri)
-    except Exception as e:
-        print(f"  [WARN] {season_id} special-teams ranks unavailable: {e}")
-        return {}
 
 
 def fetch_standings_gp(now=None):

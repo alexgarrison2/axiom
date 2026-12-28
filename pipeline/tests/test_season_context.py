@@ -135,9 +135,9 @@ def test_opening_night_zero_gp_teams_have_no_context():
         assert r["context_season"] == PREV_SEASON_ID
 
 
-def test_no_rank_16_when_stats_api_returns_nothing():
+def test_no_rank_16_before_the_first_game():
     teams = [f"T{i:02d}" for i in range(32)]
-    table = SC.special_teams_table([], [], {}, {}, teams)       # api total: 0
+    table = SC.special_teams_table({}, {}, teams)
     assert all(t["pp_rank"] is None and t["pk_rank"] is None for t in table.values())
     now = datetime(2026, 9, 29, 20, 0, tzinfo=UTC)
     inp = inputs(now, [entry(g) for g in OPENER if g["type"] == 2], OPENER, st_table={})
@@ -268,18 +268,16 @@ def test_schedule_order_does_not_change_probabilities():
 # ── A4: special teams ────────────────────────────────────────────────────────
 
 TEAMS = [f"T{i:02d}" for i in range(32)]
-IDS = {i: t for i, t in enumerate(TEAMS)}
 
 
-def _st_rows(gp, ppg, ppo, ga, sh):
-    return ([{"teamId": i, "powerPlayGoalsFor": ppg[i], "ppOpportunities": ppo[i]} for i in range(32) if gp[i]],
-            [{"teamId": i, "ppGoalsAgainst": ga[i], "timesShorthanded": sh[i]} for i in range(32) if gp[i]])
+def _st_table(gp, *totals):
+    return SC.special_teams_table({TEAMS[i]: dict(zip(SC.ST_TOTALS, row)) for i, row in enumerate(zip(*totals)) if gp[i]},
+                                  dict(zip(TEAMS, gp)), TEAMS)
 
 
 def test_ranks_gated_until_every_team_has_10_gp():
     gp = [1] * 10 + [0] * 22
-    pp, pk = _st_rows(gp, [1] * 32, [3] * 32, [1] * 32, [3] * 32)
-    table = SC.special_teams_table(pp, pk, {TEAMS[i]: gp[i] for i in range(32)}, IDS, TEAMS)
+    table = _st_table(gp, [1] * 32, [3] * 32, [1] * 32, [3] * 32)
     assert all(t["pp_rank"] is None and t["pk_rank"] is None for t in table.values())
 
 
@@ -290,8 +288,7 @@ def test_ranks_are_permutations_once_all_teams_have_10_gp():
     ppg = [rnd.randrange(3, 14) for _ in range(32)]
     sh = [30 + rnd.randrange(20) for _ in range(32)]
     ga = [rnd.randrange(3, 14) for _ in range(32)]
-    pp, pk = _st_rows(gp, ppg, ppo, ga, sh)
-    table = SC.special_teams_table(pp, pk, {TEAMS[i]: gp[i] for i in range(32)}, IDS, TEAMS)
+    table = _st_table(gp, ppg, ppo, ga, sh)
     assert sorted(t["pp_rank"] for t in table.values()) == list(range(1, 33))
     assert sorted(t["pk_rank"] for t in table.values()) == list(range(1, 33))
 
@@ -300,20 +297,21 @@ def test_one_for_two_night_cannot_rank_first():
     gp = [10] * 32
     ppo = [2] + [40] * 31
     ppg = [1] + [9] * 30 + [10]           # 50% on 2 chances vs 25% on 40
-    pp, pk = _st_rows(gp, ppg, ppo, [8] * 32, [40] * 32)
-    table = SC.special_teams_table(pp, pk, {t: 10 for t in TEAMS}, IDS, TEAMS)
+    table = _st_table(gp, ppg, ppo, [8] * 32, [40] * 32)
     assert table["T00"]["pp_pct"] == 0.5
     assert table["T00"]["pp_rank"] != 1
     assert table["T31"]["pp_rank"] == 1
 
 
-def test_prev_season_ranks_match_right_rail_values():
-    rows = [{"teamId": 22, "powerPlayPct": 0.306306, "penaltyKillPct": 0.778281},
-            {"teamId": 10, "powerPlayPct": 0.213197, "penaltyKillPct": 0.812228},
-            {"teamId": 2, "powerPlayPct": 0.165289, "penaltyKillPct": 0.808412}]
-    r = SC.rank_season_table(rows, {22: "EDM", 10: "TOR", 2: "NYI"})
-    assert r["EDM"]["pp_rank"] == 1 and r["TOR"]["pp_rank"] == 2 and r["NYI"]["pp_rank"] == 3
-    assert r["TOR"]["pk_rank"] == 1
+def test_season_ranks_from_our_game_log_match_the_nhl():
+    """2025-26 final ranks and rates as the NHL published them."""
+    if not os.path.exists(os.path.join(PIPELINE, "nhl_season_2025_2026_gamestats.csv")):
+        pytest.skip("2025-26 game log not in the repo")
+    r = SC.rank_season_table(SC.special_teams_totals(2025))
+    assert len(r) == 32
+    assert {t: (r[t]["pp_rank"], r[t]["pk_rank"]) for t in ("EDM", "TOR", "NYI", "VAN", "PHI", "PIT")} == {
+        "EDM": (1, 20), "TOR": (15, 8), "NYI": (30, 10), "VAN": (14, 32), "PHI": (32, 22), "PIT": (7, 6)}
+    assert r["EDM"]["pp_pct"] == 0.3063 and r["TOR"]["pk_pct"] == 0.8122
 
 
 # ── A5: records ──────────────────────────────────────────────────────────────

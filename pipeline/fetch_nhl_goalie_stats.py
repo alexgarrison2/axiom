@@ -1,4 +1,5 @@
-"""fetch_nhl_goalie_stats.py - season goalie lines for the current and previous season.
+"""fetch_nhl_goalie_stats.py - season goalie lines for the current and previous season,
+from the NHL club pages (api-web /v1/club-stats/{TRI}/{season}/2).
 
 Writes
   public/data/goalie_season_lines.json
@@ -14,9 +15,11 @@ both the full and the lite update.
 """
 from __future__ import annotations
 
+import csv
 import json
 import os
-import urllib.parse
+import unicodedata
+from concurrent.futures import ThreadPoolExecutor
 
 from season import SEASON_ID, PREV_SEASON_ID
 
@@ -25,37 +28,45 @@ LINES_FILE = os.path.join(PIPELINE_DIR, "..", "public", "data", "goalie_season_l
 LEGACY_FILE = os.path.join(PIPELINE_DIR, "nhl_goalie_stats.json")
 
 
-def _summary(season_id, game_type=2):
-    from http_utils import get_nhl_stats_rows
-    params = {
-        "isAggregate": "false", "isGame": "false",
-        "cayenneExp": f"gameTypeId={game_type} and seasonId={season_id}",
-    }
-    url = "https://api.nhle.com/stats/rest/en/goalie/summary?" + urllib.parse.urlencode(params)
-    return get_nhl_stats_rows(url, sort=("-wins", "playerId"), ua="plain")
+def _club(tri, season_id):
+    """A club's regular-season goalie table ([] before it has one: the page is a 404 until then)."""
+    from http_utils import HttpError, get_json
+    try:
+        return get_json(f"https://api-web.nhle.com/v1/club-stats/{tri}/{season_id}/2", ua="plain").get("goalies") or []
+    except HttpError as e:
+        if e.status == 404:
+            return []
+        raise
 
 
-def to_line(row):
-    """stats API goalie/summary row -> {w,l,ot,svpct,gaa,gp}."""
+def to_line(rows):
+    """A goalie's club rows (one per club he played for) -> {w,l,ot,svpct,gaa,gp}."""
+    t = {k: sum(r.get(k) or 0 for r in rows) for k in ("wins", "losses", "overtimeLosses", "gamesPlayed",
+                                                       "saves", "shotsAgainst", "goalsAgainst", "timeOnIce")}
     return {
-        "w": int(row.get("wins") or 0),
-        "l": int(row.get("losses") or 0),
-        "ot": int(row.get("otLosses") or 0),
-        "svpct": round(float(row.get("savePct") or 0.0), 5),
-        "gaa": round(float(row.get("goalsAgainstAverage") or 0.0), 2),
-        "gp": int(row.get("gamesPlayed") or 0),
+        "w": t["wins"], "l": t["losses"], "ot": t["overtimeLosses"],
+        "svpct": round(t["saves"] / t["shotsAgainst"], 5) if t["shotsAgainst"] else 0.0,
+        "gaa": round(t["goalsAgainst"] * 3600 / t["timeOnIce"], 2) if t["timeOnIce"] else 0.0,
+        "gp": t["gamesPlayed"],
     }
 
 
-def build(cur_rows, prev_rows):
-    goalies = {}
-    for key, rows in (("cur", cur_rows), ("prev", prev_rows)):
-        for r in rows:
-            name = r.get("goalieFullName")
-            if not name or not r.get("gamesPlayed"):
-                continue
-            goalies.setdefault(name, {"cur": None, "prev": None})[key] = to_line(r)
-    return goalies
+def _name(r):
+    """Full name without accents, as the lineup and starting-goalie sources spell it."""
+    full = f"{r['firstName']['default']} {r['lastName']['default']}"
+    return "".join(c for c in unicodedata.normalize("NFKD", full) if not unicodedata.combining(c))
+
+
+def season_lines(season_id):
+    """{full name: line} for every goalie with a game, from the 32 club pages."""
+    with open(os.path.join(PIPELINE_DIR, "nhl_teams.csv")) as f:
+        tris = [r["Team Tricode"] for r in csv.DictReader(f)]
+    with ThreadPoolExecutor(4) as ex:
+        clubs = list(ex.map(lambda tri: _club(tri, season_id), tris))
+    by_goalie = {}
+    for r in (r for club in clubs for r in club if r.get("gamesPlayed")):
+        by_goalie.setdefault(r["playerId"], []).append(r)
+    return {_name(rows[0]): to_line(rows) for rows in by_goalie.values()}
 
 
 def fetch_nhl_goalie_stats():
@@ -63,19 +74,24 @@ def fetch_nhl_goalie_stats():
     from season_context import format_goalie_line
     print(f"Fetching goalie season lines ({SEASON_ID} and {PREV_SEASON_ID})...")
     try:
-        cur = _summary(SEASON_ID)
-        prev = _summary(PREV_SEASON_ID)
+        with open(LINES_FILE) as f:
+            old = json.load(f)
+    except (OSError, ValueError):
+        old = {}
+    stored = {k: {n: g[k] for n, g in (old.get("goalies") or {}).items() if g.get(k)} for k in ("cur", "prev")}
+    try:
+        cur = season_lines(SEASON_ID)
+        # Last season is over: its lines are read once.
+        prev = stored["prev"] if old.get("prev_season_id") == PREV_SEASON_ID else season_lines(PREV_SEASON_ID)
     except Exception as e:
         print(f"Error fetching goalie stats: {e}")
         return {"status": "fail", "reason": str(e)[:200]}
     if not prev:
         return {"status": "fail", "reason": f"no {PREV_SEASON_ID} goalie lines returned"}
-    goalies = dict(sorted(build(cur, prev).items()))
-    try:
-        with open(LINES_FILE) as f:
-            old = json.load(f)
-    except (OSError, ValueError):
-        old = {}
+    games = {k: sum(g["gp"] for g in v.values()) for k, v in (("new", cur), ("stored", stored["cur"]))}
+    if old.get("season_id") == SEASON_ID and games["new"] < games["stored"]:
+        return {"status": "fail", "reason": f"club pages list {games['new']} goalie games, {games['stored']} stored"}
+    goalies = {n: {"cur": cur.get(n), "prev": prev.get(n)} for n in sorted({*cur, *prev})}
     # Only rewrite when a line changed, so an hourly run with no new games
     # leaves the committed file (and its generated_at) untouched.
     if old.get("season_id") != SEASON_ID or old.get("goalies") != goalies:
@@ -84,8 +100,7 @@ def fetch_nhl_goalie_stats():
         atomic_write_json(LINES_FILE, out, indent=1, label="goalie_season_lines.json")
     legacy = {n: format_goalie_line(g["cur"]) for n, g in goalies.items() if g.get("cur")}
     atomic_write_json(LEGACY_FILE, legacy, indent=4, label="nhl_goalie_stats.json")
-    print(f"  {sum(1 for g in goalies.values() if g['cur'])} goalies with {SEASON_ID} games, "
-          f"{sum(1 for g in goalies.values() if g['prev'])} with {PREV_SEASON_ID} games")
+    print(f"  {len(cur)} goalies with {SEASON_ID} games, {len(prev)} with {PREV_SEASON_ID} games")
     return {"status": "ok", "rows_written": len(goalies)}
 
 

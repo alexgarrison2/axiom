@@ -13,10 +13,9 @@ Reliability rules
     is_3in4, is_4in6, is_6in9 and their _opp twins) are recomputed for the
     whole season file from game dates after every merge, seeded with the last
     9 days of historical games.  Playoff games are numbered separately.
-  * PP/PK opportunities, PP goals and PP/PK time come from the official NHL
-    per-game team reports (api.nhle.com/stats/rest team/powerplay and
-    team/penaltykill, isGame=true) and are re-patched for the whole season on
-    every full run (patch_special_teams).
+  * PP goals and opportunities are the NHL's own, from each game's gamecenter
+    right-rail, put on every row that still has the play-by-play estimate on
+    every full run (patch_special_teams).  PP/PK time is the play-by-play clock.
   * After a run, every team's regular-season row count is checked against
     completed games in /v1/standings/now (verify_against_standings).
 """
@@ -33,8 +32,9 @@ import pandas as pd
 import numpy as np
 from datetime import datetime, timedelta, date
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 
-from http_utils import try_get_json, get_nhl_stats_rows, HttpError
+from http_utils import try_get_json
 from io_utils import atomic_write_csv, atomic_write_json, read_json, mark_stale, clear_stale, utc_now_iso
 
 
@@ -68,7 +68,6 @@ def assign_bin(x, y):
 
 # Constants
 BASE_URL = "https://api-web.nhle.com/v1"
-STATS_URL = "https://api.nhle.com/stats/rest/en"
 SEASON_START_DATE = _SEASON_START_DATE
 OUTPUT_FILENAME = season_file("gamestats")
 PENDING_FAILED_FILE = "pending_failed.json"
@@ -1634,6 +1633,7 @@ def aggregate_game_stats(pbp_json, game_info, game_date, xg_model=None, home_res
             "pk_opportunities": opp_stats['pp']['opportunities'], # Their PP opps = Our PK opps
             "pp_time": stats['pp']['time'],
             "pk_time": opp_stats['pp']['time'], # Their PP time = Our PK time
+            "st_official": 0,   # 1 once patch_special_teams has put the NHL's own counts on the row
             
             # Goalie
             "saves_for": stats['saves'],
@@ -1857,103 +1857,67 @@ def completed_schedule_games(start, end, game_types=(2, 3)):
     return games, ok
 
 
-# ── Official special-teams counts (replaces the Hockey-Reference scrape) ─────
+# ── Official special-teams counts ────────────────────────────────────────────
 
-REPORT_LAG_DAYS = 2    # games this recent may not be in the stats report yet
+RECHECK_DAYS = 2    # counts of games this recent are read again (late scoring changes)
+ST_THREADS = 4
 
-def fetch_special_teams(season_id=SEASON_ID):
-    """{(gameId, teamId): {pp_goals, pp_opportunities, pp_time, pp_goals_against,
-    pk_opportunities, pk_time}} from the NHL per-game team reports (read in
-    pages of 100 team-games).  Returns None if either report cannot be fetched whole."""
-    q = (f"isAggregate=false&isGame=true"
-         f"&cayenneExp=seasonId={season_id}%20and%20gameTypeId%3E=2")
+
+def official_power_plays(game_id):
+    """{"Home": (goals, opportunities), "Away": (...)} from the game's right-rail, None when it has none."""
+    rail = get_url(f"{BASE_URL}/gamecenter/{game_id}/right-rail") or {}
+    pp = next((s for s in rail.get("teamGameStats") or [] if s.get("category") == "powerPlay"), {})
     try:
-        pp = get_nhl_stats_rows(f"{STATS_URL}/team/powerplay?{q}", sort=("gameId", "teamId"), ua="plain", timeout=30)
-        pk = get_nhl_stats_rows(f"{STATS_URL}/team/penaltykill?{q}", sort=("gameId", "teamId"), ua="plain", timeout=30)
-    except HttpError as e:
-        print(f"  [WARN] special-teams report unavailable: {e}")
+        return {side: tuple(int(n) for n in pp[key].split("/"))
+                for side, key in (("Home", "homeValue"), ("Away", "awayValue"))}
+    except (KeyError, AttributeError, ValueError):
         return None
-    out = {}
-    for r in pp:
-        k = (int(r["gameId"]), int(r["teamId"]))
-        out.setdefault(k, {}).update({
-            "pp_goals": int(r.get("powerPlayGoalsFor") or 0),
-            "pp_opportunities": int(r.get("ppOpportunities") or 0),
-            "pp_time": int(round(r.get("ppTimeOnIcePerGame") or 0)),
-        })
-    for r in pk:
-        k = (int(r["gameId"]), int(r["teamId"]))
-        out.setdefault(k, {}).update({
-            "pp_goals_against": int(r.get("ppGoalsAgainst") or 0),
-            "pk_opportunities": int(r.get("timesShorthanded") or 0),
-            "pk_time": int(round(r.get("pkTimeOnIcePerGame") or 0)),
-        })
-    return out
 
 
-ST_COLS = ["pp_goals", "pp_opportunities", "pp_time", "pp_goals_against", "pk_opportunities", "pk_time"]
-
-
-def patch_special_teams(gamestats_path=None, season_id=SEASON_ID, report=None,
-                        teams_csv=None, write=True):
-    """Overwrite the PP/PK columns of every ``season_id`` row in
-    ``gamestats_path`` with the official per-game report (joined on
-    gameId + teamId).  Returns a status dict."""
+def patch_special_teams(gamestats_path=None, season_id=SEASON_ID, fetch=official_power_plays):
+    """Put the NHL's PP goals and opportunities on every ``season_id`` row in ``gamestats_path``
+    that still has the play-by-play estimate (``st_official`` is not 1) and, again, on the
+    games of the last RECHECK_DAYS.  Fails, so the stage is flagged, while an older game has
+    no official count.  Returns a status dict."""
     gamestats_path = gamestats_path or OUTPUT_FILENAME
     if not os.path.exists(gamestats_path):
         return {"status": "skip", "rows_written": 0, "reason": "no gamestats yet"}
     df = pd.read_csv(gamestats_path, low_memory=False, float_precision="round_trip")
-    sid = str(season_id)
-    in_season = df["game_id"].astype("int64").astype(str).str[:4] == sid[:4] if not df.empty else []
-    if df.empty or not in_season.any():
+    season = df[df["game_id"].astype("int64").astype(str).str[:4] == str(season_id)[:4]]
+    if season.empty:
         return {"status": "skip", "rows_written": 0, "reason": "no games for season"}
-    report = report if report is not None else fetch_special_teams(season_id)
-    if report is None:
-        mark_stale("special_teams", "NHL team/powerplay report unavailable")
-        return {"status": "fail", "rows_written": 0, "reason": "report unavailable"}
+    if "st_official" not in df.columns:
+        df["st_official"] = 0
+    df["st_official"] = df["st_official"].fillna(0).astype(int)
+    recent = (today_local() - timedelta(days=RECHECK_DAYS)).isoformat()
+    todo = season[(df.loc[season.index, "st_official"] != 1) | (season["game_date"].astype(str) >= recent)]
+    games = sorted(todo["game_id"].unique())
+    with ThreadPoolExecutor(ST_THREADS) as ex:
+        official = dict(zip(games, ex.map(fetch, games)))
 
-    teams = pd.read_csv(teams_csv or os.path.join(os.path.dirname(os.path.abspath(__file__)), "nhl_teams.csv"))
-    name_to_id = dict(zip(teams["Common Name"], teams["NHL Team ID"].astype(int)))
-    name_to_id.setdefault("Coyotes", 53)   # Arizona (through 2023-24)
-    # Utah: franchise id 59 (Utah Hockey Club, 2024-25) and 68 (Mammoth).
-    utah_ids = (68, 59)
-
-    for c in ST_COLS:
-        if c not in df.columns:
-            df[c] = 0
-    matched = missing = pending = changed = 0
-    # The stats report trails the gamecenter feed by a few hours, so games
-    # from the last REPORT_LAG_DAYS that aren't in it yet keep their
-    # PBP-derived counts and are patched on a later run instead of failing.
-    lag_cutoff = (today_local() - timedelta(days=REPORT_LAG_DAYS)).isoformat()
-    for i in df.index[in_season]:
-        gid = int(df.at[i, "game_id"])
-        tid = name_to_id.get(df.at[i, "team"])
-        rec = report.get((gid, tid)) if tid is not None else None
-        if rec is None and (tid in utah_ids or df.at[i, "team"] in ("Mammoth", "Utah Hockey Club", "Hockey Club")):
-            rec = report.get((gid, 68)) or report.get((gid, 59))
-        if rec is None:
-            if str(df.at[i, "game_date"]) >= lag_cutoff:
-                pending += 1
-            else:
-                missing += 1
+    changed = 0
+    for i in todo.index:
+        pp = official[df.at[i, "game_id"]]
+        if pp is None:
             continue
-        matched += 1
-        for c in ST_COLS:
-            if c in rec and df.at[i, c] != rec[c]:
-                df.at[i, c] = rec[c]
+        side = df.at[i, "home_away"]
+        ours, theirs = pp[side], pp["Away" if side == "Home" else "Home"]
+        new = {"pp_goals": ours[0], "pp_opportunities": ours[1], "pp_goals_against": theirs[0],
+               "pk_opportunities": theirs[1], "st_official": 1}
+        for c, v in new.items():
+            if df.at[i, c] != v:
+                df.at[i, c] = v
                 changed += 1
-    if write and changed:
+    if changed:
         atomic_write_csv(gamestats_path, df, min_rows=len(df), label=os.path.basename(gamestats_path))
-    if missing:
-        mark_stale("special_teams", f"{missing} team-games missing from the NHL PP/PK report")
-    else:
-        clear_stale("special_teams")
-    print(f"  Special teams patched from NHL report ({sid}): {matched} team-games matched, "
-          f"{missing} unmatched, {pending} recent team-games not in the report yet, {changed} values changed")
-    return {"status": "ok" if missing == 0 else "fail", "rows_written": matched if changed else 0,
-            "matched": matched, "missing": missing, "pending": pending, "changed": changed,
-            "reason": f"{pending} recent team-games pending in the NHL report" if pending and not missing else ""}
+    left = df.loc[season.index]
+    left = left[left["st_official"] != 1]
+    missing = int((left["game_date"].astype(str) < recent).sum())
+    print(f"  Official PP/PK counts ({season_id}): {len(games)} games read, {changed} values changed, "
+          f"{len(left)} team-games still on play-by-play counts")
+    return {"status": "fail" if missing else "ok", "rows_written": len(todo) if changed else 0,
+            "missing": missing, "pending": len(left) - missing, "changed": changed,
+            "reason": f"{missing} team-games have no official PP/PK count" if missing else ""}
 
 
 # ── Post-run check against official standings ────────────────────────────────

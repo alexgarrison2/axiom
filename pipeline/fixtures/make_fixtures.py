@@ -39,6 +39,7 @@ import pandas as pd  # noqa: E402
 
 import predict_games as P  # noqa: E402
 import season_context as SC  # noqa: E402
+from season import PREV_START_YEAR  # noqa: E402
 
 UTC = timezone.utc
 
@@ -46,11 +47,6 @@ COMMON = {"CAR": "Hurricanes", "FLA": "Panthers", "TOR": "Maple Leafs", "MTL": "
           "BOS": "Bruins", "NYR": "Rangers", "VAN": "Canucks", "EDM": "Oilers", "VGK": "Golden Knights",
           "CHI": "Blackhawks", "NYI": "Islanders", "PHI": "Flyers", "PIT": "Penguins", "COL": "Avalanche",
           "LAK": "Kings", "TBL": "Lightning", "DAL": "Stars", "MIN": "Wild", "WPG": "Jets"}
-
-# 2025-26 final PP/PK ranks (stats API team/summary; they match the
-# gamecenter right-rail ranks) - fallback when offline.
-PREV_RANKS = {"EDM": (1, 20), "TOR": (15, 8), "NYI": (30, 10), "VAN": (14, 32), "PHI": (32, 22),
-              "PIT": (7, 6)}
 
 SEASON_START = "2026-09-29"
 
@@ -99,17 +95,6 @@ def real_goalie_lines(blank_current=True):
     return lines
 
 
-def prev_ranks():
-    try:
-        teams = pd.read_csv(os.path.join(PIPELINE, "nhl_teams.csv"))
-        ranks = SC.fetch_prev_season_ranks({int(i): t for i, t in zip(teams["NHL Team ID"], teams["Team Tricode"])})
-        if len(ranks) == 32:
-            return ranks
-    except Exception:
-        pass
-    return {t: {"pp_rank": a, "pk_rank": b} for t, (a, b) in PREV_RANKS.items()}
-
-
 def fixture_sim():
     """The game simulator on the committed parameters and season-start pack only (no
     current-season CSVs), so the fixtures do not move with the live season."""
@@ -127,7 +112,7 @@ def base_inputs(now, schedule, club_games, goalie_lines, ml, st_table=None, exis
     inp.club_games = club_games
     inp.standings_gp = {}
     inp.st_table = st_table or {}
-    inp.st_prev = prev_ranks()
+    inp.st_prev = SC.rank_season_table(SC.special_teams_totals(PREV_START_YEAR))
     inp.hist_gamestats = pd.read_csv(os.path.join(PIPELINE, "nhl_historical_gamestats.csv"),
                                      usecols=["game_id", "team", "opponent", "result"])
     inp.goalie_lines = goalie_lines
@@ -236,12 +221,9 @@ def week3(ml):
     odds.update(odds_for(reg[0], -125, 105, "2026-10-20T14:00:00Z"))
     odds.update(odds_for(reg[1], 110, -130, "2026-10-20T14:00:00Z"))
     odds.update(odds_for(reg[3], 135, -160, "2026-10-20T14:00:00Z"))
-    st = SC.special_teams_table(
-        [{"teamId": 10, "powerPlayGoalsFor": 7, "ppOpportunities": 26}, {"teamId": 2, "powerPlayGoalsFor": 3,
-                                                                          "ppOpportunities": 24}],
-        [{"teamId": 10, "ppGoalsAgainst": 5, "timesShorthanded": 25}, {"teamId": 2, "ppGoalsAgainst": 4,
-                                                                         "timesShorthanded": 27}],
-        {t: 8 for t in teams} | {"TBL": 3}, {10: "TOR", 2: "NYI"}, teams)
+    st = SC.special_teams_table({"TOR": dict(zip(SC.ST_TOTALS, (7, 26, 5, 25))),
+                                 "NYI": dict(zip(SC.ST_TOTALS, (3, 24, 4, 27)))},
+                                {t: 8 for t in teams} | {"TBL": 3}, teams)
     now = datetime(2026, 10, 20, 16, 0, tzinfo=UTC)
     inp = base_inputs(now, schedule, club(games, tris), lines, ml, st_table=st, odds=odds)
     return P.build_rows(inp)

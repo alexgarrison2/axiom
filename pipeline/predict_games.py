@@ -1083,7 +1083,6 @@ def load_inputs(now=None, schedule=None):
     """Everything build_rows needs, from disk and the network."""
     now = now or datetime.now(timezone.utc)
     teams = pd.read_csv(os.path.join(SCRIPT_DIR, "nhl_teams.csv"))
-    id_to_tri = {int(i): t for i, t in zip(teams["NHL Team ID"], teams["Team Tricode"])}
     all_tris = sorted(teams["Team Tricode"])
     full_names = dict(zip(teams["Team Tricode"], teams["Team Name"]))
 
@@ -1097,8 +1096,8 @@ def load_inputs(now=None, schedule=None):
     inp.standings_gp = SC.fetch_standings_gp(now)
     if len(inp.standings_gp) < 32:
         print(f"  [WARN] standings returned {len(inp.standings_gp)} teams; GP from club schedules")
-    inp.st_table = SC.fetch_special_teams(inp.standings_gp, id_to_tri, all_tris)
-    inp.st_prev = SC.fetch_prev_season_ranks(id_to_tri)
+    inp.st_table = SC.special_teams_table(SC.special_teams_totals(), inp.standings_gp, all_tris)
+    inp.st_prev = SC.rank_season_table(SC.special_teams_totals(PREV_START_YEAR))
     try:
         inp.hist_gamestats = pd.read_csv(os.path.join(SCRIPT_DIR, "nhl_historical_gamestats.csv"),
                                          usecols=["game_id", "team", "opponent", "result"])
