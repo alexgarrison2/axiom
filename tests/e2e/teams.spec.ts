@@ -252,12 +252,13 @@ test.describe('copy budget (redesign brief)', () => {
             // No scattered glossary info buttons.
             await expect(page.locator('main button[aria-label^="What is"]')).toHaveCount(0);
             // Every visible text run in <main> stays label-sized: no run of 9+ words (a sentence).
+            // ESPN's injury notes are the one exception: quoted as reported (owner's call, 2026-12-28).
             const long = await page.evaluate(() => {
                 const out: string[] = [];
                 const walker = document.createTreeWalker(document.querySelector('main')!, NodeFilter.SHOW_TEXT);
                 for (let n = walker.nextNode(); n; n = walker.nextNode()) {
                     const el = n.parentElement!;
-                    if (el.closest('.sr-only, option, script, style, [role="dialog"]')) continue;
+                    if (el.closest('.sr-only, option, script, style, [role="dialog"], [data-testid="injury-note"]')) continue;
                     if (!el.getClientRects().length) continue;
                     const t = (n.textContent ?? '').trim();
                     if (t.split(/\s+/).filter(w => /[A-Za-z]{2,}/.test(w)).length >= 9) out.push(t);
