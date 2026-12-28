@@ -21,20 +21,44 @@ import { finalScore, isWin } from './game-row';
 import type { GameRow, LeaguePayload, Matchup, Record3, TeamExtra, TeamProjection, TeamRatingEntry, TeamStat } from './types';
 
 const ROOT = process.cwd();
-const PUBLIC_DATA = path.join(ROOT, 'public', 'data');
 
 /** Legacy / renamed clubs that still appear in older gamestats rows. */
 const NAME_ALIASES: Record<string, string> = { 'Utah Hockey Club': 'UTA', Mammoth: 'UTA' };
 
 // ── file helpers ─────────────────────────────────────────────────────────────
 
-export function readPublicJson<T = unknown>(name: string): T | null {
+/*
+ * Every path here is written out in full: a variable file name, or a constant
+ * for the folder, makes Turbopack trace all of public/data, archives included,
+ * into each function that imports this module (30MB).
+ */
+const READ = {
+    'clinch_status.json': () => fs.readFileSync(path.join(process.cwd(), 'public', 'data', 'clinch_status.json'), 'utf8'),
+    'contracts.json': () => fs.readFileSync(path.join(process.cwd(), 'public', 'data', 'contracts.json'), 'utf8'),
+    'goalie_ratings.json': () => fs.readFileSync(path.join(process.cwd(), 'public', 'data', 'goalie_ratings.json'), 'utf8'),
+    'injuries.json': () => fs.readFileSync(path.join(process.cwd(), 'public', 'data', 'injuries.json'), 'utf8'),
+    'manifest.json': () => fs.readFileSync(path.join(process.cwd(), 'public', 'data', 'manifest.json'), 'utf8'),
+    'player_bio.json': () => fs.readFileSync(path.join(process.cwd(), 'public', 'data', 'player_bio.json'), 'utf8'),
+    'season_projections.json': () => fs.readFileSync(path.join(process.cwd(), 'public', 'data', 'season_projections.json'), 'utf8'),
+    'team_goalies.json': () => fs.readFileSync(path.join(process.cwd(), 'public', 'data', 'team_goalies.json'), 'utf8'),
+    'team_lineups.json': () => fs.readFileSync(path.join(process.cwd(), 'public', 'data', 'team_lineups.json'), 'utf8'),
+    'team_ratings.json': () => fs.readFileSync(path.join(process.cwd(), 'public', 'data', 'team_ratings.json'), 'utf8'),
+    'upcoming_games.json': () => fs.readFileSync(path.join(process.cwd(), 'public', 'data', 'upcoming_games.json'), 'utf8'),
+} as const;
+
+function parseJson<T>(read: () => string): T | null {
     try {
-        return JSON.parse(fs.readFileSync(path.join(PUBLIC_DATA, name), 'utf8')) as T;
+        return JSON.parse(read()) as T;
     } catch {
         return null;
     }
 }
+
+export const readPublicJson = <T = unknown>(name: keyof typeof READ): T | null => parseJson<T>(READ[name]);
+
+/** public/data/skater_rates/<season>.json, or null when the season has none. */
+export const readSkaterRates = <T>(season: string): T | null =>
+    parseJson<T>(() => fs.readFileSync(path.join(process.cwd(), 'public', 'data', 'skater_rates', `${season}.json`), 'utf8'));
 
 function readCsv(file: string): Record<string, string>[] {
     try {
@@ -49,7 +73,7 @@ let nameMap: Map<string, string> | null = null;
 export function teamToTri(name: string): string | undefined {
     if (!nameMap) {
         nameMap = new Map(Object.entries(NAME_ALIASES));
-        for (const row of readCsv(path.join(PUBLIC_DATA, 'nhl_teams.csv'))) {
+        for (const row of readCsv(path.join(process.cwd(), 'public', 'data', 'nhl_teams.csv'))) {
             const common = (row['Common Name'] ?? '').trim();
             const tri = (row['Team Tricode'] ?? '').trim();
             if (common && tri) nameMap.set(common, tri);
@@ -86,7 +110,7 @@ export function loadSeasonGames(season: string): GameRow[] {
             .map(r => parseGameRow(r, teamToTri))
             .filter((r): r is GameRow => r !== null);
 
-    let rows = fromFile(path.join(PUBLIC_DATA, 'gamestats.csv'));
+    let rows = fromFile(path.join(process.cwd(), 'public', 'data', 'gamestats.csv'));
     if (rows.length === 0) {
         const seasonFile = path.join(ROOT, 'pipeline', `nhl_season_${prefix}_${Number(prefix) + 1}_gamestats.csv`);
         if (fs.existsSync(seasonFile)) rows = fromFile(seasonFile);
@@ -188,7 +212,7 @@ const numOrUndef = (s: string | undefined) => {
 };
 
 export function loadMatchups(): Matchup[] {
-    const rows = readCsv(path.join(PUBLIC_DATA, 'predictions_detailed.csv'));
+    const rows = readCsv(path.join(process.cwd(), 'public', 'data', 'predictions_detailed.csv'));
     const out: Matchup[] = [];
     for (const r of rows) {
         const home = teamToTri((r.home_team ?? '').trim());
@@ -231,7 +255,7 @@ export interface PredictionRow {
 }
 
 export function loadPredictionRows(): PredictionRow[] {
-    return readCsv(path.join(PUBLIC_DATA, 'predictions_detailed.csv'))
+    return readCsv(path.join(process.cwd(), 'public', 'data', 'predictions_detailed.csv'))
         .map(r => ({
             date: (r.game_date ?? '').slice(0, 10),
             home: teamToTri((r.home_team ?? '').trim()) ?? '',

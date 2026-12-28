@@ -151,16 +151,10 @@ const nextConfig: NextConfig = {
 
   outputFileTracingExcludes: {
     "/*": NEVER_READ_AT_RUNTIME,
-    // Only /api/odds-history reads SiteHistory; these routes trace it because
-    // they join paths under public/data dynamically.
     // /playoffs/[season] is force-static (built once from
     // public/data/playoffs/<year>/summary.json) and /playoffs only redirects;
     // neither optimises images, so the sharp binaries are dead weight.
-    "/playoffs": ["public/data/SiteHistory/**", "public/data/*.csv", "node_modules/@img/**", "node_modules/sharp/**"],
-    "/api/teams/**": ["public/data/SiteHistory/**"],
-    // The pony season files (12MB, growing nightly) only feed the Breakdown
-    // route, which is prerendered for every club and season.
-    "/teams": ["public/data/pony/**"],
+    "/playoffs": ["public/data/*.csv", "node_modules/@img/**", "node_modules/sharp/**"],
   },
   outputFileTracingIncludes: {
     // The site-wide data stamp (root layout) reads these. manifest.json is
