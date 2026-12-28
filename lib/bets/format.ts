@@ -35,6 +35,11 @@ const join = (...parts: (string | false | undefined)[]) => parts.filter(Boolean)
 /** Smallest count that wins an over: 0.5 → 1, 3 → 4. */
 export const overTarget = (line: number) => Math.floor(line) + 1;
 
+export const decimal = (american: number) => 1 + (american > 0 ? american / 100 : 100 / -american);
+
+/** Goals by both teams (or a whole slate). */
+const isTotal = (leg: Leg) => leg.kind === 'count' && leg.of.length > 1 && leg.of.every(w => !w.playerId) && leg.stats.join() === 'goals';
+
 /** A team against the other on goals: moneylines, puck lines, draws. */
 const isMargin = (leg: Leg) => leg.kind === 'count' && !!leg.minus?.length && !leg.of[0]?.playerId;
 
@@ -64,12 +69,12 @@ export function legName(leg: Leg): string {
     }
 }
 
-/** "1+ AST", "U 2.5 SOG", "ML", "−1.5", "P1 O 1.5", "1st goal". */
-export function marketLabel(leg: Leg): string {
+/** "1+ AST", "U 2.5 SOG", "ML", "−1.5", "P1 O 1.5", "1st goal". A stack of overs gives all its `lines`: "2+ 3+ SOG". */
+export function marketLabel(leg: Leg, lines?: number[]): string {
     if (leg.label) return leg.label;
     if (leg.kind === 'manual') return '';
     if (leg.kind === 'event') return `${EVENT[leg.event]}: ${leg.yes ? 'yes' : 'no'}`;
-    if (leg.kind === 'any') return [...new Set(leg.legs.map(marketLabel))].join(' / ');
+    if (leg.kind === 'any') return [...new Set(leg.legs.map(l => marketLabel(l)))].join(' / ');
     const per = PER[leg.per ?? 'game'];
     if (leg.kind === 'race') return join(per, `First to ${leg.to}`);
     if (leg.kind === 'goal') return join(per, leg.nth === 'last' ? 'Last' : nth(leg.nth), leg.within, 'goal');
@@ -82,13 +87,19 @@ export function marketLabel(leg: Leg): string {
         return join(when, market);
     }
     // A plain goals total on the whole game needs no unit.
-    const total = leg.of.length > 1 && leg.of.every(w => !w.playerId) && leg.stats.join() === 'goals';
+    const total = isTotal(leg);
     const what = total ? '' : leg.stats.map(s => STAT[s]).join(' + ');
     if (leg.minus?.length) return join(when, `more ${what} than ${names(leg.minus)}`, line !== 0 && `(${signed(-line)})`);
     if (side === 'odd' || side === 'even') return join(when, side === 'odd' ? 'Odd' : 'Even', what);
     if (side === 'exactly') return join(when, `Exactly ${line}`, what);
     if (side === 'under') return join(when, `U ${line}`, what);
-    return total || Number.isInteger(line) ? join(when, `O ${line}`, what) : join(when, `${overTarget(line)}+`, what);
+    return total || Number.isInteger(line) ? join(when, `O ${line}`, what) : join(when, ...(lines ?? [line]).map(n => `${overTarget(n)}+`), what);
+}
+
+/** Overs on one stat stack into a single line of marks ("2+ 3+ SOG"): they share this. Null for any other market. */
+export function stackOf(leg: Leg): string | null {
+    const plain = leg.kind === 'count' && leg.side === 'over' && !leg.label && !leg.minus?.length && !Number.isInteger(leg.line) && !isTotal(leg);
+    return plain ? marketLabel(leg, []) : null;
 }
 
 /**
@@ -97,7 +108,7 @@ export function marketLabel(leg: Leg): string {
  * two; an under shows how many it allows. Null when there is nothing to show.
  */
 export function dots({ leg, status, value }: GradedLeg): { need: number; have: number } | null {
-    if (leg.kind === 'manual' || status === 'push' || status === 'void') return null;
+    if (status === 'push' || status === 'void' || (leg.kind === 'manual' && status !== 'won' && status !== 'lost')) return null;
     const row = (need: number, have: number) => ({ need, have: status === 'won' ? need : value == null ? 0 : Math.max(0, Math.min(have, need)) });
     if (leg.kind !== 'count') return row(1, 0);
     const v = value ?? 0;
@@ -126,9 +137,6 @@ export function progress({ leg, value }: GradedLeg): string | null {
     const n = Number.isInteger(value) ? String(value) : value.toFixed(1);
     return leg.side === 'over' ? `${n}/${overTarget(leg.line)}` : n;
 }
-
-/** The same pick on two slips has the same key. */
-export const legKey = (leg: Leg) => `${legName(leg)} ${marketLabel(leg)}`;
 
 /** The crest beside a leg: its one team, or none. */
 export function legTeam(leg: Leg): string | null {
