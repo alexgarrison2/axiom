@@ -316,7 +316,11 @@ function goalieSeason(pid: string, name: string, rows: PlayerRow[], leagueGames:
         s.ga += n(r.goals_against);
         s.toi += toiSec(r.toi);
     }
-    s.last5 = starts.slice(0, 5).map(g => ({ date: g.date, opp: g.opp, home: g.home, result: g.result, ga: g.ga, sa: g.sa }));
+    const box = new Map(mine.map(r => [String(r.game_id), r]));
+    s.last5 = starts.slice(0, 5).map(g => {
+        const r = box.get(g.id);
+        return { date: g.date, opp: g.opp, home: g.home, result: g.result, ga: r ? n(r.goals_against) : g.ga, sa: n(r?.shots_against), sv: n(r?.saves) };
+    });
     return s;
 }
 

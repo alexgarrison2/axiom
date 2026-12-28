@@ -34,7 +34,7 @@ function entry({ row, player }: NightGame, oneNight: boolean): NightEntry {
         pos: 'sa' in row ? 'G' : player.pos,
         parts: 'parts' in row ? row.parts : null,
         when: oneNight ? undefined : shortDate(row.date),
-        note: g ? `${g.sa - g.ga} saves on ${g.sa}` : undefined,
+        note: g ? `${g.sv} saves on ${g.sa}` : undefined,
     };
 }
 

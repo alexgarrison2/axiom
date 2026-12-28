@@ -320,9 +320,9 @@ function GoalieTable({ m, side }: { m: GameModel; side: Side }) {
                                 {g.player.last}
                             </th>
                             <td className={cn(TD, 'text-fg-1')}>
-                                {g.sa - g.ga}/{g.sa}
+                                {g.sv}/{g.sa}
                             </td>
-                            <td className={cn(TD, 'text-fg-2')}>{g.sa ? svPct((g.sa - g.ga) / g.sa) : '—'}</td>
+                            <td className={cn(TD, 'text-fg-2')}>{g.sa ? svPct(g.sv / g.sa) : '—'}</td>
                             <td className={cn(TD, 'text-model')}>{m.xgPending ? '—' : g.xga.toFixed(2)}</td>
                             <td className={cn(TD, 'pr-0 font-bold', gsax == null ? 'text-fg-3' : tone(gsax))}>{gsax == null ? '—' : sgn(gsax)}</td>
                         </tr>

@@ -4,7 +4,7 @@ import * as React from 'react';
 import { FilterChip } from '@/components/ui/filter-chip';
 import { Segmented } from '@/components/ui/segmented';
 import { cn } from '@/lib/utils';
-import { gameIndexAt, inPeriod, isUnblocked, matchTeamStrength, periodLabel, shortName, type TeamStrength } from '@/lib/game/analytics';
+import { gameIndexAt, inPeriod, isOnGoal, isUnblocked, matchTeamStrength, periodLabel, shortName, type TeamStrength } from '@/lib/game/analytics';
 import { SIDES, type GameEvent, type Side } from '@/lib/game/types';
 import { ControlRow } from './ControlRow';
 import { GameSection, sideTeams, useGame } from './GameContext';
@@ -288,7 +288,7 @@ export function Shots() {
                                             rows={[
                                                 ['Attempts', fmtInt(shown.length)],
                                                 ['Goals', fmtInt(shown.filter(e => e.type === 'goal').length)],
-                                                ['On target', `${fmtInt(shown.filter(e => e.type === 'goal' || e.type === 'shot').length)} of ${fmtInt(shown.length)}`],
+                                                ['On target', `${fmtInt(shown.filter(isOnGoal).length)} of ${fmtInt(shown.length)}`],
                                                 ['xG', <span key="xg" className="text-model">{shown.reduce((a2, e) => a2 + (e.xg ?? 0), 0).toFixed(2)}</span>],
                                                 ['Avg distance', shown.length ? `${Math.round(shown.reduce((a2, e) => { const r = toRow(e); return a2 + geometry(r[1], r[2]).dist; }, 0) / shown.length)} ft` : '—'],
                                             ]}

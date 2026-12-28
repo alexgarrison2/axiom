@@ -106,7 +106,7 @@ export function PonyNight({ date }: { date: string }) {
                         {gp[0]} {gp[1]}
                     </Link>
                     <Link href={`/games/${g[0]}`} className="text-fg-3 hover:text-fg-1 coarse:relative coarse:after:absolute coarse:after:-inset-y-2.5 coarse:after:inset-x-0 coarse:after:content-['']">
-                        {g[2]} vs {g[3]} · {Number(g[5]) - Number(g[6])} saves on {g[5]}
+                        {g[2]} vs {g[3]} · {g[6]} saves on {g[5]}
                     </Link>
                     <span className="ml-auto flex items-baseline gap-2">
                         <span className="text-micro tabular-nums text-fg-3">{signed(Number(g[4]))} GSAx</span>

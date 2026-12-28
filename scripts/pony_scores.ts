@@ -53,9 +53,11 @@ const UA = { 'User-Agent': 'pony-xg (pony score build)' };
  *   hd_sa hd_ga   high-danger shots / goals against (xG >= HD_XG)
  *   ev_sa ev_ga   even strength;  pk_sa pk_ga  while his team is shorthanded
  *   dec           decision from the boxscore: W, L, O or ''
+ *   sv hd_sv ev_sv pk_sv   saves (not shots less goals: an own goal is no shot on goal)
  */
 const SKATER_EXTRA = ['ppp', 'shp', 'att', 'gv', 'tk', 'fow', 'fol', 'shf', 'cf5', 'ca5', 'xgf5', 'xga5'] as const;
-const GOALIE_EXTRA = ['hd_sa', 'hd_ga', 'ev_sa', 'ev_ga', 'pk_sa', 'pk_ga', 'dec'] as const;
+const GOALIE_EXTRA = ['hd_sa', 'hd_ga', 'ev_sa', 'ev_ga', 'pk_sa', 'pk_ga', 'dec', 'sv', 'hd_sv', 'ev_sv', 'pk_sv'] as const;
+const NO_GOALIE_EXTRA: Row = GOALIE_EXTRA.map(c => (c === 'dec' ? '' : 0));
 
 export const SKATER_COLS = [
     'game', 'player', 'team', 'opp', 'home', 'pos', 'toi', 'ps',
@@ -66,7 +68,7 @@ export const SKATER_COLS = [
 export const GOALIE_COLS = ['game', 'player', 'team', 'opp', 'home', 'toi', 'sa', 'ga', 'xga', 'ps', ...GOALIE_EXTRA] as const;
 
 /** Columns that also move with our own xG and ratings: a stored game is not rescored for those. */
-const MODEL_COLS = new Set<string>(['ps', ...GS_PARTS, 'ixg', 'xgf5', 'xga5', 'xga', 'hd_sa', 'hd_ga']);
+const MODEL_COLS = new Set<string>(['ps', ...GS_PARTS, 'ixg', 'xgf5', 'xga5', 'xga', 'hd_sa', 'hd_sv', 'hd_ga']);
 
 type Row = (string | number)[];
 export interface SeasonDoc {
@@ -146,7 +148,8 @@ function extrasFor(m: GameModel, side: Side, dec: Map<number, string>): { skater
     const goalies = new Map<number, Row>();
     for (const g of goalieRows(m, side)) {
         // byStrength is from the goalie's side: 'sh' = his team shorthanded.
-        goalies.set(g.player.id, [g.hdSa, g.hdGa, g.byStrength.ev.sa, g.byStrength.ev.ga, g.byStrength.sh.sa, g.byStrength.sh.ga, dec.get(g.player.id) ?? '']);
+        const { ev, sh } = g.byStrength;
+        goalies.set(g.player.id, [g.hdSa, g.hdGa, ev.sa, ev.ga, sh.sa, sh.ga, dec.get(g.player.id) ?? '', g.sv, g.hdSv, ev.sv, sh.sv]);
     }
     return { skaters, goalies };
 }
@@ -177,7 +180,7 @@ export function rowsFor(m: GameModel, C: PonyConstants, doc: SeasonDoc, dec: Map
             if (g.toi <= 0) continue;
             doc.goalies.push([
                 m.id, g.player.id, m.teams[side].tri, m.teams[opp].tri, side === 'home' ? 1 : 0, Math.round(g.toi), g.sa, g.ga, r3(g.xga), r3(g.total),
-                ...(extra.goalies.get(g.player.id) ?? [0, 0, 0, 0, 0, 0, '']),
+                ...(extra.goalies.get(g.player.id) ?? NO_GOALIE_EXTRA),
             ]);
         }
     }
@@ -195,7 +198,7 @@ export function augment(m: GameModel, doc: SeasonDoc, dec: Map<number, string>) 
     for (const r of doc.goalies) {
         const lacks = GOALIE_COLS.length - r.length;
         if (Number(r[0]) !== m.id || !lacks) continue;
-        r.push(...(pick('goalies', Number(r[1])) ?? [0, 0, 0, 0, 0, 0, '']).slice(-lacks));
+        r.push(...(pick('goalies', Number(r[1])) ?? NO_GOALIE_EXTRA).slice(-lacks));
     }
 }
 
@@ -247,7 +250,7 @@ function days(doc: SeasonDoc) {
         out[d] = {
             top: sorted.slice(0, 5).map(pick),
             bottom: sorted.slice(-5).reverse().map(pick),
-            goalie: g ? [g[gc('game')], g[gc('player')], g[gc('team')], g[gc('opp')], g[gc('ps')], g[gc('sa')], g[gc('ga')]] : null,
+            goalie: g ? [g[gc('game')], g[gc('player')], g[gc('team')], g[gc('opp')], g[gc('ps')], g[gc('sa')], g[gc('sv')]] : null,
         };
     }
     return out;
@@ -349,7 +352,7 @@ async function main() {
     const players = Object.fromEntries([...ids].filter(id => doc.players[id]).map(id => [id, doc.players[id]]));
     fs.writeFileSync(
         path.join(outDir, `${SEASON}_days.json`),
-        JSON.stringify({ season: SEASON, skater_cols: ['game', 'player', 'team', 'opp', 'ps', ...GS_PARTS], goalie_cols: ['game', 'player', 'team', 'opp', 'ps', 'sa', 'ga'], players, days: d }),
+        JSON.stringify({ season: SEASON, skater_cols: ['game', 'player', 'team', 'opp', 'ps', ...GS_PARTS], goalie_cols: ['game', 'player', 'team', 'opp', 'ps', 'sa', 'sv'], players, days: d }),
     );
     console.log(`read ${done} (${corrected} corrected by the NHL), skipped ${skipped} (not official yet or shift chart incomplete); ${Object.keys(doc.games).length} games, ${doc.skaters.length} skater rows -> ${path.relative(ROOT, outFile)}`);
 }

@@ -9,9 +9,9 @@ import { SIDES, type GameModel, type Side } from '@/lib/game/types';
 import { GameSection, useGame } from './GameContext';
 import { fmtInt } from '@/components/views/format';
 
-const svp = (sa: number, ga: number) => {
+const svp = (sv: number, sa: number) => {
     if (!sa) return '—';
-    const v = Math.round(((sa - ga) / sa) * 1000);
+    const v = Math.round((sv / sa) * 1000);
     return v >= 1000 ? '1.000' : `.${String(v).padStart(3, '0')}`;
 };
 const sgn = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}`;
@@ -54,8 +54,8 @@ export function Goalies() {
                                 const rec = record(m, side, g.player.id);
                                 const gp = m.games?.length ? (g.player.id === OPP_GOALIE ? m.games.length : gamesPlayed(m, g.player.id)) : 0;
                                 const stats: [string, string, string][] = [
-                                    ['Saves', `${fmtInt(g.sa - g.ga)}/${fmtInt(g.sa)}`, 'text-fg-1'],
-                                    ['SV%', svp(g.sa, g.ga), 'text-fg-1'],
+                                    ['Saves', `${fmtInt(g.sv)}/${fmtInt(g.sa)}`, 'text-fg-1'],
+                                    ['SV%', svp(g.sv, g.sa), 'text-fg-1'],
                                     ['GAA', g.toi ? ((g.ga * 3600) / g.toi).toFixed(2) : '—', 'text-fg-1'],
                                     ['xGA', xg(g.xga), hasXg ? 'text-model' : 'text-fg-3'],
                                     ['GSAx', gsax == null ? '—' : sgn(gsax), gsax == null ? 'text-fg-3' : tone(gsax)],
@@ -120,9 +120,9 @@ export function Goalies() {
                                                             {k}
                                                         </th>
                                                         <td className="py-1.5 text-right text-fg-1">
-                                                            {fmtInt(s.sa - s.ga)}/{fmtInt(s.sa)}
+                                                            {fmtInt(s.sv)}/{fmtInt(s.sa)}
                                                         </td>
-                                                        <td className="py-1.5 text-right text-fg-1">{svp(s.sa, s.ga)}</td>
+                                                        <td className="py-1.5 text-right text-fg-1">{svp(s.sv, s.sa)}</td>
                                                         <td className="py-1.5 text-right text-model">{xg(s.xga)}</td>
                                                         <Gsax v={hasXg ? s.xga - s.ga : null} />
                                                     </tr>
@@ -132,9 +132,9 @@ export function Goalies() {
                                                         High danger
                                                     </th>
                                                     <td className="py-1.5 text-right text-fg-1">
-                                                        {fmtInt(g.hdSa - g.hdGa)}/{fmtInt(g.hdSa)}
+                                                        {fmtInt(g.hdSv)}/{fmtInt(g.hdSa)}
                                                     </td>
-                                                    <td className="py-1.5 text-right text-fg-1">{svp(g.hdSa, g.hdGa)}</td>
+                                                    <td className="py-1.5 text-right text-fg-1">{svp(g.hdSv, g.hdSa)}</td>
                                                     <td className="py-1.5 text-right text-model">{xg(g.hdXga)}</td>
                                                     <Gsax v={hasXg ? g.hdXga - g.hdGa : null} />
                                                 </tr>

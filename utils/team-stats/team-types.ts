@@ -79,8 +79,10 @@ export interface GoalieStart {
     opp: string;
     home: boolean;
     result: string;
+    /** His own line that night (no empty-net goals, nothing after he was pulled); sa 0 until the boxscore is in. */
     ga: number;
     sa: number;
+    sv: number;
 }
 
 export interface GoalieSeason {

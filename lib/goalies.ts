@@ -13,12 +13,13 @@ export interface GoalieRow {
     l: number;
     o: number;
     sa: number;
+    sv: number;
     ga: number;
     xga: number;
     gsax: number;
     gaa: number | null;
     hdSa: number;
-    hdGa: number;
+    hdSv: number;
     starts: number;
     /** Quality starts: SV% at least .903, or .885 on 20 shots or fewer. */
     qs: number;
@@ -52,7 +53,7 @@ export function goalieBoard(data: PonySeason, ratings: Record<string, { gsax_per
         if (!p) continue;
         rs.sort((a, b) => (a.date < b.date ? -1 : 1));
         const name = `${p.first} ${p.last}`;
-        const sv = (r: (typeof rs)[number]) => (r.sa ? (r.sa - r.ga) / r.sa : 1);
+        const sv = (r: (typeof rs)[number]) => (r.sa ? r.sv / r.sa : 1);
         const starts = rs.filter(r => r.toi >= 1800);
         const toi = rs.reduce((a, r) => a + r.toi, 0);
         const ga = rs.reduce((a, r) => a + r.ga, 0);
@@ -68,12 +69,13 @@ export function goalieBoard(data: PonySeason, ratings: Record<string, { gsax_per
             l: dec.filter(d => d === 'L').length,
             o: dec.filter(d => d === 'O').length,
             sa: rs.reduce((a, r) => a + r.sa, 0),
+            sv: rs.reduce((a, r) => a + r.sv, 0),
             ga,
             xga: Math.round(rs.reduce((a, r) => a + r.xga, 0) * 100) / 100,
             gsax: Math.round(rs.reduce((a, r) => a + r.ps, 0) * 100) / 100,
             gaa: toi ? Math.round(((ga * 3600) / toi) * 100) / 100 : null,
             hdSa: rs.reduce((a, r) => a + (r.box?.hdSa ?? 0), 0),
-            hdGa: rs.reduce((a, r) => a + (r.box?.hdGa ?? 0), 0),
+            hdSv: rs.reduce((a, r) => a + (r.box?.hdSv ?? 0), 0),
             starts: starts.length,
             qs: starts.filter(r => sv(r) >= QS_SV || (r.sa <= 20 && sv(r) >= QS_LIGHT_SV)).length,
             rbs: starts.filter(r => sv(r) < RBS_SV).length,

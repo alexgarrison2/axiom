@@ -28,6 +28,7 @@ export interface GoalieNight {
     /** GSAx that night. */
     ps: number;
     sa: number;
+    sv: number;
     ga: number;
     xga: number;
     toi: number;
@@ -278,7 +279,7 @@ function Race({ nights }: { nights: GoalieNight[] }) {
                         <Link href={`/games/${sel.g.game}`} className="font-semibold text-fg-1 hover:text-brand">
                             {day(sel.g.date)} {sel.g.home ? 'vs' : '@'} {sel.g.opp}
                         </Link>
-                        <span>{sel.g.sa - sel.g.ga}/{sel.g.sa} saves</span>
+                        <span>{sel.g.sv}/{sel.g.sa} saves</span>
                         <span className="text-model">{sel.g.xga.toFixed(2)} xGA</span>
                         <span>night <b className={sel.g.ps >= 0 ? 'text-pos' : 'text-neg'}>{sg(sel.g.ps)}</b></span>
                         <span>season {sg(sel.from, 1)} → <b className="text-fg-1">{sg(sel.c, 1)}</b></span>
@@ -614,7 +615,7 @@ function Situations({ shots }: { shots: ShotRow[] }) {
 /* ── Workload ────────────────────────────────────────────────────────── */
 
 /** Starts are 30+ minutes. A quality start (Vollman) saves .903, or .885 on 20 shots or fewer; a really bad start is under .850. */
-const svOf = (g: GoalieNight) => (g.sa - g.ga) / Math.max(g.sa, 1);
+const svOf = (g: GoalieNight) => g.sv / Math.max(g.sa, 1);
 const isStart = (g: GoalieNight) => g.toi >= 1800;
 const isQs = (g: GoalieNight) => isStart(g) && (svOf(g) >= 0.903 || (g.sa <= 20 && svOf(g) >= 0.885));
 const isRbs = (g: GoalieNight) => isStart(g) && svOf(g) < 0.85;
@@ -631,7 +632,7 @@ function Workload({ nights }: { nights: GoalieNight[] }) {
     const roomy = band >= ROOMY;
     const H = roomy ? 206 : 180;
     const base = H - (roomy ? 54 : 40);
-    const top = Math.max(20, Math.ceil(Math.max(...nights.map(g => g.sa)) / 10) * 10);
+    const top = Math.max(20, Math.ceil(Math.max(...nights.map(g => g.sv + g.ga)) / 10) * 10);
     const Y = (v: number) => base - (v / top) * (base - P.t);
     const cx = (i: number) => P.l + band * (i + 0.5);
     const bw = Math.max(2, Math.min(24, band * 0.58));
@@ -674,7 +675,7 @@ function Workload({ nights }: { nights: GoalieNight[] }) {
                         <Link href={`/games/${sel.game}`} className="font-semibold text-fg-1 hover:text-brand">
                             {day(sel.date)} {sel.home ? 'vs' : '@'} {sel.opp}
                         </Link>
-                        <span>{sel.sa - sel.ga}/{sel.sa} saves</span>
+                        <span>{sel.sv}/{sel.sa} saves</span>
                         <span>{p3(sel.sa ? svOf(sel) : NaN)}</span>
                         <span className="text-model">{sel.xga.toFixed(2)} xGA</span>
                         {isQs(sel) ? <span className="text-pos">quality start</span> : isRbs(sel) ? <span className="text-neg">really bad start</span> : !isStart(sel) ? <span>relief</span> : null}
@@ -700,14 +701,15 @@ function Workload({ nights }: { nights: GoalieNight[] }) {
 
                         {nights.map((g, i) => {
                             const x = cx(i) - bw / 2;
-                            const saved = g.sa - g.ga;
+                            const saved = g.sv;
+                            const all = saved + g.ga; // one over g.sa with an own goal, which is no shot
                             const gap = g.ga && saved && bw >= 4 ? 1 : 0;
                             return (
                                 <g key={g.game} className="transition-opacity duration-200" style={{ opacity: sel && at !== i ? 0.35 : 1 }}>
                                     {saved ? <rect x={x} y={Y(saved) + gap} width={bw} height={Math.max(0, Y(0) - Y(saved) - gap)} className="fill-info/45" /> : null}
-                                    {g.ga ? <rect x={x} y={Y(g.sa)} width={bw} height={Y(saved) - Y(g.sa)} rx={Math.min(1.5, bw / 4)} className="fill-neg/85" /> : null}
+                                    {g.ga ? <rect x={x} y={Y(all)} width={bw} height={Y(saved) - Y(all)} rx={Math.min(1.5, bw / 4)} className="fill-neg/85" /> : null}
                                     {roomy ? (
-                                        <text x={cx(i)} y={Y(g.sa) - 5} textAnchor="middle" className="fill-fg-3 text-micro">
+                                        <text x={cx(i)} y={Y(all) - 5} textAnchor="middle" className="fill-fg-3 text-micro">
                                             {g.sa}
                                         </text>
                                     ) : null}
