@@ -28,8 +28,6 @@ export interface AccuracyViewProps {
     /** Season labels with data, newest first, e.g. ["2026-27", "2025-26"]. */
     seasons: string[];
     currentSeason: string;
-    /** Season to open on (from ?season=), so the server render already matches the URL. */
-    initialSeason?: string;
     /** Record straight from the graded list, per season and game type (reconciles a stale report). */
     tallies?: Record<string, Partial<Record<GameTypeKey, SeasonTally>>>;
     /** Per season and game type: days with a live pick (sizes the pick list placeholder). */
@@ -48,16 +46,17 @@ const dec4 = (v: number | null | undefined) => (v == null ? '—' : v.toFixed(4)
 /** Calibration and confidence tiers need at least this many games to show anything but noise. */
 const CHART_N = 30;
 
-export function AccuracyView({ report, ledger, suggested, seasons, currentSeason, initialSeason, tallies = {}, shapes }: AccuracyViewProps) {
-    const [season, setSeason] = React.useState<string>(initialSeason ?? currentSeason);
+export function AccuracyView({ report, ledger, suggested, seasons, currentSeason, tallies = {}, shapes }: AccuracyViewProps) {
+    const [season, setSeason] = React.useState<string>(currentSeason);
     const [type, setTypeOnly] = React.useState<GameTypeKey>('all');
     // The filter bar (team, dates, situations) narrows every section: the pick list, the report card and both ledgers.
     const [filter, setFilter] = React.useState<PickFilter>(NO_FILTER);
     const [range, setRange] = React.useState<DateRange>(null);
     const data = useGradedGames(season, seasons);
 
-    // Honour /accuracy?season=2025-26 and #ledger deep links.
-    React.useEffect(() => {
+    // The page is static, so a ?season= link is applied here, before paint. As a plain effect the switch ran at idle
+    // priority (the page hydrates inside loading.tsx) and slow phones drew the current season's picks first.
+    React.useLayoutEffect(() => {
         try {
             const q = new URLSearchParams(window.location.search).get('season');
             if (q && (q === 'all' || seasons.includes(q))) setSeason(q);
