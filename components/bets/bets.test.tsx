@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { Bets } from '@/hooks/useBets';
 import type { Placed } from '@/lib/bets/order';
 import type { GradedLeg, GradedSlip } from '@/lib/bets/types';
@@ -8,9 +8,40 @@ import type { LiveGame } from '@/lib/matchup/lifecycle';
 import { DayBets } from './DayBets';
 import { CardLegs } from './GameLegs';
 
+/** jsdom lays nothing out and animates nothing: marks come on screen with `look`, and every move is over at once. */
+class Watch {
+    static on = new Set<Watch>();
+    constructor(private seen: (e: { isIntersecting: boolean }[]) => void) {}
+    observe() {
+        Watch.on.add(this);
+    }
+    disconnect() {
+        Watch.on.delete(this);
+    }
+    static look() {
+        for (const w of [...Watch.on]) w.seen([{ isIntersecting: true }]);
+    }
+}
+let flashes: { mark: Element; color: string }[] = [];
+
+beforeEach(() => {
+    flashes = [];
+    Watch.on.clear();
+    vi.stubGlobal('IntersectionObserver', Watch);
+    vi.stubGlobal('scrollBy', () => {});
+    Element.prototype.animate = function (frames) {
+        const [{ backgroundColor }] = frames as Keyframe[];
+        if (backgroundColor) flashes.push({ mark: this, color: String(backgroundColor) });
+        const move = { playState: 'finished', cancel: () => {}, onfinish: null as (() => void) | null };
+        queueMicrotask(() => act(() => move.onfinish?.()));
+        return move as unknown as Animation;
+    };
+});
+
 afterEach(() => {
     cleanup();
     vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
 });
 
 const GAME = '2026020624';
@@ -31,11 +62,12 @@ const leg = (name: string, over: Partial<GradedLeg> = {}): GradedLeg => ({
 });
 const slip = (id: string, legs: GradedLeg[], over: Partial<GradedSlip> = {}): GradedSlip => ({ id, stake: 5, odds: 264, toWin: 13.2, status: 'live', legs, ...over });
 const live: LiveGame = { id: GAME, state: 'LIVE', period: 2, periodType: 'REG', clock: '12:41', intermission: false, lastPeriodType: null, away: { score: 1, sog: 9 }, home: { score: 0, sog: 7 } };
-const bets = (slips: GradedSlip[], games: Bets['games'] = { [GAME]: live }): Bets => ({ date: '2026-12-28', slips, games, byGame: new Map([[GAME, slips.flatMap((s): Placed[] => s.legs.map(g => ({ g, slip: s })))]]) });
+const bets = (slips: GradedSlip[], games: Bets['games'] = { [GAME]: live }): Bets => ({ date: '2026-12-28', slips, games, byGame: new Map([[GAME, slips.flatMap((s): Placed[] => s.legs.map(g => ({ g, slip: s, was: s })))]]) });
 
+const marks = (row: Element) => [...row.querySelectorAll('.place-items-center.rounded-full')];
 /** A row's dots as drawn: ● there, ○ to come, and the verdict in the one that decides. */
 const drawn = (row: Element) =>
-    [...row.querySelectorAll('.place-items-center.rounded-full')].map(d => (d.querySelector('.lucide-check') ? '✓' : d.querySelector('.lucide-x') ? '✕' : d.classList.contains('bg-current') ? '●' : '○')).join('');
+    marks(row).map(d => (d.querySelector('.lucide-check') ? '✓' : d.querySelector('.lucide-x') ? '✕' : d.classList.contains('bg-current') ? '●' : '○')).join('');
 /** Its text without what is for screen readers only. */
 const seen = (row: Element) => {
     const copy = row.cloneNode(true) as Element;
@@ -43,19 +75,19 @@ const seen = (row: Element) => {
     return copy.textContent;
 };
 
-it('puts every slip of the day in one card, the likeliest to cash first, with the money added up', () => {
+it('puts every slip of the day in one card, in the order it is given, with the money added up', () => {
     render(
         <DayBets
             bets={bets([
-                slip('lost', [leg('Lost Man', { status: 'lost' })], { status: 'lost' }),
-                slip('won', [leg('Won Man', { status: 'won', value: 4 })], { status: 'won', stake: 10, toWin: 20 }),
-                slip('two left', [leg('Far Man'), leg('Farther Man')]),
                 slip('one left', [leg('Tyler Toffoli'), leg('William Eklund', { status: 'won', value: 5 })]),
+                slip('lost', [leg('Lost Man', { status: 'lost' })], { status: 'lost' }),
+                slip('two left', [leg('Far Man'), leg('Farther Man')]),
+                slip('won', [leg('Won Man', { status: 'won', value: 4 })], { status: 'won', stake: 10, toWin: 20 }),
             ])}
         />,
     );
     const card = screen.getByRole('region', { name: 'My bets' });
-    expect([...card.querySelectorAll('[title$=" Man"], [title="Tyler Toffoli"]')].map(e => e.textContent)).toEqual(['Tyler Toffoli', 'Far Man', 'Farther Man', 'Won Man', 'Lost Man']);
+    expect([...card.querySelectorAll('[title$=" Man"], [title="Tyler Toffoli"]')].map(e => e.textContent)).toEqual(['Tyler Toffoli', 'Lost Man', 'Far Man', 'Farther Man', 'Won Man']);
     expect([...card.querySelectorAll('dl > div')].map(d => d.textContent)).toEqual(['Staked$25.00', 'To win$26.40', 'Net+$15.00']);
     expect(within(card).getAllByText(/legs won/).map(e => e.textContent)).toEqual(['1 of 2 legs won', '0 of 2 legs won']);
     const row = (name: string) => screen.getByText(name).closest('li')!;
@@ -74,9 +106,21 @@ it('shows when a leg starts, with the day when it is not this one', () => {
     const row = (name: string) => screen.getByText(name).closest('li')!.textContent;
     expect(row('Tonight Man')).toMatch(/Open6:00\sPM$/);
     expect(row('Later Man')).toMatch(/OpenTue 6:30\sPM$/);
+    // Only a game that is on has a line, and only its legs are in cyan.
+    expect(document.querySelectorAll('[class*="h-[3px]"]')).toHaveLength(0);
+    expect(document.querySelectorAll('.text-brand')).toHaveLength(0);
 });
 
-it('shows a player once on a game, and opens the rest of every slip he is on', () => {
+it('tells a leg with nothing yet from one that has not started by the colour of its rings', () => {
+    const late = { ...leg('Late Man').leg, games: [{ gameId: '2026020630', date: '2026-12-28', away: 'SEA', home: 'CGY' }] };
+    render(<DayBets bets={bets([slip('s', [leg('Cold Man', { value: 0 }), leg('Late Man', { leg: late, status: 'pending', value: null })])])} />);
+    const list = screen.getAllByRole('listitem').slice(1);
+    expect(list.map(drawn)).toEqual(['○○○○', '○○○○']);
+    expect(list.map(row => marks(row).map(m => m.closest('.text-brand, .text-fg-3')!.classList.contains('text-brand'))[0])).toEqual([true, false]);
+    expect(list.map(row => row.querySelectorAll('[class*="h-[3px]"]').length)).toEqual([1, 0]);
+});
+
+it('shows a player once on a game, and opens the rest of every slip he is on', async () => {
     const two = { leg: { ...leg('Tyler Toffoli').leg, line: 1.5 } as GradedLeg['leg'], status: 'won' } as const;
     render(<CardLegs gameId={GAME} bets={bets([slip('a', [leg('Tyler Toffoli'), leg('William Eklund')]), slip('b', [leg('Tyler Toffoli', two), leg('Cole Perfetti')], { odds: 100 })])} />);
     const list = screen.getByRole('list', { name: 'My bets' });
@@ -90,13 +134,19 @@ it('shows a player once on a game, and opens the rest of every slip he is on', (
     expect(drawn(player)).toBe('●✓○○');
     expect(player.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(player);
-    // Each slip goes by his leg on it, the one that is nearly there first, without repeating him or this game's clock.
+    // Each slip goes by his leg on it, without repeating him or this game's clock.
     const opened = document.getElementById(player.getAttribute('aria-controls')!)!;
-    expect(within(opened).getAllByRole('heading').map(h => h.textContent)).toEqual(['2+ SOG', '4+ SOG']);
-    expect([...opened.querySelectorAll('[title*=" "]')].map(e => e.textContent)).toEqual(['Cole Perfetti', '4+ SOG', 'William Eklund', '4+ SOG']);
+    expect(within(opened).getAllByRole('heading').map(h => h.textContent)).toEqual(['4+ SOG', '2+ SOG']);
+    expect([...opened.querySelectorAll('[title*=" "]')].map(e => e.textContent)).toEqual(['William Eklund', '4+ SOG', 'Cole Perfetti', '4+ SOG']);
     expect(opened.textContent).not.toContain('P2');
+    // Another player's slips open without shutting his: the row just tapped would move.
+    const other = within(list).getByRole('button', { name: /Eklund/ });
+    fireEvent.click(other);
+    expect([player, other].map(b => b.getAttribute('aria-expanded'))).toEqual(['true', 'true']);
     fireEvent.click(player);
-    expect(within(list).queryAllByRole('heading')).toHaveLength(0);
+    await waitFor(() => expect(opened.hidden).toBe(true));
+    expect(opened.childElementCount).toBe(0);
+    expect(within(list).getAllByRole('heading')).toHaveLength(1);
 });
 
 it('mutes a leg whose slip is already lost', () => {
@@ -122,4 +172,61 @@ it('puts the verdict in the dot that decides, with no words beside it', () => {
     cleanup();
     render(<DayBets bets={bets([slip('a', [winner('live', 1)])])} />);
     expect(seen(screen.getByText('WPG').closest('li')!)).toBe('WPGMLUp 1P2 12:41');
+});
+
+it('flashes the dot that changed once it is on screen, in red when it is taken back', () => {
+    const man = (value: number, over: Partial<GradedLeg> = {}, slipOver: Partial<GradedSlip> = {}) => (
+        <CardLegs gameId={GAME} bets={bets([slip('a', [leg('Tyler Toffoli', { value, ...over })], slipOver)])} />
+    );
+    const { rerender } = render(man(2));
+    const row = screen.getByRole('button');
+    const flashed = () => {
+        Watch.look();
+        const list = flashes.map(f => `${marks(row).indexOf(f.mark) + 1} ${f.color}`);
+        flashes = [];
+        return list;
+    };
+    const next = (ui: ReturnType<typeof man>) => {
+        rerender(ui);
+        return flashed();
+    };
+    // What was there when the page opened is not news.
+    expect(flashed()).toEqual([]);
+    rerender(man(3));
+    expect(flashes).toEqual([]);
+    expect(flashed()).toEqual(['3 currentColor']);
+    expect(next(man(2))).toEqual(['3 var(--neg)']);
+    expect(drawn(row)).toBe('●●○○');
+    // It came and went before anyone looked.
+    rerender(man(3));
+    expect(next(man(2))).toEqual([]);
+
+    expect(next(man(4, { status: 'won' }))).toEqual(['3 currentColor', '4 currentColor']);
+    expect(drawn(row)).toBe('●●●✓');
+    expect(next(man(3))).toEqual(['4 var(--neg)']);
+    expect(next(man(3, { status: 'lost' }, { status: 'lost' }))).toEqual(['4 var(--neg)']);
+    expect(drawn(row)).toBe('●●●✕');
+
+    // Still open on a slip that is gone: it no longer matters.
+    expect(next(man(3, {}, { status: 'lost' }))).toEqual([]);
+    expect(next(man(2, {}, { status: 'lost' }))).toEqual([]);
+});
+
+it('flashes an under in its plain colour both ways, and a long count as a bar and then its verdict', () => {
+    const one = (line: number, side: 'over' | 'under', value: number, status: GradedLeg['status'] = 'live') => (
+        <CardLegs gameId={GAME} bets={bets([slip('a', [leg('Wall Man', { value, status, leg: { ...leg('Wall Man').leg, line, side } as GradedLeg['leg'] })])])} />
+    );
+    const colors = (from: ReturnType<typeof one>, ...to: ReturnType<typeof one>[]) => {
+        cleanup();
+        const { rerender } = render(from);
+        return to.map(ui => {
+            flashes = [];
+            rerender(ui);
+            Watch.look();
+            return flashes.map(f => f.color).join();
+        });
+    };
+    expect(colors(one(3.5, 'under', 1), one(3.5, 'under', 2), one(3.5, 'under', 1))).toEqual(['currentColor', 'currentColor']);
+    expect(colors(one(27.5, 'over', 26), one(27.5, 'over', 27), one(27.5, 'over', 26), one(27.5, 'over', 28, 'won'))).toEqual(['currentColor', 'var(--neg)', 'currentColor']);
+    expect(drawn(screen.getByRole('button'))).toBe('✓');
 });

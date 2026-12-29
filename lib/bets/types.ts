@@ -101,6 +101,7 @@ export interface GradedSlip {
 
 /** GET /api/bets?date= */
 export interface BetsPayload {
+    /** The likeliest to cash first. */
     slips: GradedSlip[];
     /** Clock and score by game id, from the same feed the legs are graded on. */
     games: LiveMap;

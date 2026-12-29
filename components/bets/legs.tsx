@@ -1,13 +1,14 @@
 import { Check, X } from 'lucide-react';
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, type ReactNode } from 'react';
 import { dots, legTeam, played, progress } from '@/lib/bets/format';
 import { isOpen, type Entry, type Pick } from '@/lib/bets/order';
 import type { GradedLeg, Leg, Status } from '@/lib/bets/types';
 import type { LiveGame } from '@/lib/matchup/lifecycle';
 import { Crest } from '@/components/ui/crest';
+import { clearOfBars, prefersReducedMotion } from '@/lib/scroll';
 import { cn } from '@/lib/utils';
 
-const TONE: Record<Status, string> = {
+export const TONE: Record<Status, string> = {
     pending: 'text-fg-3',
     live: 'text-brand',
     won: 'text-pos',
@@ -21,23 +22,74 @@ const WORD: Record<Status, string> = { pending: 'Open', live: 'Live', won: 'Won'
 /** More than this is a bar with its count (28+ saves). */
 const MAX_DOTS = 8;
 
+interface MarkProps {
+    small?: boolean;
+    /** It no longer matters: every slip it is on has lost. */
+    dead?: boolean;
+    /** Fewer is better, so one less is no bad news. */
+    under?: boolean;
+}
+
 /**
- * One dot of something needed: hollow until it is there. A new one pops in, and
- * glows while it counts. The dot that decides the leg (`last`) carries the
- * verdict: ✓ once it is in, ✕ when it never came.
+ * Flashes a mark whose `level` changed, then leaves it as it now is: in its own
+ * colour when it went up, in red when it went down (the scorers do take shots
+ * back). It waits until the mark is on screen, so what changed further down the
+ * page, or while the phone was put away, is seen too.
  */
-export function Dot({ on, status, small, dead, last }: { on: boolean; status: Status; small?: boolean; dead?: boolean; last?: boolean }) {
+function useFlash(level: number, { dead, under }: MarkProps) {
+    const ref = useRef<HTMLSpanElement>(null);
+    const seen = useRef(level);
+    useEffect(() => {
+        const el = ref.current;
+        if (!el || level === seen.current) return;
+        const watch = new IntersectionObserver(
+            entries => {
+                if (!entries.some(e => e.isIntersecting)) return;
+                watch.disconnect();
+                const color = level < seen.current && !under ? 'var(--neg)' : 'currentColor';
+                seen.current = level;
+                if (dead || prefersReducedMotion()) return;
+                const lit = { backgroundColor: color, borderColor: color, boxShadow: `0 0 0 3px color-mix(in srgb, ${color} 35%, transparent), 0 0 12px ${color}` };
+                const out = { backgroundColor: 'transparent', borderColor: color, boxShadow: 'none' };
+                el.animate([lit, out, lit, out, lit, out, { ...lit, offset: 0.85 }], 2600);
+            },
+            { rootMargin: clearOfBars() },
+        );
+        watch.observe(el);
+        return () => watch.disconnect();
+    }, [level, dead, under]);
+    return ref;
+}
+
+/**
+ * One dot of something needed: hollow until it is there, in cyan while the game
+ * is on and in gray before it starts. One that is there glows while it counts.
+ * The dot that decides the leg (`last`) carries the verdict: ✓ once it is in,
+ * ✕ when it never came.
+ */
+export function Dot({ on, status, last, small, dead, under }: MarkProps & { on: boolean; status: Status; last?: boolean }) {
     const Verdict = last && status === 'won' ? Check : last && status === 'lost' ? X : null;
+    const ref = useFlash(Verdict === Check ? 2 : Verdict === X ? -1 : Number(on), { dead, under });
     return (
         <span
+            ref={ref}
             className={cn(
-                'grid shrink-0 place-items-center rounded-full',
+                'grid shrink-0 place-items-center rounded-full border-current',
                 small ? 'h-2.5 w-2.5 border' : 'h-3.5 w-3.5 border-[1.5px]',
-                on ? 'border-current bg-current motion-safe:animate-in motion-safe:zoom-in-0 motion-safe:duration-500' : status === 'lost' ? 'border-current' : 'border-fg-3',
+                on && 'bg-current',
                 on && status === 'live' && !dead && 'shadow-[0_0_8px_currentColor]',
             )}
         >
             {Verdict ? <Verdict strokeWidth={5} className={cn(small ? 'h-[7px] w-[7px]' : 'h-2.5 w-2.5', on && 'text-bg')} /> : null}
+        </span>
+    );
+}
+
+/** A long count on its way to its mark. */
+function Bar({ have, need, ...mark }: MarkProps & { have: number; need: number }) {
+    return (
+        <span className={cn('block h-1.5 overflow-hidden rounded-full bg-surface-3', mark.small ? 'w-10' : 'w-16')}>
+            <span ref={useFlash(have, mark)} className="block h-full rounded-full bg-current transition-[width] duration-500" style={{ width: `${(have / need) * 100}%` }} />
         </span>
     );
 }
@@ -54,19 +106,22 @@ function Dots({ g, from, small, dead, lead }: { g: GradedLeg; from: number; smal
     const text = !d ? WORD[status] : (long && status !== 'won') || (margin && lead && !settled) ? count : null;
     // An under fills up toward losing, so its dots are plain rather than in the colour of progress.
     const under = status === 'live' && leg.kind === 'count' && leg.side === 'under';
+    const mark = { small, under, dead: dead && isOpen(g) };
     return (
-        <span className={cn('flex items-center gap-1.5', dead && isOpen(g) ? 'text-fg-3' : under ? 'text-fg-1' : TONE[status])}>
+        <span className={cn('flex items-center gap-1.5', mark.dead ? 'text-fg-3' : under ? 'text-fg-1' : TONE[status])}>
             {text ? <span>{text}</span> : null}
             {d ? (
                 <span aria-hidden="true" className={cn('flex items-center', small ? 'gap-[3px]' : 'gap-1')}>
-                    {long && !settled ? (
-                        <span className={cn('block h-1.5 overflow-hidden rounded-full bg-surface-3', small ? 'w-10' : 'w-16')}>
-                            <span className="block h-full rounded-full bg-current transition-[width] duration-500" style={{ width: `${(d.have / d.need) * 100}%` }} />
-                        </span>
-                    ) : long ? (
-                        <Dot last on={status === 'won'} status={status} small={small} />
+                    {long ? (
+                        <>
+                            {settled ? null : <Bar have={d.have} need={d.need} {...mark} />}
+                            {/* Here from the start, so its verdict is a change to flash for. */}
+                            <span className={settled ? 'flex' : 'hidden'}>
+                                <Dot last on={status === 'won'} status={status} {...mark} />
+                            </span>
+                        </>
                     ) : (
-                        Array.from({ length: d.need - from }, (_, i) => <Dot key={i} last={from + i === d.need - 1} on={from + i < d.have} status={status} small={small} dead={dead} />)
+                        Array.from({ length: d.need - from }, (_, i) => <Dot key={i} last={from + i === d.need - 1} on={from + i < d.have} status={status} {...mark} />)
                     )}
                 </span>
             ) : null}
@@ -94,13 +149,13 @@ export function Standing({ pick: { legs, dead }, small, lead }: { pick: Pick; sm
     );
 }
 
-export const isOn = (game?: LiveGame) => game?.state === 'LIVE' || game?.state === 'CRIT';
+export const isOn = (game?: LiveGame): game is LiveGame => game?.state === 'LIVE' || game?.state === 'CRIT';
 
 /** The game as a thin line in three periods, filled up to its clock; overtime adds a short fourth. */
-export function GameLine({ game, className }: { game?: LiveGame; className?: string }) {
+export function GameLine({ game, className }: { game: LiveGame; className?: string }) {
     return (
         <span aria-hidden="true" className={cn('flex h-[3px] gap-[3px]', className)}>
-            {(game ? played(game) : [0, 0, 0]).map((done, i) => (
+            {played(game).map((done, i) => (
                 <span key={i} className={cn('overflow-hidden rounded-full bg-surface-3', i < 3 ? 'flex-1' : 'w-1/12')}>
                     <span className="block h-full bg-fg-2 transition-[width] duration-1000" style={{ width: `${done * 100}%` }} />
                 </span>

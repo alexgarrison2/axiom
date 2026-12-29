@@ -1,46 +1,59 @@
 import { useId, useState } from 'react';
 import type { Bets } from '@/hooks/useBets';
-import { entries, likeliest } from '@/lib/bets/order';
+import { entries, type Entry } from '@/lib/bets/order';
 import { lastName } from '@/lib/matchup/format';
 import { cn } from '@/lib/utils';
+import { Fold } from '@/components/ui/fold';
 import { Slip } from './Slip';
 import { EntryRow, GameLine, Picks, isOn } from './legs';
 
 /**
+ * One player's bets on the game. A tap opens the rest of his slips right under
+ * him; he stays pinned while they scroll by, so another tap shuts them from
+ * anywhere. Other players' slips are left as they are, so no row ever moves
+ * from under the finger.
+ */
+function Player({ entry, gameId, bets, className }: { entry: Entry; gameId: string; bets: Bets; className?: string }) {
+    const [open, setOpen] = useState(false);
+    const id = useId();
+    return (
+        <li className={cn('-mx-2 min-w-0 rounded-control transition-colors duration-200', open && 'bg-surface-2', className)}>
+            <button
+                type="button"
+                aria-expanded={open}
+                aria-controls={id}
+                onClick={() => setOpen(!open)}
+                className={cn('sticky top-[var(--appbar-end)] z-[1] block w-full rounded-control px-2 py-1 text-left', open && 'bg-surface-2')}
+            >
+                <EntryRow entry={entry} />
+            </button>
+            <Fold id={id} open={open}>
+                <ul className="px-2">
+                    {entry.slips.map(s => (
+                        <Slip key={s.id} slip={s} games={bets.games} date={bets.date} from={{ gameId, entry }} />
+                    ))}
+                </ul>
+            </Fold>
+        </li>
+    );
+}
+
+/**
  * The owner's bets on one game, at the foot of its card, under the game's own
  * line while it is on: a player once, however many slips he is on. On a wide
- * card each team's are on its side. A tap on one opens the rest of its slips.
+ * card each team's are on its side.
  */
 export function CardLegs({ gameId, bets }: { gameId: string; bets: Bets }) {
-    const [open, setOpen] = useState<string | null>(null);
-    const id = useId();
     const placed = bets.byGame.get(gameId) ?? [];
     const home = placed[0]?.g.leg.games.find(g => g.gameId === gameId)?.home;
-    const on = isOn(bets.games[gameId]);
+    const game = bets.games[gameId];
     return (
-        <div className={cn('flex flex-col gap-1.5', !on && 'border-t border-dashed border-line pt-1.5')}>
-            {on ? <GameLine game={bets.games[gameId]} /> : null}
+        <div className={cn('flex flex-col gap-1.5', !isOn(game) && 'border-t border-dashed border-line pt-1.5')}>
+            {isOn(game) ? <GameLine game={game} /> : null}
             {/* Above the card's own tap area, which covers the whole summary. */}
             <ul aria-label="My bets" className="relative z-10 grid grid-flow-row-dense items-start gap-x-8 [@container(min-width:40rem)]:grid-cols-2">
                 {entries(placed).map(e => (
-                    <li key={e.key} className={cn('min-w-0', e.tri && (e.tri === home ? '[@container(min-width:40rem)]:col-start-2' : '[@container(min-width:40rem)]:col-start-1'))}>
-                        <button
-                            type="button"
-                            aria-expanded={open === e.key}
-                            aria-controls={open === e.key ? id : undefined}
-                            onClick={() => setOpen(open === e.key ? null : e.key)}
-                            className="block w-full rounded-control py-1 text-left"
-                        >
-                            <EntryRow entry={e} />
-                        </button>
-                        {open === e.key ? (
-                            <ul id={id} className="mb-1.5 mt-0.5 rounded-control bg-surface-2 px-3 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1 [&>li:first-child]:border-t-0">
-                                {likeliest(e.slips, bets.games).map(s => (
-                                    <Slip key={s.id} slip={s} games={bets.games} date={bets.date} from={{ gameId, entry: e }} />
-                                ))}
-                            </ul>
-                        ) : null}
-                    </li>
+                    <Player key={e.key} entry={e} gameId={gameId} bets={bets} className={e.tri ? (e.tri === home ? '[@container(min-width:40rem)]:col-start-2' : '[@container(min-width:40rem)]:col-start-1') : undefined} />
                 ))}
             </ul>
         </div>
