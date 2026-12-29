@@ -32,7 +32,7 @@
  *   margin      tri, line: wins by exactly that many
  *   total       tri (either team), side, line, stat (goals), per, until
  *   teamTotal   tri, side, line, stat (goals), per
- *   slateTotal  side, line, stat (goals): every game of the day
+ *   slateTotal  side, line, stat (goals): every game of the day; team: "away" or "home" for only those teams
  *   goal        tri (either team), nth (1, 2 … or "last"), scorer or team (or neither: "no goal"), within: tri for a team's own nth goal, per
  *   race        tri (either team), to, team (or none: "neither"), per
  *   event       tri (either team), event (overtime, shootout, emptyNetGoal, fight), yes: true or false
@@ -229,7 +229,10 @@ async function resolveLeg(raw: Raw, slipDate: unknown): Promise<Leg> {
         case 'slateTotal': {
             const games = await slate(date);
             check(games.length, `No games on ${date}`);
-            return count(games, { of: games.flatMap(g => [g.away, g.home].map(tri => ({ gameId: g.gameId, tri }))), stats: stats(raw, 'goals'), ...numbers() });
+            const ends = raw.team == null ? (['away', 'home'] as const) : [oneOf(raw, 'team', ['away', 'home'] as const)];
+            const leg = count(games, { of: games.flatMap(g => ends.map(end => ({ gameId: g.gameId, tri: g[end] }))), stats: stats(raw, 'goals'), ...numbers() });
+            // Its name is only "11 games", so the market has to say which teams.
+            return raw.team == null || leg.label ? leg : { ...leg, label: `${ends[0] === 'away' ? 'Away' : 'Home'} teams ${marketLabel(leg)}` };
         }
         case 'goal': {
             const { game, team } = await ref();
