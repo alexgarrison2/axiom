@@ -4,9 +4,9 @@ import type { GradedLeg, GradedSlip } from '@/lib/bets/types';
 import { dateFormatter } from '@/lib/format/time';
 import { fmtClock, fmtOdds } from '@/lib/matchup/format';
 import { liveClock, type LiveMap } from '@/lib/matchup/lifecycle';
-import { Dot, EntryRow, GameLine, isOn } from './legs';
+import { Dot, EntryRow, GameLine, TONE, isOn } from './legs';
 
-/** Under a game's legs while one is open: how far the game is, or its puck drop ("Tue 6:00 PM" on another day). */
+/** Under a game's legs while one is open: how far the game is, or only its puck drop ("Tue 6:00 PM" on another day). */
 function Timing({ legs, games, date }: { legs: GradedLeg[]; games: LiveMap; date: string }) {
     const open = legs.find(isOpen);
     if (!open) return null;
@@ -17,8 +17,8 @@ function Timing({ legs, games, date }: { legs: GradedLeg[]; games: LiveMap; date
     if (!text) return null;
     return (
         <span className="flex items-center gap-2 text-micro tabular-nums text-fg-3">
-            <GameLine game={isOn(game) ? game : undefined} className="flex-1" />
-            <span className="min-w-14 text-right">{text}</span>
+            {isOn(game) ? <GameLine game={game} className="flex-1" /> : null}
+            <span className="ml-auto min-w-14 text-right">{text}</span>
         </span>
     );
 }
@@ -61,7 +61,7 @@ export function Slip({ slip, games, date, from }: { slip: GradedSlip; games: Liv
                 {slip.legs.length > 1 ? (
                     <span className="flex items-center gap-1">
                         {order.flat().map((l, i) => (
-                            <span key={i} className={l.status === 'won' ? 'text-pos' : l.status === 'lost' ? 'text-neg' : 'text-fg-3'}>
+                            <span key={i} className={isOpen(l) && !isOpen(slip) ? 'text-fg-3' : TONE[l.status]}>
                                 <Dot small on={!isOpen(l)} status={l.status} last />
                             </span>
                         ))}
@@ -76,7 +76,7 @@ export function Slip({ slip, games, date, from }: { slip: GradedSlip; games: Liv
             </div>
             <ul className="flex flex-col gap-2.5 empty:hidden">
                 {order.flatMap(legs => {
-                    const rows = entries(legs.filter(l => !his(l)).map(g => ({ g, slip })));
+                    const rows = entries(legs.filter(l => !his(l)).map(g => ({ g, slip, was: slip })));
                     return rows.map((e, i) => (
                         <li key={`${legs[0].leg.games[0]?.gameId} ${e.key}`} className="min-w-0">
                             <EntryRow entry={e} lead={!here(legs[0])}>

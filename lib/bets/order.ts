@@ -3,16 +3,19 @@
  *
  * On a game card, everything on one player is one entry, whatever slips it is
  * on, and the player the most slips ride on comes first. Among slips, the one
- * likeliest to cash right now does.
+ * likeliest to cash does. The server puts them in order (`likeliest`) and the
+ * page keeps the order it opened with (hooks/useBets.ts), so nothing trades
+ * places while it is being read.
  */
 import type { LiveMap } from '@/lib/matchup/lifecycle';
 import { decimal, legName, legTeam, marketLabel, overTarget, played, stackOf } from './format';
 import type { GradedLeg, GradedSlip, Leg, Status } from './types';
 
-/** A leg and the slip it is on. */
+/** A leg and the slip it is on: as that slip stands, and as it stood when the order was set, which is all the order goes by. */
 export interface Placed {
     g: GradedLeg;
     slip: GradedSlip;
+    was: GradedSlip;
 }
 
 /** One line of an entry: a market, or one stat at every mark bet on (2+ 3+ SOG), lowest first. */
@@ -49,27 +52,24 @@ export const entryKey = (leg: Leg) => `${legTeam(leg) ?? ''} ${legName(leg)}`;
 const onPlayer = (leg: Leg): boolean =>
     leg.kind === 'count' ? leg.of.some(w => w.playerId) : leg.kind === 'any' ? leg.legs.some(onPlayer) : (leg.kind === 'goal' || leg.kind === 'race') && !!leg.who?.playerId;
 
-const slipsOf = (placed: Placed[]) => [...new Set(placed.map(p => p.slip))];
-const isDead = (placed: Placed[]) => placed.every(p => p.slip.status === 'lost');
+const unique = (slips: GradedSlip[]) => [...new Set(slips)];
+const allLost = (slips: GradedSlip[]) => slips.every(s => s.status === 'lost');
 
-/**
- * The one on the most slips first, then the most money. Lost slips count too,
- * so rows hold still through the night; only what is dead sinks.
- */
+/** What is dead last. Then the team's and the game's own bets, then the one on the most slips, then the most money. */
 function heavier(a: Placed[], b: Placed[]): number {
-    const [x, y] = [slipsOf(a), slipsOf(b)];
+    const [x, y] = [a, b].map(list => unique(list.map(p => p.was)));
+    const [mine, theirs] = [a, b].map(list => Number(onPlayer(list[0].g.leg)));
     const money = (slips: GradedSlip[]) => slips.reduce((t, s) => t + (s.toWin ?? 0), 0);
-    return Number(isDead(a)) - Number(isDead(b)) || y.length - x.length || money(y) - money(x);
+    return Number(allLost(x)) - Number(allLost(y)) || mine - theirs || y.length - x.length || money(y) - money(x);
 }
 
-/** The bets on one game: the team's and the game's own first, then player by player, the heaviest first and the dead last. */
+/** The bets on one game, player by player. */
 export function entries(placed: Placed[]): Entry[] {
-    const onTeam = (list: Placed[]) => !isDead(list) && !onPlayer(list[0].g.leg);
     return groupBy(placed, p => entryKey(p.g.leg))
-        .sort((a, b) => Number(onTeam(b)) - Number(onTeam(a)) || heavier(a, b))
+        .sort(heavier)
         .map(list => {
             const { leg } = list[0].g;
-            return { key: entryKey(leg), name: legName(leg), tri: legTeam(leg), picks: picks(list), slips: slipsOf(list) };
+            return { key: entryKey(leg), name: legName(leg), tri: legTeam(leg), picks: picks(list), slips: unique(list.map(p => p.slip)) };
         });
 }
 
@@ -82,7 +82,7 @@ function picks(placed: Placed[]): Pick[] {
             const legs = groupBy(list, p => marketLabel(p.g.leg))
                 .map(([p]) => p.g)
                 .sort((a, b) => line(a) - line(b));
-            return { label: marketLabel(legs[0].leg, legs.map(line)), legs, dead: isDead(list) };
+            return { label: marketLabel(legs[0].leg, legs.map(line)), legs, dead: allLost(list.map(p => p.slip)) };
         });
 }
 

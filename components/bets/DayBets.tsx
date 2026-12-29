@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import type { Bets } from '@/hooks/useBets';
 import { money } from '@/lib/bets/format';
-import { isOpen, likeliest } from '@/lib/bets/order';
+import { isOpen } from '@/lib/bets/order';
 import type { GradedSlip } from '@/lib/bets/types';
 import { cn } from '@/lib/utils';
 import { Slip } from './Slip';
@@ -15,7 +15,7 @@ function Total({ label, children, className }: { label: string; children: string
     );
 }
 
-/** Every bet of the day in one card under the games, each with all its legs: the likeliest to cash on top. */
+/** Every bet of the day in one card under the games, each with all its legs. */
 export function DayBets({ bets: { slips, games, date } }: { bets: Bets }) {
     const id = useId();
     const open = slips.filter(isOpen);
@@ -40,7 +40,7 @@ export function DayBets({ bets: { slips, games, date } }: { bets: Bets }) {
                 </dl>
             </div>
             <ul className="gap-x-8 md:columns-2 xl:columns-3">
-                {likeliest(slips, games).map(s => (
+                {slips.map(s => (
                     <Slip key={s.id} slip={s} games={games} date={date} />
                 ))}
             </ul>

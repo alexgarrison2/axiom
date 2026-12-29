@@ -18,7 +18,7 @@ const winner = (tri: string, at: Partial<GradedLeg> & { odds?: number } = {}): G
     return { leg: { kind: 'count', games: [game], of: [us], minus: [them], stats: ['goals'], side: 'over', line: 0, odds: at.odds }, status: at.status ?? 'pending', value: at.value ?? null, startsAt: '2026-12-29T00:00:00Z' };
 };
 const slip = (id: string, odds: number, legs: GradedLeg[], over: Partial<GradedSlip> = {}): GradedSlip => ({ id, stake: 1, odds, toWin: decimal(odds) - 1, status: 'pending', legs, ...over });
-const placed = (...slips: GradedSlip[]) => slips.flatMap(s => s.legs.map(g => ({ g, slip: s })));
+const placed = (...slips: GradedSlip[]) => slips.flatMap(s => s.legs.map(g => ({ g, slip: s, was: s })));
 const at = (period: number, clock: string): LiveMap => {
     const g: LiveGame = { id: game.gameId, state: 'LIVE', period, periodType: 'REG', clock, intermission: false, lastPeriodType: null, away: { score: 0, sog: 0 }, home: { score: 0, sog: 0 } };
     return { [game.gameId]: g };
@@ -45,22 +45,30 @@ describe('entries', () => {
         expect(list[1].slips.map(s => s.id)).toEqual(['big', 'twos', 'threes']);
     });
 
-    it('holds its order as slips lose, and sinks only what no other slip needs', () => {
-        const night = (status: 'live' | 'lost') =>
-            entries(
-                placed(
-                    slip('a', 5000, [winner('DAL'), over('Jason Robertson', 3), over('Jason Robertson', 1, 'goals')], { status }),
-                    slip('b', 900, [over('Jason Robertson', 2, 'points')], { status: 'live' }),
-                    slip('c', 200, [over('Wyatt Johnston', 2), over('Jason Robertson', 2)], { status }),
-                    slip('d', 200, [over('Wyatt Johnston', 3)], { status: 'live' }),
-                    slip('e', 5000, [over('Miro Heiskanen', 1, 'assists')], { status }),
-                    slip('f', 100, [over('Mikko Rantanen', 1, 'goals')], { status: 'live' }),
-                ),
-            );
-        expect(show(night('live'))).toEqual(['DAL | ML', 'Jason Robertson | 2+ 3+ SOG | 1+ G | 2+ PTS', 'Wyatt Johnston | 2+ 3+ SOG', 'Miro Heiskanen | 1+ AST', 'Mikko Rantanen | 1+ G']);
-        const after = night('lost');
+    const night = (status: 'live' | 'lost') =>
+        placed(
+            slip('a', 5000, [winner('DAL'), over('Jason Robertson', 3), over('Jason Robertson', 1, 'goals')], { status }),
+            slip('b', 900, [over('Jason Robertson', 2, 'points')], { status: 'live' }),
+            slip('c', 200, [over('Wyatt Johnston', 2), over('Jason Robertson', 2)], { status }),
+            slip('d', 200, [over('Wyatt Johnston', 3)], { status: 'live' }),
+            slip('e', 5000, [over('Miro Heiskanen', 1, 'assists')], { status }),
+            slip('f', 100, [over('Mikko Rantanen', 1, 'goals')], { status: 'live' }),
+        );
+    const opened = ['DAL | ML', 'Jason Robertson | 2+ 3+ SOG | 1+ G | 2+ PTS', 'Wyatt Johnston | 2+ 3+ SOG', 'Miro Heiskanen | 1+ AST', 'Mikko Rantanen | 1+ G'];
+    const dead = (list: ReturnType<typeof entries>) => list.map(e => e.picks.map(p => p.dead));
+
+    it('puts last only what no other slip needs', () => {
+        expect(show(entries(night('live')))).toEqual(opened);
+        const after = entries(night('lost'));
         expect(show(after)).toEqual(['Jason Robertson | 2+ PTS | 2+ 3+ SOG | 1+ G', 'Wyatt Johnston | 2+ 3+ SOG', 'Mikko Rantanen | 1+ G', 'DAL | ML', 'Miro Heiskanen | 1+ AST']);
-        expect(after.map(e => e.picks.map(p => p.dead))).toEqual([[false, true, true], [false], [false], [true], [true]]);
+        expect(dead(after)).toEqual([[false, true, true], [false], [false], [true], [true]]);
+    });
+
+    it('holds the order it opened with as slips lose, and mutes them where they are', () => {
+        const before = night('live');
+        const held = entries(night('lost').map((p, i) => ({ ...p, was: before[i].slip })));
+        expect(show(held)).toEqual(opened);
+        expect(dead(held)).toEqual([[true], [true, true, false], [false], [true], [false]]);
     });
 
     it('stacks only plain overs on the same stat and period', () => {

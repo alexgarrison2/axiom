@@ -2,7 +2,14 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { Prediction } from '@/types/prediction';
+import { REORDER_AFTER_MS } from '@/lib/fresh';
 import { pollInterval, slateDone, type LiveGame, type LiveMap } from '@/lib/matchup/lifecycle';
+
+export interface LiveScores {
+    live: LiveMap;
+    /** The scores the slate's order goes by: as of when the page opened on this day, or came back after a while. */
+    order: LiveMap;
+}
 
 /**
  * Live scores for the games on one slate day, from /api/scores.
@@ -13,8 +20,8 @@ import { pollInterval, slateDone, type LiveGame, type LiveMap } from '@/lib/matc
  * clock once a minute); pauses while the tab is hidden and catches up when
  * it becomes visible again.
  */
-export function useLiveScores(date: string | null, games: Prediction[]): LiveMap {
-    const [live, setLive] = useState<LiveMap>({});
+export function useLiveScores(date: string | null, games: Prediction[]): LiveScores {
+    const [scores, setScores] = useState<LiveScores>({ live: {}, order: {} });
     const liveRef = useRef<LiveMap>({});
     const gamesRef = useRef(games);
 
@@ -27,6 +34,7 @@ export function useLiveScores(date: string | null, games: Prediction[]): LiveMap
         let timer: number | undefined;
         let stopped = false;
         let inflight: AbortController | null = null;
+        let last = 0;
         const hidden = () => document.visibilityState === 'hidden';
 
         const schedule = () => {
@@ -48,7 +56,9 @@ export function useLiveScores(date: string | null, games: Prediction[]): LiveMap
                     const next: LiveMap = { ...liveRef.current };
                     for (const g of body.games ?? []) if (ids.has(g.id)) next[g.id] = g;
                     liveRef.current = next;
-                    setLive(next);
+                    const again = Date.now() - last > REORDER_AFTER_MS;
+                    last = Date.now();
+                    setScores(prev => ({ live: next, order: again ? next : prev.order }));
                 }
             } catch {
                 /* network hiccup or abort: the next tick retries */
@@ -78,7 +88,7 @@ export function useLiveScores(date: string | null, games: Prediction[]): LiveMap
         };
     }, [date]);
 
-    return live;
+    return scores;
 }
 
 export default useLiveScores;

@@ -99,8 +99,10 @@ export default function PredictionsViewer({
     const polled = useLiveScores(date, dayGames);
     const bets = useBets(date);
     // The server's scores stand in for the first slate until the browser's own arrive (same feed).
-    const live = useMemo(() => (initialLive && date === initialDate ? { ...initialLive, ...polled } : polled), [initialLive, date, initialDate, polled]);
-    const slate = useMemo(() => sortSlate(dayGames, live), [dayGames, live]);
+    const early = date === initialDate ? initialLive : null;
+    const live = useMemo(() => ({ ...early, ...polled.live }), [early, polled.live]);
+    // A game that ends keeps its place while the page is being read.
+    const slate = useMemo(() => sortSlate(dayGames, { ...early, ...polled.order }), [dayGames, early, polled.order]);
     // Until the first scores arrive the cards don't know a started game's score.
     const scoresPending = Object.keys(live).length === 0;
     const swings = useMemo(() => (date ? biggestGames(implications, date) : []), [implications, date]);
