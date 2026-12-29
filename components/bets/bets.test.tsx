@@ -30,8 +30,8 @@ beforeEach(() => {
     vi.stubGlobal('IntersectionObserver', Watch);
     vi.stubGlobal('scrollBy', () => {});
     Element.prototype.animate = function (frames) {
-        const [{ backgroundColor }] = frames as Keyframe[];
-        if (backgroundColor) flashes.push({ mark: this, color: String(backgroundColor) });
+        const [{ backgroundColor, color = backgroundColor }] = frames as Keyframe[];
+        if (color) flashes.push({ mark: this, color: String(color) });
         const move = { playState: 'finished', cancel: () => {}, onfinish: null as (() => void) | null };
         queueMicrotask(() => act(() => move.onfinish?.()));
         return move as unknown as Animation;
@@ -60,6 +60,14 @@ const leg = (name: string, over: Partial<GradedLeg> = {}): GradedLeg => ({
     startsAt: '2026-12-29T00:00:00Z',
     ...over,
 });
+/** The Jets to win, at `score` (theirs last, as the home team). */
+const winner = (status: GradedLeg['status'], [away, home]: [number, number]): GradedLeg =>
+    leg('', {
+        leg: { kind: 'count', games: leg('').leg.games, of: [{ gameId: GAME, tri: 'WPG' }], minus: [{ gameId: GAME, tri: 'SJS' }], stats: ['goals'], side: 'over', line: 0 },
+        status,
+        value: home - away,
+        against: away,
+    });
 const slip = (id: string, legs: GradedLeg[], over: Partial<GradedSlip> = {}): GradedSlip => ({ id, stake: 5, odds: 264, toWin: 13.2, status: 'live', legs, ...over });
 const live: LiveGame = { id: GAME, state: 'LIVE', period: 2, periodType: 'REG', clock: '12:41', intermission: false, lastPeriodType: null, away: { score: 1, sog: 9 }, home: { score: 0, sog: 7 } };
 const bets = (slips: GradedSlip[], games: Bets['games'] = { [GAME]: live }): Bets => ({ date: '2026-12-28', slips, games, byGame: new Map([[GAME, slips.flatMap((s): Placed[] => s.legs.map(g => ({ g, slip: s, was: s })))]]) });
@@ -157,21 +165,37 @@ it('mutes a leg whose slip is already lost', () => {
 });
 
 it('puts the verdict in the dot that decides, with no words beside it', () => {
-    const who = { gameId: GAME, tri: 'WPG' };
     const count = (name: string, line: number, status: GradedLeg['status'], value: number): GradedLeg => leg(name, { leg: { ...leg(name).leg, line } as GradedLeg['leg'], status, value });
-    const winner = (status: GradedLeg['status'], value: number): GradedLeg => leg('', { leg: { kind: 'count', games: leg('').leg.games, of: [who], minus: [{ gameId: GAME, tri: 'SJS' }], stats: ['goals'], side: 'over', line: 0 }, status, value });
     const rows = (...legs: GradedLeg[]) => {
         cleanup();
         render(<CardLegs gameId={GAME} bets={bets([slip('a', legs)])} />);
         return screen.getAllByRole('button').map(b => `${seen(b)} ${drawn(b)}`);
     };
-    expect(rows(winner('won', 2), count('Short Man', 3.5, 'lost', 3), count('Tall Man', 1.5, 'won', 5))).toEqual(['WPGML ✓', 'Short Man4+ SOG ●●●✕', 'Tall Man2+ SOG ●✓']);
-    expect(rows(winner('lost', -1), count('Wall Man', 27.5, 'won', 31), count('Sieve Man', 27.5, 'lost', 25))).toEqual(['WPGML ✕', 'Wall Man28+ SOG ✓', 'Sieve Man28+ SOG25/28 ✕']);
-    // The card has the score right there; a slip does not.
-    expect(rows(winner('live', 1))).toEqual(['WPGML ●']);
+    expect(rows(winner('won', [1, 3]), count('Short Man', 3.5, 'lost', 3), count('Tall Man', 1.5, 'won', 5))).toEqual(['WPGML ✓', 'Short Man4+ SOG ●●●✕', 'Tall Man2+ SOG ●✓']);
+    expect(rows(winner('lost', [2, 1]), count('Wall Man', 27.5, 'won', 31), count('Sieve Man', 27.5, 'lost', 25))).toEqual(['WPGML ✕', 'Wall Man28+ SOG ✓', 'Sieve Man28+ SOG25/28 ✕']);
+});
+
+it('gives a team bet its score in a slip, where no card has it above, and blinks it with every goal', () => {
+    render(<CardLegs gameId={GAME} bets={bets([slip('a', [winner('live', [1, 2])])])} />);
+    expect(`${seen(screen.getByRole('button'))} ${drawn(screen.getByRole('button'))}`).toBe('WPGML ●');
     cleanup();
-    render(<DayBets bets={bets([slip('a', [winner('live', 1)])])} />);
-    expect(seen(screen.getByText('WPG').closest('li')!)).toBe('WPGMLUp 1P2 12:41');
+
+    const at = (...score: [number, number]) => <DayBets bets={bets([slip('a', [winner('live', score)])])} />;
+    const { rerender } = render(at(0, 0));
+    const row = screen.getByTitle('WPG').closest('li')!;
+    const next = (...score: [number, number]) => {
+        flashes = [];
+        rerender(at(...score));
+        Watch.look();
+        return [seen(row), drawn(row), ...flashes.map(f => `${f.mark.textContent || 'dot'} ${f.color}`)];
+    };
+    expect([seen(row), drawn(row)]).toEqual(['WPGMLSJS 0–0 WPGP2 12:41', '○']);
+    expect(next(0, 1)).toEqual(['WPGMLSJS 0–1 WPGP2 12:41', '●', '0–1 currentColor', 'dot currentColor']);
+    // The lead is the same bet as before: only the score is news.
+    expect(next(0, 2)).toEqual(['WPGMLSJS 0–2 WPGP2 12:41', '●', '0–2 currentColor']);
+    // Waved off.
+    expect(next(0, 1)).toEqual(['WPGMLSJS 0–1 WPGP2 12:41', '●', '0–1 var(--neg)']);
+    expect(next(1, 1)).toEqual(['WPGMLSJS 1–1 WPGP2 12:41', '○', '1–1 currentColor', 'dot var(--neg)']);
 });
 
 it('flashes the dot that changed once it is on screen, in red when it is taken back', () => {

@@ -3,7 +3,7 @@ import { decimal } from './format';
 import type { GradedLeg, GradedSlip, Leg, Slip, Status } from './types';
 
 export type FactsByGame = ReadonlyMap<string, Facts>;
-type Outcome = { status: Status; value: number | null };
+type Outcome = Pick<GradedLeg, 'status' | 'value' | 'against'>;
 
 const PENDING: Outcome = { status: 'pending', value: null };
 const LIVE: Outcome = { status: 'live', value: null };
@@ -22,11 +22,12 @@ function gradeCount(leg: Leg & { kind: 'count' }, games: FactsByGame): Outcome {
 
     const sum = (list: typeof whos) =>
         list.reduce((t, w) => t + (games.get(w.gameId)!.started ? leg.stats.reduce((s, stat) => s + games.get(w.gameId)!.count(w, stat, leg.per, leg.until), 0) : 0), 0);
-    const value = sum(leg.of) - sum(leg.minus ?? []);
+    const against = leg.minus?.length ? sum(leg.minus) : undefined;
+    const value = sum(leg.of) - (against ?? 0);
     const over = windows.every(w => w.over);
     // A count that only goes up can settle before the end; a margin or plus-minus cannot.
     const sure = over || (!leg.minus?.length && !leg.stats.includes('plusMinus'));
-    const at = (status: Status): Outcome => ({ status, value });
+    const at = (status: Status): Outcome => ({ status, value, against });
     if (leg.side === 'odd' || leg.side === 'even') return at(!over ? 'live' : (value % 2 !== 0) === (leg.side === 'odd') ? 'won' : 'lost');
     if (value > leg.line && sure) return at(leg.side === 'over' ? 'won' : 'lost');
     if (!over) return at('live');

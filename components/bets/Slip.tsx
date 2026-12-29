@@ -79,7 +79,7 @@ export function Slip({ slip, games, date, from }: { slip: GradedSlip; games: Liv
                     const rows = entries(legs.filter(l => !his(l)).map(g => ({ g, slip, was: slip })));
                     return rows.map((e, i) => (
                         <li key={`${legs[0].leg.games[0]?.gameId} ${e.key}`} className="min-w-0">
-                            <EntryRow entry={e} lead={!here(legs[0])}>
+                            <EntryRow entry={e} score={!here(legs[0])}>
                                 {i === rows.length - 1 && !here(legs[0]) ? <Timing legs={legs} games={games} date={date} /> : null}
                             </EntryRow>
                         </li>
