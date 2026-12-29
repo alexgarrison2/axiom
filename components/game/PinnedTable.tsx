@@ -60,7 +60,7 @@ export function PinnedTable({ label, head, children }: { label: string; head: Re
 
     return (
         <div className="relative">
-            <StickyHead ref={headRef} className="top-[calc(var(--appbar-h)+var(--vv-top,0px)+var(--game-rail-h,0px))] bg-bg">
+            <StickyHead ref={headRef} className="top-[calc(var(--appbar-end)+var(--game-rail-h,0px))] bg-bg">
                 <table className={cn(TABLE, 'table-fixed')} style={cols ? { width: cols.total } : undefined}>
                     {cols ? (
                         <colgroup>

@@ -71,7 +71,7 @@ export function useGame(): GameCtx {
 /** Section frame: heading on the shared rhythm, anchor for the rail. `display` swaps the visible heading (the title stays for screen readers). */
 export function GameSection({ id, title, display, aside, children }: { id: string; title: string; display?: React.ReactNode; aside?: React.ReactNode; children: React.ReactNode }) {
     return (
-        <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-[calc(var(--appbar-h)+var(--vv-top,0px)+60px)]">
+        <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-[calc(var(--appbar-end)+60px)]">
             <div className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
                 <h2 id={`${id}-h`} className="font-display text-h2 font-bold uppercase leading-none tracking-wide text-fg-1">
                     {display ? (

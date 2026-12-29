@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { createPortal } from 'react-dom';
+import { appBarEnd } from '@/lib/scroll';
 import { cn } from '@/lib/utils';
 import type { Player } from '@/lib/game/types';
 
@@ -132,7 +133,7 @@ function TipCard({ tip, rebase }: { tip: Tip; rebase: () => void }) {
         // The layout viewport: on phones innerWidth can include a transient overflow.
         const cw = Math.min(vw, document.documentElement.clientWidth || vw);
         // Clear of the app bar and the sticky section rail above, and of the bottom tab bar below.
-        const minTop = rootPx('--appbar-h', 52) + 64;
+        const minTop = appBarEnd() + 64;
         const maxBottom = vh - (vw < 768 ? rootPx('--tabbar-h', 56) + 24 : 8);
         // The tapped mark (a row can be wider than the screen: then just a fingertip around the tap).
         const raw = tip.mark && tip.mark.r - tip.mark.l < cw * 0.6 ? tip.mark : { l: tip.x - 14, t: tip.y - 14, r: tip.x + 14, b: tip.y + 14 };

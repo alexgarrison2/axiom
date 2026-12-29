@@ -1,12 +1,15 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { Prediction } from '@/types/prediction';
 import type { DetailsState } from './DetailsLoading';
 import type { GameImplication } from '@/utils/implications';
 import type { Phase } from '@/lib/matchup/lifecycle';
 import { Segmented } from '@/components/ui/segmented';
 import { loadGameDetails } from '@/lib/client-data';
+import { appBarEnd, holdPage } from '@/lib/scroll';
+import { cn } from '@/lib/utils';
 import { PreviewPanel } from './PreviewPanel';
 import { LineupsPanel } from './LineupsPanel';
 import { OddsPanel } from './OddsPanel';
@@ -35,12 +38,23 @@ const TABS: { value: Tab; label: string }[] = [
 /**
  * Expanded card body, mounted only while the card is open. Heavy data
  * (lineups, goalies, injuries, recent games, news) comes from one memoized
- * request shared by every card.
+ * request shared by every card. The tabs stay pinned while a card's panel
+ * scrolls by, so another tab or closing it is always one tap away.
  */
 export default function Details({ p, phase, implication, onCollapse, tab: tabProp, onTab }: DetailsProps) {
     const [tabState, setTabState] = useState<Tab>('preview');
     const tab = tabProp ?? tabState;
-    const setTab = onTab ?? setTabState;
+    const bar = useRef<HTMLDivElement>(null);
+    const setTab = (t: Tab) => {
+        const release = holdPage();
+        const { bottom, height } = bar.current!.getBoundingClientRect();
+        flushSync(() => (onTab ?? setTabState)(t));
+        // From halfway down one tab, the next starts at its top, right under the pinned tabs.
+        const start = Math.max(bottom, appBarEnd() + height);
+        const { top } = bar.current!.nextElementSibling!.getBoundingClientRect();
+        if (top < start) window.scrollBy({ top: top - start, behavior: 'instant' });
+        setTimeout(release, 100);
+    };
     const [state, setState] = useState<DetailsState>({ status: 'loading' });
     const panelId = useId();
     const game = `${p.away.team.commonName} at ${p.home.team.commonName}`;
@@ -57,8 +71,22 @@ export default function Details({ p, phase, implication, onCollapse, tab: tabPro
     }, [p.id]);
 
     return (
-        <div className="relative flex flex-col gap-3 border-t border-dashed border-line px-3 pb-2 pt-3 cq-md:px-4">
-            <Segmented label={`${game} details`} options={TABS} value={tab} onChange={setTab} size="sm" block optionClassName="px-1.5 tracking-[0.06em] cq-md:px-3 cq-md:tracking-[0.12em]" />
+        <div className="relative flex flex-col border-t border-dashed border-line px-3 pb-3 cq-md:px-4">
+            <div ref={bar} className={cn('flex items-center gap-1 py-3', onCollapse && 'sticky top-[var(--appbar-end)] z-[3] -mx-3 bg-surface-1 px-3 cq-md:-mx-4 cq-md:px-4')}>
+                <Segmented label={`${game} details`} options={TABS} value={tab} onChange={setTab} size="sm" block optionClassName="px-1.5 tracking-[0.06em] cq-md:px-3 cq-md:tracking-[0.12em]" />
+                {onCollapse ? (
+                    <button
+                        type="button"
+                        onClick={onCollapse}
+                        aria-label={`Collapse ${game}`}
+                        className="-mr-2 inline-flex h-8 w-9 shrink-0 items-center justify-center rounded-control text-fg-3 transition-colors hover:bg-surface-2 hover:text-fg-1 coarse:h-11"
+                    >
+                        <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4">
+                            <path d="M4 10l4-4 4 4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                    </button>
+                ) : null}
+            </div>
             {/* No inner scroll box: the page scrolls, so a thumb never gets caught in a nested scroller. */}
             <div
                 id={panelId}
@@ -71,18 +99,6 @@ export default function Details({ p, phase, implication, onCollapse, tab: tabPro
                 {tab === 'odds' ? <OddsPanel p={p} phase={phase} /> : null}
                 {tab === 'news' ? <NewsPanel p={p} state={state} /> : null}
             </div>
-            {onCollapse ? (
-                <button
-                    type="button"
-                    onClick={onCollapse}
-                    aria-label={`Collapse ${game}`}
-                    className="mx-auto inline-flex h-7 w-12 items-center justify-center rounded-control text-fg-3 transition-colors hover:bg-surface-2 hover:text-fg-1 coarse:h-11"
-                >
-                    <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4">
-                        <path d="M4 10l4-4 4 4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                </button>
-            ) : null}
         </div>
     );
 }

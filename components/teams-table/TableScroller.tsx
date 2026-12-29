@@ -83,7 +83,7 @@ export const StickyHead = React.forwardRef<HTMLDivElement, { className?: string;
             ref={ref}
             onScroll={onScroll}
             className={cn(
-                'sticky top-[calc(var(--appbar-h)+var(--vv-top,0px))] z-[6] hidden overflow-x-auto overflow-y-hidden overscroll-x-contain scrollbar-hide max-lg:block [@media(max-height:500px)]:block',
+                'sticky top-[var(--appbar-end)] z-[6] hidden overflow-x-auto overflow-y-hidden overscroll-x-contain scrollbar-hide max-lg:block [@media(max-height:500px)]:block',
                 className,
             )}
         >

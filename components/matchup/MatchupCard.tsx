@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic';
 import type { Prediction } from '@/types/prediction';
 import type { GameImplication } from '@/utils/implications';
 import { GameBets } from '@/components/bets/context';
+import { Fold } from '@/components/ui/fold';
 import { WinBar } from '@/components/ui/win-bar';
 import { clashSafePair } from '@/components/ui/team-color';
 import { cardAnchor, finalLabel, hasScore, modelCorrect, phaseOf, type LiveGame, type Phase } from '@/lib/matchup/lifecycle';
@@ -216,7 +217,6 @@ function FooterSide({ p, side, phase }: { p: Prediction; side: 'away' | 'home'; 
 export function MatchupCard({ p, live, implication, playoffOdds, highlighted, seriesScore, pinned = false, noAnchor = false, detailTab, onDetailTab, scorePending = false }: MatchupCardProps) {
     const [openState, setOpen] = useState(false);
     const open = pinned || openState;
-    const ref = useRef<HTMLElement>(null);
     const toggleRef = useRef<HTMLButtonElement>(null);
     const uid = useId();
     const titleId = `${uid}-title`;
@@ -251,18 +251,10 @@ export function MatchupCard({ p, live, implication, playoffOdds, highlighted, se
     const awayLost = phase === 'final' && scored && live.away.score < live.home.score;
     const homeLost = phase === 'final' && scored && live.home.score < live.away.score;
 
-    // The Collapse button unmounts with the panel: hand focus back to the card toggle.
+    // The Collapse button goes with the panel: hand focus back to the card toggle.
     const collapse = useCallback(() => {
         setOpen(false);
         toggleRef.current?.focus({ preventScroll: true });
-        const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-        requestAnimationFrame(() =>
-            ref.current?.scrollIntoView({
-                block: 'nearest',
-                inline: 'nearest',
-                behavior: reduce ? 'auto' : 'smooth',
-            }),
-        );
     }, []);
 
     let finalText: string | null = null;
@@ -277,7 +269,6 @@ export function MatchupCard({ p, live, implication, playoffOdds, highlighted, se
 
     return (
         <article
-            ref={ref}
             id={noAnchor ? undefined : anchor}
             aria-labelledby={finalText ? `${titleId} ${resultId}` : titleId}
             data-phase={phase}
@@ -474,24 +465,30 @@ export function MatchupCard({ p, live, implication, playoffOdds, highlighted, se
                     )}
 
                     {/* Footer: tricode + book odds under each end of the bar, our odds and projected goals under them, the flag in the middle. */}
-                    <div className={footer}>
-                        <FooterSide p={p} side="away" phase={phase} />
-                        <span className={footerFlag}>
-                            <Flag p={p} phase={phase} live={live} />
-                        </span>
-                        <FooterSide p={p} side="home" phase={phase} />
+                    <div>
+                        <div className={footer}>
+                            <FooterSide p={p} side="away" phase={phase} />
+                            <span className={footerFlag}>
+                                <Flag p={p} phase={phase} live={live} />
+                            </span>
+                            <FooterSide p={p} side="home" phase={phase} />
+                        </div>
+                        {phase !== 'final' && hasPrediction(p) && p.away.xg != null && p.home.xg != null ? (
+                            <Fold open={open}>
+                                <div className="pt-2.5 cq-md:pt-3">
+                                    <GoalsBar away={a} home={h} ax={p.away.xg} hx={p.home.xg} line={fmtLine(p.markets?.total?.line ?? p.totalLine)} colors={colors} />
+                                </div>
+                            </Fold>
+                        ) : null}
                     </div>
-                    {open && phase !== 'final' && hasPrediction(p) && p.away.xg != null && p.home.xg != null ? (
-                        <GoalsBar away={a} home={h} ax={p.away.xg} hx={p.home.xg} line={fmtLine(p.markets?.total?.line ?? p.totalLine)} colors={colors} />
-                    ) : null}
                     </>
                 )}
                 <GameBets gameId={p.id} />
             </div>
 
-            <div id={detailsId} hidden={!open}>
-                {open ? <Details p={p} phase={phase} implication={implication} playoffOdds={playoffOdds} onCollapse={pinned ? undefined : collapse} tab={detailTab} onTab={onDetailTab} /> : null}
-            </div>
+            <Fold id={detailsId} open={open}>
+                <Details p={p} phase={phase} implication={implication} playoffOdds={playoffOdds} onCollapse={pinned ? undefined : collapse} tab={detailTab} onTab={onDetailTab} />
+            </Fold>
         </article>
     );
 }

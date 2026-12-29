@@ -72,7 +72,7 @@ export function MilestonesBoard({ preview, counts, src, sinceTag }: {
             <h2 id="ms-board" className="sr-only">
                 All milestones this season
             </h2>
-            <div className="sticky top-[calc(var(--appbar-h)+var(--vv-top,0px))] z-20 -mx-4 flex flex-col gap-2 border-b border-line bg-bg/95 px-4 py-2 backdrop-blur md:-mx-6 md:px-6 lg:flex-row lg:items-center">
+            <div className="sticky top-[var(--appbar-end)] z-20 -mx-4 flex flex-col gap-2 border-b border-line bg-bg/95 px-4 py-2 backdrop-blur md:-mx-6 md:px-6 lg:flex-row lg:items-center">
                 <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 scrollbar-hide md:mx-0 md:flex-wrap md:px-0" role="group" aria-label="Milestone kind">
                     {KINDS.map(k => (
                         <FilterChip key={k.key} selected={kind === k.key} onSelectedChange={() => reset(setKind)(k.key)} count={counts[k.key]}>
