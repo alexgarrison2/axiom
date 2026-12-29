@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { LiveGame, LiveMap } from '@/lib/matchup/lifecycle';
 import { decimal } from './format';
-import { chance, entries, legsByGame, likeliest } from './order';
+import { cardGames, chance, entries, legsByGame, likeliest } from './order';
 import type { GradedLeg, GradedSlip, Leg, Stat } from './types';
 
 const game = { gameId: '2026029001', date: '2026-12-28', away: 'DAL', home: 'COL' };
@@ -23,6 +23,21 @@ const at = (period: number, clock: string): LiveMap => {
     const g: LiveGame = { id: game.gameId, state: 'LIVE', period, periodType: 'REG', clock, intermission: false, lastPeriodType: null, away: { score: 0, sog: 0 }, home: { score: 0, sog: 0 } };
     return { [game.gameId]: g };
 };
+
+describe('cardGames', () => {
+    const ids = (leg: Leg) => cardGames(leg).map(g => g.gameId);
+    const teams = (...games: (typeof game)[]): Leg => ({ kind: 'count', games, of: games.map(g => ({ gameId: g.gameId, tri: g.away })), stats: ['goals'], side: 'over', line: 50.5 });
+
+    it('keeps a total over several games off their cards', () => {
+        expect(ids(teams(game, late))).toEqual([]);
+        expect(ids(teams(game))).toEqual([game.gameId]);
+    });
+
+    it('shows two players added up on both their games', () => {
+        const [a, b] = [over('Jason Robertson', 2).leg, over('Matty Beniers', 2, 'shots', { in: late }).leg] as (Leg & { kind: 'count' })[];
+        expect(ids({ ...a, games: [game, late], of: [...a.of, ...b.of] })).toEqual([game.gameId, late.gameId]);
+    });
+});
 
 describe('entries', () => {
     const show = (list: ReturnType<typeof entries>) => list.map(e => [e.name, ...e.picks.map(p => p.label)].join(' | '));
