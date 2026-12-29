@@ -5351,13 +5351,23 @@
                 "number": 86,
                 "pos": "rw",
                 "id": 2031,
-                "ppUnit": 2,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
             }
         ],
         "f2": [
+            {
+                "name": "Jakob Pelletier",
+                "number": 22,
+                "pos": "lw",
+                "id": 28670,
+                "ppUnit": 2,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "new"
+            },
             {
                 "name": "Dominic James",
                 "number": 17,
@@ -5381,14 +5391,14 @@
         ],
         "f3": [
             {
-                "name": "Ilya Mikheyev",
-                "number": 95,
+                "name": "Jeffrey Viel",
+                "number": 28,
                 "pos": "lw",
-                "id": 30651,
+                "id": 24312,
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             },
             {
                 "name": "Zemgus Girgensons",
@@ -5401,10 +5411,10 @@
                 "movement": null
             },
             {
-                "name": "Victor Hedman",
-                "number": 77,
+                "name": "Ilya Mikheyev",
+                "number": 95,
                 "pos": "rw",
-                "id": 1369,
+                "id": 30651,
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
@@ -5413,14 +5423,14 @@
         ],
         "f4": [
             {
-                "name": "Jeffrey Viel",
-                "number": 28,
+                "name": "Nick Abruzzese",
+                "number": null,
                 "pos": "lw",
-                "id": 24312,
-                "ppUnit": 2,
+                "id": 30037,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             },
             {
                 "name": "Lucas Mercuri",
@@ -5452,7 +5462,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             },
             {
                 "name": "John Carlson",
@@ -5488,6 +5498,16 @@
             }
         ],
         "d3": [
+            {
+                "name": "Victor Hedman",
+                "number": 77,
+                "pos": "ld",
+                "id": 1369,
+                "ppUnit": 2,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": null
+            },
             {
                 "name": "Maxwell Crozier",
                 "number": 24,
@@ -5669,9 +5689,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Benjamin Pierce",
-        "updated_at": "2026-12-28T23:44:58.379Z",
-        "fetched_at": "2026-12-29T15:03:11Z"
+        "lineup_source": "Projected",
+        "updated_at": "2026-12-29T15:13:18.212Z",
+        "fetched_at": "2026-12-29T15:40:42Z"
     },
     "ANA": {
         "f1": [
