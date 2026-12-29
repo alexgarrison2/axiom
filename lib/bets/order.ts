@@ -9,7 +9,7 @@
  */
 import type { LiveMap } from '@/lib/matchup/lifecycle';
 import { decimal, legName, legTeam, marketLabel, overTarget, played, stackOf } from './format';
-import type { GradedLeg, GradedSlip, Leg, Status } from './types';
+import type { GameRef, GradedLeg, GradedSlip, Leg, Status } from './types';
 
 /** A leg and the slip it is on: as that slip stands, and as it stood when the order was set, which is all the order goes by. */
 export interface Placed {
@@ -51,6 +51,9 @@ export const entryKey = (leg: Leg) => `${legTeam(leg) ?? ''} ${legName(leg)}`;
 
 const onPlayer = (leg: Leg): boolean =>
     leg.kind === 'count' ? leg.of.some(w => w.playerId) : leg.kind === 'any' ? leg.legs.some(onPlayer) : (leg.kind === 'goal' || leg.kind === 'race') && !!leg.who?.playerId;
+
+/** The games whose cards show a leg. The teams' total over several games is about no one of them, so only its slip has it. */
+export const cardGames = (leg: Leg): GameRef[] => (leg.kind === 'count' && leg.games.length > 1 && !onPlayer(leg) ? [] : leg.games);
 
 const unique = (slips: GradedSlip[]) => [...new Set(slips)];
 const allLost = (slips: GradedSlip[]) => slips.every(s => s.status === 'lost');

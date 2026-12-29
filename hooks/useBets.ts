@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ownerHint } from '@/lib/bets/hint';
-import type { Placed } from '@/lib/bets/order';
+import { cardGames, type Placed } from '@/lib/bets/order';
 import type { BetsPayload, GradedSlip } from '@/lib/bets/types';
 import { REORDER_AFTER_MS } from '@/lib/fresh';
 import type { LiveMap } from '@/lib/matchup/lifecycle';
@@ -12,7 +12,7 @@ export interface Bets {
     slips: GradedSlip[];
     /** Clock and score of the games they are on. */
     games: LiveMap;
-    /** The legs on each game. */
+    /** The legs each game's card shows. */
     byGame: ReadonlyMap<string, Placed[]>;
 }
 
@@ -83,7 +83,7 @@ export function useBets(date: string | null): Bets {
         const byGame = new Map<string, Placed[]>();
         const slips = data.first.map(was => {
             const slip = now.get(was.id)!;
-            for (const g of slip.legs) for (const { gameId } of g.leg.games) byGame.set(gameId, [...(byGame.get(gameId) ?? []), { g, slip, was }]);
+            for (const g of slip.legs) for (const { gameId } of cardGames(g.leg)) byGame.set(gameId, [...(byGame.get(gameId) ?? []), { g, slip, was }]);
             return slip;
         });
         return { date: data.date, slips, games: data.games, byGame };
