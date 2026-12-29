@@ -156,7 +156,7 @@ Calls `generate_history.py`:
 Calls `backfill_player_stats.py`:
 - Finds any game IDs in gamestats not yet in `player_stats.csv`
 - Fetches boxscore from NHL API for each
-- **Incremental:** skips already-processed games. A full run also re-reads the games since `season.recheck_since()` (and any older one without a winning goalie), because the NHL corrects box scores after the game. The stage fails when a settled game's shots or saves differ from its team rows.
+- **Incremental:** skips already-processed games. A full run also re-reads the games since `season.recheck_since()` (and any older one without a winning goalie), because the NHL corrects box scores after the game. The stage fails when a settled game's saves differ from its team rows.
 - Writes: `nhl_season_<yyyy>_<yyyy>_player_stats.csv`
 
 ---
