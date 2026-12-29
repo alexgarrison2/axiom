@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ScrollRegion } from '@/components/ui/scroll-region';
 import { Segmented } from '@/components/ui/segmented';
 import { legibleOn, readableTextOn } from '@/components/ui/color';
+import { appBarEnd } from '@/lib/scroll';
 import { cn } from '@/lib/utils';
 import {
     clockOf,
@@ -409,7 +410,7 @@ export function Pulse() {
         const css = getComputedStyle(document.documentElement);
         const px = (v: string, d: number) => parseFloat(css.getPropertyValue(v)) || d;
         const bottom = window.innerHeight - (window.innerWidth < 768 ? px('--tabbar-h', 56) + 12 : 8);
-        const top = px('--appbar-h', 52) + px('--game-rail-h', 0) + 8;
+        const top = appBarEnd() + px('--game-rail-h', 0) + 8;
         const r = chip.getBoundingClientRect();
         const d = r.bottom > bottom ? Math.min(r.bottom - bottom, r.top - top) : r.top < top ? r.top - top : 0;
         if (d) window.scrollBy({ top: d, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });

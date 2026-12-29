@@ -91,7 +91,6 @@ export function GameList({
     const [result, setResult] = React.useState<ResultFilter>('all');
     const [includeRetro, setIncludeRetro] = React.useState(false);
     const [shown, setShown] = React.useState(PAGE);
-    const [open, setOpen] = React.useState<number | null>(null);
     /** Expanded days. Every day starts collapsed and only the reader opens one. */
     const [openDays, setOpenDays] = React.useState<ReadonlySet<string>>(() => new Set());
     /** The breakdown table's grouping: kept here so it survives a season switch. */
@@ -109,7 +108,6 @@ export function GameList({
     // Back to the first page, all collapsed, when the selection changes.
     React.useEffect(() => {
         setShown(PAGE);
-        setOpen(null);
         setOpenDays(new Set());
     }, [season, type, includeRetro]);
 
@@ -427,8 +425,6 @@ export function GameList({
                                     key={g.id}
                                     game={g}
                                     showLegacy={!allLegacy && !!currentSeason && g.season >= currentSeason}
-                                    open={open === g.id}
-                                    onToggle={() => setOpen(o => (o === g.id ? null : g.id))}
                                 />
                             ))}
                         </DayItem>
@@ -647,7 +643,9 @@ function DayItem({ day, phone, open, onToggle, children }: { day: DayGroup; phon
     );
 }
 
-function GameRowItem({ game: g, open, onToggle, showLegacy }: { game: GradedGame; open: boolean; onToggle: () => void; showLegacy?: boolean }) {
+/** One graded game. It opens on its own: shutting another above it would move the row just tapped. */
+function GameRowItem({ game: g, showLegacy }: { game: GradedGame; showLegacy?: boolean }) {
+    const [open, setOpen] = React.useState(false);
     const pick = pickOf(g);
     const ok = isCorrect(g);
     const bet = pickUnits(g);
@@ -700,7 +698,7 @@ function GameRowItem({ game: g, open, onToggle, showLegacy }: { game: GradedGame
                 type="button"
                 aria-expanded={open}
                 aria-controls={detailId}
-                onClick={onToggle}
+                onClick={() => setOpen(!open)}
                 className={cn(
                     'grid w-full grid-cols-[2rem_minmax(0,1fr)_1.25rem] items-center gap-x-3 gap-y-2 px-3 py-3.5 text-left text-body transition-colors hover:bg-line/80 md:gap-x-3 md:px-4 coarse:min-h-11',
                     COLS,

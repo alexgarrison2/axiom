@@ -275,18 +275,9 @@ test.describe('home slate', () => {
         await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     });
 
-    test('Collapse hands keyboard focus back to the card toggle, without smooth scroll under reduced motion', async ({ page }) => {
+    test('Collapse, from far down a card, goes back to its top at once and hands keyboard focus to the card toggle', async ({ page }) => {
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await openSlate(page);
-        const behaviours: string[] = [];
-        await page.exposeFunction('__scrollBehaviour', (b: string) => behaviours.push(b));
-        await page.evaluate(() => {
-            const orig = Element.prototype.scrollIntoView;
-            Element.prototype.scrollIntoView = function (arg?: boolean | ScrollIntoViewOptions) {
-                (window as unknown as { __scrollBehaviour: (b: string) => void }).__scrollBehaviour(typeof arg === 'object' ? String(arg.behavior ?? 'auto') : 'auto');
-                return orig.call(this, arg);
-            };
-        });
         const cardsOnPage = expandable(page);
         const n = Math.min(await cardsOnPage.count(), 3);
         const names = new Set<string>();
@@ -300,14 +291,17 @@ test.describe('home slate', () => {
             const name = (await collapse.getAttribute('aria-label')) ?? '';
             expect(name).not.toContain('@');
             names.add(name);
+            // The tabs, and Collapse beside them, stay pinned while the panel scrolls by.
+            await card.evaluate(el => window.scrollBy({ top: el.getBoundingClientRect().bottom - window.innerHeight, behavior: 'instant' }));
             await collapse.focus();
             await page.keyboard.press('Enter');
             await expect(toggle).toHaveAttribute('aria-expanded', 'false');
             expect(await toggle.evaluate(el => el === document.activeElement)).toBe(true);
+            const belowBar = await card.evaluate(el => el.getBoundingClientRect().top - document.querySelector('header')!.getBoundingClientRect().bottom);
+            expect(belowBar).toBeGreaterThanOrEqual(0);
+            expect(belowBar).toBeLessThan(300);
         }
         expect(names.size).toBe(n);
-        expect(behaviours.length).toBeGreaterThan(0);
-        expect(behaviours).not.toContain('smooth');
     });
 
     test('the legend opens Reading a card, and a Why-tab chip opens its glossary entry', async ({ page }) => {

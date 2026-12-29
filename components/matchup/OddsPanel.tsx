@@ -17,7 +17,8 @@ import { useHydrated } from './GameTime';
 import { MarketsTable } from './MarketsTable';
 import { hasInfoOnlyEv, marketRows } from '@/lib/matchup/markets';
 
-const OddsHistoryModal = dynamic(() => import('@/components/OddsHistoryModal'));
+// With no loading state of its own it would blank the whole card while it loads.
+const OddsHistoryModal = dynamic(() => import('@/components/OddsHistoryModal'), { loading: () => null });
 
 export function oddsHistoryUrl(p: Prediction): string {
     const q = new URLSearchParams({ gameId: p.id, date: p.date, legacyId: p.legacyId });

@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
+import { appBarEnd } from '@/lib/scroll';
 import { cn } from '@/lib/utils';
 import type { GameModel } from '@/lib/game/types';
 import { GameProvider, GameSection, useGame } from './GameContext';
@@ -118,7 +119,7 @@ function Rail({ active, score, edge }: { active: string; score: boolean; edge: S
         }
     }, [active]);
     return (
-        <nav ref={nav} aria-label="Game sections" className="sticky top-[calc(var(--appbar-h)+var(--vv-top,0px))] z-20 -mx-4 flex flex-col gap-2 border-b border-line bg-bg/95 px-4 py-2 backdrop-blur md:-mx-6 md:flex-row md:items-center md:gap-4 md:px-6">
+        <nav ref={nav} aria-label="Game sections" className="sticky top-[var(--appbar-end)] z-20 -mx-4 flex flex-col gap-2 border-b border-line bg-bg/95 px-4 py-2 backdrop-blur md:-mx-6 md:flex-row md:items-center md:gap-4 md:px-6">
             {/* The score rides along once the score band has scrolled away: its own row on phones, left of the chips wider. */}
             {score ? (
                 <div className="flex justify-center motion-safe:animate-in motion-safe:fade-in md:justify-start md:border-r md:border-line md:pr-4">
@@ -155,7 +156,7 @@ function useScrolledPast<T extends HTMLElement>(): [React.RefObject<T | null>, b
     React.useEffect(() => {
         const el = ref.current?.querySelector('header > div') ?? ref.current;
         if (!el || typeof IntersectionObserver === 'undefined') return;
-        const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--appbar-h')) || 56;
+        const bar = appBarEnd();
         // Gone once its lower half is under the app bar: the scores are no longer readable there.
         const io = new IntersectionObserver(([e]) => setPast(e.intersectionRatio < 0.5 && e.boundingClientRect.top < bar), { rootMargin: `-${Math.round(bar)}px 0px 0px 0px`, threshold: [0, 0.5, 1] });
         io.observe(el);

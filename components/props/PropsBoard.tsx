@@ -41,6 +41,7 @@ import {
 import { PropDetail } from './PropDetail';
 
 const PAGE = 50;
+const NONE: ReadonlySet<number> = new Set();
 
 export interface PropsBoardProps {
     src: string;
@@ -127,7 +128,8 @@ export default function PropsBoard({ src, detailSrc, games: serverGames, slateDa
     const [filter, setFilter] = React.useState<Filter>(DEFAULT_FILTER);
     const [sort, setSort] = React.useState<{ key: SortKey; dir: 'asc' | 'desc' } | null>(null);
     const [shown, setShown] = React.useState(PAGE);
-    const [open, setOpen] = React.useState<number | null>(null);
+    /** Opened rows. One never shuts another: the row just tapped would jump by the other's height. */
+    const [open, setOpen] = React.useState<ReadonlySet<number>>(NONE);
     // undefined = not loaded yet, null = failed.
     const [detail, setDetail] = React.useState<PropsDetailDoc | null | undefined>(undefined);
     const detailRequested = React.useRef(false);
@@ -169,7 +171,7 @@ export default function PropsBoard({ src, detailSrc, games: serverGames, slateDa
     }, [src]);
 
     React.useEffect(() => {
-        if (open == null || detailRequested.current) return;
+        if (!open.size || detailRequested.current) return;
         detailRequested.current = true;
         // Stamped with the board's build so a cached detail file never pairs with a newer board.
         fetch(doc ? `${detailSrc}?v=${encodeURIComponent(doc.generated_at)}` : detailSrc)
@@ -200,7 +202,7 @@ export default function PropsBoard({ src, detailSrc, games: serverGames, slateDa
         setCatKey(k);
         setChoice(k === 'sog' ? 'book' : categoryOf(k).lines[0].key);
         if (k !== 'pts' && k !== 'a' && filter.boost) update({ boost: false });
-        setOpen(null);
+        setOpen(NONE);
         setShown(PAGE);
     };
     const onSort = (key: SortKey) => {
@@ -228,7 +230,15 @@ export default function PropsBoard({ src, detailSrc, games: serverGames, slateDa
     );
     const showAtt = cat.key === 'sog';
     const colCount = 7 + (view === 'tonight' ? 4 : 0) + (showAtt ? 1 : 0) + (priced ? 3 : 0);
-    const toggleOpen = React.useCallback((id: number) => setOpen(o => (o === id ? null : id)), []);
+    const toggleOpen = React.useCallback(
+        (id: number) =>
+            setOpen(prev => {
+                const next = new Set(prev);
+                if (!next.delete(id)) next.add(id);
+                return next;
+            }),
+        [],
+    );
 
     // Phones: the filter chips scroll with the page; only the stat and line stay pinned.
     const chips = (className: string) => (
@@ -281,7 +291,7 @@ export default function PropsBoard({ src, detailSrc, games: serverGames, slateDa
                             onChange={v => {
                                 setView(v);
                                 setSort(null);
-                                setOpen(null);
+                                setOpen(NONE);
                                 update({ games: [] });
                             }}
                             options={[
@@ -331,7 +341,7 @@ export default function PropsBoard({ src, detailSrc, games: serverGames, slateDa
             />
 
             {/* Sticky: the stat and line always stay named while the table scrolls. */}
-            <div ref={barRef} className="sticky top-[calc(var(--appbar-h)+var(--vv-top,0px))] z-20 [@media(max-height:500px)_and_(max-width:1023px)]:static -mx-4 flex flex-col gap-2 border-b border-line bg-bg/95 px-4 py-2 backdrop-blur md:-mx-6 md:px-6">
+            <div ref={barRef} className="sticky top-[var(--appbar-end)] z-20 [@media(max-height:500px)_and_(max-width:1023px)]:static -mx-4 flex flex-col gap-2 border-b border-line bg-bg/95 px-4 py-2 backdrop-blur md:-mx-6 md:px-6">
                 <div className="flex flex-wrap items-center gap-2">
                     <Segmented
                         label="Category"
@@ -432,10 +442,10 @@ export default function PropsBoard({ src, detailSrc, games: serverGames, slateDa
                                     choice={choice}
                                     view={view}
                                     priced={priced}
-                                    open={open === r.p.id}
+                                    open={open.has(r.p.id)}
                                     showAtt={showAtt}
-                                    detail={open !== r.p.id || detail === undefined ? undefined : (detail?.players[String(r.p.id)] ?? null)}
-                                    detailDoc={open === r.p.id ? detail : undefined}
+                                    detail={!open.has(r.p.id) || detail === undefined ? undefined : (detail?.players[String(r.p.id)] ?? null)}
+                                    detailDoc={open.has(r.p.id) ? detail : undefined}
                                     onToggle={toggleOpen}
                                     doc={doc}
                                     colCount={colCount}

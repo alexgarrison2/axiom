@@ -108,6 +108,8 @@
     /* ---- Layout ---- */
     --appbar-h: 52px;
     --tabbar-h: 56px;
+    /* Where the app bar ends: in the home-screen app it also covers the clock (--vv-top: ViewportAnchor). */
+    --appbar-end: calc(var(--appbar-h) + env(safe-area-inset-top, 0px) + var(--vv-top, 0px));
 
     /* ---- Fonts (set by next/font in app/layout.tsx) ---- */
     --font-body: var(--font-plex-condensed), "Arial Narrow", system-ui, sans-serif;
@@ -136,7 +138,7 @@
   html {
     background-color: var(--bg);
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: calc(var(--appbar-h) + 12px);
+    scroll-padding-top: calc(var(--appbar-end) + 12px);
     /* focus scrolling leaves a margin at the bottom edge too */
     scroll-padding-bottom: 12px;
   }
@@ -448,6 +450,9 @@
     height: 70%;
     z-index: -1;
     pointer-events: none;
+    /* It starts above the card and stretches with it. Chrome took it for the first thing in view and
+       moved the page along with it whenever a card grew or shrank. */
+    overflow-anchor: none;
     opacity: 0.8;
     background:
       radial-gradient(56% 60% at 1% 50%, color-mix(in srgb, var(--ac, transparent) 22%, transparent), transparent 70%),

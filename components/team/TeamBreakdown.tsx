@@ -181,7 +181,7 @@ function Breakdown({ tri, games, league }: { tri: string; games: SeasonGame[]; l
     return (
         <div className="flex flex-col gap-8">
             <div ref={sentinel} aria-hidden="true" className="-mb-8 h-0" />
-            <div className={cn('panel z-20 flex flex-col gap-3 p-card lg:sticky lg:top-[calc(var(--appbar-h)+var(--vv-top,0px)+8px)] lg:shadow-[0_12px_32px_rgb(0_0_0/0.45)]', folded && 'lg:py-2.5')}>
+            <div className={cn('panel z-20 flex flex-col gap-3 p-card lg:sticky lg:top-[calc(var(--appbar-end)+8px)] lg:shadow-[0_12px_32px_rgb(0_0_0/0.45)]', folded && 'lg:py-2.5')}>
                 <div className={cn('grid grid-cols-6 gap-x-2 gap-y-2 sm:grid-cols-4 sm:gap-x-3 lg:grid-cols-8', folded && 'lg:hidden')}>
                     <Field label="Games" className="max-sm:col-span-4">
                         <span className="flex items-center gap-1.5">

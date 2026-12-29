@@ -4,6 +4,7 @@ import * as React from 'react';
 import { PlayerLink } from '@/components/players/PlayerLink';
 import Link from 'next/link';
 import { LedWord } from '@/components/ui/led-word';
+import { appBarEnd } from '@/lib/scroll';
 import { cn } from '@/lib/utils';
 import { clockOf, gameScores, GS_PARTS, type GameScoreRow, type GoalieScoreRow, type GsPart, type PonyConstants } from '@/lib/game/analytics';
 import PONY_JSON from '@/public/data/pony_score.json';
@@ -258,7 +259,7 @@ export function GameScore() {
         const r = el.getBoundingClientRect();
         const css = getComputedStyle(document.documentElement);
         const tabbar = window.innerWidth < 768 ? (parseFloat(css.getPropertyValue('--tabbar-h')) || 56) + 16 : 8;
-        const top = (parseFloat(css.getPropertyValue('--appbar-h')) || 52) + 64;
+        const top = appBarEnd() + 64;
         const over = r.bottom - (window.innerHeight - tabbar);
         if (over > 0) window.scrollBy({ top: Math.min(over, r.top - 40 - top), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }, [openKey]);
