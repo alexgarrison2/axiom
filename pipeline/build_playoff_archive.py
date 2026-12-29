@@ -17,7 +17,8 @@ script does that work once and writes small static JSON:
 
 Sources: NHL api-web playoff bracket + series schedules (results), the
 season's pipeline CSVs (gamestats, shots with xG, shifts) and, once per game,
-the NHL boxscore and play-by-play for assists/hits/faceoffs and PP/PK TOI.
+the NHL boxscore and play-by-play for assists/hits/faceoffs and goalie and
+PP/PK TOI.
 
 Usage (from pipeline/):
     python3 build_playoff_archive.py                    # last season (default)
@@ -31,6 +32,7 @@ import argparse
 import json
 import os
 import sys
+import time
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
@@ -39,10 +41,17 @@ import pandas as pd
 import season
 from http_utils import try_get_json
 from paths import PIPELINE_DIR, PUBLIC_DATA_DIR
+from scrape_games import REQUEST_PAUSE
 
 API = "https://api-web.nhle.com/v1"
 ROUND_LABELS = {1: "First round", 2: "Second round", 3: "Conference final", 4: "Stanley Cup Final"}
 SCHEMA_VERSION = 1
+
+
+def nhl(path, default=None):
+    """One NHL request, at most two a second (the ceiling for bulk reads)."""
+    time.sleep(REQUEST_PAUSE)
+    return try_get_json(f"{API}/{path}", default=default)
 
 
 def r3(x):
@@ -58,6 +67,14 @@ def num(x, default=0.0):
         return default if pd.isna(v) else v
     except (TypeError, ValueError):
         return default
+
+
+def readable(name):
+    """The shift charts send accents as UTF-8 read as Latin-1 ("Tim StÃ¼tzle")."""
+    try:
+        return name.encode("latin-1").decode("utf-8")
+    except UnicodeError:
+        return name
 
 
 def ident(x):
@@ -116,6 +133,7 @@ def toi_str(s):
 
 
 EVENT_NAMES = {505: "Goal", 506: "Shot on goal", 507: "Missed shot", 508: "Blocked shot"}
+ON_GOAL = ("Goal", "Shot on goal")
 
 
 def build_game(game, gs_rows, shots, shifts, fetch_api=True):
@@ -127,18 +145,17 @@ def build_game(game, gs_rows, shots, shifts, fetch_api=True):
 
     meta = {}  # playerId -> {name, position, number, team}
     for pid, name, tri in shifts[["player_id", "player_name", "team_abbrev"]].drop_duplicates("player_id").itertuples(index=False):
-        meta[ident(pid)] = {"name": name, "position": "", "team": tri}
+        meta[ident(pid)] = {"name": readable(name), "position": "", "team": tri}
 
-    box = try_get_json(f"{API}/gamecenter/{gid}/boxscore", default=None) if fetch_api else None
-    pbp = try_get_json(f"{API}/gamecenter/{gid}/play-by-play", default=None) if fetch_api else None
+    box = nhl(f"gamecenter/{gid}/boxscore") if fetch_api else None
+    pbp = nhl(f"gamecenter/{gid}/play-by-play") if fetch_api else None
 
     bx = {}
-    goalie_box = []
     if box:
         pgs = box.get("playerByGameStats") or {}
         for side, tri in (("homeTeam", home), ("awayTeam", away)):
             t = pgs.get(side) or {}
-            for p in (t.get("forwards") or []) + (t.get("defense") or []):
+            for p in (t.get("forwards") or []) + (t.get("defense") or []) + (t.get("goalies") or []):
                 pid = ident(p.get("playerId"))
                 bx[pid] = p
                 m = meta.setdefault(pid, {"name": (p.get("name") or {}).get("default", pid), "position": "", "team": tri})
@@ -147,8 +164,6 @@ def build_game(game, gs_rows, shots, shifts, fetch_api=True):
                 full = (p.get("name") or {}).get("default")
                 if full and not m.get("name"):
                     m["name"] = full
-            for g in t.get("goalies") or []:
-                goalie_box.append((tri, g))
 
     # Situation timeline from PBP (for PP/PK TOI) + faceoffs.
     sit = []
@@ -178,8 +193,9 @@ def build_game(game, gs_rows, shots, shifts, fetch_api=True):
                     if d.get("losingPlayerId"):
                         fo_l[str(d["losingPlayerId"])] += 1
 
-    # Shots
+    # Shots, also by the goalie the NHL recorded in net (none on an empty net).
     g_shots = []
+    faced = defaultdict(list)
     for r in shots.itertuples(index=False):
         pid = ident(r.player_id)
         m = meta.get(pid, {})
@@ -187,7 +203,10 @@ def build_game(game, gs_rows, shots, shifts, fetch_api=True):
         period = int(num(r.period, 1))
         t = num(r.time_seconds)
         xg = num(getattr(r, "xG_flurry_adj", None), num(r.xG))
-        g_shots.append({
+        goal = int(num(r.is_goal)) == 1
+        # A goal without a shot type is an own goal: a goal against, nobody's shot on goal (scrape_games.on_goal).
+        own_goal = goal and r.shot_type == "Unknown"
+        shot = {
             "eventId": int(num(r.event_id)),
             "period": period,
             "timeSeconds": int(t),
@@ -201,10 +220,13 @@ def build_game(game, gs_rows, shots, shifts, fetch_api=True):
             "distance": round(num(r.distance), 1),
             "angle": round(num(r.angle), 1),
             "strength": r.strength_state if isinstance(r.strength_state, str) else "All",
-            "isGoal": int(num(r.is_goal)) == 1,
-            "eventType": EVENT_NAMES.get(int(num(r.event_type)), "Shot attempt"),
+            "isGoal": goal,
+            "eventType": "Own goal" if own_goal else EVENT_NAMES.get(int(num(r.event_type)), "Shot attempt"),
             "xG": r3(xg),
-        })
+        }
+        g_shots.append(shot)
+        if pd.notna(r.goalie_id):
+            faced[ident(r.goalie_id)].append(shot)
     g_shots.sort(key=lambda s: s["elapsedSeconds"])
 
     # Skaters: TOI from shifts; on-ice xG/goals from shift overlap.
@@ -223,7 +245,7 @@ def build_game(game, gs_rows, shots, shifts, fetch_api=True):
         shooter = stats.get(s["playerId"])
         if shooter:
             shooter["attempts"] += 1
-            if s["eventType"] in ("Goal", "Shot on goal"):
+            if s["eventType"] in ON_GOAL:
                 shooter["shots"] += 1
             if s["isGoal"]:
                 shooter["goals"] += 1
@@ -256,16 +278,11 @@ def build_game(game, gs_rows, shots, shifts, fetch_api=True):
                 elif mine < theirs:
                     pp_pk[pid][1] += ov
     players = []
-    goalie_ids = {ident((g or {}).get("playerId")) for _, g in goalie_box}
-    goalie_names = {str(r.get("starting_goalie") or "") for r in gs_rows.values()} - {""}
+    goalie_ids = {pid for pid, m in meta.items() if m["position"] == "G"} | set(faced)
     for pid, st in stats.items():
+        if pid in goalie_ids:
+            continue
         b = bx.get(pid)
-        if pid in goalie_ids or (b is None and st["name"] in goalie_names):
-            continue
-        if b is None and st["position"] == "G":
-            continue
-        if b is None and any(pid == ident((g or {}).get("playerId")) for _, g in goalie_box):
-            continue
         if b:
             st["position"] = b.get("position") or st["position"]
             st["assists"] = int(b.get("assists") or 0)
@@ -298,24 +315,24 @@ def build_game(game, gs_rows, shots, shifts, fetch_api=True):
             "hits": int(num(row.get("hits_for"))),
         }
 
-    def goalie_line(row, tri):
-        name = row.get("starting_goalie") or ""
-        en = num(row.get("emptynet_goalsagainst"))
-        sa = num(row.get("shots_faced"))
-        ga = max(0.0, num(row.get("goals_ag")) - en)
-        xga = num(row.get("xG_against"))
-        toi = 0
-        for t2, g in goalie_box:
-            if t2 == tri and ((g.get("name") or {}).get("default", "").split(" ")[-1] in name):
-                toi = toi_str(g.get("toi"))
-        sv = num(row.get("saves_for")) / sa if sa else 0.0
-        xsv = (sa - xga) / sa if sa else 0.0
-        return {
-            "name": name, "teamTriCode": tri, "toiSeconds": toi or 3600, "shotsAgainst": int(sa),
-            "fenwickAgainst": int(max(0.0, num(row.get("attempts_ag")) - num(row.get("en_attempts_against")))),
-            "goalsAgainst": int(ga), "xGA": r3(xga), "gsax": r3(xga - ga), "savePct": r3(sv),
-            "expectedSavePct": r3(xsv), "deltaSavePct": r3(sv - xsv),
-        }
+    # Each goalie's own line, so a starter who was pulled and his reliever both get theirs.
+    goalies = []
+    for pid in goalie_ids:
+        # The NHL's minutes; without a box score, his shifts.
+        toi = toi_str(bx.get(pid, {}).get("toi")) or int(stats.get(pid, {}).get("toiSeconds", 0))
+        if not toi:
+            continue  # dressed, did not play
+        m, his = meta.get(pid, {}), faced[pid]
+        sa = sum(s["eventType"] in ON_GOAL for s in his)
+        saves = sum(s["eventType"] == "Shot on goal" for s in his)
+        ga = sum(s["isGoal"] for s in his)
+        xga = sum(s["xG"] for s in his)
+        goalies.append({
+            "playerId": pid, "name": m.get("name", pid), "teamTriCode": m.get("team", ""), "toiSeconds": toi,
+            "shotsAgainst": sa, "saves": saves, "goalsAgainst": ga, "xGA": r3(xga), "gsax": r3(xga - ga),
+            "savePct": r3(saves / sa) if sa else None, "expectedSavePct": r3((sa - xga) / sa) if sa else None,
+        })
+    goalies.sort(key=lambda g: (g["teamTriCode"] != home, -g["toiSeconds"]))
 
     h_row = gs_rows.get(home, {})
     a_row = gs_rows.get(away, {})
@@ -334,7 +351,7 @@ def build_game(game, gs_rows, shots, shifts, fetch_api=True):
         "awaySummary": team_summary(a_row, away),
         "shots": g_shots,
         "players": players,
-        "goalies": [goalie_line(h_row, home), goalie_line(a_row, away)],
+        "goalies": goalies,
         "maxGameSeconds": int(max_s),
     }
 
@@ -347,7 +364,7 @@ def build(season_id, fetch_games=True, only_summary=False):
     out_dir = os.path.join(PUBLIC_DATA_DIR, "playoffs", str(end_year))
     names, common_to_tri = load_team_names()
 
-    bracket = try_get_json(f"{API}/playoff-bracket/{end_year}", default=None)
+    bracket = nhl(f"playoff-bracket/{end_year}")
     if not bracket or not bracket.get("series"):
         print(f"[playoff_archive] no bracket for {end_year}; nothing to do")
         return None
@@ -387,7 +404,7 @@ def build(season_id, fetch_games=True, only_summary=False):
         bot = s.get("bottomSeedTeam") or {}
         if not letter or not top.get("abbrev") or not bot.get("abbrev"):
             continue  # a round that isn't set yet
-        sched = try_get_json(f"{API}/schedule/playoff-series/{season_id}/{letter.lower()}", default={}) or {}
+        sched = nhl(f"schedule/playoff-series/{season_id}/{letter.lower()}", default={}) or {}
         st = sched.get("topSeedTeam") or {}
         sb = sched.get("bottomSeedTeam") or {}
         conf = (st.get("conference") or {}).get("abbrev")
@@ -495,7 +512,7 @@ def build(season_id, fetch_games=True, only_summary=False):
 
     # Playoff leaders from the per-game files.
     skaters = defaultdict(lambda: {"name": "", "team": "", "gp": 0, "g": 0, "a": 0, "ixg": 0.0})
-    goalies = defaultdict(lambda: {"name": "", "team": "", "gp": 0, "gsax": 0.0, "sa": 0, "ga": 0})
+    goalies = defaultdict(lambda: {"name": "", "team": "", "gp": 0, "gsax": 0.0, "sa": 0, "sv": 0})
     for x in series_out:
         for g in x["games"]:
             path = os.path.join(out_dir, f"{g['id']}.json")
@@ -511,22 +528,20 @@ def build(season_id, fetch_games=True, only_summary=False):
                 s["a"] += p.get("assists", 0)
                 s["ixg"] += p["ixG"]
             for gl in ga["goalies"]:
-                if not gl["name"]:
-                    continue
-                s = goalies[(gl["teamTriCode"], gl["name"])]
+                s = goalies[gl["playerId"]]
                 s.update(name=gl["name"], team=gl["teamTriCode"])
                 s["gp"] += 1
                 s["gsax"] += gl["gsax"]
                 s["sa"] += gl["shotsAgainst"]
-                s["ga"] += gl["goalsAgainst"]
+                s["sv"] += gl["saves"]
     points = sorted(skaters.items(), key=lambda kv: (-(kv[1]["g"] + kv[1]["a"]), -kv[1]["g"], kv[1]["gp"]))[:5]
     goal_list = sorted(skaters.items(), key=lambda kv: (-kv[1]["g"], -kv[1]["ixg"]))[:5]
-    goalie_list = sorted(goalies.values(), key=lambda v: -v["gsax"])[:5]
+    goalie_list = sorted(goalies.items(), key=lambda kv: -kv[1]["gsax"])[:5]
     leaders = {
         "points": [{"playerId": k, "name": v["name"], "team": v["team"], "gp": v["gp"], "g": v["g"], "a": v["a"], "pts": v["g"] + v["a"]} for k, v in points],
         "goals": [{"playerId": k, "name": v["name"], "team": v["team"], "gp": v["gp"], "g": v["g"], "ixg": r3(v["ixg"])} for k, v in goal_list],
-        "goalies": [{"name": v["name"], "team": v["team"], "gp": v["gp"], "gsax": r3(v["gsax"]),
-                     "svPct": r3((v["sa"] - v["ga"]) / v["sa"]) if v["sa"] else None} for v in goalie_list],
+        "goalies": [{"playerId": k, "name": v["name"], "team": v["team"], "gp": v["gp"], "gsax": r3(v["gsax"]),
+                     "svPct": r3(v["sv"] / v["sa"]) if v["sa"] else None} for k, v in goalie_list],
     }
 
     summary = {

@@ -36,7 +36,7 @@ function loadGame(year: number, id: number | string): Promise<PlayoffGameAnalysi
 
 const fmt = (n: number, digits = 2) => (Number.isFinite(n) ? n.toFixed(digits) : '—');
 const pct = (n: number, digits = 1) => (Number.isFinite(n) ? `${(n * 100).toFixed(digits)}%` : '—');
-const rate3 = (n: number) => (Number.isFinite(n) ? n.toFixed(3).replace(/^0/, '').replace(/^-0/, '−') : '—');
+const rate3 = (n: number | null) => (n != null && Number.isFinite(n) ? n.toFixed(3).replace(/^0/, '').replace(/^-0/, '−') : '—');
 
 function clock(seconds: number): string {
     const s = Math.max(0, Math.round(seconds));
@@ -65,7 +65,7 @@ const headshot = (id: string) => `https://assets.nhle.com/mugs/nhl/latest/${id}.
 
 /* ── Series aggregate ────────────────────────────────────────────────── */
 
-function aggregateSeries(games: PlayoffGameAnalysis[]): PlayoffGameAnalysis | null {
+export function aggregateSeries(games: PlayoffGameAnalysis[]): PlayoffGameAnalysis | null {
     if (!games.length) return null;
     const base = games[0];
     const zero = (tri: string) => ({ triCode: tri, goals: 0, shots: 0, attempts: 0, xG: 0, xG5v5: 0, ppGoals: 0, ppOpps: 0, hits: 0 });
@@ -113,18 +113,16 @@ function aggregateSeries(games: PlayoffGameAnalysis[]): PlayoffGameAnalysis | nu
             c.pkToiSeconds = add(c.pkToiSeconds, p.pkToiSeconds);
         });
         g.goalies.forEach(gl => {
-            const key = `${gl.teamTriCode}-${gl.name}`;
-            const c = goalies.get(key) ?? { ...gl, toiSeconds: 0, shotsAgainst: 0, fenwickAgainst: 0, goalsAgainst: 0, xGA: 0, gsax: 0 };
+            const c = goalies.get(gl.playerId) ?? { ...gl, toiSeconds: 0, shotsAgainst: 0, saves: 0, goalsAgainst: 0, xGA: 0, gsax: 0 };
             c.toiSeconds += gl.toiSeconds;
             c.shotsAgainst += gl.shotsAgainst;
-            c.fenwickAgainst += gl.fenwickAgainst;
+            c.saves += gl.saves;
             c.goalsAgainst += gl.goalsAgainst;
             c.xGA += gl.xGA;
             c.gsax += gl.gsax;
-            c.savePct = c.shotsAgainst ? (c.shotsAgainst - c.goalsAgainst) / c.shotsAgainst : 0;
-            c.expectedSavePct = c.shotsAgainst ? (c.shotsAgainst - c.xGA) / c.shotsAgainst : 0;
-            c.deltaSavePct = c.savePct - c.expectedSavePct;
-            goalies.set(key, c);
+            c.savePct = c.shotsAgainst ? c.saves / c.shotsAgainst : null;
+            c.expectedSavePct = c.shotsAgainst ? (c.shotsAgainst - c.xGA) / c.shotsAgainst : null;
+            goalies.set(gl.playerId, c);
         });
     });
     const awaySummary = summaries.get(base.awayTriCode)!;
@@ -704,7 +702,7 @@ function GameTables({ game }: { game: PlayoffGameAnalysis }) {
                     </thead>
                     <tbody>
                         {game.goalies.map(g => (
-                            <tr key={`${g.teamTriCode}-${g.name}`}>
+                            <tr key={g.playerId}>
                                 <th scope="row" className="px-3 text-left font-semibold text-fg-1">
                                     <span className="flex items-center gap-2">
                                         <TeamLogo tri={g.teamTriCode} size={18} />

@@ -72,7 +72,7 @@ export interface PlayoffArchive {
     leaders: {
         points: { playerId: string; name: string; team: string; gp: number; g: number; a: number; pts: number }[];
         goals: { playerId: string; name: string; team: string; gp: number; g: number; ixg: number }[];
-        goalies: { name: string; team: string; gp: number; gsax: number; svPct: number | null }[];
+        goalies: { playerId: string; name: string; team: string; gp: number; gsax: number; svPct: number | null }[];
     };
 }
 
@@ -125,18 +125,21 @@ export interface PlayoffPlayerGameStat {
     pkToiSeconds?: number;
 }
 
+/** One goalie who played: the shots he faced himself (empty-net shots are nobody's). */
 export interface PlayoffGoalieGameStat {
+    playerId: string;
     name: string;
     teamTriCode: string;
     toiSeconds: number;
     shotsAgainst: number;
-    fenwickAgainst: number;
+    /** Not shots less goals: an own goal is no shot on goal. */
+    saves: number;
     goalsAgainst: number;
     xGA: number;
     gsax: number;
-    savePct: number;
-    expectedSavePct: number;
-    deltaSavePct: number;
+    /** Null when he faced no shot on goal. */
+    savePct: number | null;
+    expectedSavePct: number | null;
 }
 
 export interface PlayoffGameTeamSummary {
