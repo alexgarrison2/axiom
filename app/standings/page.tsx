@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { navPlayoffsSeason } from '@/components/SiteNav';
 import { playoffsLink } from '@/components/nav-items';
 import { SEASON_START_YEAR } from '@/lib/season';
 import { loadStandingsPage } from '@/components/standings/data';
@@ -44,7 +43,7 @@ export default async function StandingsPage() {
     const seeding = bracketIsLive || projectionsCurrent ? seedingFor(rows, cmp) : null;
     const leagueOrder = Object.fromEntries([...rows].sort(cmp).map((r, i) => [r.tri, i]));
     const simulatedAt = data.projectionsAt && formatTimeET(data.projectionsAt, 'datetime') ? data.projectionsAt : null;
-    const archive = playoffsLink(navPlayoffsSeason());
+    const archive = playoffsLink();
 
     const link = archive ? (
         <Link

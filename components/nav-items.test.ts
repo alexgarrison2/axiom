@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NAV_ITEMS, isItemActive, playoffsLink, shortSeason } from './nav-items';
+
+afterEach(() => vi.unstubAllEnvs());
 
 describe('nav items', () => {
     it('is one fixed set that ends with the methodology link', () => {
@@ -20,5 +22,12 @@ describe('nav items', () => {
         expect(playoffsLink('20252026')).toMatchObject({ href: '/playoffs/20252026', label: 'Playoffs 25-26' });
         expect(playoffsLink('')).toBeNull();
         expect(playoffsLink('2025')).toBeNull();
+    });
+
+    it('links the postseason next.config.ts found a page for, or none', () => {
+        vi.stubEnv('PLAYOFFS_SEASON', '20262027');
+        expect(playoffsLink()).toMatchObject({ href: '/playoffs/20262027', label: 'Playoffs 26-27' });
+        vi.stubEnv('PLAYOFFS_SEASON', undefined);
+        expect(playoffsLink()).toBeNull();
     });
 });

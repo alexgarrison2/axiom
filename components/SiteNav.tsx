@@ -4,35 +4,8 @@ import Link from 'next/link';
 import { BrandMark } from '@/components/ui/brand-mark';
 import { FreshnessBadge } from '@/components/ui/freshness-badge';
 import { getDataStamp } from '@/components/ui/data-stamp';
-import { SEASON_ID, SEASON_START_DATE, SEASON_START_YEAR } from '@/lib/season';
 import { SiteNavLinks } from './SiteNavLinks';
 import { MobileTabBar } from './MobileTabBar';
-
-function readSeries(): { status?: string; games?: { date?: string }[] }[] {
-    try {
-        const raw = fs.readFileSync(path.join(process.cwd(), 'public/data/playoff_series.json'), 'utf8');
-        const series = JSON.parse(raw);
-        return Array.isArray(series) ? series : [];
-    } catch {
-        return [];
-    }
-}
-
-const inThisSeason = (s: { games?: { date?: string }[] }) => (s.games ?? []).some(g => (g.date ?? '') >= SEASON_START_DATE);
-
-/** True while a current-season playoff series is scheduled or in progress. */
-export function playoffsActive(): boolean {
-    return readSeries().some(s => s.status !== 'complete' && inThisSeason(s));
-}
-
-/**
- * The postseason the nav links: this season's once it starts, else last
- * season's archive. No directory listing here (the root layout is in every
- * function, and listing public/data/playoffs would trace it into all of them).
- */
-export function navPlayoffsSeason(): string {
-    return readSeries().some(inThisSeason) ? SEASON_ID : `${SEASON_START_YEAR - 1}${SEASON_START_YEAR}`;
-}
 
 /** Puck drops (ISO UTC) within a day of the build/render, for the freshness badge's game-day rules. */
 export function puckDrops(now = Date.now()): string[] | null {
@@ -59,7 +32,6 @@ export function puckDrops(now = Date.now()): string[] | null {
 export default function SiteNav() {
     const stamp = getDataStamp();
     const starts = puckDrops();
-    const playoffs = navPlayoffsSeason();
 
     return (
         <>
@@ -72,13 +44,13 @@ export default function SiteNav() {
                     >
                         <BrandMark className="h-[28px] drop-shadow-[0_0_10px_rgba(41,231,255,.35)] md:h-[30px]" />
                     </Link>
-                    <SiteNavLinks playoffsSeason={playoffs} />
+                    <SiteNavLinks />
                     <div className="ml-auto flex items-center">
                         <FreshnessBadge generatedAt={stamp.generatedAt} starts={starts} />
                     </div>
                 </div>
             </header>
-            <MobileTabBar playoffsSeason={playoffs} />
+            <MobileTabBar />
         </>
     );
 }

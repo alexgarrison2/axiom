@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { listArchiveSeasons } from '@/components/playoff/archive';
 import nextConfig from '@/next.config';
 
 type Header = { key: string; value: string };
@@ -27,6 +28,12 @@ describe('next.config security headers', () => {
         expect(csp).toContain("object-src 'none'");
         expect(csp).toMatch(/img-src[^;]*https:\/\/assets\.nhle\.com/);
         expect(csp).toMatch(/img-src[^;]*https:\/\/cms\.nhl\.bamgrid\.com/);
+    });
+});
+
+describe('next.config playoffs link', () => {
+    it('names the newest postseason that has a page', () => {
+        expect(nextConfig.env?.PLAYOFFS_SEASON).toBe(listArchiveSeasons()[0]);
     });
 });
 

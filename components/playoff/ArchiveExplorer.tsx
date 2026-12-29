@@ -18,6 +18,8 @@ const GameAnalysis = dynamic(() => import('./GameAnalysis'), {
 
 type Section = 'West' | 'East' | 'Final';
 
+const sectionOf = (s?: ArchiveSeries): Section => (s?.round === 4 ? 'Final' : s?.conference ?? 'West');
+
 function hashFor(letter: string) {
     return `series-${letter.toLowerCase()}`;
 }
@@ -25,8 +27,10 @@ function hashFor(letter: string) {
 export default function ArchiveExplorer({ archive }: { archive: PlayoffArchive }) {
     const byLetter = React.useMemo(() => new Map(archive.series.map(s => [s.letter, s])), [archive.series]);
     const final = archive.series.find(s => s.round === 4);
-    const [selected, setSelected] = React.useState<string>(final?.letter ?? archive.series[0]?.letter ?? '');
-    const [section, setSection] = React.useState<Section>('Final');
+    // Opens on the first series still being played; once the Cup is won, on the Final.
+    const opening = archive.series.find(s => !s.winner) ?? final;
+    const [selected, setSelected] = React.useState<string>(opening?.letter ?? '');
+    const [section, setSection] = React.useState<Section>(sectionOf(opening));
     const detailRef = React.useRef<HTMLDivElement>(null);
 
     // Deep links: /playoffs/20252026#series-b
@@ -36,7 +40,7 @@ export default function ArchiveExplorer({ archive }: { archive: PlayoffArchive }
             const s = m ? byLetter.get(m[1].toUpperCase()) : undefined;
             if (s) {
                 setSelected(s.letter);
-                setSection(s.round === 4 ? 'Final' : s.conference ?? 'West');
+                setSection(sectionOf(s));
             }
         };
         read();
@@ -154,8 +158,6 @@ function SeriesTile({ series: s, selected, onSelect }: { series: ArchiveSeries; 
 function SeriesDetail({ series: s, archive }: { series: ArchiveSeries; archive: PlayoffArchive }) {
     const [analysisId, setAnalysisId] = React.useState<string | null>(null);
     const analysisRef = React.useRef<HTMLDivElement>(null);
-    const played = s.games.filter(g => g.state !== 'scheduled');
-    const upcoming = s.winner ? [] : s.games.filter(g => g.state === 'scheduled');
     const teamNames = Object.fromEntries(Object.entries(archive.teams).map(([k, v]) => [k, v.short]));
     const colors = clashSafePair(s.top.tri, s.bottom.tri);
     const h2h = archive.h2h[`${s.top.tri}_${s.bottom.tri}`] ?? archive.h2h[`${s.bottom.tri}_${s.top.tri}`] ?? [];
@@ -215,43 +217,38 @@ function SeriesDetail({ series: s, archive }: { series: ArchiveSeries; archive: 
             </header>
 
             <div className="grid items-start gap-5 lg:grid-cols-2">
-                <section aria-labelledby={`games-${s.letter}`} className="flex flex-col gap-1.5">
-                    <h3 id={`games-${s.letter}`} className="label">
-                        Games
-                    </h3>
-                    <ol className="flex flex-col overflow-hidden rounded-[10px] border border-line">
-                        {played.map(g => (
-                            <GameRow key={g.id} game={g} open={analysisId === String(g.id)} onOpen={() => open(String(g.id))} controls={`analysis-${s.letter}`} />
-                        ))}
-                        {upcoming.map(g => (
-                            <li key={g.id} className="flex h-8 items-center gap-3 border-t border-dashed border-line-strong px-3 text-caption text-fg-2 first:border-t-0">
-                                <span className="w-8 font-bold text-fg-1">G{g.n}</span>
-                                <span>{fmtGameDate(g.date)}</span>
-                                <span>
-                                    {g.away} @ {g.home}
-                                </span>
-                            </li>
-                        ))}
-                    </ol>
-                    {played.some(g => g.analysis) && played.length > 1 ? (
-                        <button
-                            type="button"
-                            aria-expanded={analysisId === 'series'}
-                            aria-controls={`analysis-${s.letter}`}
-                            onClick={() => open('series')}
-                            className="self-start rounded-control border border-line-strong px-3 py-1.5 text-micro font-medium uppercase tracking-[0.14em] text-fg-1 transition-colors hover:border-brand hover:text-brand coarse:min-h-11"
-                        >
-                            {analysisId === 'series' ? 'Hide series map' : 'Series shot map'}
-                        </button>
-                    ) : null}
-                </section>
-                <div className="flex min-w-0 flex-col gap-4">
-                    <section aria-labelledby={`numbers-${s.letter}`} className="flex flex-col gap-2">
-                        <h3 id={`numbers-${s.letter}`} className="label">
-                            Series totals
+                {s.games.length ? (
+                    <section aria-labelledby={`games-${s.letter}`} className="flex flex-col gap-1.5">
+                        <h3 id={`games-${s.letter}`} className="label">
+                            Games
                         </h3>
-                        <SeriesNumbers series={s} colors={[colors.away, colors.home]} />
+                        <ol className="flex flex-col overflow-hidden rounded-[10px] border border-line">
+                            {s.games.map(g => (
+                                <GameRow key={g.id} game={g} open={analysisId === String(g.id)} onOpen={() => open(String(g.id))} controls={`analysis-${s.letter}`} />
+                            ))}
+                        </ol>
+                        {s.games.filter(g => g.analysis).length > 1 ? (
+                            <button
+                                type="button"
+                                aria-expanded={analysisId === 'series'}
+                                aria-controls={`analysis-${s.letter}`}
+                                onClick={() => open('series')}
+                                className="self-start rounded-control border border-line-strong px-3 py-1.5 text-micro font-medium uppercase tracking-[0.14em] text-fg-1 transition-colors hover:border-brand hover:text-brand coarse:min-h-11"
+                            >
+                                {analysisId === 'series' ? 'Hide series map' : 'Series shot map'}
+                            </button>
+                        ) : null}
                     </section>
+                ) : null}
+                <div className="flex min-w-0 flex-col gap-4">
+                    {s.topWins + s.bottomWins > 0 ? (
+                        <section aria-labelledby={`numbers-${s.letter}`} className="flex flex-col gap-2">
+                            <h3 id={`numbers-${s.letter}`} className="label">
+                                Series totals
+                            </h3>
+                            <SeriesNumbers series={s} colors={[colors.away, colors.home]} />
+                        </section>
+                    ) : null}
                     <section aria-labelledby={`h2h-${s.letter}`} className="flex flex-col gap-2">
                         <h3 id={`h2h-${s.letter}`} className="label">
                             Regular season
@@ -274,7 +271,8 @@ function fmtGameDate(date: string) {
 }
 
 function GameRow({ game: g, open, onOpen, controls }: { game: ArchiveGame; open: boolean; onOpen: () => void; controls: string }) {
-    const homeWon = (g.home_score ?? 0) > (g.away_score ?? 0);
+    const played = g.state === 'final';
+    const winner = !played ? null : (g.home_score ?? 0) > (g.away_score ?? 0) ? g.home : g.away;
     return (
         <li
             className={cn(
@@ -286,22 +284,18 @@ function GameRow({ game: g, open, onOpen, controls }: { game: ArchiveGame; open:
             <span className="hidden w-24 text-fg-3 sm:inline">{fmtGameDate(g.date)}</span>
             <span className="flex items-center gap-1.5 tabular-nums max-[359px]:gap-1">
                 <Crest tri={g.away} size={22} className="drop-shadow-none" />
-                <span className={cn(!homeWon ? 'font-bold text-fg-1' : 'text-fg-2')}>
+                <span className={cn(winner === g.away ? 'font-bold text-fg-1' : 'text-fg-2')}>
                     {g.away} {g.away_score}
                 </span>
                 <span className="text-fg-3">@</span>
                 <Crest tri={g.home} size={22} className="drop-shadow-none" />
-                <span className={cn(homeWon ? 'font-bold text-fg-1' : 'text-fg-2')}>
+                <span className={cn(winner === g.home ? 'font-bold text-fg-1' : 'text-fg-2')}>
                     {g.home} {g.home_score}
                 </span>
                 {g.decision && g.decision !== 'REG' ? <span className="text-micro text-fg-3">{g.decision}</span> : null}
-                {g.state === 'live' ? (
-                    <span className="inline-flex items-center gap-1 text-micro font-semibold text-pos">
-                        <span aria-hidden="true" className="live-dot" />
-                        LIVE
-                    </span>
-                ) : null}
             </span>
+            {/* Phones show the date only of a game still to come, where a played one has its map. */}
+            {played ? null : <span className="ml-auto text-fg-3 max-[359px]:pr-2 sm:hidden">{fmtGameDate(g.date)}</span>}
             {g.analysis ? (
                 <button
                     type="button"

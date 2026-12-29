@@ -18,7 +18,7 @@ export interface ArchiveGame {
     home_score: number | null;
     away_score: number | null;
     decision: Decision | null;
-    state: 'final' | 'live' | 'scheduled';
+    state: 'final' | 'scheduled';
     /** A per-game analysis file exists. */
     analysis: boolean;
 }
@@ -62,7 +62,6 @@ export interface PlayoffArchive {
     seasonId: string;
     seasonLabel: string;
     year: number;
-    generatedAt: string;
     status: 'complete' | 'in_progress';
     champion: string | null;
     runnerUp: string | null;

@@ -48,6 +48,7 @@ is written there and served at `/data/<file>`. The most important files:
 | `team_ratings.json`, `goalie_ratings.json` | `team_ratings.py` | Power ratings and goalie GSAx |
 | `season_projections.json` | `season_simulator.py` | Playoff odds and projected points |
 | `game_implications.json` | `game_implications.py` | Playoff stakes of tonight's games |
+| `playoffs/<year>/*.json` | `build_playoff_archive.py` | Playoff page: bracket, series and one file per finished game |
 | `SiteHistory/<date>.csv` | `pipeline/snapshot_predictions.py` | Frozen pre-game predictions per day |
 | `last_updated.json` | `predict_games.py` | "Updated at" stamp |
 | `manifest.json` | `refresh_pipeline.py` | Run summary: `season_id`, `generated_at` (UTC), mode and per-stage status, used for freshness checks |

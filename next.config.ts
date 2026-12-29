@@ -38,6 +38,15 @@ function sourceMentions(file: string, needle: string): boolean {
   }
 }
 
+// The newest postseason with a page (public/data/playoffs/<year>/summary.json), as a season id. Every data commit
+// is a new build, so the menu's playoffs link follows the pipeline and never leads to a page that is not there.
+function newestPlayoffs(): string {
+  const dir = path.join(process.cwd(), "public", "data", "playoffs");
+  const years = fs.readdirSync(dir).filter((y) => fs.existsSync(path.join(dir, y, "summary.json")));
+  const year = Math.max(...years.map(Number));
+  return `${year - 1}${year}`;
+}
+
 // Never read at request time by any route.
 const NEVER_READ_AT_RUNTIME = [
   "pipeline/**/*.csv",
@@ -148,6 +157,7 @@ const homeCacheHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  env: { PLAYOFFS_SEASON: newestPlayoffs() },
 
   outputFileTracingExcludes: {
     "/*": NEVER_READ_AT_RUNTIME,

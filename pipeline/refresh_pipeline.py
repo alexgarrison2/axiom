@@ -42,7 +42,7 @@ if PIPELINE_DIR not in sys.path:
 import pandas as pd
 
 from season import (SEASON_ID, SEASON_LABEL, START_YEAR, season_file, read_season_csv,
-                    PLAYER_MODEL_MIN_GAMES, game_type_of, today_local)
+                    PLAYER_MODEL_MIN_GAMES, game_type_of, recheck_since, today_local)
 from io_utils import (utc_now_iso, load_manifest, update_manifest, record_source, source_age_hours,
                       mark_stale, clear_stale, atomic_write_csv, read_json)
 from paths import PUBLIC_DATA_DIR, DATA_DIR, TEAM_RATINGS_FILE
@@ -642,8 +642,11 @@ def pregame_stages(r, phase, mode):
     r.run("goalie_stats", _call, "fetch_nhl_goalie_stats", "fetch_nhl_goalie_stats", title="Goalie season lines")
     if phase["playoffs"]:
         r.run("playoff_series", _call, "update_playoff_series", title="Playoff series")
+        r.run("playoff_page", _call, "build_playoff_archive", "build", SEASON_ID,
+              since=str(recheck_since()) if mode == "full" else None, title="Playoff page")
     else:
         r.skip("playoff_series", "not in the playoffs")
+        r.skip("playoff_page", "not in the playoffs")
 
 
 def post_predict_stages(r, phase):

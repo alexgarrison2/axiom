@@ -63,6 +63,7 @@ Key pipeline scripts:
 | `fetch_odds.py` | Market lines |
 | `fetch_dailyfaceoff.py` | Line combinations, starting goalies and news |
 | `season_simulator.py` | Monte Carlo playoff odds (`season_projections.json`) |
+| `build_playoff_archive.py` | Playoff page `/playoffs/<season>` (`public/data/playoffs/<year>/`: `summary.json` + one file per finished game). Runs by itself while a postseason is on, from the day before its first game; a full run also re-reads the games since `recheck_since()`. The menu links the newest year that has a `summary.json` (`next.config.ts`) |
 | `generate_history.py` | Graded prediction history (`data/prediction_history.json`) |
 | `fetch_skater_games.py` | Per-game skater logs incl. PP points, shot attempts (missed/blocked), EV/PP/SH TOI, penalties drawn/taken, game-winners, hits, blocks and faceoff wins (`nhl_season_*_skater_games.csv`, one game at a time from the boxscore, play-by-play and our stored shift chart; games since `season.recheck_since()` are read again). Older seasons live in `nhl_historical_skater_games.csv` (from 2022-23) for games vs an opponent |
 | `skater_rates.py` | Descriptive per-season on-ice rates for the team skater cards (`public/data/skater_rates/<season>.json`: 5v5 xGF/xGA/60, xG%, rel, ixG/60 from pony xG stints; Pen/60 and TOI splits from skater_games). Current season from game 1, unlike the frozen `player_impact.json` |
