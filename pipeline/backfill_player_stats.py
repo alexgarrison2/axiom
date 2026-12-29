@@ -3,8 +3,10 @@ backfill_player_stats.py — one row per dressed player per game, from the NHL b
 
 The team pages, the Players page, goalie records and the milestones read it.  Every
 run adds the games it lacks.  The NHL corrects scorers, shots, ice time and goalie
-decisions after the final horn, so a full run also reads again the games of the last
-RECHECK_DAYS and any older game that still has no winning goalie.
+decisions after the final horn, so a full run also reads again the games since
+season.recheck_since() and any older game that still has no winning goalie.  After
+that a game's box score and its team rows (scrape_games.py, counted from the
+play-by-play) must give the same shots and saves; the stage fails while one does not.
 
 Output: public/data/nhl_season_<yyyy>_<yyyy>_player_stats.csv.  Delete it and run this
 script to read the whole season again (2 games a second).
@@ -12,7 +14,7 @@ script to read the whole season again (2 games a second).
 from __future__ import annotations
 
 import os
-from datetime import date, timedelta
+from datetime import date
 
 import pandas as pd
 
@@ -20,10 +22,9 @@ from bu.lake.ratelimit import RateLimiter
 from http_utils import try_get_json
 from io_utils import atomic_write_csv
 from paths import pipeline_path, public_path
-from season import read_season_csv, season_file, today_local
+from season import read_season_csv, recheck_since, season_file
 
 BOX_URL = "https://api-web.nhle.com/v1/gamecenter/{}/boxscore"
-RECHECK_DAYS = 2
 
 
 def get_boxscore(game_id):
@@ -145,14 +146,15 @@ def undecided(df: pd.DataFrame) -> pd.DataFrame:
 
 def main(recheck: bool = False, today: date | None = None) -> dict:
     """Add the games the file lacks; ``recheck`` also reads the recent and the undecided ones again."""
-    games = read_season_csv("gamestats", path=pipeline_path(season_file("gamestats")), usecols=["game_id", "game_date"])
+    games = read_season_csv("gamestats", path=pipeline_path(season_file("gamestats")),
+                            usecols=["game_id", "game_date", "sog_for", "saves_for"])
     if games.empty:
         return {"status": "skip", "rows_written": 0, "reason": "no games this season yet"}
     path = public_path(season_file("player_stats"))
     old = (pd.read_csv(path, float_precision="round_trip") if os.path.exists(path)
-           else pd.DataFrame(columns=["game_id", "date", "decision"]))
+           else pd.DataFrame(columns=["game_id", "date", "decision", "shots", "saves"]))
     dates = games.drop_duplicates("game_id").set_index("game_id")["game_date"].astype(str)
-    recent = str((today or today_local()) - timedelta(days=RECHECK_DAYS))
+    recent = str(recheck_since(today))
     stored = set(old["game_id"])
     todo = set(dates.index) - stored
     if recheck:
@@ -177,10 +179,14 @@ def main(recheck: bool = False, today: date | None = None) -> dict:
     missing = len(set(dates.index) - set(df["game_id"]))
     late = undecided(df)
     late = late.loc[late["date"].astype(str) < recent, "game_id"].nunique()
+    box = df.groupby("game_id")[["shots", "saves"]].sum()
+    team = games.groupby("game_id")[["sog_for", "saves_for"]].sum().reindex(box.index)
+    unlike = [int(g) for g in box.index[(box.to_numpy() != team.to_numpy()).any(axis=1)] if dates.get(g, recent) < recent]
     print(f"  box scores: {len(todo)} games read, {df['game_id'].nunique()} stored ({len(df)} rows), {missing} missing, "
-          f"{late} older than {RECHECK_DAYS} days without a winning goalie")
-    return {"status": "fail" if missing or late else "ok", "rows_written": len(new),
-            "reason": f"{missing} finished games not stored, {late} without a winning goalie" if missing or late else ""}
+          f"{late} from before {recent} without a winning goalie, {len(unlike)} unlike their team rows")
+    problems = [t for n, t in ((missing, f"{missing} finished games not stored"), (late, f"{late} without a winning goalie"),
+                               (unlike, f"shots or saves unlike the team rows in {unlike[:5]}")) if n]
+    return {"status": "fail" if problems else "ok", "rows_written": len(new), "reason": ", ".join(problems)}
 
 
 if __name__ == "__main__":

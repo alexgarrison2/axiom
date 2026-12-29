@@ -4,7 +4,7 @@ The season rolls over on July 1 (start of the NHL league year), so offseason
 runs already point at the upcoming season's (empty) files and the first
 regular-season game lands in the right place without a code change.
 """
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 try:
     from zoneinfo import ZoneInfo
@@ -25,6 +25,24 @@ def today_local(now=None):
     if now.tzinfo is None:
         now = now.replace(tzinfo=NHL_TZ)
     return now.astimezone(NHL_TZ).date()
+
+
+RECHECK_DAYS = 3
+
+
+def recheck_since(today=None):
+    """First date whose games a full run reads again.
+
+    The NHL keeps correcting a finished game for up to three days (Friday's games on Monday; nothing
+    later in 22,283 player lines of 2026-27).  The window reaches back from the last successful full
+    run, not from today, so every game is read once after its third day, also after an outage."""
+    from io_utils import load_manifest
+    today = today or today_local()
+    try:
+        last = today_local(datetime.fromisoformat(load_manifest()["last_full_run"].replace("Z", "+00:00")))
+    except (KeyError, AttributeError, TypeError, ValueError):
+        last = today
+    return min(today, last) - timedelta(days=RECHECK_DAYS)
 
 
 def season_start_year(today=None):

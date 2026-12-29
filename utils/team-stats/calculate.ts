@@ -37,7 +37,7 @@ export function calculateTeamStats(tri: string, games: GameRow[], period: Period
     let gp = 0, wins = 0, losses = 0, otl = 0, rw = 0, row = 0;
     let gf = 0, ga = 0, soW = 0, soL = 0;
     let ppg = 0, ppo = 0, ppt = 0, pkga = 0, pko = 0, pkt = 0;
-    let sf = 0, sa = 0, cf = 0, ca = 0, hdf = 0, hda = 0, saves = 0;
+    let sf = 0, sa = 0, cf = 0, ca = 0, hdf = 0, hda = 0, saves = 0, faced = 0;
     let engf = 0, enga = 0, enppgf = 0, enppga = 0, enatt = 0;
     let xgf = 0, xga = 0, xgane = 0, otml = 0, otmw = 0;
     let tl = 0, tt = 0, tti = 0, ctrl = 0;
@@ -69,7 +69,8 @@ export function calculateTeamStats(tri: string, games: GameRow[], period: Period
         xga += pick(g.xga, g.p.xga);
         // GSAx: full game excludes opponent empty-net xG (xgane).
         xgane += pi < 0 ? (Number.isFinite(g.xgane) ? g.xgane : g.xga) : g.p.xga[pi];
-        saves += pi < 0 ? g.saves : Math.max(0, g.p.sa[pi] - g.p.ga[pi]);
+        saves += pick(g.saves, g.p.saves);
+        faced += pick(g.faced, g.p.faced);
 
         if (pi < 0) {
             ppg += g.ppg; ppo += g.ppo; ppt += g.ppt;
@@ -135,7 +136,7 @@ export function calculateTeamStats(tri: string, games: GameRow[], period: Period
         hdf_per_game: hdf / gp,
         hda_per_game: hda / gp,
         sh_pct: sf > 0 ? (gf / sf) * 100 : 0,
-        sv_pct: sa - enga > 0 ? (saves / (sa - enga)) * 100 : 0,
+        sv_pct: faced > 0 ? (saves / faced) * 100 : 0,
         engf, enga,
         en_attempts: enatt,
         ens_pct: enatt > 0 ? (engf / enatt) * 100 : 0,

@@ -88,11 +88,13 @@ This is the heavyweight script. It does *not* just call the other scripts — it
 **What it does, in order:**
 
 #### Step 1 — Scrape New Game Data
-Calls `nhl_scraper_poc.py` internals to fetch any games played since the last run from the NHL API.
+Calls `scrape_games.py` to fetch any games played since the last run from the NHL API.
 - Fetches play-by-play JSON for each new `game_id`
 - Extracts individual shot records (coordinates, shot type, player, strength state)
 - Appends new rows to `nhl_season_2025_2026_shots.csv`
 - Appends new game-level rows to `nhl_season_2025_2026_gamestats.csv`
+- Reads the stored games since `season.recheck_since()` (three days before the last full run) again: the NHL corrects shots, hits and times after the game. A game that changed replaces its team rows and shots, and its shots are scored again; `--full` reads the whole season
+- Counts as the NHL does: an own goal is a goal but no shot on goal; `shots_faced` = shots on goal with the goalie in net, `save_percentage` = `saves_for` / `shots_faced`
 
 #### Step 2 — Fix Special Teams (H-Ref Backfill)
 Fetches from **Hockey-Reference** (the authoritative source for PP/PK data) to correct NHL API's "ghost goals" problem, where some PP goals aren't credited properly.
@@ -154,7 +156,7 @@ Calls `generate_history.py`:
 Calls `backfill_player_stats.py`:
 - Finds any game IDs in gamestats not yet in `player_stats.csv`
 - Fetches boxscore from NHL API for each
-- **Incremental:** skips already-processed games. A full run also re-reads the last two days' games (and any older one without a winning goalie), because the NHL corrects box scores after the game.
+- **Incremental:** skips already-processed games. A full run also re-reads the games since `season.recheck_since()` (and any older one without a winning goalie), because the NHL corrects box scores after the game. The stage fails when a settled game's shots or saves differ from its team rows.
 - Writes: `nhl_season_<yyyy>_<yyyy>_player_stats.csv`
 
 ---
@@ -248,7 +250,7 @@ EV = (model_win_prob × decimal_odds) − 1
 
 - Checks which `game_id`s in `gamestats.csv` are missing from `player_stats.csv`
 - Fetches NHL API boxscore for each missing game, at most 2 a second
-- Full run: also re-reads the games of the last two days and any older game without a winning goalie, so the NHL's later corrections (scorers, shots, decisions) replace the first capture
+- Full run: also re-reads the games since `season.recheck_since()` and any older game without a winning goalie, so the NHL's later corrections (scorers, shots, decisions) replace the first capture
 - To read a whole season again, delete the CSV and run the script
 - Parses skater stats: G, A, Pts, +/−, TOI, shots, hits, blocks, PIM, PPG, SHG
 - Parses goalie stats: SA, SV, GA, SV%, W/L/OT decision
@@ -435,7 +437,7 @@ FINAL xG PREDICTION
 
 | Source | What We Get | Used In | How Often Fetched |
 |--------|------------|---------|-------------------|
-| **NHL API** (api-web.nhle.com) | Play-by-play, shots, boxscores, schedule, standings, goalies | `nhl_scraper_poc.py`, `fetch_upcoming.py`, `backfill_player_stats.py`, `season_simulator.py` | Full Refresh + every run |
+| **NHL API** (api-web.nhle.com) | Play-by-play, shots, boxscores, schedule, standings, goalies | `scrape_games.py`, `fetch_upcoming.py`, `backfill_player_stats.py`, `season_simulator.py` | Full Refresh + every run |
 | **Hockey-Reference** | Authoritative PP/PK goals and opportunities | `fetch_href_stats.py` → `backfill_special_teams.py` | Full Refresh |
 | **MoneyPuck** | Per-player xGF%, xG/60, on-ice metrics | `fetch_moneypuck.py` → `player_impact.py` | Full Refresh |
 | **Bovada** | Live moneyline odds | `fetch_odds.py` | Every run |

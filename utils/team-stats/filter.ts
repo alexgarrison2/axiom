@@ -22,7 +22,7 @@ export const RANGE_FILTERS = [
     { key: 'xgd', label: 'xGΔ', title: 'xG differential', step: 0.1, get: (g: GameRow) => g.xgf - g.xga },
     { key: 'ppo', label: 'PPO', title: 'Power plays', step: 1, get: (g: GameRow) => g.ppo },
     { key: 'pko', label: 'TSH', title: 'Times shorthanded', step: 1, get: (g: GameRow) => g.pko },
-    { key: 'svp', label: 'SV% (0-1)', title: 'Save percentage (0 to 1)', step: 0.001, get: (g: GameRow) => (g.sa > 0 ? g.saves / g.sa : 0) },
+    { key: 'svp', label: 'SV% (0-1)', title: 'Save percentage (0 to 1)', step: 0.001, get: (g: GameRow) => (g.faced > 0 ? g.saves / g.faced : 0) },
 ] as const;
 
 export type RangeKey = (typeof RANGE_FILTERS)[number]['key'];

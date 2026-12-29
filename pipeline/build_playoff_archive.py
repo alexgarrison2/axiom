@@ -301,14 +301,14 @@ def build_game(game, gs_rows, shots, shifts, fetch_api=True):
     def goalie_line(row, tri):
         name = row.get("starting_goalie") or ""
         en = num(row.get("emptynet_goalsagainst"))
-        sa = max(0.0, num(row.get("sog_ag")) - en)
+        sa = num(row.get("shots_faced"))
         ga = max(0.0, num(row.get("goals_ag")) - en)
         xga = num(row.get("xG_against"))
         toi = 0
         for t2, g in goalie_box:
             if t2 == tri and ((g.get("name") or {}).get("default", "").split(" ")[-1] in name):
                 toi = toi_str(g.get("toi"))
-        sv = (sa - ga) / sa if sa else 0.0
+        sv = num(row.get("saves_for")) / sa if sa else 0.0
         xsv = (sa - xga) / sa if sa else 0.0
         return {
             "name": name, "teamTriCode": tri, "toiSeconds": toi or 3600, "shotsAgainst": int(sa),

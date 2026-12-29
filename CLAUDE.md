@@ -54,7 +54,7 @@ Key pipeline scripts:
 | Script | Purpose |
 |--------|---------|
 | `refresh_pipeline.py` | Orchestrates the full daily refresh |
-| `nhl_scraper_poc.py` | Scrapes NHL API boxscores and play-by-play into the season CSVs |
+| `scrape_games.py` | Scrapes NHL API boxscores and play-by-play into the season CSVs (team rows and shots); a full run reads the recent games again for the NHL's corrections |
 | `xg_model.py` | XGBoost shot model (spatial bins + shot attributes), isotonic-calibrated |
 | `team_ratings.py` | Team power ratings and goalie ratings |
 | `ml_predict.py` / `train_game_model.py` | Logit game-outcome model (`game_model.pkl`): logged shadow and per-game fallback of the win % |
@@ -64,7 +64,7 @@ Key pipeline scripts:
 | `fetch_dailyfaceoff.py` | Line combinations, starting goalies and news |
 | `season_simulator.py` | Monte Carlo playoff odds (`season_projections.json`) |
 | `generate_history.py` | Graded prediction history (`data/prediction_history.json`) |
-| `fetch_skater_games.py` | Per-game skater logs incl. PP points, shot attempts (missed/blocked), EV/PP/SH TOI, penalties drawn/taken, game-winners, hits, blocks and faceoff wins (`nhl_season_*_skater_games.csv`, one game at a time from the boxscore, play-by-play and our stored shift chart; the last two days are read again). Older seasons live in `nhl_historical_skater_games.csv` (from 2022-23) for games vs an opponent |
+| `fetch_skater_games.py` | Per-game skater logs incl. PP points, shot attempts (missed/blocked), EV/PP/SH TOI, penalties drawn/taken, game-winners, hits, blocks and faceoff wins (`nhl_season_*_skater_games.csv`, one game at a time from the boxscore, play-by-play and our stored shift chart; games since `season.recheck_since()` are read again). Older seasons live in `nhl_historical_skater_games.csv` (from 2022-23) for games vs an opponent |
 | `skater_rates.py` | Descriptive per-season on-ice rates for the team skater cards (`public/data/skater_rates/<season>.json`: 5v5 xGF/xGA/60, xG%, rel, ixG/60 from pony xG stints; Pen/60 and TOI splits from skater_games). Current season from game 1, unlike the frozen `player_impact.json` |
 | `fetch_props.py` | Bovada player props (SOG O/U, anytime goal, 1+/2+ points, assists, 1+ PPP) → `player_props.json`, per-day archive in `prop_lines/` |
 | `milestones.py` | Players nearing milestones for `/players/milestones` (`public/data/milestones.json`): career round numbers, all-time and franchise list passes (`milestones_base.json.gz`: every NHL career by franchise through 2025-26 and the Hall of Fame, built once by `tools/build_milestones_base.py`; later seasons from the skater logs and the NHL club pages for goalies), streaks, season pace, pony xG ixG; projected game from pace on the club schedule. Full run, after the schedule and skater logs |

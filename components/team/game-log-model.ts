@@ -54,7 +54,7 @@ export function applyGameFilters(games: GameRow[], f: TeamGameFilters): GameRow[
 
 const PI: Record<Exclude<PeriodFilter, 'All'>, number> = { '1st': 0, '2nd': 1, '3rd': 2, OT: 3 };
 
-type SplitKey = 'gf' | 'ga' | 'sf' | 'sa' | 'cf' | 'ca' | 'hdf' | 'hda' | 'xgf' | 'xga' | 'tl' | 'tt' | 'tti' | 'ctrl';
+type SplitKey = 'gf' | 'ga' | 'sf' | 'sa' | 'saves' | 'faced' | 'cf' | 'ca' | 'hdf' | 'hda' | 'xgf' | 'xga' | 'tl' | 'tt' | 'tti' | 'ctrl';
 
 /** A stat for one game, respecting the period filter. */
 export function stat(g: GameRow, key: SplitKey, period: PeriodFilter): number {

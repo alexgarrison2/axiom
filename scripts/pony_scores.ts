@@ -9,14 +9,14 @@
  * from the NHL API (play-by-play, shift charts, boxscore).
  *
  * The NHL corrects scorers, shots and goalie decisions after the final horn:
- * --recheck N reads the games of the last N days again and replaces the rows of
- * those it has corrected.
+ * --recheck <date> reads the games since that date again (season.py recheck_since)
+ * and replaces the rows of those it has corrected.
  *
  * Writes
  *   public/data/pony/<season>.json        games, players, skater and goalie rows (columnar)
  *   public/data/pony/<season>_days.json   per date: the night's top / bottom skaters and best goalie
  *
- * Usage:  npx tsx scripts/pony_scores.ts [--season 20262027] [--recheck 2] [--force] [--limit 50]
+ * Usage:  npx tsx scripts/pony_scores.ts [--season 20262027] [--recheck 2026-12-25] [--force] [--limit 50]
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -35,7 +35,7 @@ const arg = (k: string) => {
 const SEASON = arg('--season') ?? SEASON_ID;
 const FORCE = args.includes('--force');
 const LIMIT = Number(arg('--limit') ?? Infinity);
-const RECHECK = arg('--recheck');
+const RECHECK = arg('--recheck') ?? '9999';
 const UA = { 'User-Agent': 'pony-xg (pony score build)' };
 
 /*
@@ -300,10 +300,8 @@ async function main() {
     for (const r of doc.skaters) if (r.length < SKATER_COLS.length) stale.add(String(r[0]));
     for (const r of doc.goalies) if (r.length < GOALIE_COLS.length) stale.add(String(r[0]));
 
-    const since = RECHECK ? new Date(Date.now() - Number(RECHECK) * 86_400_000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) : '9999';
-
     const todo = Object.keys(xgDoc)
-        .filter(id => /^\d{4}02\d{4}$/.test(id) && (!doc.games[id] || stale.has(id) || doc.games[id][0] >= since))
+        .filter(id => /^\d{4}02\d{4}$/.test(id) && (!doc.games[id] || stale.has(id) || doc.games[id][0] >= RECHECK))
         .sort()
         .slice(0, LIMIT);
     console.log(`${SEASON}: ${Object.keys(doc.games).length} games stored (${stale.size} missing box columns), ${todo.length} to read`);
