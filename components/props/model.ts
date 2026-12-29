@@ -110,8 +110,8 @@ export interface PropsDetailDoc {
     starts?: { avg: [number, number] | null; goalies: Record<string, GoalieStart[]> };
 }
 
-/** [date, opponent, home, shots faced, goals allowed, goals saved above expected, game id], oldest first. */
-export type GoalieStart = [string, string, number, number, number, number, number];
+/** [date, opponent, home, shots faced, goals allowed, goals saved above expected, game id, minutes, another goalie came in, which shots went in (1 = the first)]. */
+export type GoalieStart = [string, string, number, number, number, number, number, number?, number?, number[]?];
 
 /**
  * What a team gives up. The first five are to one position group (keyed sogF, sogD ...), the rest to
@@ -399,7 +399,7 @@ export function buildRows(doc: PropsDoc, view: View, cat: Category, choice: Line
             boost: cat.key === 'pts' || cat.key === 'a' ? boostFor(p, byId) : null,
             opp: against(doc, p, cat),
             proj: p.proj?.[cat.key] ?? null,
-            att: attemptsPer(p.log.slice(-10)).avg,
+            att: attemptsPer(p.log.slice(-10)),
             hot: l5.n === 5 && l5p != null && base != null && l5p - base >= 0.25,
         };
     });
@@ -506,13 +506,8 @@ export const seasonLabel = (iso: string): string => {
     return `${String(y).slice(2)}-${String(y + 1).slice(2)}`;
 };
 
-/** Shot attempts per game and the share of them on net, over the games that carry attempts. */
-export function attemptsPer(log: LogRow[]): { avg: number | null; onNet: number | null; n: number } {
-    const rows = log.filter(r => r[9] != null);
-    const att = rows.reduce((a, r) => a + (r[9] ?? 0), 0);
-    const sog = rows.reduce((a, r) => a + r[6], 0);
-    return { avg: rows.length ? att / rows.length : null, onNet: att ? sog / att : null, n: rows.length };
-}
+/** Shot attempts per game, over the games that carry them. */
+export const attemptsPer = (log: LogRow[]): number | null => mean(log.map(r => r[9]));
 
 /* ---- The opened row ---- */
 
@@ -613,10 +608,10 @@ export function barFor(p: PropPlayer, line: Line): Bar | null {
     return szn != null ? { by: 'season', v: szn } : null;
 }
 
-export type UsageKey = 'toi' | 'pp' | 'att' | 'net' | 'xg';
+export type UsageKey = 'toi' | 'pp' | 'sog' | 'att' | 'xg';
 
 /** The usage that drives each prop category, the closest first. */
-export const USAGE_FOR: Record<CategoryKey, UsageKey[]> = { sog: ['att', 'net', 'toi', 'pp'], g: ['xg', 'att', 'toi', 'pp'], pts: ['toi', 'pp', 'xg'], a: ['toi', 'pp'], ppp: ['pp', 'toi'] };
+export const USAGE_FOR: Record<CategoryKey, UsageKey[]> = { sog: ['sog', 'att', 'toi', 'pp'], g: ['xg', 'att', 'toi', 'pp'], pts: ['toi', 'pp', 'xg'], a: ['toi', 'pp'], ppp: ['pp', 'toi'] };
 
 export interface Usage {
     key: UsageKey;
@@ -625,10 +620,10 @@ export interface Usage {
     base: number | null;
 }
 
-/** Ice time, power-play time, attempts, share on net and pony xG per game: his last 5 games against his last 20. */
+/** Ice time, power-play time, shots, attempts and pony xG per game: his last 5 games against his last 20. */
 export function usage(games: Game[]): Usage[] {
     const both = (key: UsageKey, f: (last: TapeTotals) => number | null): Usage => ({ key, now: f(tapeTotals(games.slice(-5))), base: f(tapeTotals(games.slice(-20))) });
-    return [both('toi', t => t.toi), both('pp', t => t.pp), both('att', t => t.att), both('net', t => t.net), both('xg', t => (t.xg ? t.xg.xg / t.xg.n : null))];
+    return [both('toi', t => t.toi), both('pp', t => t.pp), both('sog', t => t.sog), both('att', t => t.att), both('xg', t => (t.xg ? t.xg.xg / t.xg.n : null))];
 }
 
 export interface TapeTotals {
@@ -640,7 +635,6 @@ export interface TapeTotals {
     ppg: number | null;
     sog: number | null;
     att: number | null;
-    net: number | null;
     toi: number | null;
     pp: number | null;
     /** Goals and pony xG over the games the shot scrape covers. */
@@ -651,7 +645,6 @@ export interface TapeTotals {
 export function tapeTotals(games: Game[]): TapeTotals {
     const sum = (f: (t: Game) => number) => games.reduce((s, t) => s + f(t), 0);
     const shot = games.filter(t => t.xg != null);
-    const { avg, onNet } = attemptsPer(games.map(t => t.r));
     return {
         n: games.length,
         g: sum(t => t.r[4]),
@@ -659,8 +652,7 @@ export function tapeTotals(games: Game[]): TapeTotals {
         ppp: sum(t => t.r[7]),
         ppg: games.some(t => t.ppg == null) ? null : sum(t => t.ppg ?? 0),
         sog: mean(games.map(t => t.r[6])),
-        att: avg,
-        net: onNet,
+        att: attemptsPer(games.map(t => t.r)),
         toi: mean(games.map(t => t.r[3])),
         pp: mean(games.map(t => t.pp)),
         xg: shot.length ? { n: shot.length, g: shot.reduce((s, t) => s + t.r[4], 0), xg: shot.reduce((s, t) => s + (t.xg ?? 0), 0) } : null,

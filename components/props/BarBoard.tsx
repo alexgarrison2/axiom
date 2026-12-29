@@ -208,11 +208,11 @@ export function HitRates({ p, cat, line, games, loading, cuts, onCuts, pinned, o
     );
 }
 
-const USAGE: Record<UsageKey, { label: string; title: string; digits: number; share?: boolean }> = {
+const USAGE: Record<UsageKey, { label: string; title: string; digits: number }> = {
     toi: { label: 'TOI', title: 'Time on ice', digits: 1 },
     pp: { label: 'PP', title: 'Power-play time on ice', digits: 1 },
+    sog: { label: 'SOG', title: 'Shots on goal per game', digits: 1 },
     att: { label: 'Att', title: 'Shot attempts per game (on net, missed and blocked)', digits: 1 },
-    net: { label: 'On net', title: 'Share of attempts that reached the goalie', digits: 0, share: true },
     xg: { label: 'xG', title: 'pony xG of his unblocked attempts per game', digits: 2 },
 };
 
@@ -220,7 +220,7 @@ const USAGE: Record<UsageKey, { label: string; title: string; digits: number; sh
 export function Usage({ games, cat, loading }: { games: Game[]; cat: Category; loading: boolean }) {
     const { read, row } = useReading();
     const all = usage(games);
-    const text = (key: UsageKey, v: number) => (USAGE[key].share ? `${Math.round(v * 100)}%` : show(v, USAGE[key].digits));
+    const text = (key: UsageKey, v: number) => show(v, USAGE[key].digits);
     const on = all.find(u => u.key === read);
     return (
         <Group title="Last 5" line="L20" at={USUAL} note={on?.now != null && on.base != null ? [[USAGE[on.key].label, ''], ['L5', text(on.key, on.now)], ['L20', text(on.key, on.base)]] : null}>
@@ -234,7 +234,7 @@ export function Usage({ games, cat, loading }: { games: Game[]; cat: Category; l
                         fill={now == null || base == null ? null : base ? (now / base) * USUAL : now ? 1 : 0}
                         at={USUAL}
                         value={now == null ? none : text(key, now)}
-                        extra={move == null ? null : USAGE[key].share ? signed(Math.round(move * 100), 0) : signed(move, USAGE[key].digits)}
+                        extra={move == null ? null : signed(move, USAGE[key].digits)}
                         title={USAGE[key].title}
                         loading={loading && now == null}
                         {...row(key)}

@@ -6,6 +6,7 @@ import { Rink3D } from '@/components/rink/Rink3D';
 import { ShotDetail, ShotMapFrame, ShotSummary, fileShotInfo, useShotPick, type ShotPerson } from '@/components/rink/ShotDetail';
 import { Segmented } from '@/components/ui/segmented';
 import { cn } from '@/lib/utils';
+import { START_SECONDS, gradeStart } from '@/lib/goalie-start';
 import { S, fetchShots, goalieShotsUrl, shotLeagueUrl, wilson, type ShotFile, type ShotLeague, type ShotRow } from '@/lib/shots';
 import { fmtInt } from '@/components/views/format';
 
@@ -614,11 +615,9 @@ function Situations({ shots }: { shots: ShotRow[] }) {
 
 /* ── Workload ────────────────────────────────────────────────────────── */
 
-/** Starts are 30+ minutes. A quality start (Vollman) saves .903, or .885 on 20 shots or fewer; a really bad start is under .850. */
-const svOf = (g: GoalieNight) => g.sv / Math.max(g.sa, 1);
-const isStart = (g: GoalieNight) => g.toi >= 1800;
-const isQs = (g: GoalieNight) => isStart(g) && (svOf(g) >= 0.903 || (g.sa <= 20 && svOf(g) >= 0.885));
-const isRbs = (g: GoalieNight) => isStart(g) && svOf(g) < 0.85;
+const isStart = (g: GoalieNight) => g.toi >= START_SECONDS;
+const isQs = (g: GoalieNight) => isStart(g) && gradeStart(g.sa, g.sv) === 'quality';
+const isRbs = (g: GoalieNight) => isStart(g) && gradeStart(g.sa, g.sv) === 'bad';
 
 function Workload({ nights }: { nights: GoalieNight[] }) {
     const [ref, W] = useWidth<HTMLDivElement>();
@@ -676,7 +675,7 @@ function Workload({ nights }: { nights: GoalieNight[] }) {
                             {day(sel.date)} {sel.home ? 'vs' : '@'} {sel.opp}
                         </Link>
                         <span>{sel.sv}/{sel.sa} saves</span>
-                        <span>{p3(sel.sa ? svOf(sel) : NaN)}</span>
+                        <span>{p3(sel.sa ? sel.sv / sel.sa : NaN)}</span>
                         <span className="text-model">{sel.xga.toFixed(2)} xGA</span>
                         {isQs(sel) ? <span className="text-pos">quality start</span> : isRbs(sel) ? <span className="text-neg">really bad start</span> : !isStart(sel) ? <span>relief</span> : null}
                         {b2b(at!) ? <span className="text-warn">back-to-back</span> : null}

@@ -103,10 +103,10 @@ describe('props model', () => {
         expect(fairAmerican(null)).toBe('—');
     });
 
-    it('averages shot attempts and the share on net over games that carry attempts', () => {
+    it('averages shot attempts over the games that carry them', () => {
         const rows: LogRow[] = [['2026-10-01', 'BOS', 1, 18, 0, 0, 2, 0, 0, 5], ['2026-10-02', 'BOS', 1, 18, 0, 0, 4, 0, 0, 7], ['2026-10-03', 'BOS', 1, 18, 0, 0, 1, 0, 0]];
-        expect(attemptsPer(rows)).toEqual({ avg: 6, onNet: 0.5, n: 2 });
-        expect(attemptsPer(log([1, 2])).avg).toBeNull();
+        expect(attemptsPer(rows)).toBe(6);
+        expect(attemptsPer(log([1, 2]))).toBeNull();
     });
 
     it('lays out his line and power-play unit from the posted chart, or from the board without one', () => {
@@ -145,7 +145,7 @@ describe('the opened row', () => {
         const by = Object.fromEntries(usage(games).map(u => [u.key, u]));
         expect(by.toi).toEqual({ key: 'toi', now: 22, base: 19 });
         expect(by.att).toEqual({ key: 'att', now: 8, base: 5 });
-        expect(by.net).toEqual({ key: 'net', now: 0.25, base: 0.4 });
+        expect(by.sog).toEqual({ key: 'sog', now: 2, base: 2 });
         expect(by.pp.now).toBe(2);
         expect(by.xg.now).toBeNull();
     });
@@ -155,7 +155,7 @@ describe('the opened row', () => {
             { r: ['2026-11-01', 'BOS', 1, 20, 1, 0, 3, 0, 0, 5], ago: 0, pp: 2, xg: 0.4, ppg: 0 },
             { r: ['2026-11-03', 'NYR', 0, 22, 1, 2, 1, 1, 0, 3], ago: 0, pp: 4, xg: null, ppg: 1 },
         ]);
-        expect(t).toEqual({ n: 2, g: 2, a: 2, ppp: 1, ppg: 1, sog: 2, att: 4, net: 0.5, toi: 21, pp: 3, xg: { n: 1, g: 1, xg: 0.4 } });
+        expect(t).toEqual({ n: 2, g: 2, a: 2, ppp: 1, ppg: 1, sog: 2, att: 4, toi: 21, pp: 3, xg: { n: 1, g: 1, xg: 0.4 } });
         expect(tapeTotals([]).sog).toBeNull();
         expect(tapeTotals(fromBoard(player({}))).ppg).toBeNull();
     });

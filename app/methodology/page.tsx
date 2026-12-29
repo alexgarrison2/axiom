@@ -861,8 +861,7 @@ export default function MethodologyPage() {
                                     point.
                                 </Key>
                                 <Key sample={<span className="label text-fg-1">Att/G</span>}>
-                                    Shot attempts per game: on net, missed and blocked (NHL stats feed). <strong>On net</strong> is the share that reached
-                                    the goalie.
+                                    Shot attempts per game: on net, missed and blocked (NHL stats feed).
                                 </Key>
                                 <Key
                                     sample={
@@ -904,9 +903,12 @@ export default function MethodologyPage() {
                                     matchup, the brighter the cell.
                                 </Key>
                                 <Key sample={<span className="label text-fg-1">Last 8 starts</span>}>
-                                    The goalie confirmed or expected against him; nights in relief are left out. Shots on goal draw the shots he faced, the
-                                    other stats the goals he let in, against the average NHL start this season. <strong>GSAx</strong> is goals saved above
-                                    expected: under the team&apos;s crest per game, regressed over three seasons; in the log for that night.
+                                    The goalie confirmed or expected against him; nights in relief are left out. Each block is a shot he faced, in order,
+                                    and the tall cyan ones went in; the rule is the average NHL start this season. A <strong>quality</strong> start saves
+                                    .903, or .885 on 20 shots or fewer; a <strong>bad</strong> one is under .850. <strong>Pulled</strong>: another goalie
+                                    came in after three or more against him. <strong>Left</strong>: the same with fewer, often an injury.{' '}
+                                    <strong>GSAx</strong> is goals saved above expected: under his name per game, regressed over three seasons; in the log
+                                    for that night.
                                 </Key>
                                 <Key sample={<span className="label text-fg-1">Together</span>}>
                                     His line or pair and his power-play unit as DailyFaceoff posts them. The dots are his team&apos;s last 20 games, filled
