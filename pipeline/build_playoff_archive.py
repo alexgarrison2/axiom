@@ -20,10 +20,10 @@ season's pipeline CSVs (gamestats, shots with xG, shifts) and, once per game,
 the NHL boxscore and play-by-play for assists/hits/faceoffs and goalie and
 PP/PK TOI.
 
-Usage (from pipeline/):
+While a postseason is on, every run of refresh_pipeline.py keeps its page up to
+date. By hand, from pipeline/:
     python3 build_playoff_archive.py                    # last season (default)
     python3 build_playoff_archive.py --season 20252026
-    python3 build_playoff_archive.py --season 20262027  # live postseason refresh
 
 It is idempotent: re-running rewrites the same files. Past seasons are frozen
 archives; never delete them.
@@ -32,26 +32,27 @@ import argparse
 import json
 import os
 import sys
-import time
-from collections import defaultdict
-from datetime import datetime, timedelta, timezone
+from collections import Counter, defaultdict
+from datetime import datetime, timedelta
 
 import pandas as pd
 
 import season
-from http_utils import try_get_json
+from bu.lake.ratelimit import RateLimiter
+from http_utils import HttpError, get_json
 from paths import PIPELINE_DIR, PUBLIC_DATA_DIR
-from scrape_games import REQUEST_PAUSE
 
 API = "https://api-web.nhle.com/v1"
 ROUND_LABELS = {1: "First round", 2: "Second round", 3: "Conference final", 4: "Stanley Cup Final"}
 SCHEMA_VERSION = 1
+MAX_UNANSWERED = 3   # games without an NHL answer before a run leaves the rest to the next one
+LIMITER = RateLimiter(2)   # requests a second, the ceiling for bulk reads
 
 
-def nhl(path, default=None):
-    """One NHL request, at most two a second (the ceiling for bulk reads)."""
-    time.sleep(REQUEST_PAUSE)
-    return try_get_json(f"{API}/{path}", default=default)
+def nhl(path):
+    """One NHL answer; raises HttpError without one, so a page never loses what it already shows."""
+    LIMITER.wait()
+    return get_json(f"{API}/{path}")
 
 
 def r3(x):
@@ -136,7 +137,7 @@ EVENT_NAMES = {505: "Goal", 506: "Shot on goal", 507: "Missed shot", 508: "Block
 ON_GOAL = ("Goal", "Shot on goal")
 
 
-def build_game(game, gs_rows, shots, shifts, fetch_api=True):
+def build_game(game, gs_rows, shots, shifts):
     """One game's analysis JSON (same shape the old page computed per request)."""
     gid = str(game["id"])
     home, away = game["home"], game["away"]
@@ -147,51 +148,49 @@ def build_game(game, gs_rows, shots, shifts, fetch_api=True):
     for pid, name, tri in shifts[["player_id", "player_name", "team_abbrev"]].drop_duplicates("player_id").itertuples(index=False):
         meta[ident(pid)] = {"name": readable(name), "position": "", "team": tri}
 
-    box = nhl(f"gamecenter/{gid}/boxscore") if fetch_api else None
-    pbp = nhl(f"gamecenter/{gid}/play-by-play") if fetch_api else None
+    box, pbp = nhl(f"gamecenter/{gid}/boxscore"), nhl(f"gamecenter/{gid}/play-by-play")
+    if not box.get("playerByGameStats") or not pbp.get("plays"):
+        raise HttpError(f"gamecenter/{gid}", "incomplete")
 
     bx = {}
-    if box:
-        pgs = box.get("playerByGameStats") or {}
-        for side, tri in (("homeTeam", home), ("awayTeam", away)):
-            t = pgs.get(side) or {}
-            for p in (t.get("forwards") or []) + (t.get("defense") or []) + (t.get("goalies") or []):
-                pid = ident(p.get("playerId"))
-                bx[pid] = p
-                m = meta.setdefault(pid, {"name": (p.get("name") or {}).get("default", pid), "position": "", "team": tri})
-                m["position"] = p.get("position") or m["position"]
-                m["number"] = str(p.get("sweaterNumber") or "") or None
-                full = (p.get("name") or {}).get("default")
-                if full and not m.get("name"):
-                    m["name"] = full
+    for side, tri in (("homeTeam", home), ("awayTeam", away)):
+        t = box["playerByGameStats"].get(side) or {}
+        for p in (t.get("forwards") or []) + (t.get("defense") or []) + (t.get("goalies") or []):
+            pid = ident(p.get("playerId"))
+            bx[pid] = p
+            m = meta.setdefault(pid, {"name": (p.get("name") or {}).get("default", pid), "position": "", "team": tri})
+            m["position"] = p.get("position") or m["position"]
+            m["number"] = str(p.get("sweaterNumber") or "") or None
+            full = (p.get("name") or {}).get("default")
+            if full and not m.get("name"):
+                m["name"] = full
 
     # Situation timeline from PBP (for PP/PK TOI) + faceoffs.
     sit = []
     fo_w, fo_l = defaultdict(int), defaultdict(int)
-    if pbp:
-        plays = sorted({p["eventId"]: p for p in pbp.get("plays", [])}.values(), key=lambda p: p.get("sortOrder", 0))
-        by_period = defaultdict(list)
-        for p in plays:
-            by_period[(p.get("periodDescriptor") or {}).get("number", 1)].append(p)
-        for period, pl in by_period.items():
-            for i, p in enumerate(pl):
-                start = toi_str(p.get("timeInPeriod"))
-                end = toi_str(pl[i + 1].get("timeInPeriod")) if i < len(pl) - 1 else 1200
-                if end <= start:
-                    continue
-                sc = p.get("situationCode") or "1551"
-                both = len(sc) == 4 and sc[0] == "1" and sc[3] == "1"
-                try:
-                    a_sk, h_sk = int(sc[1]), int(sc[2])
-                except Exception:
-                    a_sk, h_sk = 5, 5
-                sit.append((period, start, end, h_sk, a_sk, both))
-                if p.get("typeCode") == 502:
-                    d = p.get("details") or {}
-                    if d.get("winningPlayerId"):
-                        fo_w[str(d["winningPlayerId"])] += 1
-                    if d.get("losingPlayerId"):
-                        fo_l[str(d["losingPlayerId"])] += 1
+    plays = sorted({p["eventId"]: p for p in pbp["plays"]}.values(), key=lambda p: p.get("sortOrder", 0))
+    by_period = defaultdict(list)
+    for p in plays:
+        by_period[(p.get("periodDescriptor") or {}).get("number", 1)].append(p)
+    for period, pl in by_period.items():
+        for i, p in enumerate(pl):
+            start = toi_str(p.get("timeInPeriod"))
+            end = toi_str(pl[i + 1].get("timeInPeriod")) if i < len(pl) - 1 else 1200
+            if end <= start:
+                continue
+            sc = p.get("situationCode") or "1551"
+            both = len(sc) == 4 and sc[0] == "1" and sc[3] == "1"
+            try:
+                a_sk, h_sk = int(sc[1]), int(sc[2])
+            except Exception:
+                a_sk, h_sk = 5, 5
+            sit.append((period, start, end, h_sk, a_sk, both))
+            if p.get("typeCode") == 502:
+                d = p.get("details") or {}
+                if d.get("winningPlayerId"):
+                    fo_w[str(d["winningPlayerId"])] += 1
+                if d.get("losingPlayerId"):
+                    fo_l[str(d["losingPlayerId"])] += 1
 
     # Shots, also by the goalie the NHL recorded in net (none on an empty net).
     g_shots = []
@@ -318,8 +317,7 @@ def build_game(game, gs_rows, shots, shifts, fetch_api=True):
     # Each goalie's own line, so a starter who was pulled and his reliever both get theirs.
     goalies = []
     for pid in goalie_ids:
-        # The NHL's minutes; without a box score, his shifts.
-        toi = toi_str(bx.get(pid, {}).get("toi")) or int(stats.get(pid, {}).get("toiSeconds", 0))
+        toi = toi_str(bx.get(pid, {}).get("toi"))
         if not toi:
             continue  # dressed, did not play
         m, his = meta.get(pid, {}), faced[pid]
@@ -358,37 +356,28 @@ def build_game(game, gs_rows, shots, shifts, fetch_api=True):
 
 # ── Summary ──────────────────────────────────────────────────────────────────
 
-def build(season_id, fetch_games=True, only_summary=False):
+def build(season_id, since=""):
+    """Write the summary, and the file of every finished game that has none or was played on ``since`` (a date) or
+    later: by default every game, with None only those without a file.
+
+    Returns a pipeline stage result.  No NHL answer for the bracket or a series raises and changes nothing; none for
+    a game leaves the file it has and fails the stage."""
     start_year = int(season_id[:4])
     end_year = start_year + 1
     out_dir = os.path.join(PUBLIC_DATA_DIR, "playoffs", str(end_year))
     names, common_to_tri = load_team_names()
 
     bracket = nhl(f"playoff-bracket/{end_year}")
-    if not bracket or not bracket.get("series"):
-        print(f"[playoff_archive] no bracket for {end_year}; nothing to do")
-        return None
 
     def csv(kind):
         path = os.path.join(PIPELINE_DIR, season.season_file(kind, start_year))
-        return pd.read_csv(path) if os.path.exists(path) else pd.DataFrame()
+        df = pd.read_csv(path) if os.path.exists(path) else pd.DataFrame({"game_id": []})
+        return df.assign(gid=df["game_id"].astype(str))
 
     gamestats = csv("gamestats")
-    shots_all = csv("shots")
-    shifts_all = csv("shifts")
-    if not gamestats.empty:
-        gamestats["gid"] = gamestats["game_id"].astype(str)
-    if not shots_all.empty:
-        shots_all = shots_all[shots_all["game_id"].astype(str).str[4:6] == "03"]
-        shots_all["gid"] = shots_all["game_id"].astype(str)
-    if not shifts_all.empty:
-        shifts_all = shifts_all[shifts_all["game_id"].astype(str).str[4:6] == "03"]
-        shifts_all["gid"] = shifts_all["game_id"].astype(str)
 
     def gs_for(gid):
         rows = {}
-        if gamestats.empty:
-            return rows
         for _, r in gamestats[gamestats["gid"] == gid].iterrows():
             tri = common_to_tri.get(str(r["team"]).strip())
             if tri:
@@ -397,50 +386,47 @@ def build(season_id, fetch_games=True, only_summary=False):
 
     series_out = []
     participants = set()
-    written = 0
-    for s in sorted(bracket["series"], key=lambda x: (x.get("playoffRound", 0), x.get("seriesLetter", ""))):
+    for s in sorted(bracket.get("series") or [], key=lambda x: (x.get("playoffRound", 0), x.get("seriesLetter", ""))):
         letter = s.get("seriesLetter")
         top = s.get("topSeedTeam") or {}
         bot = s.get("bottomSeedTeam") or {}
-        if not letter or not top.get("abbrev") or not bot.get("abbrev"):
-            continue  # a round that isn't set yet
-        sched = nhl(f"schedule/playoff-series/{season_id}/{letter.lower()}", default={}) or {}
+        if not letter or top.get("abbrev") not in names or bot.get("abbrev") not in names:
+            continue  # its teams are not decided yet
+        sched = nhl(f"schedule/playoff-series/{season_id}/{letter.lower()}")
         st = sched.get("topSeedTeam") or {}
         sb = sched.get("bottomSeedTeam") or {}
         conf = (st.get("conference") or {}).get("abbrev")
         rnd = int(s.get("playoffRound") or sched.get("round") or 0)
+        if rnd == 1 and not sched.get("games"):
+            continue  # all season the NHL shows the first round as if it began today; a set series has games
         conference = None if rnd == 4 else ("East" if conf == "E" else "West" if conf == "W" else None)
         top_tri, bot_tri = top["abbrev"], bot["abbrev"]
         participants.update([top_tri, bot_tri])
         games = []
+        won = Counter()
         totals = {t: {"goals": 0, "xg": 0.0, "sog": 0, "attempts": 0, "ppGoals": 0, "ppOpps": 0, "hits": 0}
                   for t in (top_tri, bot_tri)}
         for g in sched.get("games") or []:
-            state = g.get("gameState")
-            final = state in ("OFF", "FINAL")
-            live = state in ("LIVE", "CRIT")
-            if not final and not live and g.get("ifNecessary"):
-                continue  # an "if necessary" game that will never be played
-            home = (g.get("homeTeam") or {}).get("abbrev")
-            away = (g.get("awayTeam") or {}).get("abbrev")
+            final = g.get("gameState") in ("OFF", "FINAL")
+            home, away = g.get("homeTeam") or {}, g.get("awayTeam") or {}
             outcome = (g.get("gameOutcome") or {}).get("lastPeriodType") or (g.get("periodDescriptor") or {}).get("periodType")
             game = {
                 "id": g["id"],
                 "n": g.get("gameNumber"),
                 "date": et_date(g.get("startTimeUTC", ""), g.get("easternUTCOffset") or "-04:00"),
                 "start_utc": g.get("startTimeUTC"),
-                "home": home,
-                "away": away,
-                "home_score": (g.get("homeTeam") or {}).get("score") if (final or live) else None,
-                "away_score": (g.get("awayTeam") or {}).get("score") if (final or live) else None,
+                "home": home.get("abbrev"),
+                "away": away.get("abbrev"),
+                # Only once final: the page is up to an hour old, too old for a running score.
+                "home_score": home.get("score") if final else None,
+                "away_score": away.get("score") if final else None,
                 "decision": ("OT" if outcome == "OT" else "SO" if outcome == "SO" else "REG") if final else None,
-                "state": "final" if final else "live" if live else "scheduled",
+                "state": "final" if final else "scheduled",
                 "analysis": False,
             }
             if final:
-                gid = str(g["id"])
-                rows = gs_for(gid)
-                for tri, row in rows.items():
+                won[game["home"] if game["home_score"] > game["away_score"] else game["away"]] += 1
+                for tri, row in gs_for(str(g["id"])).items():
                     if tri in totals:
                         t = totals[tri]
                         t["goals"] += int(num(row.get("goals_for")))
@@ -450,18 +436,11 @@ def build(season_id, fetch_games=True, only_summary=False):
                         t["ppGoals"] += int(num(row.get("pp_goals")))
                         t["ppOpps"] += int(num(row.get("pp_opportunities")))
                         t["hits"] += int(num(row.get("hits_for")))
-                g_shots = shots_all[shots_all["gid"] == gid] if not shots_all.empty else shots_all
-                g_shifts = shifts_all[shifts_all["gid"] == gid] if not shifts_all.empty else shifts_all
-                path = os.path.join(out_dir, f"{gid}.json")
-                if len(g_shots) and len(g_shifts):
-                    if not only_summary or not os.path.exists(path):
-                        atomic_write_json(path, build_game(game, rows, g_shots, g_shifts, fetch_api=fetch_games))
-                        written += 1
-                    game["analysis"] = True
             games.append(game)
-        games.sort(key=lambda x: x["n"] or 0)
-        tw, bw = int(s.get("topSeedWins") or 0), int(s.get("bottomSeedWins") or 0)
+        tw, bw = won[top_tri], won[bot_tri]
         need = int(sched.get("neededToWin") or 4)
+        # Games past the shortest the series can still be may never be played.
+        games = sorted((g for g in games if g["state"] == "final" or g["n"] <= need + min(tw, bw)), key=lambda g: g["n"])
         winner = top_tri if tw >= need else bot_tri if bw >= need else None
         for t in totals.values():
             t["xg"] = r3(t["xg"])
@@ -480,11 +459,38 @@ def build(season_id, fetch_games=True, only_summary=False):
             "totals": totals,
         })
 
+    if not series_out:
+        return {"status": "skip", "rows_written": 0, "reason": f"no series on the {end_year} playoff schedule yet"}
+
     final = next((x for x in series_out if x["round"] == 4), None)
     champion = final["winner"] if final and final["winner"] else None
     runner_up = None
     if champion:
         runner_up = final["bottom"]["tri"] if final["top"]["tri"] == champion else final["top"]["tri"]
+
+    # One file per finished game.  Each game played rescales the whole season's xG a little, so once the Cup is won
+    # the last full runs build every game again and the archive agrees with itself.
+    def path_of(game):
+        return os.path.join(out_dir, f"{game['id']}.json")
+
+    played = [g for x in series_out for g in x["games"] if g["state"] == "final"]
+    if champion and since is not None:
+        since = ""
+    due = {str(g["id"]): g for g in played if not os.path.exists(path_of(g)) or (since is not None and g["date"] >= since)}
+    written, unanswered = 0, []
+    if due:
+        shots, shifts = (dict(list(df[df["gid"].isin(due)].groupby("gid"))) for df in (csv("shots"), csv("shifts")))
+        for gid in sorted(due.keys() & shots.keys() & shifts.keys()):
+            try:
+                atomic_write_json(path_of(due[gid]), build_game(due[gid], gs_for(gid), shots[gid], shifts[gid]))
+                written += 1
+            except HttpError as e:
+                print(f"  [WARN] {e}")
+                unanswered.append(gid)
+                if len(unanswered) == MAX_UNANSWERED:
+                    break
+    for g in played:
+        g["analysis"] = os.path.exists(path_of(g))
 
     # Regular-season head-to-head for every playoff pairing.
     h2h = {}
@@ -513,27 +519,25 @@ def build(season_id, fetch_games=True, only_summary=False):
     # Playoff leaders from the per-game files.
     skaters = defaultdict(lambda: {"name": "", "team": "", "gp": 0, "g": 0, "a": 0, "ixg": 0.0})
     goalies = defaultdict(lambda: {"name": "", "team": "", "gp": 0, "gsax": 0.0, "sa": 0, "sv": 0})
-    for x in series_out:
-        for g in x["games"]:
-            path = os.path.join(out_dir, f"{g['id']}.json")
-            if not g["analysis"] or not os.path.exists(path):
-                continue
-            with open(path) as f:
-                ga = json.load(f)
-            for p in ga["players"]:
-                s = skaters[p["playerId"]]
-                s.update(name=p["name"], team=p["teamTriCode"])
-                s["gp"] += 1
-                s["g"] += p["goals"]
-                s["a"] += p.get("assists", 0)
-                s["ixg"] += p["ixG"]
-            for gl in ga["goalies"]:
-                s = goalies[gl["playerId"]]
-                s.update(name=gl["name"], team=gl["teamTriCode"])
-                s["gp"] += 1
-                s["gsax"] += gl["gsax"]
-                s["sa"] += gl["shotsAgainst"]
-                s["sv"] += gl["saves"]
+    for g in played:
+        if not g["analysis"]:
+            continue
+        with open(path_of(g)) as f:
+            ga = json.load(f)
+        for p in ga["players"]:
+            s = skaters[p["playerId"]]
+            s.update(name=p["name"], team=p["teamTriCode"])
+            s["gp"] += 1
+            s["g"] += p["goals"]
+            s["a"] += p.get("assists", 0)
+            s["ixg"] += p["ixG"]
+        for gl in ga["goalies"]:
+            s = goalies[gl["playerId"]]
+            s.update(name=gl["name"], team=gl["teamTriCode"])
+            s["gp"] += 1
+            s["gsax"] += gl["gsax"]
+            s["sa"] += gl["shotsAgainst"]
+            s["sv"] += gl["saves"]
     points = sorted(skaters.items(), key=lambda kv: (-(kv[1]["g"] + kv[1]["a"]), -kv[1]["g"], kv[1]["gp"]))[:5]
     goal_list = sorted(skaters.items(), key=lambda kv: (-kv[1]["g"], -kv[1]["ixg"]))[:5]
     goalie_list = sorted(goalies.items(), key=lambda kv: -kv[1]["gsax"])[:5]
@@ -549,7 +553,6 @@ def build(season_id, fetch_games=True, only_summary=False):
         "seasonId": season_id,
         "seasonLabel": f"{start_year}-{str(end_year)[2:]}",
         "year": end_year,
-        "generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "status": "complete" if champion else "in_progress",
         "champion": champion,
         "runnerUp": runner_up,
@@ -560,22 +563,21 @@ def build(season_id, fetch_games=True, only_summary=False):
         "sources": "NHL api-web (bracket, schedules, boxscores, play-by-play); Pony xG shot model (xG).",
     }
     atomic_write_json(os.path.join(out_dir, "summary.json"), summary)
-    n_games = sum(len(x["games"]) for x in series_out)
-    print(f"[playoff_archive] {season_id}: {len(series_out)} series, {n_games} games, "
-          f"{written} game files written, champion={champion}")
-    return summary
+    reason = f"{len(series_out)} series, {len(played)} games played" + (f", {champion} won" if champion else "")
+    if unanswered:
+        reason += f"; no NHL answer for {', '.join(unanswered)}"
+    return {"status": "fail" if unanswered else "ok", "rows_written": written, "reason": reason}
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--season", default=season.PREV_SEASON_ID, help="NHL season id, e.g. 20252026 (default: last season)")
-    ap.add_argument("--no-api", action="store_true", help="skip per-game boxscore/play-by-play enrichment")
-    ap.add_argument("--summary-only", action="store_true", help="only (re)write games whose file is missing")
     args = ap.parse_args(argv)
     if not (len(args.season) == 8 and args.season.isdigit()):
         ap.error("--season must look like 20252026")
-    out = build(args.season, fetch_games=not args.no_api, only_summary=args.summary_only)
-    return 0 if out else 1
+    result = build(args.season)
+    print(f"{args.season}: {result['status']}, {result['reason']}; {result['rows_written']} game files written")
+    return 1 if result["status"] == "fail" else 0
 
 
 if __name__ == "__main__":

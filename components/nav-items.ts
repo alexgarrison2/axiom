@@ -30,8 +30,8 @@ export function shortSeason(seasonId: string): string {
     return `${seasonId.slice(2, 4)}-${seasonId.slice(6, 8)}`;
 }
 
-/** The playoff archive link for the More sheet and /standings, or null when no archive exists. */
-export function playoffsLink(seasonId: string | null | undefined): NavItem | null {
+/** The newest playoff page's link for the menu and /standings (next.config.ts finds that page at build time). */
+export function playoffsLink(seasonId = process.env.PLAYOFFS_SEASON): NavItem | null {
     if (!seasonId || !/^\d{8}$/.test(seasonId)) return null;
     return { key: 'playoffs', label: `Playoffs ${shortSeason(seasonId)}`, href: `/playoffs/${seasonId}` };
 }

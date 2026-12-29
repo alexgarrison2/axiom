@@ -106,10 +106,10 @@ function TabletMore({ items, pathname }: { items: NavItem[]; pathname: string | 
 }
 
 /** Desktop (md+) section links: mono uppercase, cyan underline on the active one. */
-export function SiteNavLinks({ playoffsSeason }: { playoffsSeason?: string | null }) {
+export function SiteNavLinks() {
     const pathname = usePathname();
     const secondary = NAV_ITEMS.filter(i => !i.primary);
-    const archive = playoffsLink(playoffsSeason);
+    const archive = playoffsLink();
     // Same order as the phone More sheet: Standings, Playoffs 25-26, News, How it works.
     const more: NavItem[] = archive ? [secondary[0], archive, ...secondary.slice(1)] : secondary;
 

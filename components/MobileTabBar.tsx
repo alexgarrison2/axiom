@@ -40,12 +40,12 @@ const ICONS: Record<string, React.ComponentType<React.SVGProps<SVGSVGElement>>> 
  * Respects the home-indicator safe area. "More" opens a bottom sheet with
  * the remaining sections.
  */
-export function MobileTabBar({ playoffsSeason }: { playoffsSeason?: string | null }) {
+export function MobileTabBar() {
     const pathname = usePathname();
     const [moreOpen, setMoreOpen] = React.useState(false);
     const primary = NAV_ITEMS.filter(i => i.primary);
     const secondary = NAV_ITEMS.filter(i => !i.primary);
-    const archive = playoffsLink(playoffsSeason);
+    const archive = playoffsLink();
     // Standings, Playoffs 25-26, News, How it works, Log in
     const sections: NavItem[] = archive ? [secondary[0], archive, ...secondary.slice(1)] : secondary;
     // The owner's way in from the home-screen app, which has no address bar (the sheet renders in the browser only).
