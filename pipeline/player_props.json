@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-29T04:04:20Z",
+  "fetched_at": "2026-12-29T06:28:43Z",
   "source": "bovada",
   "games": {
     "2026020630": {
@@ -11,37 +11,41 @@
       "players": {
         "Atley Calvert": {
           "tag": "PIT",
-          "atg": 750
+          "atg": 775
         },
         "Evgeni Malkin": {
           "tag": "PIT",
           "atg": 240,
           "g2": 2200,
           "p1": -143,
-          "p2": 320
+          "p2": 320,
+          "a1": 132,
+          "a2": 750
         },
         "Rutger McGroarty": {
           "tag": "PIT",
-          "atg": 430,
-          "g2": 5000,
+          "atg": 435,
+          "g2": 5500,
           "p1": 180,
           "p2": 850
         },
         "K'Andre Miller": {
           "tag": "CAR",
-          "atg": 1000,
+          "atg": 900,
           "p1": 210
         },
         "Taylor Hall": {
           "tag": "CAR",
-          "atg": 360,
-          "g2": 3500,
+          "atg": 365,
+          "g2": 4500,
           "p1": 100,
-          "p2": 475
+          "p2": 475,
+          "a1": 185,
+          "a2": 1100
         },
         "Jordan Staal": {
           "tag": "CAR",
-          "atg": 365,
+          "atg": 380,
           "g2": 4000,
           "p1": 135,
           "p2": 650
@@ -49,28 +53,34 @@
         "Sidney Crosby": {
           "tag": "PIT",
           "atg": 220,
-          "g2": 1700,
+          "g2": 1800,
           "p1": -136,
-          "p2": 335
+          "p2": 335,
+          "a1": 142,
+          "a2": 800
         },
         "Sebastian Aho": {
           "tag": "CAR",
-          "atg": 158,
+          "atg": 165,
           "g2": 1100,
           "p1": -265,
-          "p2": 175
+          "p2": 175,
+          "a1": -141,
+          "a2": 360
         },
         "Bill Zonnon": {
           "tag": "PIT",
-          "atg": 575,
+          "atg": 700,
           "g2": 10000
         },
         "Andrei Svechnikov": {
           "tag": "CAR",
-          "atg": 163,
+          "atg": 176,
           "g2": 1200,
           "p1": -173,
-          "p2": 270
+          "p2": 270,
+          "a1": 142,
+          "a2": 825
         },
         "Jaccob Slavin": {
           "tag": "CAR",
@@ -79,25 +89,27 @@
         },
         "Jordan Martinook": {
           "tag": "CAR",
-          "atg": 575,
-          "g2": 10000,
+          "atg": 550,
+          "g2": 6500,
           "p1": 230
         },
         "Kris Letang": {
           "tag": "PIT",
-          "atg": 1000,
+          "atg": 1100,
           "p1": 200
         },
         "Bryan Rust": {
           "tag": "PIT",
-          "atg": 210,
-          "g2": 1600,
+          "atg": 215,
+          "g2": 1800,
           "p1": -109,
-          "p2": 425
+          "p2": 425,
+          "a1": 172,
+          "a2": 1000
         },
         "Eric Robinson": {
           "tag": "CAR",
-          "atg": 575,
+          "atg": 600,
           "g2": 8000
         },
         "Declan Carlile": {
@@ -106,25 +118,25 @@
         },
         "Nikolaj Ehlers": {
           "tag": "CAR",
-          "atg": 280,
+          "atg": 265,
           "g2": 2500,
           "p1": -154,
           "p2": 300
         },
         "Ville Koivunen": {
           "tag": "PIT",
-          "atg": 575,
-          "g2": 8000,
+          "atg": 600,
+          "g2": 7500,
           "p1": 185,
           "p2": 900
         },
         "Spencer Stastney": {
           "tag": "PIT",
-          "atg": 1600
+          "atg": 1900
         },
         "Sean Walker": {
           "tag": "CAR",
-          "atg": 750,
+          "atg": 800,
           "g2": 10000,
           "p1": 185
         },
@@ -143,16 +155,18 @@
         },
         "Alexander Nikishin": {
           "tag": "CAR",
-          "atg": 625,
-          "g2": 10000,
+          "atg": 600,
+          "g2": 8000,
           "p1": 180
         },
         "Logan Stankoven": {
           "tag": "CAR",
-          "atg": 260,
+          "atg": 255,
           "g2": 2200,
           "p1": -112,
-          "p2": 420
+          "p2": 420,
+          "a1": 185,
+          "a2": 1100
         },
         "Jalen Chatfield": {
           "tag": "CAR",
@@ -162,64 +176,78 @@
         "Shayne Gostisbehere": {
           "tag": "CAR",
           "atg": 475,
-          "g2": 6500,
+          "g2": 7000,
           "p1": -125,
-          "p2": 360
+          "p2": 360,
+          "a1": 112,
+          "a2": 600
         },
         "Kaedan Korcak": {
           "tag": "PIT",
-          "atg": 2100
+          "atg": 1900
         },
         "Erik Karlsson": {
           "tag": "PIT",
-          "atg": 430,
-          "g2": 5500,
+          "atg": 460,
+          "g2": 5000,
           "p1": -115,
-          "p2": 390
+          "p2": 390,
+          "a1": 112,
+          "a2": 625
         },
         "Seth Jarvis": {
           "tag": "CAR",
-          "atg": 205,
-          "g2": 1600,
+          "atg": 215,
+          "g2": 1700,
           "p1": -148,
-          "p2": 310
+          "p2": 310,
+          "a1": 134,
+          "a2": 800
         },
         "Jackson Blake": {
           "tag": "CAR",
-          "atg": 185,
-          "g2": 1300,
+          "atg": 188,
+          "g2": 1500,
           "p1": -173,
-          "p2": 260
+          "p2": 260,
+          "a1": 114,
+          "a2": 625
         },
         "William Carrier": {
           "tag": "CAR",
-          "atg": 475,
+          "atg": 550,
           "g2": 6500,
           "p1": 170,
           "p2": 850
         },
         "Elmer S\u00f6derblom": {
           "tag": "PIT",
-          "atg": 700,
+          "atg": 675,
           "g2": 10000
         },
         "Tommy Novak": {
           "tag": "PIT",
-          "atg": 260,
-          "g2": 2200,
+          "atg": 250,
+          "g2": 2000,
           "p1": 128,
           "p2": 600
         },
         "Ben Kindel": {
           "tag": "PIT",
-          "atg": 325,
-          "g2": 3000,
+          "atg": 330,
+          "g2": 3300,
           "p1": 123,
-          "p2": 575
+          "p2": 575,
+          "a1": 180,
+          "a2": 1000
         },
         "Trevor van Riemsdyk": {
           "tag": "PIT",
           "atg": 1900
+        },
+        "Connor Dewar": {
+          "tag": "PIT",
+          "atg": 800
         }
       }
     },
@@ -467,7 +495,7 @@
           "tag": "DAL",
           "atg": 385,
           "g2": 3500,
-          "p1": 145,
+          "p1": 150,
           "p2": 700
         },
         "Joel Kiviranta": {
@@ -483,8 +511,8 @@
           "tag": "OTT",
           "atg": 600,
           "g2": 8000,
-          "p1": -117,
-          "p2": 400,
+          "p1": -113,
+          "p2": 410,
           "a1": -107,
           "a2": 500
         },
@@ -492,8 +520,8 @@
           "tag": "OTT",
           "atg": 215,
           "g2": 1700,
-          "p1": -148,
-          "p2": 320,
+          "p1": -141,
+          "p2": 325,
           "a1": 142,
           "a2": 850
         },
@@ -501,8 +529,8 @@
           "tag": "DAL",
           "atg": 500,
           "g2": 7500,
-          "p1": -130,
-          "p2": 360,
+          "p1": -127,
+          "p2": 370,
           "a1": 116,
           "a2": 625
         },
@@ -514,7 +542,7 @@
           "tag": "DAL",
           "atg": 310,
           "g2": 3300,
-          "p1": -113,
+          "p1": -110,
           "p2": 420,
           "a1": 195,
           "a2": 1100
@@ -529,14 +557,14 @@
         "Esa Lindell": {
           "tag": "DAL",
           "atg": 1300,
-          "p1": 230
+          "p1": 235
         },
         "Roope Hintz": {
           "tag": "DAL",
           "atg": 205,
           "g2": 1500,
           "p1": -150,
-          "p2": 310,
+          "p2": 320,
           "a1": 162,
           "a2": 900
         },
@@ -545,7 +573,7 @@
           "atg": 171,
           "g2": 1200,
           "p1": -210,
-          "p2": 215,
+          "p2": 220,
           "a1": -107,
           "a2": 500
         },
@@ -553,7 +581,7 @@
           "tag": "DAL",
           "atg": 650,
           "g2": 10000,
-          "p1": 195
+          "p1": 200
         },
         "Andre Burakovsky": {
           "tag": "OTT",
@@ -566,7 +594,7 @@
           "tag": "DAL",
           "atg": 500,
           "g2": 7000,
-          "p1": 195
+          "p1": 200
         },
         "Lian Bichsel": {
           "tag": "DAL",
@@ -576,15 +604,15 @@
           "tag": "OTT",
           "atg": 235,
           "g2": 1900,
-          "p1": -120,
-          "p2": 380,
+          "p1": -117,
+          "p2": 390,
           "a1": 180,
           "a2": 1100
         },
         "Artyom Zub": {
           "tag": "OTT",
           "atg": 2000,
-          "p1": 280
+          "p1": 285
         },
         "Dylan Hryckowian": {
           "tag": "DAL",
@@ -593,7 +621,7 @@
         "Jordan Spence": {
           "tag": "OTT",
           "atg": 1500,
-          "p1": 235
+          "p1": 240
         },
         "Thomas Chabot": {
           "tag": "OTT",
@@ -609,15 +637,15 @@
           "tag": "DAL",
           "atg": 650,
           "g2": 10000,
-          "p1": 155,
-          "p2": 750
+          "p1": 160,
+          "p2": 800
         },
         "Wyatt Johnston": {
           "tag": "DAL",
           "atg": 163,
           "g2": 1100,
           "p1": -182,
-          "p2": 250,
+          "p2": 260,
           "a1": 142,
           "a2": 800
         },
@@ -632,14 +660,14 @@
           "tag": "OTT",
           "atg": 375,
           "g2": 4000,
-          "p1": 143,
+          "p1": 148,
           "p2": 700
         },
         "Phillip Tomasino": {
           "tag": "OTT",
           "atg": 600,
           "g2": 7000,
-          "p1": 180
+          "p1": 185
         },
         "Tyler Kleven": {
           "tag": "OTT",
@@ -649,8 +677,8 @@
           "tag": "OTT",
           "atg": 260,
           "g2": 2200,
-          "p1": 102,
-          "p2": 475
+          "p1": 105,
+          "p2": 500
         },
         "Oskar B\u00e4ck": {
           "tag": "DAL",
@@ -675,13 +703,13 @@
           "tag": "OTT",
           "atg": 575,
           "g2": 7500,
-          "p1": 255
+          "p1": 260
         },
         "Stephen Halliday": {
           "tag": "OTT",
           "atg": 600,
           "g2": 10000,
-          "p1": 190
+          "p1": 195
         }
       }
     },
@@ -692,20 +720,28 @@
       "home": "NYR",
       "away": "DET",
       "players": {
-        "William Wallinder": {
+        "Anton Johansson": {
           "tag": "DET",
-          "atg": 1800
+          "atg": 1700
+        },
+        "Matthew Robertson": {
+          "tag": "NYR",
+          "atg": 1700
+        },
+        "Ben Chiarot": {
+          "tag": "DET",
+          "atg": 1900
         },
         "J.T. Compher": {
           "tag": "DET",
-          "atg": 430,
-          "g2": 5000,
+          "atg": 400,
+          "g2": 4000,
           "p1": 185
         },
         "Ryan McLeod": {
           "tag": "NYR",
           "atg": 525,
-          "g2": 6500,
+          "g2": 7000,
           "p1": 175
         },
         "Sean Durzi": {
@@ -715,32 +751,30 @@
         },
         "Marcus Pettersson": {
           "tag": "NYR",
-          "atg": 1600
+          "atg": 1500
         },
         "Pavel Dorofeyev": {
           "tag": "NYR",
-          "atg": 225,
+          "atg": 235,
           "g2": 1900,
           "p1": -108,
-          "p2": 430
+          "p2": 430,
+          "a1": 172,
+          "a2": 1000
         },
         "Jaroslav Chmelar": {
           "tag": "NYR",
-          "atg": 750
+          "atg": 725,
+          "g2": 10000
         },
         "Gabe Perreault": {
           "tag": "NYR",
           "atg": 235,
-          "g2": 2200,
+          "g2": 2000,
           "p1": -114,
-          "p2": 410
-        },
-        "Michael Brandsegg-Nygard": {
-          "tag": "DET",
-          "atg": 380,
-          "g2": 5000,
-          "p1": 120,
-          "p2": 575
+          "p2": 410,
+          "a1": 200,
+          "a2": 1100
         },
         "Michael Rasmussen": {
           "tag": "DET",
@@ -748,50 +782,51 @@
         },
         "Albert Johansson": {
           "tag": "DET",
-          "atg": 1500
+          "atg": 1400
         },
         "Noah Laba": {
           "tag": "NYR",
-          "atg": 750,
-          "g2": 10000
+          "atg": 825
         },
         "Nate Danielson": {
           "tag": "DET",
-          "atg": 1100,
+          "atg": 1000,
           "p1": 275
         },
         "Carter Mazur": {
           "tag": "DET",
-          "atg": 1200
+          "atg": 1000
         },
         "Tye Kartye": {
           "tag": "NYR",
           "atg": 410,
-          "g2": 4000,
+          "g2": 4500,
           "p1": 135,
           "p2": 650
         },
         "Simon Edvinsson": {
           "tag": "DET",
-          "atg": 900,
+          "atg": 875,
           "p1": 163,
           "p2": 800
         },
         "Will Cuylle": {
           "tag": "NYR",
-          "atg": 280,
+          "atg": 300,
           "g2": 3000,
           "p1": 130,
-          "p2": 650
+          "p2": 650,
+          "a1": 250,
+          "a2": 1400
         },
         "Scott Morrow": {
           "tag": "NYR",
-          "atg": 1300,
+          "atg": 1400,
           "p1": 250
         },
         "Max Sasson": {
           "tag": "NYR",
-          "atg": 675,
+          "atg": 700,
           "g2": 10000
         },
         "Moritz Seider": {
@@ -799,31 +834,35 @@
           "atg": 675,
           "g2": 10000,
           "p1": -107,
-          "p2": 450
+          "p2": 450,
+          "a1": 112,
+          "a2": 600
         },
         "Justin Faulk": {
           "tag": "DET",
-          "atg": 650,
-          "g2": 8000,
+          "atg": 600,
+          "g2": 10000,
           "p1": 155,
           "p2": 750
         },
         "Kirby Dach": {
           "tag": "DET",
-          "atg": 625,
-          "g2": 10000,
+          "atg": 475,
+          "g2": 5000,
           "p1": 195
         },
         "Keegan Kolesar": {
           "tag": "DET",
-          "atg": 900
+          "atg": 850
         },
         "Adam Fox": {
           "tag": "NYR",
-          "atg": 525,
-          "g2": 7000,
+          "atg": 500,
+          "g2": 7500,
           "p1": -182,
-          "p2": 250
+          "p2": 250,
+          "a1": -118,
+          "a2": 440
         },
         "Vladislav Gavrikov": {
           "tag": "NYR",
@@ -835,28 +874,34 @@
           "atg": 215,
           "g2": 1700,
           "p1": -168,
-          "p2": 270
+          "p2": 270,
+          "a1": 106,
+          "a2": 600
         },
         "Andrew Copp": {
           "tag": "DET",
-          "atg": 370,
-          "g2": 4500,
+          "atg": 335,
+          "g2": 3000,
           "p1": 120,
           "p2": 575
         },
         "Lucas Raymond": {
           "tag": "DET",
-          "atg": 168,
+          "atg": 170,
           "g2": 1100,
           "p1": -173,
-          "p2": 265
+          "p2": 265,
+          "a1": 124,
+          "a2": 675
         },
         "Mika Zibanejad": {
           "tag": "NYR",
-          "atg": 175,
+          "atg": 180,
           "g2": 1300,
           "p1": -176,
-          "p2": 255
+          "p2": 255,
+          "a1": -113,
+          "a2": 475
         },
         "Vladimir Tarasenko": {
           "tag": "NYR",
@@ -867,30 +912,41 @@
         },
         "Alex DeBrincat": {
           "tag": "DET",
-          "atg": 144,
-          "g2": 1000,
+          "atg": 146,
+          "g2": 900,
           "p1": -176,
-          "p2": 265
+          "p2": 265,
+          "a1": 130,
+          "a2": 750
         },
         "Marco Kasper": {
           "tag": "DET",
-          "atg": 475,
-          "g2": 5000,
+          "atg": 435,
+          "g2": 4000,
           "p1": 185
         },
         "Alexis Lafreniere": {
           "tag": "NYR",
-          "atg": 193,
-          "g2": 1500,
+          "atg": 190,
+          "g2": 1400,
           "p1": -148,
-          "p2": 310
+          "p2": 310,
+          "a1": 114,
+          "a2": 600
         },
         "Emmitt Finnie": {
           "tag": "DET",
-          "atg": 255,
+          "atg": 250,
           "g2": 2000,
           "p1": -113,
-          "p2": 420
+          "p2": 420,
+          "a1": 144,
+          "a2": 850
+        },
+        "Michael Brandsegg-Nygard": {
+          "tag": "DET",
+          "p1": 120,
+          "p2": 575
         }
       }
     },
@@ -901,113 +957,223 @@
       "home": "TBL",
       "away": "NSH",
       "players": {
+        "Nicolas Hague": {
+          "tag": "NSH",
+          "atg": 2200
+        },
+        "Victor Hedman": {
+          "tag": "TB",
+          "atg": 460,
+          "g2": 6000,
+          "p1": 160,
+          "p2": 750
+        },
+        "Scott Sabourin": {
+          "tag": "TB",
+          "atg": 1000
+        },
+        "Reid Schaefer": {
+          "tag": "NSH",
+          "atg": 625,
+          "g2": 8000
+        },
+        "Gage Goncalves": {
+          "tag": "TB",
+          "atg": 270,
+          "g2": 2500,
+          "p1": 150,
+          "p2": 700
+        },
+        "Dominic James": {
+          "tag": "TB",
+          "atg": 370,
+          "g2": 3000,
+          "p1": 205
+        },
+        "Filip Forsberg": {
+          "tag": "NSH",
+          "atg": 175,
+          "g2": 1200,
+          "p1": -173,
+          "p2": 265
+        },
+        "Nikita Kucherov": {
+          "tag": "TB",
+          "atg": 120,
+          "g2": 800,
+          "p1": -400,
+          "p2": 112,
+          "a1": -250,
+          "a2": 200
+        },
         "Alexander Kerfoot": {
           "tag": "NSH",
+          "atg": 725,
           "p1": 235
         },
-        "Anthony Cirelli": {
+        "Max Crozier": {
           "tag": "TB",
-          "p1": -120,
-          "p2": 390
+          "atg": 1300,
+          "p1": 215
+        },
+        "Steven Stamkos": {
+          "tag": "NSH",
+          "atg": 161,
+          "g2": 1200,
+          "p1": -157,
+          "p2": 295,
+          "a1": 118,
+          "a2": 625
+        },
+        "Ryan McDonagh": {
+          "tag": "TB",
+          "atg": 1100
+        },
+        "Daemon Hunt": {
+          "tag": "NSH",
+          "atg": 2500
+        },
+        "Jeffrey Viel": {
+          "tag": "TB",
+          "atg": 650,
+          "g2": 8000
+        },
+        "Roman Josi": {
+          "tag": "NSH",
+          "atg": 380,
+          "g2": 3500,
+          "p1": -139,
+          "p2": 330
         },
         "Brady Skjei": {
           "tag": "NSH",
+          "atg": 1400,
           "p1": 235
+        },
+        "Nils H\u00f6glander": {
+          "tag": "NSH",
+          "atg": 600,
+          "g2": 7000,
+          "p1": 205
+        },
+        "Erik Cernak": {
+          "tag": "TB",
+          "atg": 1500
+        },
+        "Jayden Struble": {
+          "tag": "NSH",
+          "atg": 1500
+        },
+        "Shane Wright": {
+          "tag": "NSH",
+          "atg": 500,
+          "g2": 5500,
+          "p1": 175
+        },
+        "Nino Niederreiter": {
+          "tag": "NSH",
+          "atg": 650,
+          "g2": 10000
         },
         "Brayden Point": {
           "tag": "TB",
+          "atg": 143,
+          "g2": 1000,
           "p1": -205,
-          "p2": 220
+          "p2": 220,
+          "a1": -130,
+          "a2": 420
+        },
+        "Zemgus Girgensons": {
+          "tag": "TB",
+          "atg": 475,
+          "g2": 5000,
+          "p1": 175,
+          "p2": 850
+        },
+        "Jack Drury": {
+          "tag": "NSH",
+          "atg": 600,
+          "g2": 7500
+        },
+        "Lucas Mercuri": {
+          "tag": "TB",
+          "atg": 750,
+          "g2": 10000
+        },
+        "Adam Wilsby": {
+          "tag": "NSH",
+          "atg": 1600
+        },
+        "John Carlson": {
+          "tag": "TB",
+          "atg": 405,
+          "g2": 4000,
+          "p1": -115,
+          "p2": 400
+        },
+        "Ilya Mikheyev": {
+          "tag": "TB",
+          "atg": 330,
+          "g2": 3500,
+          "p1": 165,
+          "p2": 850
+        },
+        "Ryan O'Reilly": {
+          "tag": "NSH",
+          "atg": 250,
+          "g2": 2200,
+          "p1": -139,
+          "p2": 330,
+          "a1": 130,
+          "a2": 750
+        },
+        "Janis Moser": {
+          "tag": "TB",
+          "atg": 900,
+          "p1": 250
+        },
+        "Adam Edstrom": {
+          "tag": "NSH",
+          "atg": 650,
+          "g2": 7000
+        },
+        "Anthony Cirelli": {
+          "tag": "TB",
+          "atg": 215,
+          "g2": 1700,
+          "p1": -120,
+          "p2": 390,
+          "a1": 104,
+          "a2": 600
+        },
+        "Jonathan Marchessault": {
+          "tag": "NSH",
+          "atg": 250,
+          "g2": 2200,
+          "p1": -109,
+          "p2": 430,
+          "a1": 140,
+          "a2": 800
+        },
+        "Vitali Pinchuk": {
+          "tag": "NSH",
+          "atg": 900
         },
         "Charle-Edouard D'Astous": {
           "tag": "TB",
           "p1": 138,
           "p2": 650
         },
-        "Dominic James": {
-          "tag": "TB",
-          "p1": 205
-        },
-        "Filip Forsberg": {
-          "tag": "NSH",
-          "p1": -173,
-          "p2": 265
-        },
-        "Gage Goncalves": {
-          "tag": "TB",
-          "p1": 150,
-          "p2": 750
-        },
-        "Ilya Mikheyev": {
-          "tag": "TB",
-          "p1": 165,
-          "p2": 850
-        },
         "Jake Guentzel": {
           "tag": "TB",
           "p1": -218,
           "p2": 210
         },
-        "Janis Moser": {
-          "tag": "TB",
-          "p1": 250
-        },
-        "John Carlson": {
-          "tag": "TB",
-          "p1": -115,
-          "p2": 400
-        },
-        "Jonathan Marchessault": {
-          "tag": "NSH",
-          "p1": -109,
-          "p2": 430
-        },
-        "Max Crozier": {
-          "tag": "TB",
-          "p1": 215
-        },
-        "Nikita Kucherov": {
-          "tag": "TB",
-          "p1": -400,
-          "p2": 112
-        },
-        "Nils H\u00f6glander": {
-          "tag": "NSH",
-          "p1": 205
-        },
-        "Roman Josi": {
-          "tag": "NSH",
-          "p1": -139,
-          "p2": 330
-        },
         "Ross Colton": {
           "tag": "NSH",
           "p1": 138,
           "p2": 650
-        },
-        "Ryan O'Reilly": {
-          "tag": "NSH",
-          "p1": -139,
-          "p2": 330
-        },
-        "Shane Wright": {
-          "tag": "NSH",
-          "p1": 175
-        },
-        "Steven Stamkos": {
-          "tag": "NSH",
-          "p1": -157,
-          "p2": 295
-        },
-        "Victor Hedman": {
-          "tag": "TB",
-          "p1": 160,
-          "p2": 750
-        },
-        "Zemgus Girgensons": {
-          "tag": "TB",
-          "p1": 175,
-          "p2": 850
         }
       }
     },
@@ -1018,130 +1184,244 @@
       "home": "CGY",
       "away": "SJS",
       "players": {
-        "Adam Gaudette": {
-          "tag": "SJ",
-          "p1": 175
-        },
-        "Adam Klapka": {
+        "Matvei Gridin": {
           "tag": "CGY",
-          "p1": 235
+          "atg": 230,
+          "g2": 2000,
+          "p1": -117,
+          "p2": 390,
+          "a1": 200,
+          "a2": 1200
         },
         "Alexander Wennberg": {
           "tag": "SJ",
-          "p1": -110,
-          "p2": 430
-        },
-        "Aydar Suniev": {
-          "tag": "CGY",
-          "p1": 150,
-          "p2": 750
-        },
-        "Collin Graf": {
-          "tag": "SJ",
-          "p1": 188
-        },
-        "Dmitry Orlov": {
-          "tag": "SJ",
-          "p1": 163,
-          "p2": 800
-        },
-        "Ivar Stenberg": {
-          "tag": "SJ",
-          "p1": -152,
-          "p2": 310
-        },
-        "Jacob Trouba": {
-          "tag": "SJ",
-          "p1": 200
-        },
-        "Jake Middleton": {
-          "tag": "CGY",
-          "p1": 280
-        },
-        "Joel Farabee": {
-          "tag": "CGY",
-          "p1": -152,
-          "p2": 310
-        },
-        "Jonathan Huberdeau": {
-          "tag": "CGY",
-          "p1": -114,
-          "p2": 410
-        },
-        "Kiefer Sherwood": {
-          "tag": "SJ",
-          "p1": 130,
-          "p2": 600
-        },
-        "Luca Cagnoni": {
-          "tag": "SJ",
-          "p1": 100,
-          "p2": 475
-        },
-        "Macklin Celebrini": {
-          "tag": "SJ",
-          "p1": -375,
-          "p2": 125
-        },
-        "Martin Pospisil": {
-          "tag": "CGY",
-          "p1": 150,
-          "p2": 750
-        },
-        "Mason Marchment": {
-          "tag": "SJ",
-          "p1": 108,
-          "p2": 525
-        },
-        "Matt Coronato": {
-          "tag": "CGY",
-          "p1": -141,
-          "p2": 330
-        },
-        "Matvei Gridin": {
-          "tag": "CGY",
-          "p1": -114,
-          "p2": 400
-        },
-        "Mikael Backlund": {
-          "tag": "CGY",
-          "p1": 120,
-          "p2": 550
-        },
-        "Morgan Frost": {
-          "tag": "CGY",
-          "p1": -117,
-          "p2": 400
+          "atg": 330,
+          "g2": 3500,
+          "p1": -108,
+          "p2": 440,
+          "a1": 150,
+          "a2": 825
         },
         "Ryan Strome": {
           "tag": "CGY",
-          "p1": 148,
+          "atg": 450,
+          "g2": 5500,
+          "p1": 145,
           "p2": 700
-        },
-        "Simon Nemec": {
-          "tag": "CGY",
-          "p1": 114,
-          "p2": 525
         },
         "Tyler Toffoli": {
           "tag": "SJ",
-          "p1": -104,
-          "p2": 460
+          "atg": 290,
+          "g2": 3000,
+          "p1": 100,
+          "p2": 475,
+          "a1": 200,
+          "a2": 1100
         },
-        "Will Smith": {
+        "Barclay Goodrow": {
           "tag": "SJ",
-          "p1": -148,
-          "p2": 310
+          "atg": 1100
         },
-        "Yegor Sharangovich": {
+        "Yan Kuznetsov": {
           "tag": "CGY",
-          "p1": 115,
-          "p2": 525
+          "atg": 1500
+        },
+        "Jacob Trouba": {
+          "tag": "SJ",
+          "atg": 1000,
+          "p1": 205
+        },
+        "Jonathan Castagna": {
+          "tag": "CGY",
+          "atg": 625,
+          "g2": 7500
+        },
+        "Ivar Stenberg": {
+          "tag": "SJ",
+          "atg": 185,
+          "g2": 1300,
+          "p1": -148,
+          "p2": 310,
+          "a1": 130,
+          "a2": 750
+        },
+        "Michael Kesselring": {
+          "tag": "SJ",
+          "atg": 1600
+        },
+        "Darnell Nurse": {
+          "tag": "SJ",
+          "atg": 1300
         },
         "Zayne Parekh": {
           "tag": "CGY",
+          "atg": 750,
           "p1": 106,
-          "p2": 475
+          "p2": 475,
+          "a1": 164,
+          "a2": 900
+        },
+        "Joel Farabee": {
+          "tag": "CGY",
+          "atg": 193,
+          "g2": 1400,
+          "p1": -157,
+          "p2": 300,
+          "a1": 144,
+          "a2": 825
+        },
+        "Adam Gaudette": {
+          "tag": "SJ",
+          "atg": 450,
+          "g2": 5500,
+          "p1": 180
+        },
+        "Yegor Sharangovich": {
+          "tag": "CGY",
+          "atg": 305,
+          "g2": 3000,
+          "p1": 112,
+          "p2": 525
+        },
+        "Ty Dellandrea": {
+          "tag": "SJ",
+          "atg": 900
+        },
+        "Matt Coronato": {
+          "tag": "CGY",
+          "atg": 200,
+          "g2": 1600,
+          "p1": -148,
+          "p2": 325,
+          "a1": 142,
+          "a2": 800
+        },
+        "Macklin Celebrini": {
+          "tag": "SJ",
+          "atg": 132,
+          "g2": 900,
+          "p1": -375,
+          "p2": 128,
+          "a1": -173,
+          "a2": 300
+        },
+        "Kiefer Sherwood": {
+          "tag": "SJ",
+          "atg": 365,
+          "g2": 3500,
+          "p1": 133,
+          "p2": 600
+        },
+        "Jake Middleton": {
+          "tag": "CGY",
+          "atg": 1200,
+          "p1": 275
+        },
+        "Mikael Backlund": {
+          "tag": "CGY",
+          "atg": 360,
+          "g2": 3000,
+          "p1": 120,
+          "p2": 525
+        },
+        "Cam Lund": {
+          "tag": "SJ",
+          "atg": 700,
+          "g2": 10000
+        },
+        "Dmitry Orlov": {
+          "tag": "SJ",
+          "atg": 1200,
+          "p1": 163,
+          "p2": 800
+        },
+        "Morgan Frost": {
+          "tag": "CGY",
+          "atg": 265,
+          "g2": 2200,
+          "p1": -120,
+          "p2": 390,
+          "a1": 126,
+          "a2": 675
+        },
+        "Collin Graf": {
+          "tag": "SJ",
+          "atg": 445,
+          "g2": 6000,
+          "p1": 188
+        },
+        "Zach Whitecloud": {
+          "tag": "CGY",
+          "atg": 1300
+        },
+        "Simon Nemec": {
+          "tag": "CGY",
+          "atg": 475,
+          "g2": 6500,
+          "p1": 110,
+          "p2": 500,
+          "a1": 102,
+          "a2": 550
+        },
+        "Joel Hanley": {
+          "tag": "CGY",
+          "atg": 1400
+        },
+        "Martin Pospisil": {
+          "tag": "CGY",
+          "atg": 550,
+          "g2": 8000,
+          "p1": 150,
+          "p2": 700
+        },
+        "Sam Dickinson": {
+          "tag": "SJ",
+          "atg": 1100
+        },
+        "Aydar Suniev": {
+          "tag": "CGY",
+          "atg": 360,
+          "g2": 3000,
+          "p1": 150,
+          "p2": 700
+        },
+        "Luca Cagnoni": {
+          "tag": "SJ",
+          "atg": 700,
+          "g2": 10000,
+          "p1": 100,
+          "p2": 475,
+          "a1": 172,
+          "a2": 1000
+        },
+        "Jonathan Huberdeau": {
+          "tag": "CGY",
+          "atg": 280,
+          "g2": 2500,
+          "p1": -117,
+          "p2": 400
+        },
+        "Mason Marchment": {
+          "tag": "SJ",
+          "atg": 345,
+          "g2": 4000,
+          "p1": 108,
+          "p2": 525
+        },
+        "Adam Klapka": {
+          "tag": "CGY",
+          "atg": 525,
+          "g2": 7500,
+          "p1": 230
+        },
+        "Will Smith": {
+          "tag": "SJ",
+          "atg": 220,
+          "g2": 1800,
+          "p1": -143,
+          "p2": 320,
+          "a1": 140,
+          "a2": 800
         }
       }
     },
@@ -1158,7 +1438,7 @@
         },
         "Marc Gatcomb": {
           "tag": "VGK",
-          "atg": 1000
+          "atg": 900
         },
         "Jonas R\u00f8ndbjerg": {
           "tag": "VGK",
@@ -1166,38 +1446,38 @@
         },
         "Ryan Donato": {
           "tag": "CHI",
-          "atg": 365,
+          "atg": 375,
           "g2": 3500,
           "p1": 170,
           "p2": 850
         },
         "Wyatt Kaiser": {
           "tag": "CHI",
-          "atg": 1200
+          "atg": 1300
         },
         "Braeden Bowman": {
           "tag": "VGK",
-          "atg": 460,
-          "g2": 4500,
+          "atg": 440,
+          "g2": 5000,
           "p1": 140,
           "p2": 700
         },
         "Frank Nazar": {
           "tag": "CHI",
           "atg": 210,
-          "g2": 1700,
+          "g2": 1600,
           "p1": -122,
           "p2": 380
         },
         "Brayden McNabb": {
           "tag": "VGK",
-          "atg": 1300,
+          "atg": 1200,
           "p1": 240
         },
         "Trevor Connelly": {
           "tag": "VGK",
-          "atg": 190,
-          "g2": 1400,
+          "atg": 195,
+          "g2": 1500,
           "p1": -115,
           "p2": 410
         },
@@ -1208,14 +1488,14 @@
         },
         "Shea Theodore": {
           "tag": "VGK",
-          "atg": 525,
-          "g2": 8000,
+          "atg": 550,
+          "g2": 7000,
           "p1": -103,
           "p2": 475
         },
         "Anton Frondell": {
           "tag": "CHI",
-          "atg": 300,
+          "atg": 290,
           "g2": 2500,
           "p1": -107,
           "p2": 440
@@ -1226,28 +1506,29 @@
         },
         "Oliver Moore": {
           "tag": "CHI",
-          "atg": 625,
-          "g2": 8000,
+          "atg": 525,
+          "g2": 7500,
           "p1": 145,
           "p2": 650
         },
         "Jack Eichel": {
           "tag": "VGK",
           "atg": 135,
-          "g2": 1000,
+          "g2": 900,
           "p1": -345,
           "p2": 130
         },
         "Roman Kantserov": {
           "tag": "CHI",
           "atg": 240,
-          "g2": 1900,
+          "g2": 2000,
           "p1": -115,
           "p2": 390
         },
         "Cole Smith": {
           "tag": "CHI",
-          "atg": 675
+          "atg": 725,
+          "g2": 10000
         },
         "Artyom Levshunov": {
           "tag": "CHI",
@@ -1255,40 +1536,40 @@
         },
         "William Karlsson": {
           "tag": "VGK",
-          "atg": 245,
-          "g2": 2000,
+          "atg": 255,
+          "g2": 2200,
           "p1": -107,
           "p2": 450
         },
         "Ethan Del Mastro": {
           "tag": "CHI",
-          "atg": 2100,
+          "atg": 2200,
           "p1": 235
         },
         "Tyler Bertuzzi": {
           "tag": "CHI",
           "atg": 205,
-          "g2": 1600,
+          "g2": 1700,
           "p1": -121,
           "p2": 380
         },
         "Mitch Marner": {
           "tag": "VGK",
           "atg": 190,
-          "g2": 1400,
+          "g2": 1500,
           "p1": -250,
           "p2": 185
         },
         "Raphael Lavoie": {
           "tag": "VGK",
-          "atg": 575,
+          "atg": 600,
           "g2": 8000,
           "p1": 255
         },
         "Ryan Greene": {
           "tag": "CHI",
-          "atg": 550,
-          "g2": 8000
+          "atg": 575,
+          "g2": 7000
         },
         "Nic Dowd": {
           "tag": "VGK",
@@ -1296,7 +1577,7 @@
         },
         "Ian Cole": {
           "tag": "CHI",
-          "atg": 2300
+          "atg": 2400
         },
         "Patrick Kane": {
           "tag": "CHI",
@@ -1307,13 +1588,13 @@
         },
         "Teuvo Teravainen": {
           "tag": "CHI",
-          "atg": 525,
-          "g2": 7500,
+          "atg": 475,
+          "g2": 6000,
           "p1": 175
         },
         "Jordan Greenway": {
           "tag": "CHI",
-          "atg": 675,
+          "atg": 750,
           "g2": 10000
         },
         "Tomas Hertl": {
@@ -1337,20 +1618,25 @@
         },
         "Sam Rinzel": {
           "tag": "CHI",
-          "atg": 650,
+          "atg": 600,
           "g2": 8000,
           "p1": 105,
           "p2": 500
         },
         "Ivan Barbashev": {
           "tag": "VGK",
-          "atg": 300,
-          "g2": 2500,
+          "atg": 290,
+          "g2": 3000,
           "p1": -114,
           "p2": 410
         },
+        "Luke Glendening": {
+          "tag": "CHI",
+          "atg": 1100
+        },
         "Parker Wotherspoon": {
           "tag": "VGK",
+          "atg": 1900,
           "p1": 275
         }
       }
@@ -1367,7 +1653,7 @@
           "atg": 500,
           "g2": 6000,
           "p1": -150,
-          "p2": 310
+          "p2": 320
         },
         "Vincent Trocheck": {
           "tag": "UTA",
@@ -1380,8 +1666,8 @@
           "tag": "UTA",
           "atg": 220,
           "g2": 1800,
-          "p1": -137,
-          "p2": 340
+          "p1": -134,
+          "p2": 350
         },
         "Andrew Peeke": {
           "tag": "UTA",
@@ -1390,13 +1676,13 @@
         "MacKenzie Weegar": {
           "tag": "UTA",
           "atg": 900,
-          "p1": 205
+          "p1": 210
         },
         "Evan Rodrigues": {
           "tag": "NJ",
           "atg": 575,
           "g2": 7500,
-          "p1": 215
+          "p1": 220
         },
         "Kevin Stenlund": {
           "tag": "UTA",
@@ -1406,35 +1692,35 @@
           "tag": "UTA",
           "atg": 335,
           "g2": 3500,
-          "p1": 155,
+          "p1": 160,
           "p2": 750
         },
         "Timo Meier": {
           "tag": "NJ",
           "atg": 205,
           "g2": 1600,
-          "p1": -134,
-          "p2": 350
+          "p1": -130,
+          "p2": 360
         },
         "Jack McBain": {
           "tag": "UTA",
           "atg": 750,
           "g2": 10000,
-          "p1": 240
+          "p1": 245
         },
         "Jack Hughes": {
           "tag": "NJ",
           "atg": 155,
           "g2": 1100,
           "p1": -280,
-          "p2": 160
+          "p2": 170
         },
         "Logan Cooley": {
           "tag": "UTA",
           "atg": 183,
           "g2": 1300,
-          "p1": -190,
-          "p2": 240
+          "p1": -182,
+          "p2": 245
         },
         "Nate Schmidt": {
           "tag": "UTA",
@@ -1444,28 +1730,28 @@
           "tag": "NJ",
           "atg": 365,
           "g2": 4000,
-          "p1": 104,
-          "p2": 475
+          "p1": 107,
+          "p2": 500
         },
         "Anthony Mantha": {
           "tag": "NJ",
           "atg": 575,
           "g2": 8000,
-          "p1": 170,
+          "p1": 175,
           "p2": 850
         },
         "Luke Hughes": {
           "tag": "NJ",
           "atg": 325,
           "g2": 3000,
-          "p1": -122,
-          "p2": 390
+          "p1": -120,
+          "p2": 400
         },
         "Dougie Hamilton": {
           "tag": "NJ",
           "atg": 625,
           "g2": 10000,
-          "p1": 150,
+          "p1": 155,
           "p2": 750
         },
         "Nico Hischier": {
@@ -1473,7 +1759,7 @@
           "atg": 190,
           "g2": 1400,
           "p1": -150,
-          "p2": 320
+          "p2": 325
         },
         "Jesper Boqvist": {
           "tag": "NJ",
@@ -1485,14 +1771,14 @@
           "atg": 305,
           "g2": 3000,
           "p1": 123,
-          "p2": 575
+          "p2": 600
         },
         "Lawson Crouse": {
           "tag": "UTA",
           "atg": 410,
           "g2": 4500,
-          "p1": 150,
-          "p2": 700
+          "p1": 155,
+          "p2": 750
         },
         "Liam O'Brien": {
           "tag": "UTA",
@@ -1502,13 +1788,13 @@
           "tag": "UTA",
           "atg": 475,
           "g2": 6500,
-          "p1": 175
+          "p1": 180
         },
         "Kailer Yamamoto": {
           "tag": "UTA",
           "atg": 460,
           "g2": 5500,
-          "p1": 195
+          "p1": 200
         },
         "John Marino": {
           "tag": "UTA",
@@ -1522,15 +1808,15 @@
           "tag": "NJ",
           "atg": 275,
           "g2": 2500,
-          "p1": -157,
-          "p2": 300
+          "p1": -152,
+          "p2": 310
         },
         "Dylan Guenther": {
           "tag": "UTA",
           "atg": 185,
           "g2": 1300,
-          "p1": -164,
-          "p2": 275
+          "p1": -159,
+          "p2": 285
         },
         "Brenden Dillon": {
           "tag": "NJ",
@@ -1549,7 +1835,7 @@
           "atg": 230,
           "g2": 2000,
           "p1": -210,
-          "p2": 215
+          "p2": 220
         },
         "Stefan Noesen": {
           "tag": "NJ",
@@ -1561,13 +1847,13 @@
           "atg": 285,
           "g2": 2500,
           "p1": 100,
-          "p2": 475
+          "p2": 500
         },
         "Dmitri Simashev": {
           "tag": "UTA",
           "atg": 750,
           "g2": 10000,
-          "p1": 145,
+          "p1": 150,
           "p2": 700
         }
       }
@@ -1581,21 +1867,21 @@
       "players": {
         "Cale Makar": {
           "tag": "COL",
-          "atg": 255,
+          "atg": 275,
           "g2": 2200,
           "p1": -240,
           "p2": 188
         },
         "Mason McTavish": {
           "tag": "STL",
-          "atg": 280,
+          "atg": 300,
           "g2": 2500,
           "p1": 118,
           "p2": 575
         },
         "Pavel Buchnevich": {
           "tag": "STL",
-          "atg": 360,
+          "atg": 340,
           "g2": 3500,
           "p1": 112,
           "p2": 525
@@ -1609,11 +1895,11 @@
         },
         "Ross Johnston": {
           "tag": "STL",
-          "atg": 1100
+          "atg": 1300
         },
         "Jonatan Berggren": {
           "tag": "STL",
-          "atg": 575,
+          "atg": 600,
           "g2": 8000,
           "p1": 185
         },
@@ -1624,33 +1910,33 @@
         },
         "Jimmy Snuggerud": {
           "tag": "STL",
-          "atg": 193,
+          "atg": 183,
           "g2": 1500,
           "p1": -136,
           "p2": 340
         },
         "Brent Burns": {
           "tag": "COL",
-          "atg": 1200,
+          "atg": 1400,
           "p1": 240
         },
         "Devon Toews": {
           "tag": "COL",
-          "atg": 475,
+          "atg": 460,
           "g2": 6000,
           "p1": 108,
           "p2": 500
         },
         "Nathan MacKinnon": {
           "tag": "COL",
-          "atg": 123,
+          "atg": 120,
           "g2": 800,
           "p1": -385,
           "p2": 120
         },
         "Brandon Carlo": {
           "tag": "STL",
-          "atg": 2000
+          "atg": 1900
         },
         "Philip Broberg": {
           "tag": "STL",
@@ -1661,14 +1947,14 @@
         },
         "Nicolas Roy": {
           "tag": "COL",
-          "atg": 525,
+          "atg": 575,
           "g2": 8000,
           "p1": 175,
           "p2": 900
         },
         "Justin Barron": {
           "tag": "STL",
-          "atg": 900,
+          "atg": 1000,
           "p1": 265
         },
         "Colton Parayko": {
@@ -1677,7 +1963,7 @@
         },
         "Artturi Lehkonen": {
           "tag": "COL",
-          "atg": 193,
+          "atg": 185,
           "g2": 1700,
           "p1": -132,
           "p2": 340
@@ -1691,7 +1977,7 @@
         },
         "Robert Thomas": {
           "tag": "STL",
-          "atg": 300,
+          "atg": 285,
           "g2": 2500,
           "p1": -154,
           "p2": 295
@@ -1710,37 +1996,37 @@
         },
         "Connor McMichael": {
           "tag": "STL",
-          "atg": 475,
+          "atg": 500,
           "g2": 6500,
           "p1": 155,
           "p2": 750
         },
         "Jake Neighbours": {
           "tag": "STL",
-          "atg": 280,
+          "atg": 265,
           "g2": 2500,
           "p1": -118,
           "p2": 410
         },
         "Dylan Holloway": {
           "tag": "STL",
-          "atg": 280,
+          "atg": 275,
           "g2": 2500,
           "p1": -103,
           "p2": 450
         },
         "Fedor Svechkov": {
           "tag": "COL",
-          "atg": 700,
+          "atg": 775,
           "g2": 10000
         },
         "Brett Kulak": {
           "tag": "COL",
-          "atg": 1400
+          "atg": 1500
         },
         "Pius Suter": {
           "tag": "STL",
-          "atg": 625,
+          "atg": 550,
           "g2": 7500
         },
         "Sam Malinski": {
@@ -1751,7 +2037,7 @@
         },
         "Cam Fowler": {
           "tag": "STL",
-          "atg": 1600
+          "atg": 1700
         },
         "Alexey Toropchenko": {
           "tag": "STL",
@@ -1759,20 +2045,20 @@
         },
         "Aleksanteri Kaskimaki": {
           "tag": "STL",
-          "atg": 575,
+          "atg": 600,
           "g2": 8000,
           "p1": 195
         },
         "T.J. Hughes": {
           "tag": "COL",
-          "atg": 405,
+          "atg": 390,
           "g2": 5000,
           "p1": 120,
           "p2": 575
         },
         "Zach L'Heureux": {
           "tag": "COL",
-          "atg": 750,
+          "atg": 850,
           "g2": 10000
         },
         "Gabriel Landeskog": {
@@ -1788,6 +2074,10 @@
           "g2": 4500,
           "p1": 150,
           "p2": 700
+        },
+        "Noah Juulsen": {
+          "tag": "COL",
+          "atg": 3000
         }
       }
     },
@@ -1800,21 +2090,21 @@
       "players": {
         "Alex Bump": {
           "tag": "PHI",
-          "p1": 215
+          "p1": 210
         },
         "Bobby McMann": {
           "tag": "SEA",
-          "p1": 135,
+          "p1": 138,
           "p2": 650
         },
         "Brandon Montour": {
           "tag": "SEA",
-          "p1": -117,
-          "p2": 400
+          "p1": -114,
+          "p2": 410
         },
         "Cam York": {
           "tag": "PHI",
-          "p1": 270
+          "p1": 265
         },
         "Chandler Stephenson": {
           "tag": "SEA",
@@ -1824,66 +2114,66 @@
         "Christian Dvorak": {
           "tag": "PHI",
           "p1": -104,
-          "p2": 475
+          "p2": 460
         },
         "Denver Barkey": {
           "tag": "PHI",
-          "p1": 110,
-          "p2": 525
+          "p1": 107,
+          "p2": 500
         },
         "Fr\u00e9d\u00e9rick Gaudreau": {
           "tag": "SEA",
-          "p1": 155,
+          "p1": 160,
           "p2": 750
         },
         "Jagger Firkus": {
           "tag": "SEA",
-          "p1": 235
+          "p1": 240
         },
         "Jamie Drysdale": {
           "tag": "PHI",
           "p1": 106,
-          "p2": 525
+          "p2": 500
         },
         "Jared McCann": {
           "tag": "SEA",
-          "p1": -120,
-          "p2": 390
+          "p1": -117,
+          "p2": 400
         },
         "Jordan Eberle": {
           "tag": "SEA",
-          "p1": -137,
-          "p2": 335
+          "p1": -134,
+          "p2": 340
         },
         "Kaapo Kakko": {
           "tag": "SEA",
-          "p1": -104,
-          "p2": 440
+          "p1": 100,
+          "p2": 450
         },
         "Cole Knuble": {
           "tag": "PHI",
-          "p1": 138,
+          "p1": 135,
           "p2": 650
         },
         "Mackie Samoskevich": {
           "tag": "SEA",
-          "p1": 125,
-          "p2": 575
+          "p1": 128,
+          "p2": 600
         },
         "Matthew Wood": {
           "tag": "SEA",
-          "p1": 143,
+          "p1": 148,
           "p2": 700
         },
         "Matty Beniers": {
           "tag": "SEA",
-          "p1": -130,
-          "p2": 360
+          "p1": -125,
+          "p2": 370
         },
         "Matvei Michkov": {
           "tag": "PHI",
-          "p1": -136,
-          "p2": 350
+          "p1": -139,
+          "p2": 335
         },
         "Noah Cates": {
           "tag": "PHI",
@@ -1896,30 +2186,30 @@
         },
         "Porter Martone": {
           "tag": "PHI",
-          "p1": 123,
+          "p1": 120,
           "p2": 575
         },
         "Rasmus Ristolainen": {
           "tag": "PHI",
-          "p1": 210
+          "p1": 205
         },
         "Ryan Winterton": {
           "tag": "SEA",
-          "p1": 205
+          "p1": 210
         },
         "Sean Couturier": {
           "tag": "PHI",
-          "p1": 170,
-          "p2": 850
+          "p1": 165,
+          "p2": 800
         },
         "Simon Benoit": {
           "tag": "PHI",
-          "p1": 225
+          "p1": 220
         },
         "Travis Konecny": {
           "tag": "PHI",
-          "p1": -139,
-          "p2": 335
+          "p1": -143,
+          "p2": 325
         },
         "Travis Sanheim": {
           "tag": "PHI",
@@ -1928,8 +2218,8 @@
         },
         "Trevor Zegras": {
           "tag": "PHI",
-          "p1": -137,
-          "p2": 340
+          "p1": -141,
+          "p2": 335
         },
         "Tyson Foerster": {
           "tag": "PHI",
@@ -1938,8 +2228,8 @@
         },
         "Vince Dunn": {
           "tag": "SEA",
-          "p1": -106,
-          "p2": 450
+          "p1": -104,
+          "p2": 460
         }
       }
     },
