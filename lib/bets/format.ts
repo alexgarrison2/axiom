@@ -43,9 +43,9 @@ const isTotal = (leg: Leg) => leg.kind === 'count' && leg.of.length > 1 && leg.o
 /** A team against the other on goals: moneylines, puck lines, draws. */
 const isMargin = (leg: Leg) => leg.kind === 'count' && !!leg.minus?.length && !leg.of[0]?.playerId;
 
-function names(whos: Who[]): string {
-    if (whos.length === 1) return whos[0].name ?? whos[0].tri;
-    return whos.map(w => (w.name ? lastName(w.name) : w.tri)).join(' + ');
+/** One player has his whole name; several, or the other man in a head-to-head (`short`), only the last. */
+function names(whos: Who[], short = whos.length > 1): string {
+    return whos.map(w => (w.name && short ? lastName(w.name) : (w.name ?? w.tri))).join(' + ');
 }
 
 const gameName = (leg: Leg) => (leg.games.length === 1 ? `${leg.games[0].away} @ ${leg.games[0].home}` : `${leg.games.length} games`);
@@ -89,7 +89,7 @@ export function marketLabel(leg: Leg, lines?: number[]): string {
     // A plain goals total on the whole game needs no unit.
     const total = isTotal(leg);
     const what = total ? '' : leg.stats.map(s => STAT[s]).join(' + ');
-    if (leg.minus?.length) return join(when, `more ${what} than ${names(leg.minus)}`, line !== 0 && `(${signed(-line)})`);
+    if (leg.minus?.length) return join(when, `more ${what} than ${names(leg.minus, true)}`, line !== 0 && `(${signed(-line)})`);
     if (side === 'odd' || side === 'even') return join(when, side === 'odd' ? 'Odd' : 'Even', what);
     if (side === 'exactly') return join(when, `Exactly ${line}`, what);
     if (side === 'under') return join(when, `U ${line}`, what);

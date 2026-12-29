@@ -101,7 +101,7 @@ describe('player props', () => {
         expect(gradeLeg(leg, facts(box({ stats })))).toMatchObject({ status: 'live', value: 3 });
         expect(status(leg, FINAL([1, 0], { stats }))).toBe('won');
         expect(status(leg, FINAL([1, 0]))).toBe('push');
-        expect(marketLabel(leg)).toBe('more SOG than Kyle Connor');
+        expect(marketLabel(leg)).toBe('more SOG than Connor');
     });
 
     it('credits power-play goals by the skaters on the ice', () => {
