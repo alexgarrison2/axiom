@@ -2,12 +2,9 @@
 goalie_shots.py — shot maps: every unblocked shot each goalie faced and each
 skater took, for the player pages (public/data/goalie_shots, public/data/skater_shots).
 
-Reads the scored shots file (location, xG, type, rebound, strength). The goalie
-in net is the shot's goalie_id (recorded by scrape_games.py since 2026-10-08);
-older rows take it from the per-game goalie logs (public/data/pony): the only
-goalie a team used that game, or, when two played, the starter until his time
-on ice ran out and the reliever after. Regular season only; empty-net shots
-are left out.
+Reads the scored shots file (location, xG, type, rebound, strength, and
+goalie_id, the goalie in net as the NHL recorded him). Regular season only;
+empty-net shots are left out of the goalie maps.
 
     public/data/goalie_shots/<seasonId>/<goalieId>.json
         { "id", "cols": [...], "games": [gameId, ...], "meta": [[date, opponent, home, gf, ga, outcome], ...],
@@ -84,41 +81,6 @@ def _team_ids() -> dict[int, str]:
     return {int(i): str(tri) for i, tri in zip(t["NHL Team ID"], t["Team Tricode"])}
 
 
-def _goalie_lookup(start_year: int):
-    """(game, defending tri, game second) -> goalie id, from the per-game goalie logs."""
-    pony = read_json(public_path("pony", f"{start_year}{start_year + 1}.json"))
-    if not pony:
-        return None
-    players = pony.get("players", {})
-    names = {f"{v[0]} {v[1]}": int(k) for k, v in players.items() if len(v) > 2 and v[2] == "G"}
-    by_team: dict[tuple[int, str], list[tuple[int, int]]] = {}
-    for row in pony.get("goalies", []):
-        by_team.setdefault((int(row[0]), str(row[2])), []).append((int(row[1]), int(row[5])))
-    gs_path = pipeline_path(season_file("gamestats", start_year))
-    starters: dict[tuple[int, str], str] = {}
-    if os.path.exists(gs_path):
-        gs = pd.read_csv(gs_path, usecols=["game_id", "team", "starting_goalie"])
-        common = pd.read_csv(public_path("nhl_teams.csv"))
-        tri_of = dict(zip(common["Common Name"], common["Team Tricode"]))
-        tri_of.update({"Utah Hockey Club": "UTA", "Mammoth": "UTA"})
-        for gid, team, name in gs.itertuples(index=False):
-            if isinstance(name, str) and team in tri_of:
-                starters[(int(gid), tri_of[team])] = name
-
-    def find(gid: int, tri: str, sec: int):
-        rows = by_team.get((gid, tri))
-        if not rows:
-            return None
-        if len(rows) == 1:
-            return rows[0][0]
-        first = names.get(starters.get((gid, tri), ""))
-        start = next((r for r in rows if r[0] == first), max(rows, key=lambda r: r[1]))
-        relief = [r for r in rows if r[0] != start[0]]
-        return start[0] if sec < start[1] or not relief else relief[0][0]
-
-    return find
-
-
 def _person(players: dict, pid) -> list | None:
     """[short name, headshot, team] for a player id."""
     p = players.get(str(int(pid))) if pid is not None and pd.notna(pid) else None
@@ -159,7 +121,7 @@ def _file(pid: int, part: pd.DataFrame, own_team: dict, games: dict, players: di
     return {"id": int(pid), "cols": COLS, "games": gl, "meta": meta, "names": names, "shots": rows}
 
 
-def build(start_year: int) -> tuple[dict, dict, dict] | None:
+def build(start_year: int) -> tuple[dict, dict] | None:
     path = pipeline_path(season_file("shots", start_year))
     if not os.path.exists(path):
         return None
@@ -170,32 +132,14 @@ def build(start_year: int) -> tuple[dict, dict, dict] | None:
     shots = shots[shots["game_id"].astype(str).str[4:6] == "02"]
     if shots.empty:
         return None
-    if "goalie_id" not in shots.columns:
-        shots["goalie_id"] = pd.NA
-    teams = _team_ids()
-    pony = read_json(public_path("pony", f"{start_year}{start_year + 1}.json")) or {}
-    games = pony.get("games", {})
-    find = _goalie_lookup(start_year)
-
-    def goalie(r) -> int | None:
-        if pd.notna(r.goalie_id):
-            return int(r.goalie_id)
-        g = games.get(str(int(r.game_id)))
-        shooter = teams.get(int(r.team_id))
-        if not g or not shooter or not find:
-            return None
-        defending = g[2] if g[1] == shooter else g[1]
-        # time_seconds is the clock within its period; the goalie logs count game seconds.
-        return find(int(r.game_id), defending, (int(r.period) - 1) * 1200 + int(r.time_seconds))
-
-    shots["gid"] = [goalie(r) for r in shots.itertuples(index=False)]
-    df = shots.dropna(subset=["gid"]).copy()
-    df["gid"] = df["gid"].astype(int)
+    df = shots.dropna(subset=["goalie_id"]).copy()
     df["strength"] = df["strength_state"].map(_strength)
 
-    players = pony.get("players", {})
+    teams = _team_ids()
+    pony = read_json(public_path("pony", f"{start_year}{start_year + 1}.json")) or {}
+    games, players = pony.get("games", {}), pony.get("players", {})
     out: dict[int, dict] = {}
-    for gid, part in df.groupby("gid"):
+    for gid, part in df.groupby("goalie_id"):
         # The goalie's team is the side the shooter was not on.
         own = {}
         for g, tid in zip(part["game_id"], part["team_id"]):
@@ -228,12 +172,10 @@ def build(start_year: int) -> tuple[dict, dict, dict] | None:
         "shots": int(len(df)),
         "unmatched": int(len(shots) - len(df)),
     }
-    # (game, event) -> goalie in net, so the skater files can name him on older rows too.
-    goalie_of = {(int(g), int(e)): int(k) for g, e, k in zip(df["game_id"], df["event_id"], df["gid"])}
-    return out, league, goalie_of
+    return out, league
 
 
-def build_skaters(start_year: int, goalie_of: dict | None = None) -> dict[int, dict] | None:
+def build_skaters(start_year: int) -> dict[int, dict] | None:
     """Every unblocked shot each skater took (regular season, empty nets included).
 
     strength here is the shooter's side: 0 even, 1 his team on the power play,
@@ -248,14 +190,6 @@ def build_skaters(start_year: int, goalie_of: dict | None = None) -> dict[int, d
     goalie_side = df["strength_state"].map(_strength)
     df["strength"] = goalie_side.map({0: 0, 1: 1, 2: 2})
     df.loc[df["strength_state"] == "EmptyNet", "strength"] = 3
-    # The goalie in net: the recorded one, else from the goalie shot files' matching (same rows, keyed by event).
-    if "goalie_id" not in df.columns:
-        df["goalie_id"] = pd.NA
-    if goalie_of:
-        df["goalie_id"] = [
-            r.goalie_id if pd.notna(r.goalie_id) else goalie_of.get((int(r.game_id), int(r.event_id)))
-            for r in df.itertuples(index=False)
-        ]
     teams = _team_ids()
     pony = read_json(public_path("pony", f"{start_year}{start_year + 1}.json")) or {}
     games, players = pony.get("games", {}), pony.get("players", {})
@@ -275,7 +209,7 @@ def main(argv=None):
         if not built:
             print(f"  goalie shots {y}: no shots yet")
             continue
-        goalies, league, goalie_of = built
+        goalies, league = built
         d = out_dir(y)
         os.makedirs(d, exist_ok=True)
         for gid, data in goalies.items():
@@ -285,7 +219,7 @@ def main(argv=None):
                 written += 1
         atomic_write_json(os.path.join(d, "league.json"), league, indent=None, separators=(",", ":"), label=f"goalie_shots_{y}_league")
         print(f"  goalie shots {y}-{(y + 1) % 100:02d}: {len(goalies)} goalies, {league['shots']} shots ({league['unmatched']} unmatched)")
-        skaters = build_skaters(y, goalie_of) or {}
+        skaters = build_skaters(y) or {}
         sd = public_path("skater_shots", f"{y}{y + 1}")
         os.makedirs(sd, exist_ok=True)
         for pid, data in skaters.items():
