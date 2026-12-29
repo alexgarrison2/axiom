@@ -333,7 +333,7 @@
                 "number": 23,
                 "pos": "lw",
                 "id": 2818,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -473,7 +473,7 @@
                 "number": 26,
                 "pos": "ld",
                 "id": 37929,
-                "ppUnit": 2,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -598,7 +598,7 @@
         ],
         "lineup_source": "Last Game (2026-12-28)",
         "updated_at": "2026-12-29T14:51:47.505Z",
-        "fetched_at": "2026-12-29T15:03:11Z"
+        "fetched_at": "2026-12-29T22:02:44Z"
     },
     "TOR": {
         "f1": [
@@ -2965,7 +2965,7 @@
                 "number": 16,
                 "pos": "lw",
                 "id": 38471,
-                "ppUnit": 2,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -3013,26 +3013,26 @@
                 "movement": null
             },
             {
-                "name": "Patrick Kane",
-                "number": 88,
-                "pos": "rw",
-                "id": 305,
-                "ppUnit": 1,
-                "injuryStatus": null,
-                "gameTimeDecision": true,
-                "movement": null
-            }
-        ],
-        "f3": [
-            {
                 "name": "Ryan Donato",
                 "number": 8,
-                "pos": "lw",
+                "pos": "rw",
                 "id": 4635,
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
+            }
+        ],
+        "f3": [
+            {
+                "name": "Jordan Greenway",
+                "number": 12,
+                "pos": "lw",
+                "id": 4644,
+                "ppUnit": null,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "up"
             },
             {
                 "name": "Ryan Greene",
@@ -3051,7 +3051,7 @@
                 "id": 2128,
                 "ppUnit": 2,
                 "injuryStatus": null,
-                "gameTimeDecision": true,
+                "gameTimeDecision": false,
                 "movement": null
             }
         ],
@@ -3077,14 +3077,14 @@
                 "movement": null
             },
             {
-                "name": "Jordan Greenway",
-                "number": 12,
+                "name": "Andrew Mangiapane",
+                "number": 88,
                 "pos": "rw",
-                "id": 4644,
+                "id": 4622,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             }
         ],
         "d1": [
@@ -3147,7 +3147,7 @@
                 "number": 55,
                 "pos": "rd",
                 "id": 38138,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -3197,16 +3197,7 @@
                 "number": 88,
                 "pos": "ir3",
                 "id": 305,
-                "ppUnit": 1,
-                "injuryStatus": "dtd",
-                "gameTimeDecision": false
-            },
-            {
-                "name": "Teuvo Teravainen",
-                "number": 86,
-                "pos": "ir4",
-                "id": 2128,
-                "ppUnit": 2,
+                "ppUnit": null,
                 "injuryStatus": "dtd",
                 "gameTimeDecision": false
             }
@@ -3288,8 +3279,8 @@
             }
         ],
         "lineup_source": "Ben Pope",
-        "updated_at": "2026-12-28T17:54:42.627Z",
-        "fetched_at": "2026-12-28T18:01:48Z"
+        "updated_at": "2026-12-29T21:33:13.737Z",
+        "fetched_at": "2026-12-29T22:02:44Z"
     },
     "PHI": {
         "f1": [
@@ -10224,38 +10215,6 @@
         ],
         "f3": [
             {
-                "name": "Nino Niederreiter",
-                "number": 62,
-                "pos": "lw",
-                "id": 1553,
-                "ppUnit": 2,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
-                "name": "Alex Kerfoot",
-                "number": 14,
-                "pos": "c",
-                "id": 2833,
-                "ppUnit": 2,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
-                "name": "Ross Colton",
-                "number": 79,
-                "pos": "rw",
-                "id": 27086,
-                "ppUnit": null,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": "up"
-            }
-        ],
-        "f4": [
-            {
                 "name": "Reid Schaefer",
                 "number": 49,
                 "pos": "lw",
@@ -10263,7 +10222,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": "up"
             },
             {
                 "name": "Jack Drury",
@@ -10273,7 +10232,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             },
             {
                 "name": "Adam Edstrom",
@@ -10283,7 +10242,39 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
+            }
+        ],
+        "f4": [
+            {
+                "name": "Nino Niederreiter",
+                "number": 62,
+                "pos": "lw",
+                "id": 1553,
+                "ppUnit": 2,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "down"
+            },
+            {
+                "name": "Alex Kerfoot",
+                "number": 14,
+                "pos": "c",
+                "id": 2833,
+                "ppUnit": 2,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "down"
+            },
+            {
+                "name": "Cole O'Hara",
+                "number": null,
+                "pos": "rw",
+                "id": 31978,
+                "ppUnit": null,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "new"
             }
         ],
         "d1": [
@@ -10381,6 +10372,15 @@
                 "ppUnit": null,
                 "injuryStatus": "out",
                 "gameTimeDecision": false
+            },
+            {
+                "name": "Ross Colton",
+                "number": 79,
+                "pos": "ir2",
+                "id": 27086,
+                "ppUnit": null,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
             }
         ],
         "pk1": [
@@ -10459,8 +10459,8 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-28)",
-        "updated_at": "2026-12-29T14:50:54.780Z",
-        "fetched_at": "2026-12-29T15:03:11Z"
+        "lineup_source": "Projected",
+        "updated_at": "2026-12-29T21:21:11.692Z",
+        "fetched_at": "2026-12-29T22:02:44Z"
     }
 }
