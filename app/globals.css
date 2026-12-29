@@ -38,6 +38,8 @@
     /* Special teams: power play (cyan, the brand's own charge) and penalty kill (orange, apart from amber's situational chips and red's negatives). */
     --pp: #29e7ff;
     --pk: #ff8a3d;
+    /* Assists, where a chart sets them against goals (cyan). */
+    --assist: #8b7bff;
     /* Intermission: lavender, a held breath between periods - apart from live green, final grey and the model's magenta. */
     --pause: #b9a8ff;
     --pause-rgb: 185 168 255;
@@ -834,6 +836,20 @@
   .form-draw {
     stroke-dasharray: 1;
     animation: form-draw 700ms cubic-bezier(0.16, 1, 0.3, 1) 240ms both;
+  }
+}
+/* --------------------------------------------------------------------------
+ * /props opened row (components/props/PropDetail.tsx): the pucks stack and the
+ * line draws (form-grow, form-draw above) while the bars fill. Once, on open.
+ * ------------------------------------------------------------------------ */
+@media (prefers-reduced-motion: no-preference) {
+  .bar-fill {
+    animation: bar-fill 520ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+@keyframes bar-fill {
+  from {
+    clip-path: inset(0 100% 0 0);
   }
 }
 @keyframes form-grow {

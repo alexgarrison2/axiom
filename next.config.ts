@@ -73,6 +73,8 @@ const NEVER_READ_AT_RUNTIME = [
   // Shot maps (~20MB and growing): only the browser fetches them (lib/shots.ts URLs).
   "public/data/skater_shots/**",
   "public/data/goalie_shots/**",
+  // Every game of every skater on /props (~13MB): only the browser fetches them.
+  "public/data/skater_log/**",
   "public/logos-animated/**",
   "output/**",
   "analysis/**",

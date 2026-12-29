@@ -829,8 +829,15 @@ export default function MethodologyPage() {
                                     behind a seam.
                                 </Key>
                                 <Key sample={<span className="label text-fg-1">L5 · L10 · L20</span>}>
-                                    Share of his last 5, 10 and 20 games over the line, then this season; last season&apos;s rate is in the opened row.{' '}
-                                    <strong>Heating up</strong>: his last five at least 25 points above that baseline.
+                                    Share of his last 5, 10 and 20 games over the line, then this season; last season&apos;s rate is in the opened row.
+                                    A cell brightens with the rate, fastest near the top. For goals and power-play points, where a good rate is 40%, full
+                                    light is 60% instead of 100%. <strong>Heating up</strong>: his last five at least 25 points above that baseline.
+                                </Key>
+                                <Key sample={<span className="label text-fg-1">Opp #3 to D</span>}>
+                                    Where tonight&apos;s opponent ranks in giving up that stat per game to his position group, forwards (F) or defencemen
+                                    (D): 1 allows the most. Power-play points show its penalty kill (PK) instead, where 1 is the best. Amber is one of the
+                                    eight softest. Centres and wingers are not split further: over five seasons, what a team had allowed to one of them
+                                    alone called its next game worse than what it had allowed to all skaters.
                                 </Key>
                                 <Key sample={<span className="label text-model">Fair</span>}>
                                     The pony xG chance of the over. His shots, goals, assists, points and power-play points per minute, recent games weighted
@@ -854,30 +861,60 @@ export default function MethodologyPage() {
                                     point.
                                 </Key>
                                 <Key sample={<span className="label text-fg-1">Att/G</span>}>
-                                    Shot attempts per game: on net, missed and blocked (NHL stats feed). Opening a row draws them as a hollow column
-                                    behind each shots-on-goal bar, so a skater firing often but missing the net stands out. <strong>On net</strong> is the share
-                                    that reached the goalie.
+                                    Shot attempts per game: on net, missed and blocked (NHL stats feed). <strong>On net</strong> is the share that reached
+                                    the goalie.
                                 </Key>
-                                <Key sample={<span className="label text-model">ixG</span>}>
-                                    Individual expected goals: the pony xG shot model summed over his unblocked attempts in a game. Goals against ixG over
-                                    his last 20 games shows whether he is finishing above or below his chances.
+                                <Key
+                                    sample={
+                                        <span aria-hidden="true" className="flex h-9 items-end gap-1">
+                                            {[
+                                                ['border border-fg-3', 'bg-brand', 'bg-brand'],
+                                                ['bg-[var(--assist)]', 'bg-brand'],
+                                                ['bg-model', 'bg-model'],
+                                            ].map((stack, n) => (
+                                                <span key={n} className="flex w-5 flex-col gap-[2px]">
+                                                    {stack.map((c, i) => (
+                                                        <span key={i} className={`h-2.5 rounded-chip ${c}`} />
+                                                    ))}
+                                                </span>
+                                            ))}
+                                        </span>
+                                    }
+                                >
+                                    <strong>Opened row</strong>: his games as stacks against the line. Solid blocks counted; hollow ones are the attempts
+                                    that missed or were blocked, or, for goals, the shots that stayed out. In points, goals are cyan and assists violet. The
+                                    magenta stack is tonight&apos;s projection. Under each game are its expected goals (<strong>xG</strong>, the pony xG shot
+                                    model summed over his unblocked attempts), and his ice time and power-play time as a line around his average over his
+                                    last 20.
                                 </Key>
-                                <Key sample={<span className="label text-fg-1">Opened row</span>}>
-                                    Also shows time on ice and power-play time against his last 20, his rate on the line at home and on the road over two
-                                    seasons, his last 10 games against tonight&apos;s opponent (back to 2022-23), the opposing goalie&apos;s pony xG
-                                    goals saved above expected per game, and each team&apos;s days of rest.
+                                <Key sample={<span className="label text-fg-1">Road · Night · B2B</span>}>
+                                    The buttons on top show his last 20 games of any situation, back to 2022-23, and they stack: road, at night, outside
+                                    the division. The hit rates and lines count the same games. A day game starts before 5 PM at the rink; B2B is his
+                                    team&apos;s second night in a row. <strong>Like tonight</strong> sets everything that is true of tonight&apos;s game.
                                 </Key>
-                                <Key sample={<span className="label text-fg-1">Lineup</span>}>
-                                    His even-strength line or defence pair and his power-play unit as DailyFaceoff posts them, him outlined. Under each
-                                    teammate: shot attempts per game, his last-10 rate on the same line, and his price to record a point.
+                                <Key sample={<span className="label text-fg-1">Hit rate</span>}>
+                                    Each bar fills its share of the games over the line. The rule is the book&apos;s chance of the over, or pony xG&apos;s
+                                    when no book posts one; a bar that reaches it is lit. Home and road rates cover this season and last; the rate
+                                    against the opponent, his last 10 meetings. <strong>Last 5</strong> does the same for his usage, against his last 20.
                                 </Key>
                                 <Key sample={<span className="label text-fg-1">Allow</span>}>
-                                    What tonight&apos;s opponent gives up per game this season: shots on goal, shot attempts, pony xG, goals, power-play
-                                    goals and power plays. <strong>L8</strong> is its last 8 games, <strong>Prv 16</strong> the 16 before those (fewer early
-                                    in a season, and the heading says how many), <strong>Lg</strong> the league average and <strong>Rk</strong> where its
-                                    last 8 rank, 1 allowing the most. The strip plots the last 8 (dot) and the games before (ring) between the stingiest
-                                    and most generous teams, with a tick at the league average: a dot right of its ring is a defence getting looser. The
-                                    rows that bear on the open stat are lit; amber is a top-8 soft spot.
+                                    What tonight&apos;s opponent gives up per game this season, over its last 20 and its last 10, and at home or on the
+                                    road, whichever it is tonight. <strong>To F</strong> or <strong>to D</strong> counts only his position group; attempts,
+                                    xG, power plays and the penalty kill are the whole team&apos;s. The league rank is under each value, and the softer the
+                                    matchup, the brighter the cell.
+                                </Key>
+                                <Key sample={<span className="label text-fg-1">Last 8 starts</span>}>
+                                    The goalie confirmed or expected against him; nights in relief are left out. Shots on goal draw the shots he faced, the
+                                    other stats the goals he let in, against the average NHL start this season. <strong>GSAx</strong> is goals saved above
+                                    expected: under the team&apos;s crest per game, regressed over three seasons; in the log for that night.
+                                </Key>
+                                <Key sample={<span className="label text-fg-1">Together</span>}>
+                                    His line or pair and his power-play unit as DailyFaceoff posts them. The dots are his team&apos;s last 20 games, filled
+                                    when the unit played together: all of them on the ice at once for at least half the minutes (5-on-5, or on the power
+                                    play) of the member who had the fewest. A dash is a night without a power play or a shift chart. <strong>Shoots</strong> and{' '}
+                                    <strong>passes</strong> split the unit&apos;s unblocked attempts and assists by each player&apos;s own rate at that
+                                    strength over two seasons. On this season&apos;s new lines that called the split of the games that followed to about 5
+                                    points; the line&apos;s own split after 3 games missed by 11.
                                 </Key>
                             </dl>
                             <p>

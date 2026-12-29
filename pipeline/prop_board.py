@@ -4,38 +4,40 @@ prop_board.py — public/data/props.json for the /props page.
 Joins five inputs per skater:
   * game logs        nhl_season_*_skater_games.csv (current + previous season;
                      the last LOG_GAMES games, flagged by season, feed the
-                     page's L5/L10/L20 tapes), plus nhl_historical_skater_games.csv
-                     for his games against tonight's opponent
+                     page's L5/L10/L20 tapes), plus the seasons before
+                     (skater_log.py, which also writes each skater's full history
+                     to its own file for the opened row)
   * shot xG          nhl_season_*_shots.csv (pony xG per shot, summed per game)
   * lines            DailyFaceoff lineups (forward line / D pair / PP unit,
-                     movement up/down) for linemate context
+                     movement up/down) for linemate context, and how long each
+                     unit has been together and how it splits its shots (line_units.py)
   * book prices      Bovada player props (pipeline/player_props.json)
   * fair prices      prop_model.py (game model expected goals as team context)
 
 The slate is today's games (America/New_York). Every skater on a current
 DailyFaceoff lineup or with a game this season is listed; slate skaters also
 carry tonight's opponent, fair probabilities, book prices and `vs` ({n, key: hits}:
-the board's H2H column, over the same last VS_GAMES games as the detail file's vs).
+the board's H2H column, over his last VS_GAMES games against tonight's opponent).
 
-The opened-row detail is a second file, public/data/props_detail.json, fetched
-by the browser only when a row is opened:
-  { generated_at, slate_date, players: { id: {
-      x:  [[date, missed, blocked, ev_toi, pp_toi, ixg], ...],  # same games as log
-      ha: { h: {n, key: hits}, a: {...} },                      # home / road, both seasons
-      vs: [[date, home, toi, g, a, sog, ppp, att, gameId], ...], # last VS_GAMES vs tonight's opp
-      vs_n: games vs tonight's opp since the archive starts } },
+What the opened rows share is a second file, public/data/props_detail.json, fetched
+by the browser when the first row is opened:
+  { generated_at, slate_date,
     lineups: { TRI: { f1: [[slot, name, id], ...], d1: ..., pp1: ..., pp2: ... } },  # id null when unmatched
-    defence: { stats: [sa, att, xga, ga, ppga, ppo],   # allowed per game, this season, regular season
-               recent: [8], prior: 16,                 # windows; prior = the 16 games before the last 8
-               league: [...],                          # mean over every team-game
-               span: [[lo, hi], ...],                  # lowest / highest last-8 or prior value of any team
-               teams: { TRI: { gp, l8, prior, prior_n, rank } } } }   # rank of the L8 value, 1 = allows the most
+    units: { TRI: { f1: { last, gp, shots, assists }, ... } },   # line_units.py; lists in the lineup's order
+    starts: { avg: [shots, goals],                     # what a starter has faced and let in per start this season
+              goalies: { name: [[date, opp, home, shots, goals, gsax, gameId], ...] } },   # tonight's, oldest first
+    allowed: { windows: [szn, l20, l10, h, a],         # this season, last 20 / 10, at home, on the road
+               teams: { TRI: { stat: [[value, rank], ...] } } } }   # one pair per window, null without games
+
+  stat: sog, g, a, pts, ppp + F or D = allowed per game to forwards or to defencemen; att, xga, ppo = shot
+  attempts, pony xG and power plays given up by the team; rank 1 = gives up the most.
+  pk = penalty kill % as [value, rank, killed, faced], rank 1 = the best.
 
 Shape (keys kept short; the file is fetched by the browser):
   { generated_at, season, prev_season, slate_date, props: [...],
-    games: [{ id, start, home, away, home_xg, away_xg, total, priced,
+    games: [{ id, start, day, home, away, home_xg, away_xg, total, priced,   # day: before 5 PM at the rink
               goalies: {home, away: {name, status, gsax}}, rest: {home, away} }],
-    teams: { TRI: { sa_rank, ga_rank } },           # 1 = allows the most
+    allowed: { TRI: { stat: [value, rank] } },      # this season; the by-position stats above and pk
     players: [{ id, name, team, pos, unit, pp, move, mates: [ids], gp, gp_prev,
                 game, opp, home, toi, fair: {key: p}, book: {key: {...}},
                 proj: {sog, g, a, pts, ppp},                  # expected count tonight
@@ -50,7 +52,9 @@ import unicodedata
 import numpy as np
 import pandas as pd
 
+import line_units
 import prop_model as pm
+import skater_log
 from fetch_skater_games import games_file
 from io_utils import atomic_write_json, keep_if_unchanged, read_json, utc_now_iso
 from paths import pipeline_path, public_path
@@ -60,7 +64,6 @@ OUT_FILE = public_path("props.json")
 # Page category -> prop_model expected-count column.
 PROJ = {"sog": "lam_shots", "g": "lam_goals", "a": "lam_assists", "pts": "lam_points", "ppp": "lam_pp_points"}
 DETAIL_FILE = public_path("props_detail.json")
-HIST_FILE = pipeline_path("nhl_historical_skater_games.csv")
 # Prop model arm (tools/prereg_props_calib.json, prereg_props_shrink.json); PONYXG_PROP_ARM=struct_cal rolls
 # back the 2026-11-23 prior weights, =base the whole recalibration.
 ARM = os.environ.get("PONYXG_PROP_ARM") or pm.DEFAULT_ARM
@@ -69,12 +72,13 @@ if ARM not in pm.ARMS:
     ARM = pm.DEFAULT_ARM
 LOG_GAMES = 20
 VS_GAMES = 10
+GOALIE_STARTS = 8
 UNITS = ["f1", "f2", "f3", "f4", "d1", "d2", "d3"]
-# Opponent defence table: page stat -> gamestats column (what the team allowed in a game).
-DEF_STATS = {"sa": "sog_ag", "att": "attempts_ag", "xga": "xG_against", "ga": "goals_ag",
-             "ppga": "pp_goals_against", "ppo": "pk_opportunities"}
-DEF_RECENT = (8,)
-DEF_PRIOR = 16
+# What a defence gives up: page stat -> (column, decimals), by position from the skater logs ...
+ALLOWED = {"sog": ("shots", 1), "g": ("goals", 2), "a": ("assists", 2), "pts": ("points", 2), "ppp": ("pp_points", 2)}
+# ... and by the whole team from gamestats.
+TEAM_ALLOWED = {"att": ("attempts_ag", 1), "xga": ("xG_against", 2), "ppo": ("pk_opportunities", 2)}
+WINDOWS = ("szn", "l20", "l10", "h", "a")
 SOG_KEYS = {1.5: "sog15", 2.5: "sog25", 3.5: "sog35", 4.5: "sog45"}
 # What the board prices: the tested markets (pm.PROPS, the set the pre-registered backtests score)
 # plus SOG 4.5, which the book posts for a handful of high-volume shooters. It is priced like the
@@ -123,27 +127,12 @@ def load_ixg() -> tuple[pd.DataFrame, set]:
     return ixg, set(shots["game_id"])
 
 
-def load_history(current: pd.DataFrame) -> pd.DataFrame:
-    """Every archived player-game plus the current logs, one row per (game, player)."""
-    cols = ["game_id", "date", "player_id", "opp", "home", "toi", "goals", "assists", "points", "shots",
-            "pp_points", "attempts"]
-    frames = [current[[c for c in cols if c in current.columns]]]
-    if os.path.exists(HIST_FILE):
-        hist = pd.read_csv(HIST_FILE, usecols=lambda c: c in cols)
-        frames.insert(0, hist)
-    out = pd.concat(frames, ignore_index=True)
-    return out.drop_duplicates(["game_id", "player_id"], keep="last").sort_values(["date", "game_id"])
-
-
 def _int(v):
     return None if pd.isna(v) else int(v)
 
 
-def _num(v, nd=2):
-    return None if pd.isna(v) else round(float(v), nd)
-
-
 def _slate(today: str):
+    """Today's games, {game id: (home xG, away xG)} and the odds file."""
     games = [g for g in read_json(pipeline_path("upcoming_games.json"), []) or []
              if g.get("gameDate") == today and str(g.get("gameType", 2)) == "2"]
     xg = {}
@@ -155,6 +144,30 @@ def _slate(today: str):
     return games, xg, odds
 
 
+def _ids_by_name(latest: pd.DataFrame) -> dict:
+    """Skater ids by (name, team), by (name, D or F, team) for namesakes on one team (Vancouver's two
+    Elias Petterssons), and by (last name, D or F, team) where that is one skater."""
+    out, last_names = {}, {}
+    for pid, r in latest.iterrows():
+        name, group = norm(r["name"]), "D" if r["pos"] == "D" else "F"
+        out[(name, r["team"])] = out[(name, group, r["team"])] = pid
+        last_names.setdefault((name.split()[-1], group, r["team"]), []).append(pid)
+    for key, pids in last_names.items():
+        if len(pids) == 1:
+            out.setdefault(key, pids[0])
+    return out
+
+
+def _match(ids: dict, p: dict, team: str) -> int | None:
+    """The id of a posted skater. DailyFaceoff and the NHL disagree on first names (Zack / Zachary Bolduc),
+    so the last name settles it when only one skater on the team fits."""
+    name, group = norm(p.get("name")), "D" if (p.get("pos") or "").lower() in ("ld", "rd", "d") else "F"
+    for key in ((name, group, team), (name, team), (name.split()[-1] if name else "", group, team)):
+        if key in ids:
+            return ids[key]
+    return None
+
+
 def _lineups(id_by_name: dict) -> dict:
     """{player_id: {unit, pp, move, mates_names}} from DailyFaceoff lineups."""
     out = {}
@@ -164,7 +177,7 @@ def _lineups(id_by_name: dict) -> dict:
             continue
         for unit in UNITS:
             members = lu.get(unit) or []
-            ids = [id_by_name.get((norm(p.get("name")), team)) for p in members]
+            ids = [_match(id_by_name, p, team) for p in members]
             for p, pid in zip(members, ids):
                 if pid is None:
                     continue
@@ -184,7 +197,7 @@ def _lineup_chart(id_by_name: dict) -> dict:
         chart = {}
         for unit in UNITS:
             for p in lu.get(unit) or []:
-                pid = id_by_name.get((norm(p.get("name")), team))
+                pid = _match(id_by_name, p, team)
                 row = [(p.get("pos") or "").upper(), p.get("name"), None if pid is None else int(pid)]
                 chart.setdefault(unit, []).append(row)
                 if p.get("ppUnit"):
@@ -194,34 +207,47 @@ def _lineup_chart(id_by_name: dict) -> dict:
     return out
 
 
-def _defence(gs: pd.DataFrame, tri_by_name: dict) -> dict:
-    """What each team has allowed per game this season: its last 8 games, the 16 before those 8,
-    the league mean and the rank of its last-8 value (1 = allows the most). A team short of a window
-    reports the games it has (prior_n; l8 against gp), never last season's."""
-    stats, cols = list(DEF_STATS), list(DEF_STATS.values())
-    out = {"stats": stats, "recent": list(DEF_RECENT), "prior": DEF_PRIOR, "league": None, "span": None, "teams": {}}
-    if gs.empty or not set(cols) <= set(gs.columns):
-        return out
-    gs = gs[(gs["game_id"] // 10000) % 100 == 2].assign(tri=lambda d: d["team"].map(tri_by_name))
-    gs = gs.dropna(subset=["tri"]).sort_values(["game_date", "game_id"])
-    if gs.empty:
-        return out
-    nd = [1, 1, 2, 2, 2, 2]
-    mean = lambda part: None if part.empty else [round(float(v), n) for v, n in zip(part[cols].mean(), nd)]
-    out["league"] = mean(gs)
-    last = max(DEF_RECENT)
-    for tri, part in gs.groupby("tri"):
-        prior = part.iloc[:-last].tail(DEF_PRIOR)
-        out["teams"][tri] = {"gp": int(len(part)), **{f"l{n}": mean(part.tail(n)) for n in DEF_RECENT},
-                             "prior": mean(prior), "prior_n": int(len(prior))}
-    l8 = pd.DataFrame({t: d[f"l{last}"] for t, d in out["teams"].items()}, index=stats).T
-    ranks = l8.rank(ascending=False, method="min").astype(int)
-    for tri, d in out["teams"].items():
-        d["rank"] = [int(v) for v in ranks.loc[tri]]
-    # The scale the page plots a team on: every team's last-8 and prior values, per stat.
-    seen = [v for d in out["teams"].values() for v in (d[f"l{last}"], d["prior"]) if v]
-    out["span"] = [[min(c), max(c)] for c in zip(*seen)]
-    return out
+def _allowed(gs: pd.DataFrame, logs: pd.DataFrame, tri_by_name: dict) -> dict:
+    """What each team has given up per game this season, in every window, with its rank (layout above).
+
+    Skaters are split into forwards and defencemen only: over 2022-27 what a team had allowed to centres or
+    to wingers alone called its next game worse than what it had allowed to all skaters (r 0.07 and 0.10
+    against 0.11 and 0.13 for shots), while forwards and defencemen each held up."""
+    cur = logs[logs["prev"] == 0] if len(logs) else logs
+    if cur.empty:
+        return {"windows": list(WINDOWS), "teams": {}}
+    cols = {col: stat for stat, (col, _) in ALLOWED.items()}
+    side = cur.assign(group=np.where(cur["pos"] == "D", "D", "F"), at_home=1 - cur["home"])
+    nights = side.pivot_table(index=["opp", "game_id", "date", "at_home"], columns="group", values=list(cols), aggfunc="sum", fill_value=0)
+    nights.columns = [cols[col] + group for col, group in nights.columns]
+    nights = nights.reset_index().rename(columns={"opp": "tri"})
+    digits = {f"{stat}{g}": nd for stat, (_, nd) in ALLOWED.items() for g in "FD" if f"{stat}{g}" in nights}
+    team = {col: stat for stat, (col, _) in TEAM_ALLOWED.items()}
+    if len(gs) and {*team, "pp_goals_against"} <= set(gs.columns):
+        gs = gs.assign(tri=gs["team"].map(tri_by_name))[["tri", "game_id", *team, "pp_goals_against"]]
+        nights = nights.merge(gs.rename(columns=team), on=["tri", "game_id"], how="left")
+        digits.update({stat: nd for stat, (_, nd) in TEAM_ALLOWED.items()})
+    nights = nights.sort_values(["date", "game_id"])
+    by = nights.groupby("tri")
+    windows = {"szn": nights, "l20": by.tail(20), "l10": by.tail(10), "h": nights[nights["at_home"] == 1], "a": nights[nights["at_home"] == 0]}
+    teams = {tri: {} for tri in by.groups}
+
+    def put(stat, w, values, ranks, *extra):
+        for tri in teams:
+            cells = teams[tri].setdefault(stat, [None] * len(WINDOWS))
+            if tri in values.index and pd.notna(values[tri]):
+                cells[WINDOWS.index(w)] = [values[tri], int(ranks[tri]), *(int(e[tri]) for e in extra)]
+
+    for w, part in windows.items():
+        mean = part.groupby("tri")[list(digits)].mean()
+        for stat, nd in digits.items():
+            put(stat, w, mean[stat].round(nd), mean[stat].rank(ascending=False, method="min"))
+        if "ppo" in digits:
+            tot = part.groupby("tri")[["pp_goals_against", "ppo"]].sum()
+            killed = tot["ppo"] - tot["pp_goals_against"]
+            pct = 100 * killed / tot["ppo"]
+            put("pk", w, pct.round(1), pct.rank(ascending=False, method="min"), killed, tot["ppo"])
+    return {"windows": list(WINDOWS), "teams": teams}
 
 
 def _tri_by_name() -> dict:
@@ -248,27 +274,40 @@ def _book(entry: dict | None) -> dict:
     return out
 
 
-def _team_ranks(logs: pd.DataFrame) -> dict:
-    """Opponent context: decayed shots and goals allowed per game, ranked (1 = allows the most)."""
-    tc = pm.team_context(logs)
-    a = 0.5 ** (1.0 / pm.TEAM_HALF_LIFE)
-    rows = {}
-    for team, part in tc.groupby("team"):
-        w = a ** np.arange(len(part))[::-1]
-        rows[team] = {c: float((part[c].to_numpy() * w).sum() / w.sum()) for c in ["sa", "ga"]}
-    df = pd.DataFrame.from_dict(rows, orient="index")
-    df["sa_rank"] = df["sa"].rank(ascending=False, method="min").astype(int)
-    df["ga_rank"] = df["ga"].rank(ascending=False, method="min").astype(int)
-    return {t: {"sa": round(r.sa, 1), "ga": round(r.ga, 2), "sa_rank": int(r.sa_rank), "ga_rank": int(r.ga_rank)}
-            for t, r in df.iterrows()}
-
-
 def _goalie(name, status, ratings: dict) -> dict | None:
     if not name:
         return None
     r = ratings.get(name) or {}
     gsax = r.get("gsax_per_game")
     return {"name": name, "status": status, "gsax": None if gsax is None else round(float(gsax), 2)}
+
+
+def _starts(names: set) -> dict:
+    """The last GOALIE_STARTS starts of each named goalie, this season and last, and the league's average start.
+
+    The numbers are the goalie page's own (public/data/pony). It has everyone who played in goal, and
+    gamestats says who started: a night in relief stays out, a start he was pulled from stays in."""
+    frames = []
+    for y in (PREV_START_YEAR, START_YEAR):
+        pony = read_json(public_path("pony", f"{y}{y + 1}.json"), {}) or {}
+        path = pipeline_path(season_file("gamestats", y))
+        if not pony.get("goalies") or not os.path.exists(path):
+            continue
+        rows = pd.DataFrame(pony["goalies"], columns=pony["goalie_cols"])
+        rows["name"] = [norm(" ".join((pony["players"].get(str(pid)) or ["", ""])[:2])) for pid in rows["player"]]
+        rows["date"] = [pony["games"][str(gid)][0] for gid in rows["game"]]
+        teams = pd.read_csv(path, usecols=["game_id", "starting_goalie"])
+        started = {(gid, norm(str(name))) for gid, name in zip(teams["game_id"], teams["starting_goalie"])}
+        frames.append(rows[[key in started for key in zip(rows["game"], rows["name"])]])
+    if not frames:
+        return {"avg": None, "goalies": {}}
+    starts = pd.concat(frames, ignore_index=True).sort_values(["date", "game"])
+    by_name = {name: part.tail(GOALIE_STARTS) for name, part in starts.groupby("name")}
+    # Until someone has started this season, last season's average stands in.
+    avg = next(part[["sa", "ga"]].mean().round(2) for part in reversed(frames) if len(part))
+    return {"avg": avg.tolist(), "goalies": {
+        name: [[r.date, r.opp, int(r.home), int(r.sa), int(r.ga), round(float(r.ps), 2), int(r.game)]
+               for r in by_name.get(norm(name), starts.head(0)).itertuples()] for name in sorted(names)}}
 
 
 def _rest(logs: pd.DataFrame, today: str) -> dict:
@@ -307,14 +346,15 @@ def _calibrated(feats: pd.DataFrame, fair: pd.DataFrame, today: str) -> pd.DataF
     return out
 
 
-def build(today=None) -> tuple[dict, dict]:
+def build(today=None) -> tuple[dict, dict, pd.DataFrame]:
+    """The board, what its opened rows share, and every game its skaters have played."""
     today = str(today or today_local())
     logs = load_logs()
     if logs.empty:
         raise RuntimeError("no skater game logs")
     logs = logs.sort_values(["date", "game_id"])
     latest = logs.groupby("player_id").tail(1).set_index("player_id")
-    id_by_name = {(norm(r["name"]), r["team"]): pid for pid, r in latest.iterrows()}
+    id_by_name = _ids_by_name(latest)
     lineups = _lineups(id_by_name)
     games, xg, odds = _slate(today)
     ratings = read_json(public_path("goalie_ratings.json"), {}) or {}
@@ -327,6 +367,7 @@ def build(today=None) -> tuple[dict, dict]:
     team_of = {pid: (lineups[pid]["team"] if pid in lineups else latest.at[pid, "team"]) for pid in ids if pid in latest.index}
 
     dressing = _dressing(lineups, logs)
+    starts = skater_log.starts()
     # Tonight rows for slate skaters.
     tonight, game_rows = [], []
     for g in games:
@@ -334,7 +375,7 @@ def build(today=None) -> tuple[dict, dict]:
         hx, ax = xg.get(gid, (None, None))
         o = odds.get(str(gid), {})
         game_rows.append({"id": gid, "start": g.get("startTimeUTC"), "state": g.get("gameState"),
-                          "home": home, "away": away,
+                          "day": skater_log.is_day(starts.get(gid)), "home": home, "away": away,
                           "home_xg": None if pd.isna(hx) else round(float(hx), 2),
                           "away_xg": None if pd.isna(ax) else round(float(ax), 2),
                           "total": o.get("total_line"), "priced": str(gid) in props_raw,
@@ -370,9 +411,9 @@ def build(today=None) -> tuple[dict, dict]:
 
     by_player = {pid: part for pid, part in logs.groupby("player_id")}
     slate_ids = set(tonight_feats.index) if len(tonight_feats) else set()
-    hist = load_history(logs)
+    hist = skater_log.load(logs, starts)
     by_player_hist = {pid: part for pid, part in hist[hist["player_id"].isin(slate_ids)].groupby("player_id")}
-    players, detail = [], {}
+    players = []
     for pid in ids:
         part = by_player.get(pid)
         if part is None or pid not in team_of:
@@ -391,23 +432,11 @@ def build(today=None) -> tuple[dict, dict]:
                      int(r.shots), int(r.pp_points), int(r.prev), _int(getattr(r, "attempts", None)), int(r.game_id)]
                     for r in recent.itertuples()],
         }
-        d = {
-            "x": [[r.date, _int(getattr(r, "missed", None)), _int(getattr(r, "blocked", None)),
-                   _num(getattr(r, "ev_toi", None), 1), _num(getattr(r, "pp_toi", None), 1),
-                   _num(getattr(r, "ixg", None))] for r in recent.itertuples()],
-            "ha": {k: {"n": int(len(side)), **_hits(side)} for k, side in
-                   (("h", part[part["home"] == 1]), ("a", part[part["home"] == 0]))},
-        }
-        detail[int(pid)] = d
         if pid in tonight_feats.index:
             f = tonight_feats.loc[pid]
             vs = by_player_hist.get(pid)
             if vs is not None:
-                vs = vs[vs["opp"] == f["opp"]]
-                d["vs_n"] = int(len(vs))
-                vs = vs.tail(VS_GAMES)
-                d["vs"] = [[r.date, int(r.home), _num(r.toi, 1), int(r.goals), int(r.assists), int(r.shots),
-                            int(r.pp_points), _int(getattr(r, "attempts", None)), int(r.game_id)] for r in vs.itertuples()]
+                vs = vs[vs["opp"] == f["opp"]].tail(VS_GAMES)
                 p["vs"] = {"n": int(len(vs)), **_hits(vs)}
             p.update({"game": int(f["game_id"]), "opp": f["opp"], "home": int(f["home"]),
                       "toi": round(float(f["toi_exp"]), 1),
@@ -416,31 +445,40 @@ def build(today=None) -> tuple[dict, dict]:
                       "book": _book(book_idx.get((int(f["game_id"]), norm(last["name"]))))})
         players.append(p)
 
+    gamestats = read_season_csv("gamestats", path=pipeline_path(season_file("gamestats")), game_types=None)
+    allowed = _allowed(gamestats, logs, _tri_by_name())
     board = {
         "generated_at": utc_now_iso(), "season": SEASON_ID, "prev_season": PREV_SEASON_ID,
         "slate_date": today, "log_games": LOG_GAMES,
         "props": [{"key": k, "label": LABELS[k], "stat": s, "k": n} for k, s, n in BOARD_PROPS],
-        "games": game_rows, "teams": _team_ranks(logs), "players": players,
+        "games": game_rows, "players": players,
+        "allowed": {tri: {stat: cells[0][:2] for stat, cells in d.items() if cells[0] and stat not in TEAM_ALLOWED}
+                    for tri, d in allowed["teams"].items()},
+        "teams": {},  # empty, like the detail file's `players`: pages opened before 2026-12-30 read them and would fail without
         "book_source": "bovada" if props_raw else None,
         "book_fetched_at": (read_json(pipeline_path("player_props.json"), {}) or {}).get("fetched_at"),
     }
-    gamestats = read_season_csv("gamestats", path=pipeline_path(season_file("gamestats")), game_types=None)
-    return board, {"generated_at": board["generated_at"], "slate_date": today, "players": detail,
-                   "lineups": _lineup_chart(id_by_name), "defence": _defence(gamestats, _tri_by_name())}
+    chart = _lineup_chart(id_by_name)
+    detail = {"generated_at": board["generated_at"], "slate_date": today, "players": {},
+              "lineups": chart, "units": line_units.build(chart, logs), "allowed": allowed,
+              "starts": _starts({g["name"] for row in game_rows for g in row["goalies"].values() if g})}
+    return board, detail, hist
 
 
 def main():
     # Only the build stamp changed: keep the old file so an hourly run without news commits nothing.
-    new_board, new_detail = build()
+    new_board, new_detail, games = build()
     board = keep_if_unchanged(read_json(OUT_FILE), new_board, keys={"generated_at"})
     atomic_write_json(OUT_FILE, board, min_items=1, indent=None, separators=(",", ":"),
                       validator=lambda d: None if d["players"] else "no players")
     detail = keep_if_unchanged(read_json(DETAIL_FILE), new_detail, keys={"generated_at"})
     atomic_write_json(DETAIL_FILE, detail, min_items=1, indent=None, separators=(",", ":"),
-                      validator=lambda d: None if d["players"] else "no players")
+                      validator=lambda d: None if d["lineups"] else "no lineups")
+    n_logs = skater_log.write([p["id"] for p in board["players"]], games)
     n_slate = sum(1 for p in board["players"] if "game" in p)
     n_book = sum(1 for p in board["players"] if p.get("book"))
-    print(f"  props board: {len(board['players'])} skaters, {n_slate} on tonight's slate, {n_book} with book prices")
+    print(f"  props board: {len(board['players'])} skaters, {n_slate} on tonight's slate, {n_book} with book prices, "
+          f"{n_logs} game logs changed")
     return {"status": "ok", "rows_written": len(board["players"])}
 
 

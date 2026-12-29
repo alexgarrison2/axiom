@@ -17,6 +17,7 @@ colors:
   text-3: "#7a869b"
   mute: "#3b475c"
   brand-cyan: "#29e7ff"
+  assist-violet: "#8b7bff"
   brand-ink: "#05070b"
   pos-green: "#3dff8f"
   neg-red: "#ff5470"
@@ -211,6 +212,7 @@ A near-black ink field with five saturated neons, each bound to exactly one job.
 - **Situational Amber** (warn-amber): Context that changes tonight's read, not a judgement. Back-to-back and other situational chips, a promoted lineup unit (amber edge + up arrow), a linemate boost ("w/ Name"), a top-8 soft matchup rank, the small-sample `n=` tag, rookie marks. On `/games/[id]`: the power-play window's 2px cap and "PP" tag on the pulse, and goal chips for PP, SH, EN and an extra attacker ("6v5").
 - **Goalie Blue** (goalie-blue): Starting-goalie status only, kept distinct from cyan and green.
 - **Penalty-Kill Orange** (pk-orange): Penalty kill in special-teams dots and the PK segment of minutes bars; power-play minutes use cyan (the `--pp` token).
+- **Assist Violet** (assist-violet, `--assist`): Assists, only where one mark mixes them with goals (cyan): the stacks and logs of `/props` for points and power-play points, and the PASSES bars of its lineup.
 - **Ice Grey** (info-ice): Neutral information that must never read as neon; defensive-zone starts on the zone-start bars.
 
 ### Neutral
@@ -323,10 +325,20 @@ Top app bar on md+ and a fixed bottom tab bar below md; active item cyan with gl
 Rink-black sticky header (32px, uppercase dim labels at 0.06em, hairline under). Body cells on the panel colour with opaque zebra (40% hairline mix) and hover (85% mix); sticky first column with crest, name (cyan on row hover), and a dim meta line. Sort headers put the indicator in cyan. Missing values are an em dash in the disabled colour.
 
 ### Hit Tape (signature, `/props`)
-A per-game bar micro-chart, oldest to newest, one bar per game against the line. Bars that cleared the line are solid cyan; misses are mute; zero games are a 2px stub in the hover-edge colour. Last season's games sit at 50% opacity behind a 1px dim seam. The line is a solid ink hairline at 70% that slides to the new threshold (200ms ease-out) while the bars re-light; reduced motion disables both. Sizes: row (6px bars, 2px gap, 32px tall), compact (4px bars), detail (20px bars, 7px gaps, 84px plot, value above and opponent below each bar). A legend of three swatches (over, under, prior season) sits in the meta line.
+A per-game bar micro-chart, oldest to newest, one bar per game against the line. Bars that cleared the line are solid cyan; misses are mute; zero games are a 2px stub in the hover-edge colour. Last season's games sit at 50% opacity behind a 1px dim seam. The line is a solid ink hairline at 70% that slides to the new threshold (200ms ease-out) while the bars re-light; reduced motion disables both. Sizes: row (6px bars, 2px gap, 32px tall) and compact (4px bars, the lineup's L10). A legend of three swatches (over, under, prior season) sits in the meta line.
 
 ### Hit-rate cell (`/props`)
-A 44px (48px md) by 32px chip centred in the cell: rate on top, `hits/n` in micro dim below, on a cyan wash whose alpha follows the rate. Rates of 60%+ go semibold ink; under 5 games the wash drops and text dims.
+A 44px (48px md) by 32px chip centred in the cell: rate on top, `hits/n` in micro below, on cyan mixed into the inset colour in OKLab, `4% + 96% * ((v - 0.2) / 0.8)^1.6`, so 60, 70, 80 and 90% are four clearly different steps. `v` is the rate over the category's full light (`Category.full`: 1, or 0.6 for goals and power-play points, whose rates run low). From 0.6 the text is semibold white, from 0.74 brand-ink. Under 5 games the wash drops and text dims. The opponent matrix uses the same cell, lit by rank from the softest.
+
+### Opened row (signature, `/props`)
+One player against one line. Every form reads without a legend: a bar is as long as the number beside it, and one labelled ink line through the group is what to read it against (BOOK 55%, L20, NHL 26.6). No bars drawn as a difference, no probability dots. Reaching the line lights a bar cyan; short of it is mute.
+- **Situations:** a strip of grouped pills on top (venue, time of day, division and opponent, rest, season) that stack; one of a kind at a time; a pill with no games is disabled. They cut the tape, the hit rates and the lines together, and the cut groups carry a small cyan filter mark. On phones the strip scrolls and brings a pressed pill into view.
+- **Tape:** the last 20 games that fit, oldest first, as stacks of blocks (17px, 20px for goals, 26px for points, assists and PPP) standing on the line's floor. Solid blocks counted, hollow ones are tries that did not, at the same size. Goals cyan and assists violet, lettered G and A where a stack can mix them. The count, a flush crest and "@" sit under each stack, then a magenta xG bar and two ice-time lanes: a line around his last-20 average, filled light above it and dark below. Tonight closes the row: a magenta PROJ stack over the opponent's large crest. The line runs in the gap under the block that cashes it, for whole counts; a projection is a decimal, so its column has its own ink tick at the number itself (3.1 stands under 3.5), and none on 1+ lines. The readout above keeps its height and turns into the pointed game's numbers.
+- **Bars:** hit rates (each fills its share of a visible track) and Last 5 (usage against his last 20). A row is a button: pointing lights its games on the tape, pressing pins the window or toggles the situation.
+- **Opponent matrix:** three rows (the category's own stat first, "TO F" or "TO D" in ink) by season, L20, L10 and tonight's venue; value over `#rank`, brighter = softer.
+- **Dated logs:** 24px rows, newest first, set off by season; pucks (11px by 12px, 2px gap) or one bar, then two to five numbers, the category's own first and bold. Used for games against the opponent and for the goalie's last 8 starts, where each row carries its crest.
+- **Lineup:** each unit with 20 dots (filled = played together, dash = nothing to go by), then a row per player: SHOOTS (cyan) and PASSES (violet) bars as shares of the unit, whoever leads (within 2 points) lit and the rest mute, a compact tape, the 1+ point price.
+- **Columns:** from xl the tape spans two columns with a 25rem side column; the goalie log and the opponent matrix trade places depending on whether the category has a table of lines, so the columns end level. From md two columns; on phones one, in the order tape, rates, usage, matrix, matchup, goalie, lines, log, lineup. Nothing moves when a game, bar or pill is pointed at or pressed.
 
 ### Edge chip (`/props`)
 Right-aligned signed value in tenths ("+6.2"), green above zero, red below, secondary at zero. At +5.0 or more it gains a 10% green fill and the strong edge glow. Fair percentage beside it is magenta.
