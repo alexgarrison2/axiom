@@ -63,7 +63,7 @@ function Leaders({ archive }: { archive: PlayoffArchive }) {
             {panel(
                 'GSAx',
                 goalies.map(g => ({
-                    key: `${g.team}-${g.name}`,
+                    key: g.playerId,
                     team: g.team,
                     name: g.name,
                     value: `${g.gsax >= 0 ? '+' : '−'}${Math.abs(g.gsax).toFixed(1)}`,
