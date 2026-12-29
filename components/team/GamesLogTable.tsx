@@ -134,9 +134,9 @@ const pairCol = (k: PairKey): Col => {
     };
 };
 
-const svOf = (g: GameRow, p: PeriodFilter) => {
-    const sa = stat(g, 'sa', p) - (p === 'All' ? g.enga : 0);
-    return sa > 0 ? (stat(g, 'sa', p) - stat(g, 'ga', p)) / sa : null;
+const svOf = (games: GameRow[], p: PeriodFilter) => {
+    const faced = games.reduce((s, g) => s + stat(g, 'faced', p), 0);
+    return faced > 0 ? games.reduce((s, g) => s + stat(g, 'saves', p), 0) / faced : null;
 };
 
 const COLS: Col[] = [
@@ -176,13 +176,9 @@ const COLS: Col[] = [
     pairCol('xg'),
     {
         key: 'sv', label: 'Sv%', title: 'Save percentage (empty-net goals excluded)', width: 58, group: 'Goaltending',
-        value: (g, p) => svOf(g, p) ?? 0,
-        render: (g, p) => { const v = svOf(g, p); return v == null ? '—' : pct3(v); },
-        avg: (t, games, p) => {
-            const sa = games.reduce((s, g) => s + stat(g, 'sa', p) - (p === 'All' ? g.enga : 0), 0);
-            const ga = games.reduce((s, g) => s + stat(g, 'ga', p) - (p === 'All' ? g.enga : 0), 0);
-            return sa > 0 ? pct3((sa - ga) / sa) : '—';
-        },
+        value: (g, p) => svOf([g], p) ?? 0,
+        render: (g, p) => { const v = svOf([g], p); return v == null ? '—' : pct3(v); },
+        avg: (t, games, p) => { const v = svOf(games, p); return v == null ? '—' : pct3(v); },
     },
     {
         key: 'gsax', label: 'GSAx', title: 'Goals saved above expected', width: 60, group: 'Goaltending',

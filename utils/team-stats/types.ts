@@ -22,6 +22,8 @@ export interface PeriodSplits {
     ga: Quad;
     sf: Quad;
     sa: Quad;
+    saves: Quad;
+    faced: Quad;
     cf: Quad;
     ca: Quad;
     hdf: Quad;
@@ -69,6 +71,8 @@ export interface GameRow {
     ppt: number; // seconds
     pkt: number;
     saves: number;
+    /** Shots on goal with our goalie in net: saves + goals, own goals left out (they are no shots). */
+    faced: number;
 
     engf: number;
     enga: number;

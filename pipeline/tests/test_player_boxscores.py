@@ -35,7 +35,8 @@ def season(tmp_path, monkeypatch):
     monkeypatch.setenv("PONYXG_MANIFEST_FILE", str(tmp_path / "manifest.json"))
     monkeypatch.setattr(B, "RateLimiter", lambda rps: type("Now", (), {"wait": lambda self: None})())
     monkeypatch.setattr(B, "get_boxscore", lambda gid: read.append(gid) or pages.get(gid))
-    pd.DataFrame({"game_id": list(DAYS), "game_date": list(DAYS.values())}).to_csv(tmp_path / season_file("gamestats"), index=False)
+    pd.DataFrame({"game_id": list(DAYS), "game_date": list(DAYS.values()), "sog_for": 0, "saves_for": 2 * 19}).to_csv(
+        tmp_path / season_file("gamestats"), index=False)
     path = tmp_path / season_file("player_stats")
     stored = [r for g in (OLD, LATE, NEW) for r in B.parse_boxscore(g, _box(g, decided=g != LATE))]
     pd.DataFrame(stored).to_csv(path, index=False)
@@ -73,3 +74,14 @@ def test_an_unfinished_or_unreadable_page_never_replaces_stored_rows(season):
     res = B.main(recheck=True, today=date(2026, 10, 21))
     assert sorted(read) == [LATE, NEW, LAST] and path.read_text() == before
     assert res["status"] == "fail" and res["reason"].startswith("1 finished games not stored")
+
+
+def test_a_settled_game_must_agree_with_its_team_rows(season, tmp_path):
+    path, pages, read = season
+    pages.update({g: _box(g) for g in DAYS})
+    teams = tmp_path / season_file("gamestats")
+    gs = pd.read_csv(teams)
+    gs.loc[gs.game_id.isin([OLD, NEW]), "saves_for"] += 1            # OLD is past the re-read window, NEW still in it
+    gs.to_csv(teams, index=False)
+    res = B.main(recheck=True, today=date(2026, 10, 21))
+    assert res["status"] == "fail" and res["reason"] == f"shots or saves unlike the team rows in [{OLD}]"

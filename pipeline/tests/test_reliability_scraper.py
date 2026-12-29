@@ -1,4 +1,4 @@
-"""B4/B6: scraper numbering, retry of failed games, game-type filter, official PP/PK.
+"""B4/B6: scraper numbering, retry of failed games, game-type filter, official PP/PK, the NHL's later corrections.
 
 python3 -m pytest pipeline/tests/test_reliability_scraper.py -q   (network: set PONYXG_OFFLINE=1 to skip)
 """
@@ -107,6 +107,125 @@ def test_failed_game_is_retried_next_run(tmp_path, tmp_manifest, monkeypatch):
         assert (t[c].values == got[c].values).all(), c
     # standings check as of the window end passes for all 32 teams
     assert r2["verify"]["status"] == "ok", r2["verify"]
+
+
+HOME, AWAY = 22, 20     # Oilers, Flames
+
+
+def _feed(gid, *plays):
+    """A finished game: ``plays`` are (code, period, clock, team, details)."""
+    rows = [(520, 1, "00:00", None, {})] + list(plays) + [(524, 3, "20:00", None, {})]
+    return {"id": gid, "gameState": "OFF", "homeTeam": {"id": HOME, "abbrev": "EDM", "commonName": {"default": "Oilers"}},
+            "awayTeam": {"id": AWAY, "abbrev": "CGY", "commonName": {"default": "Flames"}}, "rosterSpots": [],
+            "plays": [{"eventId": n, "sortOrder": n, "typeCode": code, "timeInPeriod": clock,
+                       "situationCode": d.pop("situation", "1551"),
+                       "periodDescriptor": {"number": p, "periodType": "REG" if p < 4 else "OT"},
+                       "details": {**({"eventOwnerTeamId": team, "xCoord": 60, "yCoord": 5} if team else {}), **d}}
+                      for n, (code, p, clock, team, d) in enumerate([(*r[:4], dict(r[4])) for r in rows], 1)]}
+
+
+SAVED, WRIST = {"shotType": "wrist", "goalieInNetId": 1}, {"shotType": "wrist", "goalieInNetId": 1, "scoringPlayerId": 7}
+
+
+def test_an_own_goal_is_no_shot():
+    """The attackers get the goal, nobody a shot; save % is saves over the shots the goalie faced."""
+    feed = _feed(2026020001,
+                 (506, 1, "05:00", HOME, SAVED), (506, 1, "06:00", HOME, SAVED), (505, 1, "07:00", HOME, WRIST),
+                 (505, 2, "03:00", HOME, {"goalieInNetId": 1, "scoringPlayerId": 7}),                  # own goal
+                 (506, 2, "04:00", AWAY, SAVED), (506, 3, "10:00", HOME, SAVED),
+                 (505, 3, "18:00", HOME, {"situation": "0651", "shotType": "wrist", "scoringPlayerId": 7}),   # empty net
+                 (505, 3, "19:00", HOME, {"situation": "0651", "scoringPlayerId": 7}))                 # own goal into it
+    rows, shots = sg.aggregate_game_stats(feed, feed, "2026-10-10")
+    home, away = ({r["home_away"]: r for r in rows}[s] for s in ("Home", "Away"))
+    assert (home["goals_for"], home["sog_for"], home["attempts_for"], away["sog_ag"]) == (4, 5, 7, 5)
+    assert (home["sog_for_1P"], home["sog_for_2P"], home["sog_for_3P"]) == (3, 0, 2)
+    assert (away["saves_for"], away["shots_faced"], away["save_percentage"]) == (3, 4, 0.75)
+    assert [away[f"shots_faced_{p}"] for p in ("1P", "2P", "3P", "OT")] == [3, 0, 1, 0]
+    assert [away[f"saves_for_{p}"] for p in ("1P", "2P", "3P", "OT")] == [2, 0, 1, 0]
+    assert (home["saves_for"], home["shots_faced"], home["save_percentage"]) == (1, 1, 1.0)
+    assert home["save_percentage_against"] == 0.75 and len(shots) == 8
+    assert max((r["home_sog"], r["away_sog"]) for r in sg.extract_pbp_rows(feed, feed, "2026-10-10")) == (5, 1)
+
+
+@pytest.fixture
+def scraper(tmp_path, tmp_manifest, monkeypatch):
+    """Two stored games, one before the re-read window and one in it; ``pages`` is what the NHL serves now."""
+    old, new = 2026020001, 2026020002
+    days = {old: date(2026, 10, 10), new: date(2026, 10, 19)}
+    pages = {g: _feed(g, (506, 1, "05:00", HOME, SAVED), (505, 2, "06:00", AWAY, WRIST), (507, 3, "06:30", HOME, {"shotType": "snap"}))
+             for g in days}
+    read = []
+    monkeypatch.setattr(sg, "completed_schedule_games", lambda *a, **k: ({g: (d, pages[g] or {"id": g}) for g, d in days.items()}, True))
+    monkeypatch.setattr(sg, "get_pbp", lambda g: read.append(g) or pages[g])
+    monkeypatch.setattr(sg, "get_boxscore", lambda g: None)
+    files = [tmp_path / season.season_file(k, 2026) for k in ("gamestats", "shots")]
+
+    def run(*argv):
+        read.clear()
+        return sg.main(list(argv), start_year=2026, workdir=str(tmp_path), end_date=date(2026, 10, 20), verify=False, pause=0)
+    assert run()["games_added"] == 2
+    # What later stages put on the rows: the NHL's own power plays and the shots' xG.
+    gs, sh = (pd.read_csv(f) for f in files)
+    gs[["pp_opportunities", "st_official"]] = [4, 1]
+    gs["xG_for"], sh["xg_raw"] = 2.5, 0.1
+    gs.to_csv(files[0], index=False), sh.to_csv(files[1], index=False)
+    return old, new, pages, read, files, run
+
+
+def test_stored_games_follow_the_nhl_corrections(scraper):
+    """A recent game is read again; what the NHL changed replaces the stored rows, all else keeps its text."""
+    old, new, pages, read, (gs, sh), run = scraper
+    before = gs.read_text(), sh.read_text()
+    assert run()["games_corrected"] == 0 and read == [new]
+    assert (gs.read_text(), sh.read_text()) == before
+
+    # A shot of the home team is taken away, one of the away team is added.
+    fixed = [(505, 2, "06:00", AWAY, WRIST), (506, 3, "06:00", AWAY, SAVED), (507, 3, "06:30", HOME, {"shotType": "snap"})]
+    pages.update({g: _feed(g, *fixed) for g in (old, new)})
+    res = run()
+    assert (res["status"], res["games_corrected"], res["games_added"]) == ("ok", 1, 0) and read == [new]
+    g = pd.read_csv(gs).set_index(["game_id", "home_away"])
+    assert g.sog_for.to_dict() == {(old, "Home"): 1, (old, "Away"): 1, (new, "Home"): 0, (new, "Away"): 2}
+    assert (g.pp_opportunities == 4).all() and (g.st_official == 1).all()          # the official count stays
+    s = pd.read_csv(sh)
+    assert s.groupby("game_id").size().to_dict() == {old: 3, new: 3}
+    assert s[s.game_id == new].xg_raw.isna().all() and s[s.game_id == old].xg_raw.notna().all()     # scored again next
+    assert gs.read_text().splitlines()[1:3] == before[0].splitlines()[1:3]
+    assert run()["games_corrected"] == 0
+
+    assert run("--full")["games_corrected"] == 1 and read == [old, new]
+
+
+def test_an_unfinished_page_never_replaces_stored_rows(scraper):
+    old, new, pages, read, (gs, sh), run = scraper
+    before = gs.read_text(), sh.read_text()
+    cut = _feed(new, (506, 1, "05:00", HOME, SAVED))
+    cut["plays"].pop()                                                             # stops before the game's end
+    for page in (cut, None):
+        pages[new] = page
+        res = run()
+        assert read == [new] and (res["status"], res["failed"], res["games_corrected"]) == ("ok", [], 0)
+        assert (gs.read_text(), sh.read_text()) == before
+
+
+def test_a_dead_feed_is_left_alone_after_three_misses(scraper, monkeypatch):
+    old, new, pages, read, files, run = scraper
+    gs = pd.read_csv(files[0])
+    more = [gs.assign(game_id=2026020002 + n, game_date="2026-10-19") for n in range(1, 6)]
+    pd.concat([gs, *(m.iloc[:2] for m in more)]).to_csv(files[0], index=False)
+    ids = [new] + [2026020002 + n for n in range(1, 6)]
+    monkeypatch.setattr(sg, "completed_schedule_games", lambda *a, **k: ({g: (date(2026, 10, 19), {"id": g}) for g in ids}, True))
+    pages.update({g: None for g in ids})
+    assert run()["status"] == "ok" and read == ids[:3]
+
+
+def test_the_window_reaches_back_from_the_last_full_run(tmp_manifest):
+    """Every game is read once more after its third day, also when full runs were missing."""
+    today = date(2026, 12, 20)
+    assert season.recheck_since(today) == date(2026, 12, 17)                       # no run recorded
+    for last, since in (("2026-12-20T17:00:00Z", 17), ("2026-12-20T02:00:00Z", 16), ("2026-12-12T17:00:00Z", 9)):
+        tmp_manifest.write_text(json.dumps({"last_full_run": last}))
+        assert season.recheck_since(today) == date(2026, 12, since)
 
 
 def test_special_teams_take_the_nhl_counts(tmp_path, monkeypatch):

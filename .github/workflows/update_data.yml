@@ -79,6 +79,8 @@ jobs:
           fi
           case "$mode" in full|lite) ;; *) echo "bad mode '$mode'"; exit 1 ;; esac
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          # Before the pipeline runs: a full run moves the window.
+          echo "recheck=$(cd pipeline && python -c 'from season import recheck_since; print(recheck_since())')" >> "$GITHUB_OUTPUT"
           echo "Pipeline mode: $mode"
 
       - name: Run data pipeline
@@ -153,8 +155,8 @@ jobs:
           echo "::error::snapshot push failed after 4 attempts"; exit 1
 
       # Pony Score: every finished game pony xG has scored, built with the game page's own code
-      # (scripts/pony_scores.ts; new games only, plus the last two days' again on a full run,
-      # because the NHL corrects scorers, shots and decisions after the game).
+      # (scripts/pony_scores.ts; new games only, plus the recent ones again on a full run
+      # (season.recheck_since), because the NHL corrects scorers, shots and decisions after the game).
       - name: Set up Node
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
@@ -164,7 +166,7 @@ jobs:
         continue-on-error: true
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
-          npx tsx scripts/pony_scores.ts ${{ steps.mode.outputs.mode == 'full' && '--recheck 2' || '' }}
+          npx tsx scripts/pony_scores.ts ${{ steps.mode.outputs.mode == 'full' && format('--recheck {0}', steps.mode.outputs.recheck) || '' }}
 
       - name: Commit and push data
         env:

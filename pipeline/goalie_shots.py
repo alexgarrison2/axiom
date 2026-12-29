@@ -63,12 +63,19 @@ def _strength(state: str) -> int:
 
 
 def _normalise(df: pd.DataFrame) -> pd.DataFrame:
-    """Turn every shot toward the net at x = +89 (the feed's x, y follow the rink, not the
-    attacking direction): flip when the recorded distance fits the net at x = -89."""
+    """The columns both maps share.  Every shot is turned toward the net at x = +89 (the feed's
+    x, y follow the rink, not the attacking direction): flipped when the recorded distance fits
+    the net at x = -89.  A goal without a shot type is an own goal, so no shot on goal
+    (scrape_games.on_goal).  The shots file's is_rebound is never set; a rebound is a shot
+    within 3 s of a shot on goal."""
     near = ((89 - df["x"]) ** 2 + df["y"] ** 2) ** 0.5
     far = ((-89 - df["x"]) ** 2 + df["y"] ** 2) ** 0.5
     flip = (far - df["distance"]).abs() < (near - df["distance"]).abs()
     df.loc[flip, ["x", "y"]] = -df.loc[flip, ["x", "y"]]
+    df["goal"] = (df["is_goal"].fillna(0).astype(int) == 1).astype(int)
+    df["on_goal"] = (df["event_type"].eq(506) | (df["event_type"].eq(505) & df["shot_type"].ne("Unknown"))).astype(int)
+    df["type"] = df["shot_type"].fillna("other").map(lambda t: TYPES.index(t) if t in TYPES else TYPES.index("other"))
+    df["is_rebound"] = ((df["last_event_type"] == "shot-on-goal") & (df["time_since_last_event"] <= 3)).astype(int)
     return df
 
 
@@ -184,12 +191,7 @@ def build(start_year: int) -> tuple[dict, dict, dict] | None:
     shots["gid"] = [goalie(r) for r in shots.itertuples(index=False)]
     df = shots.dropna(subset=["gid"]).copy()
     df["gid"] = df["gid"].astype(int)
-    df["goal"] = (df["is_goal"].fillna(0).astype(int) == 1).astype(int)
-    df["on_goal"] = df["event_type"].isin([505, 506]).astype(int)
-    df["type"] = df["shot_type"].fillna("other").map(lambda t: TYPES.index(t) if t in TYPES else TYPES.index("other"))
     df["strength"] = df["strength_state"].map(_strength)
-    # The shots file's is_rebound is never set; a rebound is a shot within 3 s of a shot on goal.
-    df["is_rebound"] = ((df["last_event_type"] == "shot-on-goal") & (df["time_since_last_event"] <= 3)).astype(int)
 
     players = pony.get("players", {})
     out: dict[int, dict] = {}
@@ -243,10 +245,6 @@ def build_skaters(start_year: int, goalie_of: dict | None = None) -> dict[int, d
     df = df[df["game_id"].astype(str).str[4:6] == "02"]
     if df.empty:
         return None
-    df["goal"] = (df["is_goal"].fillna(0).astype(int) == 1).astype(int)
-    df["on_goal"] = df["event_type"].isin([505, 506]).astype(int)
-    df["type"] = df["shot_type"].fillna("other").map(lambda t: TYPES.index(t) if t in TYPES else TYPES.index("other"))
-    df["is_rebound"] = ((df["last_event_type"] == "shot-on-goal") & (df["time_since_last_event"] <= 3)).astype(int)
     goalie_side = df["strength_state"].map(_strength)
     df["strength"] = goalie_side.map({0: 0, 1: 1, 2: 2})
     df.loc[df["strength_state"] == "EmptyNet", "strength"] = 3

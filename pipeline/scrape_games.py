@@ -9,6 +9,10 @@ Reliability rules
     playoff games on the schedule (season start .. today) minus game_ids
     already in the CSV.  A game whose fetch fails is recorded in
     pending_failed.json and is naturally retried on the next run.
+  * The NHL corrects games after the final horn, so every run also reads the
+    stored games since season.recheck_since() again (--full: all of them).  A
+    game whose team rows or shots changed is replaced and its shots are scored
+    again; the others keep their stored rows.
   * team_game_number / opponent_game_number and the rest flags (is_b2b,
     is_3in4, is_4in6, is_6in9 and their _opp twins) are recomputed for the
     whole season file from game dates after every merge, seeded with the last
@@ -20,8 +24,9 @@ Reliability rules
     completed games in /v1/standings/now (verify_against_standings).
 """
 from season import (season_file, SEASON_ID, START_YEAR, SEASON_START_DATE as _SEASON_START_DATE,
-                    game_type_of, today_local, filter_game_types, REGULAR_SEASON, PLAYOFFS,
+                    game_type_of, today_local, recheck_since, filter_game_types, REGULAR_SEASON, PLAYOFFS,
                     COUNTED_GAME_TYPES)
+import io
 import os
 import json
 import sys
@@ -73,7 +78,7 @@ OUTPUT_FILENAME = season_file("gamestats")
 PENDING_FAILED_FILE = "pending_failed.json"
 HISTORICAL_GAMESTATS = "nhl_historical_gamestats.csv"
 COMPLETED_STATES = ("OFF", "FINAL")
-REQUEST_PAUSE = 0.3
+REQUEST_PAUSE = 0.5   # after each request: at most 2 a second
 
 
 def get_url(url):
@@ -289,7 +294,7 @@ def extract_pbp_rows(pbp_json, game_info, game_date):
                 home_score += 1
             else:
                 away_score += 1
-        if type_code in (505, 506):  # Goal or Shot on goal
+        if on_goal(play):
             if event_owner == home_id:
                 home_sog += 1
             else:
@@ -470,6 +475,13 @@ def parse_zone(description):
         return "Def"
     return "Unknown"
 
+def on_goal(play):
+    """A shot on goal as the NHL counts them: a saved shot, or a goal with a shot type.  An own goal
+    has none: the last attacker is credited with the goal, nobody with a shot, and the goalie did
+    not face one."""
+    return play.get("typeCode") == 506 or (play.get("typeCode") == 505 and "shotType" in play.get("details", {}))
+
+
 def aggregate_game_stats(pbp_json, game_info, game_date, xg_model=None, home_rest=None, away_rest=None):
     """
     Aggregate stats for a single game.
@@ -498,7 +510,8 @@ def aggregate_game_stats(pbp_json, game_info, game_date, xg_model=None, home_res
             "hits": {"1": 0, "2": 0, "3": 0, "4": 0, "total": 0},
             "pp": {"goals": 0, "opportunities": 0, "time": 0},
             "pk": {'opportunities': 0, 'time': 0},
-            "saves": 0,
+            "saves": {"1": 0, "2": 0, "3": 0, "4": 0, "total": 0},
+            "faced": {"1": 0, "2": 0, "3": 0, "4": 0, "total": 0},   # shots on goal with our goalie in net
             "empty_net_goals": 0,
             "en_pp_goals": 0,
             "posts": 0,
@@ -534,7 +547,8 @@ def aggregate_game_stats(pbp_json, game_info, game_date, xg_model=None, home_res
             "hits": {"1": 0, "2": 0, "3": 0, "4": 0, "total": 0},
             "pp": {"goals": 0, "opportunities": 0, "time": 0},
             "pk": {'opportunities': 0, 'time': 0},
-            "saves": 0,
+            "saves": {"1": 0, "2": 0, "3": 0, "4": 0, "total": 0},
+            "faced": {"1": 0, "2": 0, "3": 0, "4": 0, "total": 0},   # shots on goal with our goalie in net
             "empty_net_goals": 0,
             "en_pp_goals": 0,
             "posts": 0,
@@ -970,8 +984,9 @@ def aggregate_game_stats(pbp_json, game_info, game_date, xg_model=None, home_res
             if owner_id in teams:
                 teams[owner_id]['goals'][period_key] += 1
                 teams[owner_id]['goals']['total'] += 1
-                teams[owner_id]['sog'][period_key] += 1 
-                teams[owner_id]['sog']['total'] += 1
+                if on_goal(play):
+                    teams[owner_id]['sog'][period_key] += 1
+                    teams[owner_id]['sog']['total'] += 1
                 teams[owner_id]['attempts'][period_key] += 1 
                 teams[owner_id]['attempts']['total'] += 1
                 
@@ -1068,6 +1083,10 @@ def aggregate_game_stats(pbp_json, game_info, game_date, xg_model=None, home_res
                 else:
                     tally_goal_strength(teams[owner_id]['goals'], owner_id == home_id, situation_code,
                                         current_strength, is_pp_goal and not is_penalty_shot)
+                    if on_goal(play):
+                        opp_id = away_id if owner_id == home_id else home_id
+                        for k in (period_key, 'total'):
+                            teams[opp_id]['faced'][k] += 1
 
         # Shots (506)
         elif type_code == 506:
@@ -1082,7 +1101,9 @@ def aggregate_game_stats(pbp_json, game_info, game_date, xg_model=None, home_res
                 
                 # Save for opponent
                 opp_id = away_id if owner_id == home_id else home_id
-                teams[opp_id]['saves'] += 1
+                for k in (period_key, 'total'):
+                    teams[opp_id]['saves'][k] += 1
+                    teams[opp_id]['faced'][k] += 1
                 
         # Missed Shot (507)
         elif type_code == 507:
@@ -1636,10 +1657,16 @@ def aggregate_game_stats(pbp_json, game_info, game_date, xg_model=None, home_res
             "st_official": 0,   # 1 once patch_special_teams has put the NHL's own counts on the row
             
             # Goalie
-            "saves_for": stats['saves'],
-            "saves_against": opp_stats['saves'],
-            "save_percentage": round(stats['saves'] / opp_stats['sog']['total'], 3) if opp_stats['sog']['total'] > 0 else 0,
-            "save_percentage_against": round(opp_stats['saves'] / stats['sog']['total'], 3) if stats['sog']['total'] > 0 else 0,
+            "saves_for_1P": stats['saves']['1'], "saves_for_2P": stats['saves']['2'],
+            "saves_for_3P": stats['saves']['3'], "saves_for_OT": stats['saves']['4'],
+            "saves_for": stats['saves']['total'],
+            "saves_against": opp_stats['saves']['total'],
+            # Shots on goal with our goalie in net: his saves plus the goals, own goals left out
+            "shots_faced_1P": stats['faced']['1'], "shots_faced_2P": stats['faced']['2'],
+            "shots_faced_3P": stats['faced']['3'], "shots_faced_OT": stats['faced']['4'],
+            "shots_faced": stats['faced']['total'],
+            "save_percentage": round(stats['saves']['total'] / stats['faced']['total'], 3) if stats['faced']['total'] else 0,
+            "save_percentage_against": round(opp_stats['saves']['total'] / opp_stats['faced']['total'], 3) if opp_stats['faced']['total'] else 0,
             
             # Other
             "emptynet_goalsfor": stats['empty_net_goals'],
@@ -1853,13 +1880,12 @@ def completed_schedule_games(start, end, game_types=(2, 3)):
         except ValueError:
             nxt = step
         d = max(step, nxt)
-        time.sleep(0.05)
+        time.sleep(REQUEST_PAUSE)
     return games, ok
 
 
 # ── Official special-teams counts ────────────────────────────────────────────
 
-RECHECK_DAYS = 2    # counts of games this recent are read again (late scoring changes)
 ST_THREADS = 4
 
 
@@ -1877,8 +1903,8 @@ def official_power_plays(game_id):
 def patch_special_teams(gamestats_path=None, season_id=SEASON_ID, fetch=official_power_plays):
     """Put the NHL's PP goals and opportunities on every ``season_id`` row in ``gamestats_path``
     that still has the play-by-play estimate (``st_official`` is not 1) and, again, on the
-    games of the last RECHECK_DAYS.  Fails, so the stage is flagged, while an older game has
-    no official count.  Returns a status dict."""
+    games since season.recheck_since().  Fails, so the stage is flagged, while an older game
+    has no official count.  Returns a status dict."""
     gamestats_path = gamestats_path or OUTPUT_FILENAME
     if not os.path.exists(gamestats_path):
         return {"status": "skip", "rows_written": 0, "reason": "no gamestats yet"}
@@ -1889,7 +1915,7 @@ def patch_special_teams(gamestats_path=None, season_id=SEASON_ID, fetch=official
     if "st_official" not in df.columns:
         df["st_official"] = 0
     df["st_official"] = df["st_official"].fillna(0).astype(int)
-    recent = (today_local() - timedelta(days=RECHECK_DAYS)).isoformat()
+    recent = recheck_since(today_local()).isoformat()
     todo = season[(df.loc[season.index, "st_official"] != 1) | (season["game_date"].astype(str) >= recent)]
     games = sorted(todo["game_id"].unique())
     with ThreadPoolExecutor(ST_THREADS) as ex:
@@ -1953,12 +1979,39 @@ def verify_against_standings(df, end_date=None):
 
 # ── Main ─────────────────────────────────────────────────────────────────────
 
-def _merge_write(path, new_rows, keys, label, sort_cols=None, **read_kw):
-    """Append ``new_rows`` to CSV ``path`` (dedupe on ``keys``); never shrink."""
+SEQ_COLS = ["team_game_number", "opponent_game_number"] + REST_COLS + [f"{c}_opp" for c in REST_COLS]
+ST_COLS = ["pp_goals", "pp_goals_against", "pp_opportunities", "pk_opportunities", "st_official"]
+
+
+def _compared(col):
+    """Whether a stored game is checked against the feed on ``col``.  Not on what is written over the
+    feed's numbers: xG and high-danger counts (from the scored shots), game numbers and rest (from the
+    season's dates) and power plays (the NHL's own; their time up to Dec 16 2026 is from a report it closed)."""
+    return not (col.lower().startswith(("xg", "hdf", "hda")) or col in SEQ_COLS + ST_COLS + ["pp_time", "pk_time"])
+
+
+def _whole(pbp):
+    """A play-by-play that reaches the game-end event: only such a page may replace stored rows."""
+    return any(x.get("typeCode") == 524 for x in (pbp or {}).get("plays") or [])
+
+
+def _corrected(stored, fresh, key):
+    """True when the feed's rows of a game (``fresh``) no longer say what the ``stored`` ones do."""
+    fresh = pd.read_csv(io.StringIO(pd.DataFrame(fresh).to_csv(index=False)), float_precision="round_trip")
+    cols = [c for c in fresh.columns if _compared(c)]
+    a, b = (d.sort_values(key).reindex(columns=cols).reset_index(drop=True) for d in (stored, fresh))
+    return len(a) != len(b) or not (a.eq(b) | (a.isna() & b.isna())).all(axis=None)
+
+
+def _merge_write(path, new_rows, keys, label, sort_cols=None, replace=(), **read_kw):
+    """Append ``new_rows`` to CSV ``path`` (dedupe on ``keys``); never shrink.  The stored rows of the
+    games in ``replace`` go first: a correction can also delete or renumber events."""
     if not new_rows:
         return 0
     new_df = pd.DataFrame(new_rows)
     old = pd.read_csv(path, float_precision="round_trip", **read_kw) if os.path.exists(path) else pd.DataFrame()
+    if replace and not old.empty:
+        old = old[~old["game_id"].isin(replace)]
     comb = pd.concat([old, new_df], ignore_index=True) if not old.empty else new_df
     comb = comb.drop_duplicates(subset=keys, keep="last")
     if sort_cols:
@@ -1969,12 +2022,13 @@ def _merge_write(path, new_rows, keys, label, sort_cols=None, **read_kw):
 
 def main(argv=None, *, start_year=None, workdir=None, end_date=None, verify=True,
          pause=REQUEST_PAUSE):
-    """Scrape every completed, not-yet-stored game of the season.
+    """Scrape every completed game of the season that is not stored yet and take the NHL's corrections
+    to the recent ones.
 
-    Returns {'status', 'rows_written', 'games_added', 'failed', 'pending', 'verify', ...}."""
+    Returns {'status', 'rows_written', 'games_added', 'games_corrected', 'failed', 'pending', 'verify', ...}."""
     import argparse
     parser = argparse.ArgumentParser(description="Scrape completed NHL games")
-    parser.add_argument("--full", action="store_true", help="Re-scrape every game of the season")
+    parser.add_argument("--full", action="store_true", help="Read every stored game again, not only the recent ones")
     parser.add_argument("--season", type=int, help="Season start year (default: current)")
     parser.add_argument("--end", help="Last date to include (YYYY-MM-DD, default today ET)")
     parser.add_argument("--no-verify", action="store_true")
@@ -1984,12 +2038,13 @@ def main(argv=None, *, start_year=None, workdir=None, end_date=None, verify=True
     wd = workdir or "."
     p = lambda name: os.path.join(wd, name)  # noqa: E731
     gamestats_path = p(season_file("gamestats", start_year))
+    shots_path = p(season_file("shots", start_year))
     season_start = date(start_year, 9, 1)
     end = end_date or (date.fromisoformat(args.end) if args.end else today_local())
     verify = verify and not args.no_verify
 
     existing = pd.DataFrame()
-    if os.path.exists(gamestats_path) and not args.full:
+    if os.path.exists(gamestats_path):
         existing = pd.read_csv(gamestats_path, low_memory=False, float_precision="round_trip")
         n0 = len(existing)
         existing = filter_game_types(existing, COUNTED_GAME_TYPES, start_year=start_year)
@@ -1999,11 +2054,14 @@ def main(argv=None, *, start_year=None, workdir=None, end_date=None, verify=True
 
     print(f"Collecting completed games {season_start} -> {end} from the NHL schedule...")
     sched, sched_ok = completed_schedule_games(season_start, end)
-    todo = sorted(((d, gid, g) for gid, (d, g) in sched.items() if gid not in processed),
+    recent = recheck_since(end)
+    todo = sorted(((d, gid, g) for gid, (d, g) in sched.items() if gid not in processed or d >= recent or args.full),
                   key=lambda x: (x[0], x[1]))
+    again = {gid for _, gid, _ in todo} & processed
     pending = read_json(p(PENDING_FAILED_FILE), {}) or {}
     retrying = [str(g) for _, g, _ in todo if str(g) in pending]
-    print(f"  Schedule: {len(sched)} completed games; stored: {len(processed)}; to fetch: {len(todo)}"
+    print(f"  Schedule: {len(sched)} completed games; stored: {len(processed)}, {len(again)} of them to read again; "
+          f"to fetch: {len(todo) - len(again)}"
           + (f" (incl. {len(retrying)} previously failed)" if retrying else ""))
     if not sched_ok:
         print("  [WARN] Some schedule weeks could not be fetched; missing games will be retried next run.")
@@ -2016,11 +2074,22 @@ def main(argv=None, *, start_year=None, workdir=None, end_date=None, verify=True
         print("Warning: xG model not found. xG stats will be 0.")
 
     all_rows, all_shots, all_pbp_rows, all_player_stats = [], [], [], []
+    stored_shots = (pd.read_csv(shots_path, low_memory=False, float_precision="round_trip")
+                    if again and os.path.exists(shots_path) else pd.DataFrame(columns=["game_id", "event_id"]))
+    corrected, rescore = set(), set()   # stored games with new team rows / new shots
     failed = {}
+    misses = 0      # in a row: after three the feed is down and the stored games wait for the next run
     for gdate, game_id, game in todo:
+        if game_id in again and misses >= 3:
+            continue
         date_str = gdate.isoformat()
         print(f"    {date_str} game {game_id}: PBP...", end="", flush=True)
         pbp = get_pbp(game_id)
+        misses = 0 if pbp else misses + 1
+        time.sleep(pause)
+        if game_id in again and not _whole(pbp):
+            print(" not readable, stored rows kept")
+            continue
         if not pbp or not pbp.get("plays"):
             print(" Failed.")
             prev = pending.get(str(game_id), {})
@@ -2030,7 +2099,21 @@ def main(argv=None, *, start_year=None, workdir=None, end_date=None, verify=True
                 "last_error": "play-by-play unavailable"}
             continue
         game_rows, shot_rows = aggregate_game_stats(pbp, game, date_str, xg_model, None, None)
+        if game_id in again:
+            rows = existing[existing["game_id"] == game_id]
+            if _corrected(rows, game_rows, ["home_away"]):
+                corrected.add(game_id)
+                # The NHL's own power-play counts stay on the row: the feed only has the estimate.
+                official = rows.set_index("home_away").reindex(columns=ST_COLS).query("st_official == 1")
+                all_rows.extend({**r, **official.loc[r["home_away"]]} if r["home_away"] in official.index else r
+                                for r in game_rows)
+            if _corrected(stored_shots[stored_shots["game_id"] == game_id], shot_rows, ["event_id"]):
+                rescore.add(game_id)
+                all_shots.extend(shot_rows)
+            print(" corrected" if game_id in corrected | rescore else " unchanged")
+            continue
         box = get_boxscore(game_id)
+        time.sleep(pause)
         if box:
             all_player_stats.extend(parse_boxscore(game_id, box))
         try:
@@ -2040,10 +2123,9 @@ def main(argv=None, *, start_year=None, workdir=None, end_date=None, verify=True
         all_rows.extend(game_rows)
         all_shots.extend(shot_rows)
         print(f" {len(game_rows)} rows, {len(shot_rows)} shots")
-        time.sleep(pause)
 
     # ── Game stats: merge, recompute numbering/rest for the whole season, write ──
-    games_added = len({r["game_id"] for r in all_rows})
+    games_added = len({r["game_id"] for r in all_rows} - corrected)
     combined = existing
     if all_rows:
         new_df = pd.DataFrame(all_rows)
@@ -2057,18 +2139,17 @@ def main(argv=None, *, start_year=None, workdir=None, end_date=None, verify=True
         combined = recompute_sequence_fields(combined, _prior_dates(hist, first))
         combined = combined.sort_values(["game_date", "game_id", "home_away"], ascending=[True, True, False],
                                         kind="stable")
-        seq_cols = ["team_game_number", "opponent_game_number"] + REST_COLS + [f"{c}_opp" for c in REST_COLS]
-        seq_cols = [c for c in seq_cols if c in before.columns]
+        seq_cols = [c for c in SEQ_COLS if c in before.columns]
         a = before.set_index(["game_id", "team"])[seq_cols].sort_index()
         b = combined.set_index(["game_id", "team"])[seq_cols].sort_index()
         seq_changed = not a.astype("int64").equals(b.astype("int64"))
-        if all_rows or seq_changed or args.full:
+        if all_rows or seq_changed:
             atomic_write_csv(gamestats_path, combined, min_rows=len(existing), label="gamestats")
-            print(f"  ✓ {os.path.basename(gamestats_path)}: {len(combined)} rows ({games_added} new games"
+            print(f"  ✓ {os.path.basename(gamestats_path)}: {len(combined)} rows ({games_added} new games, {len(corrected)} corrected"
                   f"{', sequence fields corrected' if seq_changed and not all_rows else ''})")
 
-    shots_added = _merge_write(p(season_file("shots", start_year)), all_shots, ["game_id", "event_id"],
-                               "season shots", sort_cols=["game_id", "event_id"], low_memory=False)
+    shots_added = _merge_write(shots_path, all_shots, ["game_id", "event_id"], "season shots",
+                               sort_cols=["game_id", "event_id"], replace=rescore, low_memory=False)
     _merge_write(p(season_file("pbp", start_year)), all_pbp_rows, ["game_id", "event_id", "is_home_team"],
                  "season pbp", low_memory=False)
     _merge_write(p(season_file("player_stats", start_year)), all_player_stats, ["game_id", "player_id"],
@@ -2087,7 +2168,8 @@ def main(argv=None, *, start_year=None, workdir=None, end_date=None, verify=True
         ver = verify_against_standings(combined, end)
 
     return {"status": "ok" if not failed else "fail", "rows_written": len(all_rows),
-            "games_added": games_added, "shots_added": shots_added, "failed": list(failed),
+            "games_added": games_added, "games_corrected": len(corrected | rescore), "shots_added": shots_added,
+            "failed": list(failed),
             "recovered": recovered, "pending": len(failed), "verify": ver, "schedule_complete": sched_ok}
 
 

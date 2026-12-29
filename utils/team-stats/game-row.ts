@@ -59,6 +59,8 @@ export function parseGameRow(raw: Record<string, unknown>, teamToTri: (name: str
         ga: quad(raw, 'goals_ag'),
         sf: quad(raw, 'sog_for'),
         sa: quad(raw, 'sog_ag'),
+        saves: quad(raw, 'saves_for'),
+        faced: quad(raw, 'shots_faced'),
         cf: quad(raw, 'attempts_for'),
         ca: quad(raw, 'attempts_ag'),
         hdf: quad(raw, 'hdf'),
@@ -102,6 +104,7 @@ export function parseGameRow(raw: Record<string, unknown>, teamToTri: (name: str
         ppt: num(raw.pp_time),
         pkt: num(raw.pk_time),
         saves: num(raw.saves_for),
+        faced: num(raw.shots_faced),
         engf: num(raw.emptynet_goalsfor),
         enga: num(raw.emptynet_goalsagainst),
         enppgf: num(raw.en_pp_goalsfor),
@@ -162,11 +165,11 @@ export function finalizeRows(rows: GameRow[]): GameRow[] {
 
 const SCALARS = [
     'gf', 'ga', 'sf', 'sa', 'cf', 'ca', 'cf5', 'ca5', 'hdf', 'hda', 'xgf', 'xga', 'xgane',
-    'ppg', 'ppga', 'ppo', 'pko', 'ppt', 'pkt', 'saves',
+    'ppg', 'ppga', 'ppo', 'pko', 'ppt', 'pkt', 'saves', 'faced',
     'engf', 'enga', 'enppgf', 'enppga', 'enatt', 'enattag',
     'tl', 'tt', 'tti', 'ctrl', 'sfirst', 'bl1', 'bl2', 'bl3', 'cw1', 'cw2', 'cw3', 'gf2', 'ga2',
 ] as const;
-const SPLITS = ['gf', 'ga', 'sf', 'sa', 'cf', 'ca', 'hdf', 'hda', 'xgf', 'xga', 'tl', 'tt', 'tti', 'ctrl'] as const;
+const SPLITS = ['gf', 'ga', 'sf', 'sa', 'saves', 'faced', 'cf', 'ca', 'hdf', 'hda', 'xgf', 'xga', 'tl', 'tt', 'tti', 'ctrl'] as const;
 const HEAD = ['id', 'date', 'type', 'tri', 'opp', 'home', 'result', 'gn', 'starter', 'oppStarter'] as const;
 
 const round = (v: number) => (Number.isInteger(v) ? v : Math.round(v * 1000) / 1000);

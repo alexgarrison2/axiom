@@ -17,7 +17,7 @@ report's own rows for 547 games of 2026-27 the counts are equal for over 99% of
 player-games and the ice-time splits are 0.3 to 1 second off on average.
 
 Output: pipeline/nhl_season_<yyyy>_<yyyy>_skater_games.csv.  Each full run adds
-the games it lacks, reads the last RECHECK_DAYS again (stat corrections) and
+the games it lacks, reads those since season.recheck_since() again (stat corrections) and
 retries games with an empty column (no complete shift chart yet).  Seasons before
 2026-27 have no gwg, hits, blocks and fow.
 
@@ -29,7 +29,7 @@ from __future__ import annotations
 
 import os
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, timedelta
+from datetime import date
 
 import numpy as np
 import pandas as pd
@@ -38,10 +38,9 @@ from fetch_shifts import coverage_by_game, is_complete, time_to_seconds
 from http_utils import HttpError, get_json
 from io_utils import atomic_write_csv
 from paths import pipeline_path
-from season import REGULAR_SEASON, START_YEAR, read_season_csv, season_file, today_local
+from season import REGULAR_SEASON, START_YEAR, read_season_csv, recheck_since, season_file
 
 GAME_URL = "https://api-web.nhle.com/v1/gamecenter/{}/{}"
-RECHECK_DAYS = 2
 THREADS = 4
 PERIOD_S = 1200
 COLUMNS = ["game_id", "date", "player_id", "name", "team", "opp", "home", "pos", "toi",
@@ -175,7 +174,7 @@ def main(today: date | None = None):
     games = read_season_csv("gamestats", path=pipeline_path(season_file("gamestats")), game_types=(REGULAR_SEASON,))
     if games.empty:
         return {"status": "skip", "rows_written": 0, "reason": "no games this season yet"}
-    recent = str((today or today_local()) - timedelta(days=RECHECK_DAYS))
+    recent = str(recheck_since(today))
     dates = games.drop_duplicates("game_id").set_index("game_id")["game_date"].astype(str)
     whole = set(old["game_id"]) - set(old.loc[old.isna().any(axis=1), "game_id"])
     todo = [int(g) for g, d in dates.items() if d >= recent or g not in whole]
