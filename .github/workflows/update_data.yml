@@ -193,8 +193,9 @@ jobs:
           # Odds (pregame lines + frozen closing lines)
           add data/odds.json public/data/odds.json pipeline/odds.json public/data/odds_closing.json
           # Player props: Bovada lines (+ per-day archive), per-game skater logs, the /props board
+          # (skater_log: one file per skater, added as a folder)
           add pipeline/player_props.json pipeline/prop_lines/*.csv pipeline/nhl_season_*_skater_games.csv \
-              public/data/props.json public/data/props_detail.json public/data/game_xg/*.json
+              public/data/props.json public/data/props_detail.json public/data/skater_log public/data/game_xg/*.json
           # Pony Score season data (per player-game) and the nightly top / bottom
           add public/data/pony/*.json
           # Player milestones (pipeline/milestones.py, full run; iron-man walk cache)

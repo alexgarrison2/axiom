@@ -240,25 +240,74 @@ def test_lineup_chart_keeps_slots_and_builds_pp_units(monkeypatch):
                              "pp2": [["LW", "Lw One", None]], "pp1": [["C", "Cé Two", 7], ["LD", "Ld Four", 9]]}}
 
 
-def test_defence_windows_rank_and_thin_samples():
-    n = 30
-    rows = []
-    for i in range(n):   # Aces allow 20 shots early, 40 in their last 8; Bees always 30 but have 5 games
-        rows.append({"game_id": 2026020001 + i, "game_date": f"2026-10-{i + 1:02d}", "team": "Aces",
-                     "sog_ag": 40 if i >= n - 8 else 20})
-    rows += [{"game_id": 2026020101 + i, "game_date": f"2026-10-{i + 1:02d}", "team": "Bees", "sog_ag": 30} for i in range(5)]
-    rows.append({"game_id": 2026030111, "game_date": "2026-11-20", "team": "Bees", "sog_ag": 99})   # playoffs: ignored
-    gs = pd.DataFrame(rows)
-    for c in list(prop_board.DEF_STATS.values())[1:]:
-        gs[c] = 1.0
-    d = prop_board._defence(gs, {"Aces": "AAA", "Bees": "BBB"})
+def test_posted_names_match_past_nicknames_and_namesakes():
+    latest = pd.DataFrame([(1, "Zachary Bolduc", "MTL", "L"), (2, "Elias Pettersson", "VAN", "C"), (3, "Elias Pettersson", "VAN", "D"),
+                           (4, "Will Smith", "SJS", "C"), (5, "Ryan Smith", "SJS", "L")], columns=["id", "name", "team", "pos"]).set_index("id")
+    ids = prop_board._ids_by_name(latest)
+    match = lambda name, pos, team: prop_board._match(ids, {"name": name, "pos": pos}, team)   # noqa: E731
+    assert match("Zack Bolduc", "lw", "MTL") == 1
+    assert (match("Elias Pettersson", "c", "VAN"), match("Elias Pettersson", "ld", "VAN")) == (2, 3)
+    # Two forwards share the last name, or he plays elsewhere: no guess.
+    assert match("Bill Smith", "c", "SJS") is None and match("Zack Bolduc", "lw", "SJS") is None
+
+
+def test_allowed_is_split_by_position_and_ranked_in_every_window():
+    rows, team_rows = [], []
+
+    def night(i, tri, at_home, forwards, defence, faced, prev=0):
+        gid = (2025 if prev else 2026) * 1_000_000 + 20000 + i + (500 if tri == "BBB" else 0)
+        for pid, pos, shots in ((1, "C", forwards), (2, "D", defence)):
+            rows.append({"game_id": gid, "date": f"2026-{10 + i // 28}-{i % 28 + 1:02d}", "player_id": pid, "opp": tri, "home": 1 - at_home, "pos": pos,
+                         "shots": shots, "goals": 1, "assists": 0, "points": 1, "pp_points": 0, "prev": prev})
+        team_rows.append({"team": {"AAA": "Aces", "BBB": "Bees"}[tri], "game_id": gid, "attempts_ag": 50, "xG_against": 3.0,
+                          "pk_opportunities": faced, "pp_goals_against": 1})
+
+    for i in range(24):   # Aces: 10 shots to forwards, 20 of late; 4 to defencemen; 3 of 4 penalties killed
+        night(i, "AAA", i % 2, 20 if i >= 14 else 10, 4, 4)
+    for i in range(5):    # Bees: five games, all on the road; 4 of 5 killed
+        night(i, "BBB", 0, 12, 6, 5)
+    night(0, "AAA", 1, 99, 99, 1, prev=1)   # last season stays out
+    d = prop_board._allowed(pd.DataFrame(team_rows), pd.DataFrame(rows), {"Aces": "AAA", "Bees": "BBB"})
+    assert d["windows"] == ["szn", "l20", "l10", "h", "a"]
     a, b = d["teams"]["AAA"], d["teams"]["BBB"]
-    assert (a["gp"], a["l8"][0], a["prior"][0], a["prior_n"], a["rank"][0]) == (30, 40.0, 20.0, 16, 1)
-    # Five games: the recent windows hold what exists, there is no prior window, and the rank still shows.
-    assert (b["gp"], b["l8"][0], b["prior"], b["prior_n"], b["rank"][0]) == (5, 30.0, None, 0, 2)
-    assert d["league"][0] == round((22 * 20 + 8 * 40 + 5 * 30) / 35, 1)
-    assert d["span"][0] == [20.0, 40.0]   # Aces' prior 16 to their last 8; Bees sit between
-    assert prop_board._defence(pd.DataFrame(), {})["teams"] == {}
+    assert a["sogF"] == [[14.2, 1], [15.0, 1], [20.0, 1], [14.2, 1], [14.2, 1]]
+    assert a["sogD"][0] == [4.0, 2] and b["sogD"][0] == [6.0, 1]
+    # Ranked from the first game on; a window without games stays empty.
+    assert b["sogF"] == [[12.0, 2], [12.0, 2], [12.0, 2], None, [12.0, 2]]
+    # The penalty kill is pooled over the window and ranked from the best.
+    assert a["pk"][:3] == [[75.0, 2, 72, 96], [75.0, 2, 60, 80], [75.0, 2, 30, 40]] and b["pk"][0] == [80.0, 1, 20, 25]
+    assert prop_board._allowed(pd.DataFrame(), pd.DataFrame(), {})["teams"] == {}
+
+
+def test_goalie_starts_leave_out_relief_and_keep_the_nights_he_was_pulled(tmp_path, monkeypatch):
+    monkeypatch.setattr(prop_board, "public_path", lambda *p: str(tmp_path.joinpath("public", *p)))
+    monkeypatch.setattr(prop_board, "pipeline_path", lambda *p: str(tmp_path.joinpath(*p)))
+    (tmp_path / "public" / "pony").mkdir(parents=True)
+    names = {"1": ["Jakub", "Dobeš"], "2": ["Sam", "Backup"], "3": ["Other", "Guy"]}
+
+    def season(year, games):
+        rows, stats = [], []
+        for i, (starter, relief) in enumerate(games):
+            gid = year * 1_000_000 + 20001 + i
+            for pid, sa, ga in ((starter, 20, 4), *(((relief, 10, 0),) if relief else ())):
+                rows.append([gid, pid, "MTL", "BOS", i % 2, sa, ga, 0.456])
+            rows.append([gid, 3, "BOS", "MTL", 1 - i % 2, 30, 2, 1.0])
+            stats += [{"game_id": gid, "starting_goalie": " ".join(names[str(starter)])}, {"game_id": gid, "starting_goalie": "Other Guy"}]
+        doc = {"goalie_cols": ["game", "player", "team", "opp", "home", "sa", "ga", "ps"], "goalies": rows, "players": names,
+               "games": {str(r[0]): [f"{year}-10-{r[0] % 100:02d}"] for r in rows}}
+        (tmp_path / "public" / "pony" / f"{year}{year + 1}.json").write_text(json.dumps(doc))
+        pd.DataFrame(stats).to_csv(tmp_path / prop_board.season_file("gamestats", year), index=False)
+
+    y = prop_board.START_YEAR
+    season(y - 1, [(1, None)] * 9)
+    season(y, [(1, 2), (2, 1), (1, None)])   # pulled, then in relief, then a full night
+    d = prop_board._starts({"Jakub Dobes", "Sam Backup", "New Kid"})
+    dobes = d["goalies"]["Jakub Dobes"]
+    assert [r[0] for r in dobes] == [f"{y - 1}-10-{i:02d}" for i in range(4, 10)] + [f"{y}-10-01", f"{y}-10-03"]
+    assert dobes[-1] == [f"{y}-10-03", "BOS", 0, 20, 4, 0.46, y * 1_000_000 + 20003]
+    assert len(d["goalies"]["Sam Backup"]) == 1 and d["goalies"]["New Kid"] == []
+    # Every start this season, both sides: 20 and 30 shots, 4 and 2 goals.
+    assert d["avg"] == [25.0, 3.0]
 
 
 def test_goalie_carries_regressed_gsax_when_rated():

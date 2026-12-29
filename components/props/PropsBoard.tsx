@@ -11,6 +11,7 @@ import { SortHeader } from '@/components/ui/sort-header';
 import { TeamLogo } from '@/components/views/TeamLogo';
 import { CELL_BG } from '@/components/teams-table/table-style';
 import { cn } from '@/lib/utils';
+import { EdgeValue, HeatCell } from './cells';
 import { HitTape } from './HitTape';
 import {
     CATEGORIES,
@@ -27,10 +28,11 @@ import {
     sortRows,
     type Category,
     type CategoryKey,
+    type Against,
     type Filter,
     type LineChoice,
-    type PlayerDetail,
     type PropGame,
+    type PropPlayer,
     type PropsDetailDoc,
     type PropsDoc,
     type Rate,
@@ -54,55 +56,25 @@ export interface PropsBoardProps {
     seasons: { cur: string; prev: string };
 }
 
-/** Hit-rate cell: the percentage on a cyan wash whose strength is the rate (one hue, no traffic light). */
-function RateCell({ r, title, className }: { r: Rate; title: string; className?: string }) {
+/** Hit-rate cell: the percentage on a cyan wash whose strength is the rate (one hue, no traffic light), over the market's own range. */
+function RateCell({ r, cat, title, className }: { r: Rate; cat: Category; title: string; className?: string }) {
     const p = pct(r);
     if (p == null) return <td className={cn(CELL_BG, 'h-11 border-b border-line px-1 text-center text-fg-disabled', className)}>—</td>;
-    const thin = r.n < 5;
     return (
         <td className={cn(CELL_BG, 'h-11 border-b border-line px-1 text-center', className)} title={`${title}: ${r.hits} of ${r.n}`}>
-            <span
-                className={cn(
-                    'mx-auto flex h-8 w-11 flex-col items-center justify-center rounded-chip leading-none max-sm:w-10 md:w-12',
-                    thin ? 'text-fg-3' : p >= 0.6 ? 'font-semibold text-fg-1' : 'text-fg-2',
-                )}
-                style={thin ? undefined : { background: `rgb(var(--brand-rgb) / ${(0.04 + 0.34 * p).toFixed(3)})` }}
-            >
-                <span>{Math.round(p * 100)}%</span>
-                <span className="text-micro text-fg-3">
-                    {r.hits}/{r.n}
-                </span>
-            </span>
+            <HeatCell lit={r.n < 5 ? null : p / cat.full} value={`${Math.round(p * 100)}%`} sub={`${r.hits}/${r.n}`} className="mx-auto h-8 w-11 max-sm:w-10 md:w-12" />
         </td>
     );
 }
 
-function EdgeValue({ e }: { e: number | null }) {
-    if (e == null) return <span className="text-fg-disabled">—</span>;
-    const v = Math.round(e * 1000) / 10;
-    const strong = v >= 5;
-    return (
-        <span
-            className={cn(
-                'inline-flex min-w-[2.75rem] justify-end rounded-chip px-1 py-0.5 font-semibold max-sm:min-w-[2.5rem] md:min-w-[3.25rem] md:px-1.5',
-                v > 0 ? 'text-pos' : v < 0 ? 'text-neg' : 'text-fg-2',
-                strong && 'bg-pos/10 shadow-[0_0_12px_rgb(var(--pos-rgb)/0.25)]',
-            )}
-        >
-            {v > 0 ? '+' : ''}
-            {v.toFixed(1)}
-        </span>
-    );
-}
-
-function UnitChip({ unit, pp, move }: { unit: string | null; pp: number | null; move: 'up' | 'down' | null }) {
+function UnitChip({ unit, pp, move }: Pick<PropPlayer, 'unit' | 'pp' | 'move'>) {
     if (!unit && !pp) return null;
     return (
         <span className="inline-flex shrink-0 items-center gap-1 text-micro uppercase">
             {unit ? (
                 <span className={cn('inline-flex items-center gap-0.5 rounded-chip leading-4 md:border md:px-1', move === 'up' ? 'border-warn/60 text-warn' : 'border-line text-fg-3')}>
                     {unit}
-                    {move ? (
+                    {move === 'up' || move === 'down' ? (
                         <svg viewBox="0 0 8 8" className="h-2 w-2" aria-label={move === 'up' ? 'moved up the lineup' : 'moved down the lineup'}>
                             <path d={move === 'up' ? 'M4 1.5 7 6H1z' : 'M4 6.5 1 2h6z'} fill="currentColor" />
                         </svg>
@@ -110,6 +82,25 @@ function UnitChip({ unit, pp, move }: { unit: string | null; pp: number | null; 
                 </span>
             ) : null}
             {pp ? <span className={cn('rounded-chip leading-4 md:border md:px-1', pp === 1 ? 'border-brand/50 text-brand' : 'border-line text-fg-3')}>PP{pp}</span> : null}
+        </span>
+    );
+}
+
+/** What the opponent's rank counts, by category: always against the skater's own position group. */
+const OPP_TITLE: Record<CategoryKey, string> = {
+    sog: 'Opponent, and its rank in shots allowed to his position (F or D) this season: 1 = most',
+    g: 'Opponent, and its rank in goals allowed to his position (F or D) this season: 1 = most',
+    pts: 'Opponent, and its rank in points allowed to his position (F or D) this season: 1 = most',
+    a: 'Opponent, and its rank in assists allowed to his position (F or D) this season: 1 = most',
+    ppp: 'Opponent, and its penalty kill rank this season: 1 = best',
+};
+
+/** The opponent's rank and what it ranks, amber when it is one of the eight softest matchups. */
+function AgainstRank({ a }: { a: Against }) {
+    const soft = a.soft <= 8;
+    return (
+        <span className={cn('whitespace-nowrap text-micro', soft ? 'font-semibold text-warn' : 'text-fg-3')} title={`${a.stat === 'pk' ? `Kills ${a.value.toFixed(1)}% of penalties` : `Allows ${a.value} per game to ${a.group === 'D' ? 'defencemen' : 'forwards'}`}${soft ? ': a soft matchup' : ''}`}>
+            #{a.rank} <span className="font-normal text-fg-3">{a.stat === 'pk' ? 'PK' : `to ${a.group}`}</span>
         </span>
     );
 }
@@ -414,7 +405,7 @@ export default function PropsBoard({ src, detailSrc, games: serverGames, slateDa
                         <thead className="bg-bg xl:sticky xl:top-[calc(var(--appbar-h)+var(--props-bar-h,0px))] xl:z-[15]">
                             <tr>
                                 {head('name', 'Player', 'Skater, tonight’s line and power-play unit', 'sticky left-0 z-10 w-[9.5rem] min-w-[9.5rem] bg-bg md:w-64', 'left')}
-                                {view === 'tonight' ? head('opp', 'Opp', `Opponent and its rank in ${cat.oppRank === 'sa_rank' ? 'shots' : 'goals'} allowed per game (1 = most)`, 'hidden md:table-cell', 'left') : null}
+                                {view === 'tonight' ? head('opp', 'Opp', OPP_TITLE[cat.key], 'hidden md:table-cell', 'left') : null}
                                 {view === 'tonight' ? head('toi', 'TOI', 'Expected minutes (recent games weighted)', 'hidden lg:table-cell', 'right') : null}
                                 {view === 'tonight' ? head('proj', 'Proj', `pony xG projected ${cat.stat} tonight (the mean behind the fair price)`, 'hidden md:table-cell', 'right') : null}
                                 {showAtt ? head('att', 'Att/G', 'Shot attempts per game, last 10: on net, missed and blocked', 'hidden lg:table-cell', 'right') : null}
@@ -444,8 +435,7 @@ export default function PropsBoard({ src, detailSrc, games: serverGames, slateDa
                                     priced={priced}
                                     open={open.has(r.p.id)}
                                     showAtt={showAtt}
-                                    detail={!open.has(r.p.id) || detail === undefined ? undefined : (detail?.players[String(r.p.id)] ?? null)}
-                                    detailDoc={open.has(r.p.id) ? detail : undefined}
+                                    shared={open.has(r.p.id) ? detail : undefined}
                                     onToggle={toggleOpen}
                                     doc={doc}
                                     colCount={colCount}
@@ -478,16 +468,15 @@ interface PropRowProps {
     priced: boolean;
     open: boolean;
     showAtt: boolean;
-    detail: PlayerDetail | null | undefined;
-    /** The whole detail file, for the opened row only (team lineups, opponent defence). */
-    detailDoc: PropsDetailDoc | null | undefined;
+    /** The detail file, for the opened row only. */
+    shared: PropsDetailDoc | null | undefined;
     onToggle: (id: number) => void;
     doc: PropsDoc;
     colCount: number;
     seasons: { cur: string; prev: string };
 }
 
-const PropRow = React.memo(function PropRow({ r, cat, choice, view, priced, open, showAtt, detail, detailDoc, onToggle, doc, colCount, seasons }: PropRowProps) {
+const PropRow = React.memo(function PropRow({ r, cat, choice, view, priced, open, showAtt, shared, onToggle, doc, colCount, seasons }: PropRowProps) {
     const { p, line } = r;
     const book = p.book?.[line.key];
     const detailId = `prop-detail-${p.id}`;
@@ -546,9 +535,7 @@ const PropRow = React.memo(function PropRow({ r, cat, choice, view, priced, open
                                 <span className="text-fg-3">{p.home ? 'vs' : '@'}</span>
                                 <TeamLogo tri={p.opp} size={18} />
                                 <span className="text-fg-2">{p.opp}</span>
-                                {r.oppRank != null ? (
-                                    <span className={cn('text-micro', r.oppRank <= 8 ? 'font-semibold text-warn' : 'text-fg-3')} title={r.oppRank <= 8 ? 'Top-8 in allowed: soft matchup' : undefined}>#{r.oppRank}</span>
-                                ) : null}
+                                {r.opp ? <AgainstRank a={r.opp} /> : null}
                             </span>
                         ) : null}
                     </td>
@@ -582,11 +569,11 @@ const PropRow = React.memo(function PropRow({ r, cat, choice, view, priced, open
                     <HitTape log={p.log} cat={cat} line={line} className="hidden md:block" />
                     <HitTape log={p.log} cat={cat} line={line} games={10} size="compact" className="md:hidden" />
                 </td>
-                <RateCell r={r.l5} title="Last 5" className="hidden md:table-cell" />
-                <RateCell r={r.l10} title="Last 10" />
-                <RateCell r={r.l20} title="Last 20" className="hidden lg:table-cell" />
-                <RateCell r={r.szn} title={seasons.cur} className="hidden md:table-cell" />
-                {view === 'tonight' ? <RateCell r={r.h2h} title={p.opp ? `vs ${p.opp}` : 'H2H'} className="hidden lg:table-cell" /> : null}
+                <RateCell cat={cat} r={r.l5} title="Last 5" className="hidden md:table-cell" />
+                <RateCell cat={cat} r={r.l10} title="Last 10" />
+                <RateCell cat={cat} r={r.l20} title="Last 20" className="hidden lg:table-cell" />
+                <RateCell cat={cat} r={r.szn} title={seasons.cur} className="hidden md:table-cell" />
+                {view === 'tonight' ? <RateCell cat={cat} r={r.h2h} title={p.opp ? `vs ${p.opp}` : 'H2H'} className="hidden lg:table-cell" /> : null}
                 <td className={cn(CELL_BG, 'hidden h-11 border-b border-line px-2 text-center text-fg-2 xl:table-cell')}>{r.streak || <span className="text-fg-disabled">0</span>}</td>
                 {priced ? (
                     <td className={cn(CELL_BG, 'hidden h-11 whitespace-nowrap border-b border-line px-2 text-right lg:table-cell')}>
@@ -619,7 +606,7 @@ const PropRow = React.memo(function PropRow({ r, cat, choice, view, priced, open
                     <td className={cn(CELL_BG, 'h-11 border-b border-line pl-1 pr-2 text-right md:px-2')}>
                         <span className="flex items-center justify-end gap-2">
                             <span className="flex flex-col items-end leading-tight">
-                                <EdgeValue e={r.edge} />
+                                <EdgeValue e={r.edge} className="min-w-[2.75rem] max-sm:min-w-[2.5rem] md:min-w-[3.25rem] md:px-1.5" />
                                 {r.fair != null ? (
                                     <span className="flex flex-col items-end whitespace-nowrap pr-1 text-micro leading-[14px] lg:hidden">
                                         <span className="text-model">{fairAmerican(r.fair)}</span>
@@ -634,9 +621,9 @@ const PropRow = React.memo(function PropRow({ r, cat, choice, view, priced, open
             {open ? (
                 <tr id={detailId}>
                     <td colSpan={colCount} className="border-b border-line bg-surface-2 p-0">
-                        {/* Below lg the detail stays on screen while a wide table scrolls sideways. */}
-                        <div className="max-lg:sticky max-lg:left-0 max-lg:w-[var(--props-view-w,100%)]">
-                            <PropDetail r={r} cat={cat} doc={doc} detail={detail} chart={detailDoc?.lineups?.[p.team]} defence={detailDoc?.defence} seasons={seasons} />
+                        {/* Below xl the detail stays on screen while a wide table scrolls sideways, clear of the fade at its edge. */}
+                        <div className="max-xl:sticky max-xl:left-0 max-xl:w-[var(--props-view-w,100%)] lg:max-xl:pr-8">
+                            <PropDetail r={r} cat={cat} doc={doc} shared={shared} seasons={seasons} />
                         </div>
                     </td>
                 </tr>

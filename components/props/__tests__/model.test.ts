@@ -1,5 +1,37 @@
 import { describe, expect, it } from 'vitest';
-import { attemptsPer, boostFor, buildRows, extFor, seasonLabel, spanPos, summarize, unitsFor, vsLog, american, categoryOf, fairAmerican, filterRows, lastN, lineFor, sortRows, streak, DEFAULT_FILTER, type LogRow, type PropPlayer, type PropsDoc } from '../model';
+import {
+    DEFAULT_FILTER,
+    american,
+    attemptsPer,
+    barFor,
+    boostFor,
+    buildRows,
+    categoryOf,
+    cutGames,
+    fairAmerican,
+    filterRows,
+    fromBoard,
+    fromLog,
+    goalsIn,
+    lastN,
+    lineFor,
+    seasonLabel,
+    sortRows,
+    spotRate,
+    streak,
+    tapeTotals,
+    toggleCut,
+    tonightCuts,
+    tried,
+    unitsFor,
+    usage,
+    type Game,
+    type LogRow,
+    type PropGame,
+    type PropPlayer,
+    type PropsDoc,
+    type SkaterLogRow,
+} from '../model';
 
 // [date, opp, home, toi, g, a, sog, ppp, prev]
 const log = (sog: number[], prevFrom = 0): LogRow[] => sog.map((s, i) => [`2026-10-${String(i + 1).padStart(2, '0')}`, 'BOS', 1, 18, s >= 4 ? 1 : 0, 0, s, 0, i < prevFrom ? 1 : 0]);
@@ -11,7 +43,7 @@ const player = (over: Partial<PropPlayer>): PropPlayer => ({
 
 const doc = (players: PropPlayer[]): PropsDoc => ({
     generated_at: '', season: '20262027', prev_season: '20252026', slate_date: '2026-10-03', log_games: 20,
-    games: [], teams: { SEA: { sa: 30, ga: 3, sa_rank: 3, ga_rank: 9 } }, players, book_source: 'bovada', book_fetched_at: null,
+    games: [], allowed: { SEA: { sogF: [21.4, 3], sogD: [8.1, 20], pk: [78.2, 2] }, BOS: {}, NYR: {} }, players, book_source: 'bovada', book_fetched_at: null,
 });
 
 const sog = categoryOf('sog');
@@ -48,7 +80,18 @@ describe('props model', () => {
         expect(sortRows(rows, 'edge', 'desc').map(r => r.p.name)).toEqual(['Hot', 'Cold']);
         expect(sortRows(rows, 'edge', 'asc').map(r => r.p.name)).toEqual(['Hot', 'Cold']);
         expect(filterRows(rows, { ...DEFAULT_FILTER, hot: true }).map(r => r.p.name)).toEqual(['Hot']);
-        expect(rows.find(r => r.p.name === 'Hot')?.oppRank).toBe(3);
+    });
+
+    it('ranks the opponent against his own position, and its penalty kill from the worst', () => {
+        const [f, d] = [player({ id: 1 }), player({ id: 2, pos: 'D' })];
+        const opp = (cat: 'sog' | 'ppp') => buildRows(doc([f, d]), 'tonight', categoryOf(cat), 'book').map(r => r.opp);
+        expect(opp('sog')).toEqual([
+            { stat: 'sog', group: 'F', value: 21.4, rank: 3, soft: 3 },
+            { stat: 'sog', group: 'D', value: 8.1, rank: 20, soft: 20 },
+        ]);
+        // The second-best kill of three teams is the second softest.
+        expect(opp('ppp')[0]).toEqual({ stat: 'pk', group: null, value: 78.2, rank: 2, soft: 2 });
+        expect(buildRows({ ...doc([f]), allowed: undefined }, 'tonight', sog, 'book')[0].opp).toBeNull();
     });
 
     it('prints fair American prices', () => {
@@ -61,19 +104,9 @@ describe('props model', () => {
     });
 
     it('averages shot attempts and the share on net over games that carry attempts', () => {
-        const p = player({ log: [['2026-10-01', 'BOS', 1, 18, 0, 0, 2, 0, 0, 5], ['2026-10-02', 'BOS', 1, 18, 0, 0, 4, 0, 0, 7], ['2026-10-03', 'BOS', 1, 18, 0, 0, 1, 0, 0]] });
-        expect(attemptsPer(p, 10)).toEqual({ avg: 6, onNet: 0.5, n: 2 });
-        expect(attemptsPer(player({}), 5).avg).toBeNull();
-    });
-
-    it('matches detail rows to the log by date and grades games against the opponent', () => {
-        const p = player({});
-        const ext = extFor(p, { x: [['2026-10-02', 1, 0, 15, 2, 0.3]], ha: { h: { n: 0 }, a: { n: 0 } } });
-        expect(ext.map(x => x?.[5] ?? null)).toEqual([null, 0.3, null, null, null]);
-        const vs = vsLog(p, { x: [], ha: { h: { n: 0 }, a: { n: 0 } }, vs: [['2025-01-10', 1, 17, 0, 1, 3, 0, 6], ['2026-10-02', 0, 19, 1, 0, 1, 0, 2]] }, 2026);
-        expect(vs.map(r => [r[1], r[8], r[9]])).toEqual([['SEA', 1, 6], ['SEA', 0, 2]]);
-        expect(summarize(vs, sog, sog.lines[0])).toEqual({ hits: 1, n: 2, avg: 2 });
-        expect(seasonLabel('2025-01-10')).toBe('24-25');
+        const rows: LogRow[] = [['2026-10-01', 'BOS', 1, 18, 0, 0, 2, 0, 0, 5], ['2026-10-02', 'BOS', 1, 18, 0, 0, 4, 0, 0, 7], ['2026-10-03', 'BOS', 1, 18, 0, 0, 1, 0, 0]];
+        expect(attemptsPer(rows)).toEqual({ avg: 6, onNet: 0.5, n: 2 });
+        expect(attemptsPer(log([1, 2])).avg).toBeNull();
     });
 
     it('lays out his line and power-play unit from the posted chart, or from the board without one', () => {
@@ -88,7 +121,115 @@ describe('props model', () => {
         expect(bare.ev.map(r => r[2])).toEqual([1, 2]);
         expect(bare.pp.map(r => r[2])).toEqual([1, 3]);
         expect(unitsFor(player({ unit: null, pp: null }), chart as never, [a])).toEqual({ ev: [], pp: [] });
-        expect([20, 30, 45, 10].map(v => spanPos(v, [20, 40]))).toEqual([0, 50, 100, 0]);
-        expect(spanPos(3, [3, 3])).toBe(50);
+    });
+});
+
+describe('the opened row', () => {
+    const fair = { sog15: 0.6319, sog25: 0.3793 };
+
+    it('reads hit rates against the book, else pony xG, else his season', () => {
+        const [o15, o25] = sog.lines;
+        const priced = player({ fair, book: { sog15: { over: -145, under: 110, imp: 0.5541, devig: true } } });
+        expect(barFor(priced, o15)).toEqual({ by: 'book', v: 0.5541 });
+        expect(barFor(priced, o25)).toEqual({ by: 'model', v: 0.3793 });
+        expect(barFor(player({ gp: 10, cur: { sog15: 6 } }), o15)).toEqual({ by: 'season', v: 0.6 });
+        expect(barFor(player({ gp: 0, gp_prev: 0 }), o15)).toBeNull();
+    });
+
+    it('sets the last 5 against the last 20', () => {
+        const games: Game[] = Array.from({ length: 25 }, (_, i) => ({
+            r: [`2026-11-${String(i + 1).padStart(2, '0')}`, 'BOS', 1, i < 20 ? 18 : 22, 0, 0, 2, 0, 0, i < 20 ? 4 : 8],
+            ago: 0,
+            pp: 2,
+        }));
+        const by = Object.fromEntries(usage(games).map(u => [u.key, u]));
+        expect(by.toi).toEqual({ key: 'toi', now: 22, base: 19 });
+        expect(by.att).toEqual({ key: 'att', now: 8, base: 5 });
+        expect(by.net).toEqual({ key: 'net', now: 0.25, base: 0.4 });
+        expect(by.pp.now).toBe(2);
+        expect(by.xg.now).toBeNull();
+    });
+
+    it('sums a tape: counts as totals, volume per game, xG only where scraped', () => {
+        const t = tapeTotals([
+            { r: ['2026-11-01', 'BOS', 1, 20, 1, 0, 3, 0, 0, 5], ago: 0, pp: 2, xg: 0.4, ppg: 0 },
+            { r: ['2026-11-03', 'NYR', 0, 22, 1, 2, 1, 1, 0, 3], ago: 0, pp: 4, xg: null, ppg: 1 },
+        ]);
+        expect(t).toEqual({ n: 2, g: 2, a: 2, ppp: 1, ppg: 1, sog: 2, att: 4, net: 0.5, toi: 21, pp: 3, xg: { n: 1, g: 1, xg: 0.4 } });
+        expect(tapeTotals([]).sog).toBeNull();
+        expect(tapeTotals(fromBoard(player({}))).ppg).toBeNull();
+    });
+
+    it('stacks the tries that did not count', () => {
+        const r: LogRow = ['2026-11-01', 'BOS', 1, 20, 1, 1, 3, 0, 0, 7];
+        expect(['sog', 'g', 'pts'].map(k => tried(categoryOf(k as 'sog'), r))).toEqual([4, 2, 0]);
+        expect(tried(sog, ['2026-11-01', 'BOS', 1, 20, 0, 0, 3, 0, 0])).toBe(0);
+    });
+
+    it('tells goals from assists where a stack mixes them', () => {
+        const g: Game = { r: ['2026-11-01', 'BOS', 1, 20, 2, 1, 5, 2, 0], ago: 0, ppg: 1 };
+        expect((['pts', 'ppp', 'sog', 'a'] as const).map(k => goalsIn(categoryOf(k), g))).toEqual([2, 1, null, null]);
+        expect(goalsIn(categoryOf('ppp'), { ...g, ppg: undefined })).toBeNull();
+    });
+});
+
+describe('picking his games', () => {
+    // [date, opp, home, toi, g, a, sog, ppp, att, gameId, team, ppToi, ixG, ppGoals, day, b2b]
+    const row = (date: string, opp: string, home: number, shots: number, day: number | null = 0, b2b = 0): SkaterLogRow => [date, opp, home, 20, 0, 0, shots, 0, shots + 2, 1, 'EDM', 3, 0.2, 0, day, b2b];
+    const games = fromLog(
+        [
+            row('2024-12-01', 'SEA', 0, 4),
+            row('2026-01-05', 'BOS', 0, 1),
+            row('2026-01-09', 'SEA', 1, 3, 1),
+            row('2026-10-05', 'CGY', 0, 2, 0, 1),
+            row('2026-10-09', 'NYR', 1, 0, null),
+            row('2026-10-12', 'BOS', 0, 5),
+        ],
+        2026,
+    );
+    const dates = (list: Game[]) => list.map(g => g.r[0].slice(2));
+    const p = player({ team: 'EDM', opp: 'SEA', home: 0, log: games.slice(-2).map(g => g.r), cur: { sog15: 7 }, gp: 10, vs: { n: 4, sog15: 3 } });
+    const o15 = sog.lines[0];
+
+    it('knows the season, the time of day, the rest and the division of each game', () => {
+        expect(games.map(g => g.ago)).toEqual([2, 1, 1, 0, 0, 0]);
+        expect(games.map(g => g.r[8])).toEqual([1, 1, 1, 0, 0, 0]);
+        expect(games.map(g => g.day)).toEqual([false, false, true, false, null, false]);
+        expect(games.map(g => g.division)).toEqual([true, false, true, true, false, false]);
+        expect(games[3].b2b).toBe(true);
+        expect(seasonLabel(games[0].r[0])).toBe('24-25');
+    });
+
+    it('stacks situations and swaps one for another of its kind', () => {
+        expect(dates(cutGames(games, ['road', 'night', 'nondiv'], 'SEA'))).toEqual(['26-01-05', '26-10-12']);
+        expect(dates(cutGames(games, ['vs'], 'SEA'))).toEqual(['24-12-01', '26-01-09']);
+        // A puck drop nobody knows is neither day nor night.
+        expect(cutGames(games, ['day'], 'SEA').length + cutGames(games, ['night'], 'SEA').length).toBe(5);
+        expect(toggleCut(['road', 'night'], 'home')).toEqual(['night', 'home']);
+        expect(toggleCut(['night', 'home'], 'night')).toEqual(['home']);
+    });
+
+    it('describes tonight in the same terms', () => {
+        const game = { id: 1, start: '', day: 0, home: 'SEA', away: 'EDM', home_xg: null, away_xg: null, total: null, priced: true, rest: { home: 3, away: 1 } } satisfies PropGame;
+        expect(tonightCuts(p, game)).toEqual(['road', 'night', 'div', 'b2b']);
+        expect(tonightCuts({ ...p, home: 1, team: 'SEA' }, { ...game, day: null, away: 'BOS' })).toEqual(['home', 'nondiv']);
+    });
+
+    it('counts a hit rate over the newest games that fit', () => {
+        expect(spotRate('l5', p, sog, o15, games, [])).toEqual({ hits: 3, n: 5 });
+        expect(spotRate('l5', p, sog, o15, games, ['road'])).toEqual({ hits: 3, n: 4 });
+        // Road counts this season and last; under Home it shows what switching to it would give.
+        expect(spotRate('road', p, sog, o15, games, [])).toEqual({ hits: 2, n: 3 });
+        expect(spotRate('road', p, sog, o15, games, ['home'])).toEqual({ hits: 2, n: 3 });
+        expect(spotRate('road', p, sog, o15, games, ['cur'])).toEqual({ hits: 2, n: 2 });
+        // Meetings go back as far as there are any.
+        expect(spotRate('vs', p, sog, o15, games, [])).toEqual({ hits: 2, n: 2 });
+    });
+
+    it('falls back to the rates the board carries until his games are in', () => {
+        expect(spotRate('l5', p, sog, o15, null, [])).toEqual({ hits: 1, n: 2 });
+        expect(spotRate('cur', p, sog, o15, null, [])).toEqual({ hits: 7, n: 10 });
+        expect(spotRate('vs', p, sog, o15, null, [])).toEqual({ hits: 3, n: 4 });
+        expect(spotRate('road', p, sog, o15, null, [])).toBeNull();
     });
 });
