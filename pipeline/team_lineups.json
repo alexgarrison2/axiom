@@ -4501,56 +4501,47 @@
         ],
         "d3": [
             {
-                "name": "Noah Juulsen",
-                "number": 47,
-                "pos": "ld",
-                "id": 2500,
-                "ppUnit": null,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
                 "name": "Brent Burns",
                 "number": 84,
-                "pos": "rd",
+                "pos": "ld",
                 "id": 792,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
+            },
+            {
+                "name": "Josh Manson",
+                "number": 42,
+                "pos": "rd",
+                "id": 2400,
+                "ppUnit": null,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "new"
             }
         ],
         "g": [
             {
-                "name": "Ilya Nabokov",
-                "number": 30,
+                "name": "Scott Wedgewood",
+                "number": 41,
                 "pos": "g1",
-                "id": 38460,
+                "id": 1873,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
             {
-                "name": "Scott Wedgewood",
-                "number": 41,
+                "name": "Ilya Nabokov",
+                "number": 30,
                 "pos": "g2",
-                "id": 1873,
+                "id": 38460,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             }
         ],
         "ir": [
-            {
-                "name": "Josh Manson",
-                "number": 42,
-                "pos": "ir1",
-                "id": 2400,
-                "ppUnit": null,
-                "injuryStatus": "ir",
-                "gameTimeDecision": false
-            },
             {
                 "name": "Mackenzie Blackwood",
                 "number": 39,
@@ -4648,7 +4639,7 @@
         ],
         "lineup_source": "@HockeyMtnHighCO",
         "updated_at": "2026-12-28T19:55:06.550Z",
-        "fetched_at": "2026-12-29T14:02:43Z"
+        "fetched_at": "2026-12-29T18:02:55Z"
     },
     "LAK": {
         "f1": [
@@ -5064,24 +5055,24 @@
         ],
         "f4": [
             {
-                "name": "Dylan Hryckowian",
-                "number": null,
+                "name": "Colin Blackwell",
+                "number": 15,
                 "pos": "c",
-                "id": 34235,
+                "id": 4822,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
             },
             {
-                "name": "Colin Blackwell",
-                "number": 15,
+                "name": "Matthew Seminoff",
+                "number": null,
                 "pos": "rw",
-                "id": 4822,
+                "id": 32796,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             }
         ],
         "d1": [
@@ -5302,9 +5293,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-27)",
-        "updated_at": "2026-12-28T15:10:23.417Z",
-        "fetched_at": "2026-12-28T15:51:48Z"
+        "lineup_source": "Projected",
+        "updated_at": "2026-12-29T17:24:43.851Z",
+        "fetched_at": "2026-12-29T18:02:55Z"
     },
     "TBL": {
         "f1": [
@@ -6997,31 +6988,31 @@
         ],
         "f2": [
             {
-                "name": "Sean Monahan",
-                "number": 23,
+                "name": "Valeri Nichushkin",
+                "number": 43,
                 "pos": "lw",
-                "id": 2138,
+                "id": 2142,
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
+            },
+            {
+                "name": "Adam Fantilli",
+                "number": 19,
+                "pos": "c",
+                "id": 33179,
+                "ppUnit": 2,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "new"
             },
             {
                 "name": "Charlie Coyle",
                 "number": 3,
-                "pos": "c",
+                "pos": "rw",
                 "id": 1856,
                 "ppUnit": 1,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
-                "name": "Valeri Nichushkin",
-                "number": 43,
-                "pos": "rw",
-                "id": 2142,
-                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -7029,24 +7020,24 @@
         ],
         "f3": [
             {
-                "name": "Ryan Lomberg",
-                "number": 94,
+                "name": "Cole Sillinger",
+                "number": 4,
                 "pos": "lw",
-                "id": 3905,
+                "id": 34454,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
             },
             {
-                "name": "Cole Sillinger",
-                "number": 4,
+                "name": "Sean Monahan",
+                "number": 23,
                 "pos": "c",
-                "id": 34454,
-                "ppUnit": null,
+                "id": 2138,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             },
             {
                 "name": "Conor Garland",
@@ -7107,7 +7098,7 @@
                 "number": 78,
                 "pos": "rd",
                 "id": 2038,
-                "ppUnit": 2,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -7188,15 +7179,6 @@
                 "gameTimeDecision": false
             },
             {
-                "name": "Adam Fantilli",
-                "number": 19,
-                "pos": "ir2",
-                "id": 33179,
-                "ppUnit": null,
-                "injuryStatus": "dtd",
-                "gameTimeDecision": false
-            },
-            {
                 "name": "Dmitri Voronkov",
                 "number": 10,
                 "pos": "ir3",
@@ -7239,7 +7221,7 @@
                 "number": 78,
                 "pos": "sk4",
                 "id": 2038,
-                "ppUnit": 2,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             }
@@ -7282,9 +7264,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-27)",
-        "updated_at": "2026-12-28T15:01:15.874Z",
-        "fetched_at": "2026-12-28T15:01:47Z"
+        "lineup_source": "Projected",
+        "updated_at": "2026-12-29T17:57:18.998Z",
+        "fetched_at": "2026-12-29T18:02:55Z"
     },
     "SJS": {
         "f1": [
@@ -7807,19 +7789,19 @@
         ],
         "g": [
             {
-                "name": "Joey Daccord",
-                "number": 35,
+                "name": "Philipp Grubauer",
+                "number": 31,
                 "pos": "g1",
-                "id": 23589,
+                "id": 2065,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
             {
-                "name": "Philipp Grubauer",
-                "number": 31,
+                "name": "Joey Daccord",
+                "number": 35,
                 "pos": "g2",
-                "id": 2065,
+                "id": 23589,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -7932,7 +7914,7 @@
         ],
         "lineup_source": "Sound of Hockey",
         "updated_at": "2026-12-28T19:08:05.913Z",
-        "fetched_at": "2026-12-29T14:02:43Z"
+        "fetched_at": "2026-12-29T18:02:55Z"
     },
     "OTT": {
         "f1": [
