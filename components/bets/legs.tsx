@@ -1,7 +1,7 @@
 import { Check, X } from 'lucide-react';
 import { Fragment, useEffect, useRef, type ReactNode } from 'react';
 import { dots, legTeam, played, progress, scoreOf } from '@/lib/bets/format';
-import { isOpen, type Entry, type Pick } from '@/lib/bets/order';
+import { isDayTotal, isOpen, type Entry, type Pick } from '@/lib/bets/order';
 import type { GradedLeg, Leg, Status } from '@/lib/bets/types';
 import type { LiveGame } from '@/lib/matchup/lifecycle';
 import { Crest } from '@/components/ui/crest';
@@ -21,6 +21,16 @@ const WORD: Record<Status, string> = { pending: 'Open', live: 'Live', won: 'Won'
 
 /** More than this is a bar with its count (28+ saves). */
 const MAX_DOTS = 8;
+/** A day total up to this has every dot, in rows of ten under its name. */
+const MAX_GRID = 100;
+
+/** Each size of dot, and of the verdict in it. */
+const SIZE = {
+    small: ['h-2.5 w-2.5 border', 'h-[7px] w-[7px]'],
+    row: ['h-3.5 w-3.5 border-[1.5px]', 'h-2.5 w-2.5'],
+    grid: ['h-4 w-4 border-[1.5px]', 'h-2.5 w-2.5'],
+    final: ['h-11 w-11 border-[3px]', 'h-7 w-7'],
+};
 
 interface MarkProps {
     small?: boolean;
@@ -76,7 +86,7 @@ function useFlash(level: number, { dead, under }: MarkProps, blink = DOT) {
  * The dot that decides the leg (`last`) carries the verdict: ✓ once it is in,
  * ✕ when it never came.
  */
-export function Dot({ on, status, last, small, dead, under }: MarkProps & { on: boolean; status: Status; last?: boolean }) {
+export function Dot({ on, status, last, small, size = small ? 'small' : 'row', dead, under }: MarkProps & { on: boolean; status: Status; last?: boolean; size?: keyof typeof SIZE }) {
     const Verdict = last && status === 'won' ? Check : last && status === 'lost' ? X : null;
     const ref = useFlash(Verdict === Check ? 2 : Verdict === X ? -1 : Number(on), { dead, under });
     return (
@@ -84,12 +94,12 @@ export function Dot({ on, status, last, small, dead, under }: MarkProps & { on: 
             ref={ref}
             className={cn(
                 'grid shrink-0 place-items-center rounded-full border-current',
-                small ? 'h-2.5 w-2.5 border' : 'h-3.5 w-3.5 border-[1.5px]',
+                SIZE[size][0],
                 on && 'bg-current',
                 on && status === 'live' && !dead && 'shadow-[0_0_8px_currentColor]',
             )}
         >
-            {Verdict ? <Verdict strokeWidth={5} className={cn(small ? 'h-[7px] w-[7px]' : 'h-2.5 w-2.5', on && 'text-bg')} /> : null}
+            {Verdict ? <Verdict strokeWidth={5} className={cn(SIZE[size][1], on && 'text-bg')} /> : null}
         </span>
     );
 }
@@ -99,6 +109,29 @@ function Bar({ have, need, ...mark }: MarkProps & { have: number; need: number }
     return (
         <span className={cn('block h-1.5 overflow-hidden rounded-full bg-surface-3', mark.small ? 'w-10' : 'w-16')}>
             <span ref={useFlash(have, mark)} className="block h-full rounded-full bg-current transition-[width] duration-500" style={{ width: `${(have / need) * 100}%` }} />
+        </span>
+    );
+}
+
+/** Is a leg drawn as a grid under its row? */
+function hasGrid(g: GradedLeg): boolean {
+    const need = dots(g)?.need ?? 0;
+    return isDayTotal(g.leg) && g.leg.kind === 'count' && g.leg.side === 'over' && need > MAX_DOTS && need <= MAX_GRID;
+}
+
+/** A day total, ten dots to a row, and the one that wins it large at the end. Its row has the count and says how it stands. */
+function DotGrid({ g, dead: gone }: { g: GradedLeg; dead: boolean }) {
+    const { status } = g;
+    const { need, have } = dots(g)!;
+    const dead = gone && isOpen(g);
+    return (
+        <span aria-hidden="true" className={cn('flex items-center gap-3 py-1', dead ? 'text-fg-3' : TONE[status])}>
+            <span className="grid grid-cols-10 gap-[5px]">
+                {Array.from({ length: need - 1 }, (_, i) => (
+                    <Dot key={i} size="grid" on={i < have} status={status} dead={dead} />
+                ))}
+            </span>
+            <Dot last size="final" on={have >= need} status={status} dead={dead} />
         </span>
     );
 }
@@ -135,7 +168,7 @@ function Dots({ g, from, small, dead, score }: { g: GradedLeg; from: number; sma
     return (
         <span className={cn('flex items-center gap-1.5', mark.dead ? 'text-fg-3' : under ? 'text-fg-1' : TONE[status])}>
             {scored ? <Score g={g} {...mark} /> : text ? <span>{text}</span> : null}
-            {d ? (
+            {d && !hasGrid(g) ? (
                 <span aria-hidden="true" className={cn('flex items-center', small ? 'gap-[3px]' : 'gap-1')}>
                     {long ? (
                         <>
@@ -158,7 +191,8 @@ function Dots({ g, from, small, dead, score }: { g: GradedLeg; from: number; sma
 /**
  * How a pick stands: a dot for each thing it needs, the last one with a ✓ when
  * it cashes. A stat bet at two marks is one run of dots with a ✓ in the 2nd
- * and the 3rd for 2+ and 3+ shots. A long count is "17/28" and a bar. `score`
+ * and the 3rd for 2+ and 3+ shots. A long count is "17/28" and a bar, or the
+ * count alone where the dots are in a grid below (EntryRow). `score`
  * gives a team bet its score, for where no game card has it right above.
  */
 export function Standing({ pick: { legs, dead }, small, score }: { pick: Pick; small?: boolean; score?: boolean }) {
@@ -233,6 +267,7 @@ export function EntryRow({ entry: { name, picks }, score, children }: { entry: E
             <Crests leg={picks[0].legs[0].leg} />
             <span className="flex min-w-0 flex-1 flex-col gap-1">
                 <Picks name={name} picks={picks} score={score} className="text-body" />
+                {picks.flatMap(p => p.legs.filter(hasGrid).map(g => <DotGrid key={p.label} g={g} dead={p.dead} />))}
                 {children}
             </span>
         </span>
