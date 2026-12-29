@@ -8,7 +8,7 @@ import { HeatCell } from './cells';
 import { CutMark, Cuts } from './Cuts';
 import { GameTape } from './GameTape';
 import { Unit } from './Lineup';
-import { Matchup } from './Matchup';
+import { GoalieHead, Matchup } from './Matchup';
 import { Meetings } from './Meetings';
 import { Starts } from './Starts';
 import {
@@ -94,7 +94,7 @@ function stretchStats(cat: Category, games: Game[]): Stat[] {
     ];
     switch (cat.key) {
         case 'sog':
-            return [sog, att, { label: 'on net', v: t.net == null ? '—' : `${Math.round(t.net * 100)}%` }, goals, ...ice];
+            return [sog, att, goals, ...ice];
         case 'g':
             return [goals, sog, att, ...ice];
         case 'pts':
@@ -215,7 +215,7 @@ function Lines({ p, cat, line, games, cuts, seasons }: { p: PropPlayer; cat: Cat
                     return (
                         <tr key={l.key} className={cn(on && 'bg-fg-1/5')}>
                             <th scope="row" aria-current={on || undefined} className={cn('rounded-l-chip pl-1 text-left font-semibold uppercase', on ? 'text-brand' : 'text-fg-2')}>
-                                {l.label}
+                                {cat.lines.length > 1 ? l.label : '1+'}
                             </th>
                             {cell(l, 'l5', 'Last 5')}
                             {cell(l, 'l10', 'Last 10')}
@@ -292,29 +292,26 @@ export function PropDetail({ r, cat, doc, shared, seasons }: PropDetailProps) {
     const many = cat.lines.length > 1;
     // On phones what the opponent gives up comes ahead of these, whichever column it stands in on a wide screen.
     const later = 'max-md:order-1';
-    const matchup = game ? (
-        <div className={later}>
-            <Matchup p={p} game={game} />
-        </div>
-    ) : null;
     const allows = p.opp ? <Allows p={p} cat={cat} doc={doc} shared={shared} season={seasons.cur} /> : null;
     const goalie = game?.goalies?.[p.home ? 'away' : 'home'];
     const nights = goalie ? shared?.starts?.goalies[goalie.name] : null;
+    const matchup = (className: string) =>
+        game ? (
+            <div className={cn(later, className)}>
+                <Matchup game={game} />
+            </div>
+        ) : null;
     const starts =
-        goalie && p.opp ? (
+        game && p.opp ? (
             <Section
                 className={later}
-                title={
-                    <>
-                        <TeamLogo tri={p.opp} label={p.opp} size={22} /> {goalie.name}
-                    </>
-                }
-                aside={nights?.length ? <span>{nights.length > 1 ? `Last ${nights.length} starts` : '1 start'}</span> : null}
+                title={goalie ? <GoalieHead tri={p.opp} g={goalie} /> : 'Goalie not posted'}
+                aside={nights?.length ? <span className="shrink-0">{nights.length > 1 ? `Last ${nights.length} starts` : '1 start'}</span> : null}
             >
-                {nights?.length && shared?.starts?.avg ? (
-                    <Starts rows={nights} avg={shared.starts.avg} cat={cat} current={current} />
+                {!goalie ? null : nights?.length && shared?.starts?.avg ? (
+                    <Starts rows={nights} avg={shared.starts.avg} current={current} />
                 ) : shared === undefined ? (
-                    <div className="h-[213px] animate-pulse rounded-control bg-surface-3/60" />
+                    <div className="h-[319px] animate-pulse rounded-control bg-surface-3/60" />
                 ) : (
                     <p className="text-caption text-fg-3">{nights ? 'No NHL starts on record' : 'Unavailable'}</p>
                 )}
@@ -326,7 +323,7 @@ export function PropDetail({ r, cat, doc, shared, seasons }: PropDetailProps) {
             .join(', ');
 
     return (
-        <div className="grid gap-x-8 gap-y-6 p-4 text-body-sm md:grid-cols-2 md:p-5 xl:grid-cols-[minmax(0,1fr)_25rem]">
+        <div className="grid gap-x-8 gap-y-6 p-4 text-body-sm md:grid-cols-2 md:p-5 xl:grid-cols-[minmax(0,1fr)_25rem] xl:grid-rows-[auto_1fr]">
             <div className="flex min-w-0 flex-col gap-3 md:col-span-2 xl:col-span-1">
                 <Cuts
                     p={p}
@@ -360,33 +357,31 @@ export function PropDetail({ r, cat, doc, shared, seasons }: PropDetailProps) {
                 )}
             </div>
 
-            {/* The Lines table takes the goalie's place under the tape, so the columns end level either way. */}
+            {/* Every stat keeps every block in the same place. */}
             <div className="flex min-w-0 flex-col gap-5 max-md:contents xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:border-l xl:border-line xl:pl-8">
                 <HitRates p={p} cat={cat} line={line} games={all} loading={loading} cuts={cuts} onCuts={setCuts} pinned={pinned} onPin={setPinned} onPoint={setPointed} seasons={seasons} />
                 <Usage games={recent} cat={cat} loading={loading} />
-                {many ? null : allows}
-                {matchup}
-                {many ? starts : null}
+                {matchup('md:max-xl:hidden')}
+                {starts}
             </div>
 
             <div className="grid min-w-0 content-start gap-x-8 gap-y-6 max-md:contents xl:grid-cols-2">
-                {many ? (
-                    <div className="flex min-w-0 flex-col gap-6 max-md:contents">
-                        <Section
-                            className={later}
-                            title={
-                                <>
-                                    Lines {cuts.length ? <CutMark /> : null}
-                                </>
-                            }
-                        >
-                            <Lines p={p} cat={cat} line={line} games={all} cuts={cuts} seasons={seasons} />
-                        </Section>
-                        {allows}
-                    </div>
-                ) : (
-                    starts
-                )}
+                <div className="flex min-w-0 flex-col gap-6 max-md:contents">
+                    {/* Between a phone and a wide screen it stands here, which evens out the two columns. */}
+                    {matchup('hidden md:max-xl:block')}
+                    {/* A single line's rates are the hit rates again, so a phone goes without. */}
+                    <Section
+                        className={cn(later, !many && 'max-md:hidden')}
+                        title={
+                            <>
+                                {many ? 'Lines' : 'Line'} {cuts.length ? <CutMark /> : null}
+                            </>
+                        }
+                    >
+                        <Lines p={p} cat={cat} line={line} games={all} cuts={cuts} seasons={seasons} />
+                    </Section>
+                    {allows}
+                </div>
                 {p.opp ? (
                     <Section
                         className={later}

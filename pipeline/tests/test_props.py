@@ -279,7 +279,7 @@ def test_allowed_is_split_by_position_and_ranked_in_every_window():
     assert prop_board._allowed(pd.DataFrame(), pd.DataFrame(), {})["teams"] == {}
 
 
-def test_goalie_starts_leave_out_relief_and_keep_the_nights_he_was_pulled(tmp_path, monkeypatch):
+def test_goalie_starts_leave_out_relief_and_say_who_was_replaced_and_what_went_in(tmp_path, monkeypatch):
     monkeypatch.setattr(prop_board, "public_path", lambda *p: str(tmp_path.joinpath("public", *p)))
     monkeypatch.setattr(prop_board, "pipeline_path", lambda *p: str(tmp_path.joinpath(*p)))
     (tmp_path / "public" / "pony").mkdir(parents=True)
@@ -287,24 +287,30 @@ def test_goalie_starts_leave_out_relief_and_keep_the_nights_he_was_pulled(tmp_pa
 
     def season(year, games):
         rows, stats = [], []
-        for i, (starter, relief) in enumerate(games):
+        for i, (starter, relief, seconds) in enumerate(games):
             gid = year * 1_000_000 + 20001 + i
-            for pid, sa, ga in ((starter, 20, 4), *(((relief, 10, 0),) if relief else ())):
-                rows.append([gid, pid, "MTL", "BOS", i % 2, sa, ga, 0.456])
-            rows.append([gid, 3, "BOS", "MTL", 1 - i % 2, 30, 2, 1.0])
+            for pid, sa, ga, toi in ((starter, 20, 4, 3600 - seconds), *(((relief, 10, 0, seconds),) if relief else ())):
+                rows.append([gid, pid, "MTL", "BOS", i % 2, sa, ga, 0.456, toi])
+            rows.append([gid, 3, "BOS", "MTL", 1 - i % 2, 30, 2, 1.0, 3600])
             stats += [{"game_id": gid, "starting_goalie": " ".join(names[str(starter)])}, {"game_id": gid, "starting_goalie": "Other Guy"}]
-        doc = {"goalie_cols": ["game", "player", "team", "opp", "home", "sa", "ga", "ps"], "goalies": rows, "players": names,
+        doc = {"goalie_cols": ["game", "player", "team", "opp", "home", "sa", "ga", "ps", "toi"], "goalies": rows, "players": names,
                "games": {str(r[0]): [f"{year}-10-{r[0] % 100:02d}"] for r in rows}}
         (tmp_path / "public" / "pony" / f"{year}{year + 1}.json").write_text(json.dumps(doc))
         pd.DataFrame(stats).to_csv(tmp_path / prop_board.season_file("gamestats", year), index=False)
 
     y = prop_board.START_YEAR
-    season(y - 1, [(1, None)] * 9)
-    season(y, [(1, 2), (2, 1), (1, None)])   # pulled, then in relief, then a full night
+    season(y - 1, [(1, None, 0)] * 9)
+    season(y, [(1, 2, 1500), (2, 1, 1500), (1, 2, 60)])   # pulled, then in relief, then off for a repair
+    last = y * 1_000_000 + 20003
+    # Out of order in the file; a miss and the other net's shots are not his.
+    pd.DataFrame([[last, 9, 2, 10, 1, 1, 505], [last, 4, 1, 300, 1, 0, 506], [last, 2, 1, 100, 1, 0, 507], [last, 5, 1, 300, 1, 1, 505], [last, 3, 1, 200, 3, 1, 505]],
+                 columns=["game_id", "event_id", "period", "time_seconds", "goalie_id", "is_goal", "event_type"]
+                 ).to_csv(tmp_path / prop_board.season_file("shots", y), index=False)
     d = prop_board._starts({"Jakub Dobes", "Sam Backup", "New Kid"})
     dobes = d["goalies"]["Jakub Dobes"]
     assert [r[0] for r in dobes] == [f"{y - 1}-10-{i:02d}" for i in range(4, 10)] + [f"{y}-10-01", f"{y}-10-03"]
-    assert dobes[-1] == [f"{y}-10-03", "BOS", 0, 20, 4, 0.46, y * 1_000_000 + 20003]
+    assert dobes[-2] == [f"{y}-10-01", "BOS", 0, 20, 4, 0.46, y * 1_000_000 + 20001, 35, 1, []]
+    assert dobes[-1] == [f"{y}-10-03", "BOS", 0, 20, 4, 0.46, last, 59, 0, [2, 3]]
     assert len(d["goalies"]["Sam Backup"]) == 1 and d["goalies"]["New Kid"] == []
     # Every start this season, both sides: 20 and 30 shots, 4 and 2 goals.
     assert d["avg"] == [25.0, 3.0]

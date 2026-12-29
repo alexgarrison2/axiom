@@ -6,8 +6,9 @@ import { goalsIn, mean, seasonLabel, shortDate, tried, type Category, type Game,
 const TOP = 20;
 /** Tallest the stacks may get; a bigger game shrinks every puck alike. */
 const PLOT = 152;
-/** A puck's full height, and the fewest the plot has room for: goals and points come in ones and twos, so theirs are bigger. */
-const PUCK: Record<Category['key'], { h: number; room: number }> = { sog: { h: 17, room: 6 }, g: { h: 20, room: 4 }, pts: { h: 26, room: 3 }, a: { h: 26, room: 3 }, ppp: { h: 26, room: 3 } };
+/** A puck's full height on a phone and on wider screens, and the fewest the plot has room for: goals and points come in ones and twos, so theirs are bigger. */
+const FEW = { h: [26, 32], room: 3 };
+const PUCK: Record<Category['key'], { h: number[]; room: number }> = { sog: { h: [17, 17], room: 6 }, g: { h: [20, 28], room: 4 }, pts: FEW, a: FEW, ppp: FEW };
 /** The row of counts under the baseline. */
 const COUNT_ROW = 20;
 /** The lanes under the crests. A lane is at least `floor` tall in its own unit, so a quiet stretch looks quiet. */
@@ -49,11 +50,12 @@ export function GameTape({ games, usual, cat, line, tonight = null, lit = null, 
     const tries = games.map(g => tried(cat, g.r));
     const least = Math.max(cat.lines[cat.lines.length - 1].k, tonight?.proj ?? 0);
     const highest = (list: Game[]) => Math.max(least, ...list.map(g => cat.value(g.r) + tried(cat, g.r)));
-    const { h: full, room } = PUCK[cat.key];
+    const phone = W < 480;
+    const { h, room } = PUCK[cat.key];
+    const full = h[phone ? 0 : 1];
     const plot = Math.min(PLOT, full * Math.max(room, highest(usual)));
     const step = Math.min(full, plot / highest(games));
 
-    const phone = W < 480;
     const gutter = phone ? 32 : 40;
     const n = games.length;
     const nowW = phone ? 20 : 40;
@@ -79,7 +81,7 @@ export function GameTape({ games, usual, cat, line, tonight = null, lit = null, 
     const scoring = cat.key !== 'a' && cat.key !== 'ppp';
     const xgTop = awayY + 10;
     const iceTop = xgTop + (scoring ? XG.h + LANE_GAP : 0);
-    const iceH = phone ? 36 : 44;
+    const iceH = phone ? 36 : 56;
     const H = iceTop + 2 * iceH + LANE_GAP;
     const xgMax = Math.max(XG.floor, ...games.map(g => g.xg ?? 0));
 

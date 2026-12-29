@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { START_SECONDS, gradeStart } from '@/lib/goalie-start';
 import type { PonySeason } from '@/lib/pony/data';
 
 /** One goalie's season for the Goalies table (built from the per-game goalie logs). */
@@ -21,19 +22,14 @@ export interface GoalieRow {
     hdSa: number;
     hdSv: number;
     starts: number;
-    /** Quality starts: SV% at least .903, or .885 on 20 shots or fewer. */
+    /** Quality and really bad starts (lib/goalie-start.ts). */
     qs: number;
-    /** Really bad starts: SV% under .850. */
     rbs: number;
     /** Model GSAx per game (shrunk across seasons); null when unrated. */
     model: number | null;
     /** GSAx of his last ten games, oldest first. */
     trend: number[];
 }
-
-const QS_SV = 0.903;
-const QS_LIGHT_SV = 0.885;
-const RBS_SV = 0.85;
 
 export function goalieRatings(): Record<string, { gsax_per_game?: number }> {
     try {
@@ -53,8 +49,8 @@ export function goalieBoard(data: PonySeason, ratings: Record<string, { gsax_per
         if (!p) continue;
         rs.sort((a, b) => (a.date < b.date ? -1 : 1));
         const name = `${p.first} ${p.last}`;
-        const sv = (r: (typeof rs)[number]) => (r.sa ? r.sv / r.sa : 1);
-        const starts = rs.filter(r => r.toi >= 1800);
+        const starts = rs.filter(r => r.toi >= START_SECONDS);
+        const graded = (grade: 'quality' | 'bad') => starts.filter(r => gradeStart(r.sa, r.sv) === grade).length;
         const toi = rs.reduce((a, r) => a + r.toi, 0);
         const ga = rs.reduce((a, r) => a + r.ga, 0);
         const dec = rs.map(r => r.box?.decision ?? null);
@@ -77,8 +73,8 @@ export function goalieBoard(data: PonySeason, ratings: Record<string, { gsax_per
             hdSa: rs.reduce((a, r) => a + (r.box?.hdSa ?? 0), 0),
             hdSv: rs.reduce((a, r) => a + (r.box?.hdSv ?? 0), 0),
             starts: starts.length,
-            qs: starts.filter(r => sv(r) >= QS_SV || (r.sa <= 20 && sv(r) >= QS_LIGHT_SV)).length,
-            rbs: starts.filter(r => sv(r) < RBS_SV).length,
+            qs: graded('quality'),
+            rbs: graded('bad'),
             model: typeof rating === 'number' ? Math.round(rating * 1000) / 1000 : null,
             trend: rs.slice(-10).map(r => Math.round(r.ps * 100) / 100),
         });

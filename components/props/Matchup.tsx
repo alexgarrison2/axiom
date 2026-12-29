@@ -1,50 +1,54 @@
 import { TeamLogo } from '@/components/views/TeamLogo';
 import { cn } from '@/lib/utils';
-import type { GoalieInfo, PropGame, PropPlayer } from './model';
+import type { GoalieInfo, PropGame } from './model';
 
-/** Both teams of tonight's game, each fact under its own crest: pony xG, rest, and the goalie he shoots on. */
-export function Matchup({ p, game }: { p: PropPlayer; game: PropGame }) {
+/** Tonight's game on one line: each team's crest with its pony xG and rest beside it. */
+export function Matchup({ game }: { game: PropGame }) {
     return (
-        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-x-2">
-            <Team tri={game.away} xg={game.away_xg} rest={game.rest?.away} goalie={game.away === p.team ? undefined : (game.goalies?.away ?? null)} />
-            <div className="flex h-11 flex-col items-center justify-center text-micro text-fg-3">
-                <span aria-label="at">@</span>
-                {game.total ? <span title="Game total">O/U {game.total}</span> : null}
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-2 text-micro">
+            <Team tri={game.away} xg={game.away_xg} rest={game.rest?.away} />
+            <div className="text-center text-fg-3">
+                <p aria-label="at">@</p>
+                {game.total ? <p title="Game total">O/U {game.total}</p> : null}
             </div>
-            <Team tri={game.home} xg={game.home_xg} rest={game.rest?.home} goalie={game.home === p.team ? undefined : (game.goalies?.home ?? null)} />
+            <Team home tri={game.home} xg={game.home_xg} rest={game.rest?.home} />
         </div>
     );
 }
 
-/** `goalie`: undefined = his own team's (not shown), null = not posted. */
-function Team({ tri, xg, rest, goalie }: { tri: string; xg: number | null; rest: number | null | undefined; goalie: GoalieInfo | null | undefined }) {
+function Team({ tri, xg, rest, home }: { tri: string; xg: number | null; rest: number | null | undefined; home?: boolean }) {
     return (
-        <div className="flex min-w-0 flex-col items-center text-center text-micro">
-            <TeamLogo tri={tri} label={tri} size={44} />
-            <p className="mt-1 flex items-baseline gap-2 whitespace-nowrap">
+        <div className={cn('flex min-w-0 items-center gap-2.5 whitespace-nowrap', home && 'flex-row-reverse text-right')}>
+            <TeamLogo tri={tri} label={tri} size={60} />
+            <div>
                 {xg != null ? (
-                    <span className="text-model" title="Projected goals">
+                    <p className="text-model" title="Projected goals">
                         <b className="text-body-sm font-bold">{xg.toFixed(2)}</b> xG
-                    </span>
-                ) : null}
-                {rest === 1 ? <span className="font-bold text-warn">B2B</span> : rest != null ? <span className="uppercase text-fg-3">{rest - 1}d off</span> : null}
-            </p>
-            {goalie === undefined ? null : goalie ? (
-                <>
-                    <p className="mt-1 max-w-full truncate text-caption text-fg-1">{goalie.name}</p>
-                    <p className="flex items-baseline gap-2 whitespace-nowrap">
-                        {goalie.status ? <span className={cn('uppercase', goalie.status === 'Confirmed' ? 'text-goalie' : 'text-fg-3')}>{goalie.status}</span> : null}
-                        {goalie.gsax != null ? (
-                            <span className="text-model" title="pony xG goals saved above expected per game: over zero is a tougher night">
-                                {goalie.gsax > 0 ? '+' : goalie.gsax < 0 ? '−' : ''}
-                                {Math.abs(goalie.gsax).toFixed(2)} GSAx
-                            </span>
-                        ) : null}
                     </p>
-                </>
-            ) : (
-                <p className="mt-1 text-caption text-fg-3">Goalie not posted</p>
-            )}
+                ) : null}
+                {rest === 1 ? <p className="font-bold text-warn">B2B</p> : rest != null ? <p className="uppercase text-fg-3">{rest - 1}d off</p> : null}
+            </div>
         </div>
+    );
+}
+
+/** The goalie he shoots on: his team's crest, his name, how sure the start is and his pony xG rating. */
+export function GoalieHead({ tri, g }: { tri: string; g: GoalieInfo }) {
+    return (
+        <>
+            <TeamLogo tri={tri} label={tri} size={36} />
+            <span className="min-w-0">
+                <span className="block text-fg-1">{g.name}</span>
+                <span className="flex items-baseline gap-2 whitespace-nowrap tracking-normal">
+                    {g.status ? <span className={g.status === 'Confirmed' ? 'text-goalie' : 'text-fg-3'}>{g.status}</span> : null}
+                    {g.gsax != null ? (
+                        <span className={cn('normal-case', g.gsax > 0 ? 'text-pos' : g.gsax < 0 ? 'text-neg' : 'text-fg-2')} title="pony xG goals saved above expected per game: over zero is a tougher night">
+                            {g.gsax > 0 ? '+' : g.gsax < 0 ? '−' : ''}
+                            {Math.abs(g.gsax).toFixed(2)} GSAx
+                        </span>
+                    ) : null}
+                </span>
+            </span>
+        </>
     );
 }
