@@ -35,7 +35,7 @@ def season(tmp_path, monkeypatch):
     monkeypatch.setenv("PONYXG_MANIFEST_FILE", str(tmp_path / "manifest.json"))
     monkeypatch.setattr(B, "RateLimiter", lambda rps: type("Now", (), {"wait": lambda self: None})())
     monkeypatch.setattr(B, "get_boxscore", lambda gid: read.append(gid) or pages.get(gid))
-    pd.DataFrame({"game_id": list(DAYS), "game_date": list(DAYS.values()), "sog_for": 0, "saves_for": 2 * 19}).to_csv(
+    pd.DataFrame({"game_id": list(DAYS), "game_date": list(DAYS.values()), "saves_for": 2 * 19}).to_csv(
         tmp_path / season_file("gamestats"), index=False)
     path = tmp_path / season_file("player_stats")
     stored = [r for g in (OLD, LATE, NEW) for r in B.parse_boxscore(g, _box(g, decided=g != LATE))]
@@ -84,4 +84,4 @@ def test_a_settled_game_must_agree_with_its_team_rows(season, tmp_path):
     gs.loc[gs.game_id.isin([OLD, NEW]), "saves_for"] += 1            # OLD is past the re-read window, NEW still in it
     gs.to_csv(teams, index=False)
     res = B.main(recheck=True, today=date(2026, 10, 21))
-    assert res["status"] == "fail" and res["reason"] == f"shots or saves unlike the team rows in [{OLD}]"
+    assert res["status"] == "fail" and res["reason"] == f"saves unlike the team rows in [{OLD}]"

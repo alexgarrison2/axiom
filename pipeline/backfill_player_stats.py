@@ -147,7 +147,7 @@ def undecided(df: pd.DataFrame) -> pd.DataFrame:
 def main(recheck: bool = False, today: date | None = None) -> dict:
     """Add the games the file lacks; ``recheck`` also reads the recent and the undecided ones again."""
     games = read_season_csv("gamestats", path=pipeline_path(season_file("gamestats")),
-                            usecols=["game_id", "game_date", "sog_for", "saves_for"])
+                            usecols=["game_id", "game_date", "saves_for"])
     if games.empty:
         return {"status": "skip", "rows_written": 0, "reason": "no games this season yet"}
     path = public_path(season_file("player_stats"))
@@ -179,13 +179,14 @@ def main(recheck: bool = False, today: date | None = None) -> dict:
     missing = len(set(dates.index) - set(df["game_id"]))
     late = undecided(df)
     late = late.loc[late["date"].astype(str) < recent, "game_id"].nunique()
-    box = df.groupby("game_id")[["shots", "saves"]].sum()
-    team = games.groupby("game_id")[["sog_for", "saves_for"]].sum().reindex(box.index)
-    unlike = [int(g) for g in box.index[(box.to_numpy() != team.to_numpy()).any(axis=1)] if dates.get(g, recent) < recent]
+    # Saves, not shots: a goalie's own shot on goal counts for his team but is on no player's line.
+    box = df.groupby("game_id")["saves"].sum()
+    team = games.groupby("game_id")["saves_for"].sum().reindex(box.index)
+    unlike = [int(g) for g in box.index[box != team] if dates.get(g, recent) < recent]
     print(f"  box scores: {len(todo)} games read, {df['game_id'].nunique()} stored ({len(df)} rows), {missing} missing, "
           f"{late} from before {recent} without a winning goalie, {len(unlike)} unlike their team rows")
     problems = [t for n, t in ((missing, f"{missing} finished games not stored"), (late, f"{late} without a winning goalie"),
-                               (unlike, f"shots or saves unlike the team rows in {unlike[:5]}")) if n]
+                               (unlike, f"saves unlike the team rows in {unlike[:5]}")) if n]
     return {"status": "fail" if problems else "ok", "rows_written": len(new), "reason": ", ".join(problems)}
 
 
