@@ -85,6 +85,8 @@ export interface GradedLeg {
     status: Status;
     /** What the leg counts so far; null when it counts nothing or has not started. */
     value: number | null;
+    /** The other side's count, for a leg that holds one against another (the other team's goals): `value` is how far ahead its own side is. */
+    against?: number;
     /** First puck drop among its games (UTC). */
     startsAt: string | null;
 }

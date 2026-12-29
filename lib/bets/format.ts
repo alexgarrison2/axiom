@@ -130,12 +130,32 @@ export function played(g: LiveGame): number[] {
     return Array.from({ length: Math.max(3, Math.min(4, c.period)) }, (_, i) => (i + 1 < c.period ? 1 : i + 1 === c.period ? now : 0));
 }
 
-/** "0/1" toward an over, the count for an under, "Up 2" for a team bet; null when there is no count. */
-export function progress({ leg, value }: GradedLeg): string | null {
+const count = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
+
+/**
+ * Both counts of a leg that holds one side against the other. Team against
+ * team it is the score, the away team first as on the game card, of the part
+ * of the game the leg is on. Players have no names here, and his own is first.
+ */
+export function scoreOf({ leg, value, against }: GradedLeg): { away?: string; home?: string; score: string } | null {
+    if (leg.kind !== 'count' || !leg.minus?.length || value == null || against == null) return null;
+    const team = (side: Who[]) => (side.length === 1 && !side[0].playerId ? side[0].tri : undefined);
+    const sides = [
+        { tri: team(leg.of), n: count(value + against) },
+        { tri: team(leg.minus), n: count(against) },
+    ];
+    if (leg.games.some(g => g.home === sides[0].tri)) sides.reverse();
+    const [away, home] = sides;
+    return { away: away.tri, home: home.tri, score: `${away.n}–${home.n}` };
+}
+
+/** "0/1" toward an over, the count for an under, "DET 1–2 BUF" for a team bet; null when there is no count. */
+export function progress(g: GradedLeg): string | null {
+    const { leg, value } = g;
     if (value == null || leg.kind !== 'count') return null;
-    if (leg.minus?.length) return value === 0 ? 'Tied' : `${value > 0 ? 'Up' : 'Down'} ${Math.abs(value)}`;
-    const n = Number.isInteger(value) ? String(value) : value.toFixed(1);
-    return leg.side === 'over' ? `${n}/${overTarget(leg.line)}` : n;
+    const s = scoreOf(g);
+    if (s) return join(s.away, s.score, s.home);
+    return leg.side === 'over' ? `${count(value)}/${overTarget(leg.line)}` : count(value);
 }
 
 /** The crest beside a leg: its one team, or none. */

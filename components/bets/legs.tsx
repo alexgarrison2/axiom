@@ -1,6 +1,6 @@
 import { Check, X } from 'lucide-react';
 import { Fragment, useEffect, useRef, type ReactNode } from 'react';
-import { dots, legTeam, played, progress } from '@/lib/bets/format';
+import { dots, legTeam, played, progress, scoreOf } from '@/lib/bets/format';
 import { isOpen, type Entry, type Pick } from '@/lib/bets/order';
 import type { GradedLeg, Leg, Status } from '@/lib/bets/types';
 import type { LiveGame } from '@/lib/matchup/lifecycle';
@@ -30,13 +30,24 @@ interface MarkProps {
     under?: boolean;
 }
 
+/** How a mark looks when a flash has it lit, and when it has it out. */
+type Blink = (color: string) => [lit: Keyframe, out: Keyframe];
+const DOT: Blink = color => [
+    { backgroundColor: color, borderColor: color, boxShadow: `0 0 0 3px color-mix(in srgb, ${color} 35%, transparent), 0 0 12px ${color}` },
+    { backgroundColor: 'transparent', borderColor: color, boxShadow: 'none' },
+];
+const TEXT: Blink = color => [
+    { color, opacity: 1 },
+    { color, opacity: 0.1 },
+];
+
 /**
  * Flashes a mark whose `level` changed, then leaves it as it now is: in its own
  * colour when it went up, in red when it went down (the scorers do take shots
  * back). It waits until the mark is on screen, so what changed further down the
  * page, or while the phone was put away, is seen too.
  */
-function useFlash(level: number, { dead, under }: MarkProps) {
+function useFlash(level: number, { dead, under }: MarkProps, blink = DOT) {
     const ref = useRef<HTMLSpanElement>(null);
     const seen = useRef(level);
     useEffect(() => {
@@ -46,18 +57,16 @@ function useFlash(level: number, { dead, under }: MarkProps) {
             entries => {
                 if (!entries.some(e => e.isIntersecting)) return;
                 watch.disconnect();
-                const color = level < seen.current && !under ? 'var(--neg)' : 'currentColor';
+                const [lit, out] = blink(level < seen.current && !under ? 'var(--neg)' : 'currentColor');
                 seen.current = level;
                 if (dead || prefersReducedMotion()) return;
-                const lit = { backgroundColor: color, borderColor: color, boxShadow: `0 0 0 3px color-mix(in srgb, ${color} 35%, transparent), 0 0 12px ${color}` };
-                const out = { backgroundColor: 'transparent', borderColor: color, boxShadow: 'none' };
                 el.animate([lit, out, lit, out, lit, out, { ...lit, offset: 0.85 }], 2600);
             },
             { rootMargin: clearOfBars() },
         );
         watch.observe(el);
         return () => watch.disconnect();
-    }, [level, dead, under]);
+    }, [level, dead, under, blink]);
     return ref;
 }
 
@@ -94,22 +103,38 @@ function Bar({ have, need, ...mark }: MarkProps & { have: number; need: number }
     );
 }
 
+/** A team bet's score. A goal blinks, in red when it comes off the board again. */
+function Score({ g, ...mark }: MarkProps & { g: GradedLeg }) {
+    const { away, home, score } = scoreOf(g) ?? {};
+    const ref = useFlash((g.value ?? 0) + 2 * (g.against ?? 0), mark, TEXT);
+    const team = 'font-normal text-fg-3';
+    return (
+        <span>
+            {away ? <span className={team}>{away} </span> : null}
+            <span ref={ref} className="text-body leading-none">
+                {score}
+            </span>
+            {home ? <span className={team}> {home}</span> : null}
+        </span>
+    );
+}
+
 /** One leg's dots, after the first `from` that a lower mark has already shown. */
-function Dots({ g, from, small, dead, lead }: { g: GradedLeg; from: number; small?: boolean; dead?: boolean; lead?: boolean }) {
+function Dots({ g, from, small, dead, score }: { g: GradedLeg; from: number; small?: boolean; dead?: boolean; score?: boolean }) {
     const { leg, status } = g;
     const d = dots(g);
     const count = progress(g);
     const settled = status === 'won' || status === 'lost';
     const long = !!d && d.need > MAX_DOTS;
-    const margin = leg.kind === 'count' && !!leg.minus?.length;
     // Once it is in, the dot says it all; a long count that fell short still gives its number.
-    const text = !d ? WORD[status] : (long && status !== 'won') || (margin && lead && !settled) ? count : null;
+    const text = !d ? WORD[status] : long && status !== 'won' ? count : null;
+    const scored = score && d && !settled && scoreOf(g) !== null;
     // An under fills up toward losing, so its dots are plain rather than in the colour of progress.
     const under = status === 'live' && leg.kind === 'count' && leg.side === 'under';
     const mark = { small, under, dead: dead && isOpen(g) };
     return (
         <span className={cn('flex items-center gap-1.5', mark.dead ? 'text-fg-3' : under ? 'text-fg-1' : TONE[status])}>
-            {text ? <span>{text}</span> : null}
+            {scored ? <Score g={g} {...mark} /> : text ? <span>{text}</span> : null}
             {d ? (
                 <span aria-hidden="true" className={cn('flex items-center', small ? 'gap-[3px]' : 'gap-1')}>
                     {long ? (
@@ -125,7 +150,7 @@ function Dots({ g, from, small, dead, lead }: { g: GradedLeg; from: number; smal
                     )}
                 </span>
             ) : null}
-            <span className="sr-only">{[text ? null : count, text === WORD[status] ? null : WORD[status]].filter(Boolean).join(', ')}</span>
+            <span className="sr-only">{[text || scored ? null : count, text === WORD[status] ? null : WORD[status]].filter(Boolean).join(', ')}</span>
         </span>
     );
 }
@@ -133,17 +158,17 @@ function Dots({ g, from, small, dead, lead }: { g: GradedLeg; from: number; smal
 /**
  * How a pick stands: a dot for each thing it needs, the last one with a ✓ when
  * it cashes. A stat bet at two marks is one run of dots with a ✓ in the 2nd
- * and the 3rd for 2+ and 3+ shots. A long count is "17/28" and a bar. `lead`
- * adds "Up 1" to a team bet where the score is not already beside it.
+ * and the 3rd for 2+ and 3+ shots. A long count is "17/28" and a bar. `score`
+ * gives a team bet its score, for where no game card has it right above.
  */
-export function Standing({ pick: { legs, dead }, small, lead }: { pick: Pick; small?: boolean; lead?: boolean }) {
+export function Standing({ pick: { legs, dead }, small, score }: { pick: Pick; small?: boolean; score?: boolean }) {
     const top = legs[legs.length - 1];
     // A bar shows one mark at a time: the next one to reach.
     const shown = (dots(top)?.need ?? 0) > MAX_DOTS ? [legs.find(isOpen) ?? top] : dots(top) ? legs : [top];
     return (
         <span className={cn('flex items-center justify-self-end whitespace-nowrap text-caption font-bold tabular-nums', small ? 'gap-[3px]' : 'gap-1')}>
             {shown.map((g, i) => (
-                <Dots key={i} g={g} from={i ? (dots(shown[i - 1])?.need ?? 0) : 0} small={small} dead={dead} lead={lead} />
+                <Dots key={i} g={g} from={i ? (dots(shown[i - 1])?.need ?? 0) : 0} small={small} dead={dead} score={score} />
             ))}
         </span>
     );
@@ -182,7 +207,7 @@ function Crests({ leg }: { leg: Leg }) {
 }
 
 /** The name once, then a line for each market: what it is and its dots. */
-export function Picks({ name, picks, small, lead, className }: { name: string; picks: Pick[]; small?: boolean; lead?: boolean; className?: string }) {
+export function Picks({ name, picks, small, score, className }: { name: string; picks: Pick[]; small?: boolean; score?: boolean; className?: string }) {
     const muted = picks.every(p => p.dead && p.legs.every(isOpen));
     return (
         <span className={cn('grid min-w-0 grid-cols-[minmax(0,auto)_minmax(0,auto)_1fr] items-center gap-x-2 gap-y-1', className)}>
@@ -194,7 +219,7 @@ export function Picks({ name, picks, small, lead, className }: { name: string; p
                     <span title={p.label || undefined} className={cn('truncate text-fg-3', small ? 'text-micro' : 'text-caption')}>
                         {p.label}
                     </span>
-                    <Standing pick={p} small={small} lead={lead} />
+                    <Standing pick={p} small={small} score={score} />
                 </Fragment>
             ))}
         </span>
@@ -202,12 +227,12 @@ export function Picks({ name, picks, small, lead, className }: { name: string; p
 }
 
 /** One player's (or team's) bets beside the crest. `children` goes on a line of its own under them. */
-export function EntryRow({ entry: { name, picks }, lead, children }: { entry: Entry; lead?: boolean; children?: ReactNode }) {
+export function EntryRow({ entry: { name, picks }, score, children }: { entry: Entry; score?: boolean; children?: ReactNode }) {
     return (
         <span className="flex min-w-0 items-center gap-2">
             <Crests leg={picks[0].legs[0].leg} />
             <span className="flex min-w-0 flex-1 flex-col gap-1">
-                <Picks name={name} picks={picks} lead={lead} className="text-body" />
+                <Picks name={name} picks={picks} score={score} className="text-body" />
                 {children}
             </span>
         </span>

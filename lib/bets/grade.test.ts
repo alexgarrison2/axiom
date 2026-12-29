@@ -257,7 +257,16 @@ describe('what a row shows', () => {
         expect([0, 1, 2].map(v => show(margin('WPG', 1.5), v))).toEqual(['○○', '●○', '●●']);
         expect([null, -2, -1, 0].map(v => show(margin('WPG', -1.5), v))).toEqual(['○', '○', '●', '●']);
         expect([0, 1].map(v => show(margin('WPG', 0, { side: 'exactly' }), v))).toEqual(['●', '○']);
-        expect([-2, 0, 1].map(value => progress({ leg: margin('WPG', 0), status: 'live', value, startsAt: null }))).toEqual(['Down 2', 'Tied', 'Up 1']);
+    });
+
+    it('gives a team bet the score, away team first, of the part of the game it is on', () => {
+        const plays = [goal(1, '05:00', SJS, 11), goal(1, '09:00', WPG, 21), goal(2, '03:00', WPG, 22)];
+        const stats = { 11: { sog: 4 }, 21: { sog: 1 } };
+        const says = (leg: Leg) => progress(gradeLeg(leg, facts(box({ period: 2, score: [1, 2], stats }), plays)));
+        expect([margin('WPG', 0), margin('SJS', -1.5), margin('WPG', 0, { per: 'p2' }), margin('WPG', 0, { per: 'p3' })].map(says)).toEqual(['SJS 1–2 WPG', 'SJS 1–2 WPG', 'SJS 0–1 WPG', null]);
+        // Two players have no home and away: his own count is first.
+        const [shark, jet] = [who(11, 'Macklin Celebrini'), who(21, 'Kyle Connor', 'WPG')];
+        expect([[shark, jet], [jet, shark]].map(([a, b]) => says(prop({ of: [a], minus: [b], stats: ['shots'], line: 0 })))).toEqual(['4–1', '1–4']);
     });
 
     it('fills the game line period by period', () => {
