@@ -254,3 +254,27 @@ it('flashes an under in its plain colour both ways, and a long count as a bar an
     expect(colors(one(27.5, 'over', 26), one(27.5, 'over', 27), one(27.5, 'over', 26), one(27.5, 'over', 28, 'won'))).toEqual(['currentColor', 'var(--neg)', 'currentColor']);
     expect(drawn(screen.getByRole('button'))).toBe('✓');
 });
+
+it('draws a day total as rows of ten and one large dot that wins it', () => {
+    const day = (value: number | null, status: GradedLeg['status']) => {
+        const games = ['1', '2'].map(n => ({ gameId: n, date: '2026-12-28', away: 'SJS', home: 'WPG' }));
+        const total = leg('', { leg: { kind: 'count', games, of: games.map(g => ({ gameId: g.gameId, tri: g.away })), stats: ['goals'], side: 'over', line: 50.5, label: '51+ away goals' }, value, status });
+        return <DayBets bets={bets([slip('a', [total], { status })])} />;
+    };
+    const { rerender } = render(day(null, 'pending'));
+    const row = screen.getAllByRole('listitem')[1];
+    const large = () => marks(row).filter(m => m.classList.contains('h-11'));
+    expect(drawn(row)).toBe('○'.repeat(51));
+    expect(large()).toEqual([marks(row)[50]]);
+
+    rerender(day(14, 'live'));
+    expect(drawn(row)).toBe('●'.repeat(14) + '○'.repeat(37));
+    expect(row.textContent).toContain('14/51');
+    Watch.look();
+    expect(flashes.map(f => marks(row).indexOf(f.mark))).toEqual(Array.from({ length: 14 }, (_, i) => i));
+
+    rerender(day(38, 'lost'));
+    expect(drawn(row)).toBe('●'.repeat(38) + '○'.repeat(12) + '✕');
+    rerender(day(53, 'won'));
+    expect(drawn(row)).toBe('●'.repeat(50) + '✓');
+});
