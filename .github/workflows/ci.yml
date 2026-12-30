@@ -109,6 +109,8 @@ jobs:
           fi
 
       - name: Data contract (pipeline/validate_outputs.py)
+        env:
+          PONYXG_VALIDATE_ALLOW: ${{ vars.VALIDATE_ALLOW }}   # as in update_data.yml
         run: |
           if [ -f pipeline/validate_outputs.py ]; then
             python pipeline/validate_outputs.py
@@ -120,6 +122,7 @@ jobs:
         if: inputs.pr
         env:
           VARS: ${{ toJSON(vars) }}
+          PONYXG_VALIDATE_ALLOW: ${{ vars.VALIDATE_ALLOW }}
         run: python scripts/security_fixes.py rehearse
 
   site:

@@ -9,7 +9,9 @@ GitHub (Dependabot) opens a pull request for every security alert that has a fix
 workflow runs `pick`, then all of CI plus `rehearse` on the current main with each picked fix on top,
 then `finish`.  A fix is merged when every check passed; anything else is tried again on the next run.
 
-Two rules that are not about tests:
+Three rules that are not about tests:
+  * One fix per run, the worst hole first, and none when somebody changed the code meanwhile: what
+    goes in is what was tested.
   * A release younger than MIN_AGE waits, because tampered releases are usually found within days.
     A critical hole in something the site or the data job uses does not wait.
   * An alert still open after LIMIT goes into one issue for the owner, which closes itself once
@@ -32,6 +34,7 @@ MIN_AGE = timedelta(days=3)
 LIMIT = timedelta(days=7)
 LIMIT_CRITICAL = timedelta(days=2)
 ISSUE = "Security fix needs a hand"
+BOT = "github-actions[bot]"
 MANIFEST = "public/data/manifest.json"
 SEVERITIES = ["low", "medium", "high", "critical"]
 
@@ -50,6 +53,10 @@ def api(path, method="GET", **fields):
 
 def when(stamp):
     return datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+
+
+def severity(alerts):
+    return max((alert["security_advisory"]["severity"] for alert in alerts), key=SEVERITIES.index)
 
 
 def open_alerts():
@@ -89,30 +96,30 @@ def too_new(changes, now):
 
 
 def open_fixes(now):
-    """Dependabot's fixes for alerts that are open now: {pr, head, packages, wait}, wait = why it
-    can't be tested yet.  An ordinary version bump, or a fix main already has, is not one."""
+    """Dependabot's fixes for alerts that are open now, the worst first: {pr, head, packages, severity,
+    wait}, wait = why it can't be tested yet.  A version bump, or a fix main already has, is not one."""
     alerts, fixes = open_alerts(), []
     for pr in api("pulls?state=open&per_page=100"):
         if pr["user"]["login"] != "dependabot[bot]" or (pr["head"]["repo"] or {}).get("full_name") != REPO:
             continue
         head = pr["head"]["sha"]
         changes = api(f"dependency-graph/compare/{pr['base']['ref']}...{head}")
-        holes = [c for c in changes
-                 if c["change_type"] == "removed" and c["vulnerabilities"] and c["name"].lower() in alerts]
-        if not holes:
+        packages = alerts.keys() & {c["name"].lower() for c in changes
+                                    if c["change_type"] == "removed" and c["vulnerabilities"]}
+        if not packages:
             continue
-        urgent = any(hole["severity"] == "critical" for c in holes if c["scope"] != "development"
-                     for hole in c["vulnerabilities"])
+        closes = [alert for name in packages for alert in alerts[name]]
+        in_use = [alert for alert in closes if alert["dependency"]["scope"] != "development"]
         detail = api(f"pulls/{pr['number']}")
         if detail["mergeable"] is False:
             wait = "it conflicts with a newer change (GitHub redoes it by itself)"
         elif detail["commits"] != 1:
             wait = "somebody changed it by hand"
         else:
-            wait = "" if urgent else too_new(changes, now)
-        fixes.append({"pr": pr["number"], "head": head, "wait": wait,
-                      "packages": sorted({c["name"].lower() for c in holes})})
-    return fixes
+            wait = "" if in_use and severity(in_use) == "critical" else too_new(changes, now)
+        fixes.append({"pr": pr["number"], "head": head, "packages": sorted(packages),
+                      "severity": severity(closes), "wait": wait})
+    return sorted(fixes, key=lambda fix: (-SEVERITIES.index(fix["severity"]), fix["pr"]))
 
 
 def pick():
@@ -157,11 +164,23 @@ def failed_checks(fix):
     return [name for name, result in results.items() if result != "success"]
 
 
+def code_changed():
+    """Whether main got anything but the data jobs' commits since the one these tests ran on."""
+    for commit in api("commits?sha=main&per_page=100"):
+        if commit["sha"] == os.environ["GITHUB_SHA"]:
+            return False
+        if (commit["author"] or {}).get("login") != BOT:
+            return True
+    return True
+
+
 def install(fix):
     """Merge a fix that passed everything.  Returns why it did not go in, '' when it did."""
     failed = failed_checks(fix)
     if failed:
         return f"it does not pass: {', '.join(failed)}"
+    if code_changed():
+        return "another change went in while it was being tested"
     try:
         api(f"pulls/{fix['pr']}/merge", "PUT", merge_method="rebase", sha=fix["head"])
     except subprocess.CalledProcessError as error:
@@ -173,10 +192,10 @@ def still_open(alerts, fixes, now):
     """One line per package whose alert has been open for too long; [] when there is none."""
     lines = []
     for name, found in sorted(alerts.items()):
-        severity = max((a["security_advisory"]["severity"] for a in found), key=SEVERITIES.index)
         since = min(when(a["created_at"]) for a in found)
         fix = next((f for f in fixes if name in f["packages"]), None)
-        if now - since < (LIMIT_CRITICAL if severity == "critical" else LIMIT) or (fix and not fix["wait"]):
+        limit = LIMIT_CRITICAL if severity(found) == "critical" else LIMIT
+        if now - since < limit or (fix and not fix["wait"]):
             continue
         if fix:
             why = f"the fix in #{fix['pr']} is not in, because {fix['wait']}"
@@ -184,18 +203,24 @@ def still_open(alerts, fixes, now):
             why = "GitHub could not prepare a fix by itself"
         else:
             why = "there is no fixed version yet"
-        lines.append(f"- **{name}** ({severity}, open since {since:%B} {since.day}): {why}")
+        lines.append(f"- **{name}** ({severity(found)}, open since {since:%B} {since.day}): {why}")
     return lines
 
 
-def tell(body):
-    """Open or update the one issue for the owner; with nothing to tell, close it."""
-    found = next((i for i in api("issues?state=open&per_page=100")
-                  if i["title"] == ISSUE and "pull_request" not in i), None)
-    if body and found:
-        api(f"issues/{found['number']}", "PATCH", body=body)
-    elif body:
+def tell(lines):
+    """Keep the one issue for the owner in step with what is stuck; with nothing stuck, close it."""
+    found = next((issue for issue in api(f"issues?state=open&creator={urllib.parse.quote(BOT)}&per_page=100")
+                  if issue["title"] == ISSUE), None)
+    body = "\n".join(["Security holes that are still open, because the automatic fix has not worked:", "", *lines, "",
+                      f"It is tried again twice a day, and this issue closes itself once nothing is left. Last try: {RUN_URL}"])
+    if lines and not found:
         api("issues", "POST", title=ISSUE, body=body, **{"assignees[]": REPO.split("/")[0]})
+    elif lines:
+        api(f"issues/{found['number']}", "PATCH", body=body)
+        # GitHub sends no mail for an edited text, so what was not in it before gets a comment too
+        new = [line for line in lines if line.split(",")[0] not in found["body"]]
+        if new:
+            api(f"issues/{found['number']}/comments", "POST", body="\n".join(["New:", "", *new]))
     elif found:
         api(f"issues/{found['number']}/comments", "POST", body=f"Nothing is left: {RUN_URL}")
         api(f"issues/{found['number']}", "PATCH", state="closed")
@@ -210,13 +235,10 @@ def finish():
                 log(f"PR {fix['pr']} ({', '.join(fix['packages'])}): {fix['wait'] or 'merged'}")
         lines = still_open(open_alerts(), fixes, datetime.now(timezone.utc))
     except Exception as error:
-        tell(f"The job that installs security fixes broke ({error!r}), so new fixes are not going in.\n\n"
-             f"Last try: {RUN_URL}")
+        tell([f"- **the job itself** broke, so no new fix goes in: {error!r}"])
         raise
     log("\n".join(lines) or "nothing has been open for too long")
-    tell("\n".join(["These security holes are still open. The automatic fix has not worked:", "", *lines, "",
-                    "It is tried again twice a day, and this issue closes itself once nothing is left. "
-                    f"Last try: {RUN_URL}"]) if lines else "")
+    tell(lines)
 
 
 if __name__ == "__main__":
