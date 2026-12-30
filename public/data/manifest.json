@@ -34,12 +34,12 @@
     },
     "dfo_goalies": {
       "pages": 2,
-      "fetched_at": "2026-12-30T18:02:29Z"
+      "fetched_at": "2026-12-30T18:51:51Z"
     },
     "espn_injuries": {
       "entries": 104,
       "matched": 100,
-      "fetched_at": "2026-12-30T18:02:35Z"
+      "fetched_at": "2026-12-30T18:51:55Z"
     },
     "odds": {
       "games": 13,
@@ -49,7 +49,7 @@
         "bovada": 5,
         "espn": 8
       },
-      "fetched_at": "2026-12-30T18:02:37Z"
+      "fetched_at": "2026-12-30T18:51:57Z"
     },
     "bu_bundle": {
       "built_at": "2026-12-30T17:00:18+00:00",
@@ -58,7 +58,7 @@
       "season": "20262027",
       "age_h": 0.4,
       "flag": "on",
-      "fetched_at": "2026-12-30T18:02:42Z",
+      "fetched_at": "2026-12-30T18:52:02Z",
       "missing_days": 0
     },
     "player_ratings": {
@@ -69,7 +69,7 @@
       "fetched_at": "2026-12-30T12:06:57Z"
     },
     "player_props": {
-      "fetched_at": "2026-12-30T18:02:40Z",
+      "fetched_at": "2026-12-30T18:52:00Z",
       "games": 5
     },
     "skater_games": {
@@ -84,7 +84,7 @@
   "schema_version": 1,
   "season_id": "20262027",
   "season_label": "2026-27",
-  "generated_at": "2026-12-30T18:04:29Z",
+  "generated_at": "2026-12-30T18:53:19Z",
   "mode": "lite",
   "games_played_current_season": 636,
   "phase": {
@@ -108,49 +108,49 @@
       "stage": "upcoming_games",
       "status": "ok",
       "rows_written": 13,
-      "seconds": 6.3,
+      "seconds": 3.1,
       "required": true
     },
     {
       "stage": "injuries",
       "status": "ok",
       "rows_written": 104,
-      "seconds": 0.5,
+      "seconds": 0.6,
       "required": false
     },
     {
       "stage": "clinch_status",
       "status": "ok",
       "rows_written": 0,
-      "seconds": 0.1,
+      "seconds": 0.0,
       "required": false
     },
     {
       "stage": "player_boxscores",
       "status": "ok",
       "rows_written": 0,
-      "seconds": 0.1,
+      "seconds": 0.0,
       "required": false
     },
     {
       "stage": "odds",
       "status": "ok",
       "rows_written": 13,
-      "seconds": 2.0,
+      "seconds": 2.6,
       "required": false
     },
     {
       "stage": "player_props",
       "status": "ok",
       "rows_written": 763,
-      "seconds": 2.5,
+      "seconds": 2.8,
       "required": false
     },
     {
       "stage": "goalie_stats",
       "status": "ok",
       "rows_written": 108,
-      "seconds": 0.7,
+      "seconds": 0.9,
       "required": false
     },
     {
@@ -183,13 +183,13 @@
       "rows_written": 0,
       "seconds": 0.0,
       "required": true,
-      "reason": "6.0h old"
+      "reason": "6.8h old"
     },
     {
       "stage": "bu_bundle",
       "status": "ok",
       "rows_written": 0,
-      "seconds": 1.4,
+      "seconds": 1.2,
       "required": false,
       "reason": "636 games of 20262027, through 2026-12-29, PONYXG_BU=on"
     },
@@ -197,7 +197,7 @@
       "stage": "predict",
       "status": "ok",
       "rows_written": 13,
-      "seconds": 56.5,
+      "seconds": 39.9,
       "required": true
     },
     {
@@ -211,35 +211,35 @@
       "stage": "props_board",
       "status": "ok",
       "rows_written": 837,
-      "seconds": 7.3,
+      "seconds": 5.4,
       "required": false
     },
     {
       "stage": "implications",
       "status": "ok",
       "rows_written": 0,
-      "seconds": 32.8,
+      "seconds": 23.9,
       "required": false
     },
     {
       "stage": "prediction_history",
       "status": "ok",
       "rows_written": 0,
-      "seconds": 7.8,
+      "seconds": 5.3,
       "required": true
     },
     {
       "stage": "model_report",
       "status": "ok",
       "rows_written": 634,
-      "seconds": 0.6,
+      "seconds": 0.5,
       "required": true
     },
     {
       "stage": "bet_ledger",
       "status": "ok",
       "rows_written": 1655,
-      "seconds": 2.3,
+      "seconds": 1.8,
       "required": true
     },
     {
@@ -252,15 +252,15 @@
   ],
   "ok": true,
   "run": {
-    "started_at": "2026-12-30T18:02:28Z",
-    "finished_at": "2026-12-30T18:04:29Z",
-    "seconds": 120.8,
-    "github_run_id": "52808482102"
+    "started_at": "2026-12-30T18:51:51Z",
+    "finished_at": "2026-12-30T18:53:19Z",
+    "seconds": 88.1,
+    "github_run_id": "52817173944"
   },
   "last_full_attempt": "2026-12-30T12:09:31Z",
   "last_full_run": "2026-12-30T12:09:31Z",
   "stale": {},
-  "last_lite_attempt": "2026-12-30T18:04:29Z",
-  "last_lite_run": "2026-12-30T18:04:29Z",
+  "last_lite_attempt": "2026-12-30T18:53:19Z",
+  "last_lite_run": "2026-12-30T18:53:19Z",
   "stale_since": {}
 }
