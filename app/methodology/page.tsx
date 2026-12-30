@@ -526,11 +526,12 @@ export default function MethodologyPage() {
                                 <Key sample={<span className="label text-fg-1">Recent games</span>}>
                                     The last 10, the newest on the right: opponent, result, the team&apos;s share of that game&apos;s expected goals, then a
                                     block for every power play and every penalty kill. Green is a power-play goal, red a goal allowed while short-handed, grey
-                                    a chance that came to nothing. A hollow result went to overtime (OT) or a shootout (SO).
+                                    a chance that came to nothing. A hollow result went to overtime (OT) or a shootout (SO). A blue dot marks the games
+                                    tonight&apos;s starter started, with the record in them beside his name.
                                 </Key>
                                 <Key sample={<span className="label text-fg-1">Meetings</span>}>
                                     The last five games between the two, the newest on the right, each in the colour of the team that won it: the score, the
-                                    goalies who started, shots on goal, and power-play goals out of chances.
+                                    goalies who started (tonight&apos;s in bold), shots on goal, and power-play goals out of chances.
                                 </Key>
                                 <Key sample={<span className="label text-fg-1">Playoff odds</span>}>
                                     The mark is each team&apos;s chance to make the playoffs now. Green is what a regulation win tonight adds, red what a
