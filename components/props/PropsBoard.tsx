@@ -123,12 +123,12 @@ function AgainstRank({ a }: { a: Against }) {
     );
 }
 
-/** What makes a game like tonight's, once for both teams of one game: the whole slate says it on every row. */
-function Alike({ game }: { game: PropGame }) {
+/** What makes a game like tonight's, once for both teams of one game (the whole slate says it on every row): white, and cyan while only such games count. */
+function Alike({ game, on }: { game: PropGame; on: boolean }) {
     const sides = [game.away, game.home].map((tri, home) => ({ tri, cuts: tonightCuts({ home }, game) }));
     const own = (c: Cut) => c === 'home' || c === 'road' || c === 'b2b';
     return (
-        <p className="flex items-center gap-1.5 text-brand cq-max-lg:hidden">
+        <p className={cn('flex items-center gap-1.5 cq-max-lg:hidden', on ? 'text-brand' : 'text-fg-1')}>
             {sides.map(({ tri, cuts }) => (
                 <React.Fragment key={tri}>
                     <TeamLogo tri={tri} size={18} /> {cuts.filter(own).map(c => cutName(c)).join(' ')}
@@ -301,7 +301,7 @@ export default function PropsBoard({ games: serverGames = [], slateDate, game, s
 
     // Phones: the filter chips scroll with the page; only the stat and line stay pinned.
     const chips = (className: string) => (
-        <div role="group" aria-label="Filters" className={cn('-mx-[--gutter] flex items-center gap-2 overflow-x-auto px-[--gutter] pb-0.5 scrollbar-hide cq-lg:mx-0 cq-lg:flex-wrap cq-lg:px-0', className)}>
+        <div role="group" aria-label="Filters" className={cn('-mx-[--gutter] flex items-center gap-2 overflow-x-auto px-[--gutter] pb-0.5 scrollbar-hide cq-lg:mx-0 cq-lg:px-0', one && 'cq-lg:gap-1.5', className)}>
             {one
                 ? doc?.games.flatMap(g => [g.away, g.home]).map(tri => (
                       <FilterChip key={tri} selected={filter.team === tri} onSelectedChange={on => update({ team: on ? tri : null })} className="pl-2" leading={<TeamLogo tri={tri} size={24} />}>
@@ -429,39 +429,42 @@ export default function PropsBoard({ games: serverGames = [], slateDate, game, s
                         className="w-full cq-lg:w-auto"
                         optionClassName={cn('flex-1 px-2 cq-lg:min-h-10 cq-lg:flex-none cq-lg:tracking-[0.08em] md:cq-lg:text-base', one ? 'cq-lg:px-3' : 'cq-lg:px-4')}
                     />
-                    {lineOptions.length > 1 ? (
-                        <Segmented label={`${cat.label} line`} size="sm" value={lineValue} onChange={v => setChoice(v)} options={lineOptions} optionClassName={cn('px-1.5 [@container(max-width:21.375rem)]:px-1', one ? 'cq-lg:px-2.5' : 'cq-lg:px-3')} />
-                    ) : (
-                        <span className="px-2 text-micro font-medium uppercase tracking-label text-fg-3">{cat.lines[0].label}</span>
-                    )}
-                    {view === 'tonight' ? (
-                        <FilterChip
-                            selected={liked}
-                            onSelectedChange={on => {
-                                setLiked(on);
-                                setLikeDoc(d => d ?? undefined);
-                            }}
-                            title="Count only games like his game tonight: home or road, time of day, division and rest"
-                            className="cq-max-lg:px-1.5"
-                        >
-                            Like tonight
-                        </FilterChip>
-                    ) : null}
-                    {one ? null : (
-                        <>
-                            <label htmlFor={`${searchId}-md`} className="sr-only">
-                                Search skaters or teams
-                            </label>
-                            <Input
-                                id={`${searchId}-md`}
-                                type="search"
-                                placeholder="SEARCH"
-                                value={filter.q}
-                                onChange={e => update({ q: e.target.value })}
-                                className="hidden placeholder:tracking-label cq-lg:ml-auto cq-lg:block cq-lg:min-w-[6.5rem] cq-lg:max-w-56 cq-lg:flex-1"
-                            />
-                        </>
-                    )}
+                    {/* A stat offers one line or five. This half never wraps and is as high on all of them, so the table keeps its place. */}
+                    <div className={cn('flex min-w-0 basis-full items-center gap-2', one ? 'cq-lg:flex-1' : 'cq-3xl:flex-1')}>
+                        {lineOptions.length > 1 ? (
+                            <Segmented label={`${cat.label} line`} size="sm" value={lineValue} onChange={v => setChoice(v)} options={lineOptions} className="[@container(max-width:21.375rem)]:gap-0" optionClassName={cn('px-1.5 [@container(max-width:21.375rem)]:px-1', one ? 'cq-lg:px-2.5' : 'cq-lg:px-3')} />
+                        ) : (
+                            <span className="flex min-h-9 items-center px-2 text-micro font-medium uppercase tracking-label text-fg-3 coarse:min-h-[3.25rem]">{cat.lines[0].label}</span>
+                        )}
+                        {view === 'tonight' ? (
+                            <FilterChip
+                                selected={liked}
+                                onSelectedChange={on => {
+                                    setLiked(on);
+                                    setLikeDoc(d => d ?? undefined);
+                                }}
+                                title="Count only games like his game tonight: home or road, time of day, division and rest"
+                                className="cq-max-lg:px-1.5"
+                            >
+                                Like tonight
+                            </FilterChip>
+                        ) : null}
+                        {one ? null : (
+                            <>
+                                <label htmlFor={`${searchId}-md`} className="sr-only">
+                                    Search skaters or teams
+                                </label>
+                                <Input
+                                    id={`${searchId}-md`}
+                                    type="search"
+                                    placeholder="SEARCH"
+                                    value={filter.q}
+                                    onChange={e => update({ q: e.target.value })}
+                                    className="hidden placeholder:tracking-label cq-lg:ml-auto cq-lg:block cq-lg:min-w-[6.5rem] cq-lg:max-w-56 cq-lg:flex-1"
+                                />
+                            </>
+                        )}
+                    </div>
                 </div>
                 {chips('cq-max-lg:hidden')}
             </div>
@@ -472,11 +475,13 @@ export default function PropsBoard({ games: serverGames = [], slateDate, game, s
                     <span className="text-fg-1">{doc ? rows.length : '…'}</span> {rows.length === 1 ? 'skater' : 'skaters'}
                     {view === 'tonight' && slateDate ? <span> · slate {slateDate}</span> : null}
                 </p>
-                {one && like && doc?.games[0] ? <Alike game={doc.games[0]} /> : null}
+                {one && doc?.games[0] ? <Alike game={doc.games[0]} on={!!like} /> : null}
                 <p className="flex items-center gap-1.5">
                     <span className="inline-block h-2.5 w-1.5 rounded-[1px] bg-brand" aria-hidden="true" /> over
                     <span className="ml-2 inline-block h-2.5 w-1.5 rounded-[1px] bg-[var(--mute)]" aria-hidden="true" /> under
-                    <span className="ml-2 inline-block h-2.5 w-1.5 rounded-[1px] bg-brand opacity-40" aria-hidden="true" /> {like ? 'earlier seasons' : seasons.prev}
+                    <span className="ml-2 inline-block h-2.5 w-1.5 rounded-[1px] bg-brand opacity-40" aria-hidden="true" />{' '}
+                    {/* As wide as the longer of its two names: a wrap here would move the table. */}
+                    <span className="after:invisible after:block after:h-0 after:content-['earlier_seasons']">{like ? 'earlier seasons' : seasons.prev}</span>
                 </p>
                 {likeDoc === null ? <p role="status" className="text-warn">Like tonight unavailable</p> : null}
                 {doc?.book_fetched_at && priced ? (
