@@ -5,7 +5,6 @@ import { MatchupCard } from '../../../components/matchup/MatchupCard';
 import { GoaliesPanel } from '../../../components/matchup/GoaliesPanel';
 import { LineupsPanel } from '../../../components/matchup/LineupsPanel';
 import { ArchiveCard } from '../../../components/matchup/ArchiveCard';
-import { ContextChips } from '../../../components/matchup/ContextChips';
 import { PreviewPanel } from '../../../components/matchup/PreviewPanel';
 import { WinBarLegend } from '../../../components/ui/win-bar';
 import type { LiveGame } from '../lifecycle';
@@ -197,26 +196,23 @@ describe('G1-9 coin flips', () => {
 });
 
 describe('G1-10 glossary links', () => {
-    it('links the legend to Reading a card and chips / tiles to glossary anchors', () => {
+    it('links the legend to Reading a card, and the confidence and rest lines to glossary anchors', () => {
         expect(READING_HREF).toBe('/methodology#reading');
         const legend = render(<WinBarLegend href={READING_HREF} />).container.querySelector('a')!;
         expect(legend.getAttribute('href')).toBe('/methodology#reading');
         expect(visible(legend)).toBe('Market Model');
         cleanup();
-        expect(termHref('b2b')).toBe('/methodology#term-rest');
+        expect(termHref('rest')).toBe('/methodology#term-rest');
         expect(termHref('conf')).toBe('/methodology#term-confidence');
         expect(termHref('nope')).toBeNull();
-        expect(CARD_ANCHORS).toContain('term-opener');
 
-        const b2b = withOverrides(pitPhi, {}, { home: { isB2b: true, gp: 1 } });
-        const chips = render(<ContextChips p={b2b} />).container;
-        const hrefs = [...chips.querySelectorAll('a')].map(a => a.getAttribute('href'));
-        expect(hrefs).toContain('/methodology#term-rest');
-        cleanup();
-
-        const why = render(<PreviewPanel p={withOverrides(pitPhi, { blendWeight: 0.2, confidenceGrade: null })} phase="pre" state={{ status: 'loading' }} implication={null} />).container;
-        expect([...why.querySelectorAll('a')].map(a => a.getAttribute('href'))).toContain('/methodology#term-rest');
-        expect(why.textContent).toContain('Forecast = model 20% + market 80%');
+        const b2b = withOverrides(pitPhi, { blendWeight: 0.2, confidenceGrade: 'C', breakdown: [{ factor: 'market', wp_delta_pts: 5 }] }, { home: { isB2b: true, gp: 1 } });
+        const sheet = render(<PreviewPanel p={b2b} phase="pre" state={{ status: 'loading' }} implication={null} />).container;
+        const link = (href: string) => [...sheet.querySelectorAll('a')].filter(a => a.getAttribute('href') === href).map(a => visible(a));
+        expect(link('/methodology#term-confidence')).toEqual(['Confidence Low']);
+        expect(link('/methodology#term-rest')).toContain('B2B');
+        // How much of the forecast is the market is on the Market bar.
+        expect([...sheet.querySelectorAll('li')].find(li => li.textContent?.startsWith('Market'))!.title).toContain('model 20%, market 80%');
     });
 });
 
@@ -234,7 +230,5 @@ describe('G1-10 anchors resolve', () => {
         expect(sections.has('reading')).toBe(true);
         const missing = CARD_ANCHORS.filter(a => !sections.has(a) && !terms.has(a));
         for (const a of missing) expect(PENDING_ANCHORS, `${a} does not resolve`).toContain(a);
-        // Rest / B2B, confidence, form, special teams, H2H and projected goals resolve today.
-        for (const a of ['term-rest', 'term-confidence', 'term-last-n', 'term-pp-pk', 'term-h2h', 'term-projected-goals']) expect(terms.has(a), a).toBe(true);
     });
 });

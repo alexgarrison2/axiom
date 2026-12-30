@@ -7,10 +7,11 @@
  * simply has fewer games. Tonight's game is never part of the form, and a
  * game can only count if it was played before tonight's date.
  */
-import { goalieMatchKey, ordinal, sideValues, type MatchupGame } from './matchup-stats';
+import { goalieMatchKey, ordinal, restBuckets, sideValues, type MatchupGame, type SideFilter } from './matchup-stats';
 import { SEASON_ID, SEASON_START_DATE } from '../season';
-import type { RecentGame } from '../../types/prediction';
+import type { Meeting, RecentGame } from '../../types/prediction';
 import { finalScore } from '../../utils/team-stats/game-row';
+import type { GameRow } from '../../utils/team-stats/types';
 
 export type Outcome = 'W' | 'L' | 'OTL';
 
@@ -192,6 +193,29 @@ export function streakOfEntries(entries: FormEntry[]): { outcome: Outcome; n: nu
 export function entryStartedBy(e: FormEntry, goalie: string | null | undefined): boolean {
     const key = goalieMatchKey(goalie);
     return !!key && goalieMatchKey(e.starter) === key;
+}
+
+/**
+ * The entries (newest first) the tape's filters keep, so the games drawn under the numbers are the very ones they
+ * count: settled in filterGames' order, venue and rest, then the last N of those, then the starter. Needs all of the
+ * season's entries: a game not logged yet gets its rest from the one before.
+ */
+export function entriesLike(entries: FormEntry[], f: SideFilter): FormEntry[] {
+    const rest = restBuckets(entries.map(e => e.date));
+    let picked = entries.filter((e, i) => (f.location === 'all' || e.home === (f.location === 'home')) && (f.rest === 'all' || (e.game?.rest ?? rest[i]) === f.rest));
+    if (f.last && f.last !== 'all') picked = picked.slice(0, f.last);
+    return f.starter ? picked.filter(e => entryStartedBy(e, f.starter)) : picked;
+}
+
+/** What a meeting shows of a game's row. */
+export const boxOf = ({ xgf, xga, sf, sa, ppg, ppo, ppga, pko, starter, oppStarter }: GameRow): Meeting['box'] => ({ xgf, xga, sf, sa, ppg, ppo, ppga, pko, starter, oppStarter });
+
+/** The last `n` games between the two, newest first: this season's from the away team's log, then the older ones. */
+export function meetingsOf(entries: FormEntry[], opp: string, before: Meeting[], n: number): Meeting[] {
+    const now = entries
+        .filter(e => e.opp === opp)
+        .map(e => ({ id: e.key, date: e.date, home: e.home, gf: e.gf, ga: e.ga, extra: e.extra, box: e.game ? boxOf(e.game.row) : null }));
+    return [...now, ...before].slice(0, n);
 }
 
 // ── league rank ─────────────────────────────────────────────────────────────

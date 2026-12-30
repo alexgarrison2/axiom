@@ -193,7 +193,6 @@ export function parseRow(row: RawRow, tv?: TvBroadcast[] | string | null): Predi
         marketFetchedAt: str(row.market_fetched_at),
         expectedTotal: num(row.expected_total),
         breakdown,
-        pickSummary: str(row.pick_summary),
         confidenceGrade: str(row.confidence_grade),
         confidenceNote: str(row.confidence_note),
         h2hGp: int(row.h2h_gp) ?? 0,

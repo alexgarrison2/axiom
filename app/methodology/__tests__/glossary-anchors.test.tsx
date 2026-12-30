@@ -13,7 +13,6 @@ vi.mock('server-only', () => ({}));
 const CARD_ANCHORS = [
     'term-b2b',
     'term-lean',
-    'term-opener',
     'term-wt',
     'term-po',
     'term-legacy',

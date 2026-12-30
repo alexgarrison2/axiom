@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import type { GoalieStart } from '../model';
+import type { GoalieStart } from '@/lib/goalie-start';
 import { Starts } from '../Starts';
 
 const night = (date: string, sa: number, ga: number, minutes: number, relieved: number): GoalieStart => [date, 'BOS', 1, sa, ga, 0.4, Number(date.replace(/-/g, '')), minutes, relieved];

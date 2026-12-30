@@ -4,6 +4,9 @@
  * empty: empty means "no data yet", never a neutral placeholder.
  */
 
+import type { GoalieStart } from '../lib/goalie-start';
+import type { GameRow } from '../utils/team-stats/types';
+
 export type Side = 'home' | 'away';
 
 export type GameState = 'FUT' | 'PRE' | 'LIVE' | 'CRIT' | 'FINAL' | 'OFF';
@@ -131,11 +134,6 @@ export interface Prediction {
     /** Legacy SiteHistory key "YYYY-MM-DD-Away-Home". */
     legacyId: string;
     seasonId: string;
-    /**
-     * Set by the slate (never parsed): every game on this day is a season
-     * opener for both teams, so the opener chip carries no information.
-     */
-    slateAllOpeners?: boolean;
     gameType: string; // "02" / "03"
     date: string; // NHL (Eastern) game date
     startTimeUtc: string;
@@ -156,7 +154,6 @@ export interface Prediction {
     marketFetchedAt: string | null;
     expectedTotal: number | null;
     breakdown: WpFactor[];
-    pickSummary: string | null;
     confidenceGrade: string | null;
     confidenceNote: string | null;
     h2hGp: number;
@@ -290,6 +287,22 @@ export interface GoalieView {
     gsaxCurGp?: number;
     /** Injury tag when the goalie is on IR / out ("IR", "Dec 30"). */
     injury?: { status: string; returnLabel: string | null } | null;
+    /** Where his GSAx rating stands among goalies who have played this season (1 = best); null before his first game. */
+    rank?: { rank: number; outOf: number } | null;
+    /** Tonight's starter only: his last starts, this season and last, newest last. */
+    starts?: GoalieStart[];
+}
+
+/** A game between tonight's two teams, told from the away team's side. */
+export interface Meeting {
+    id: string;
+    date: string;
+    home: boolean;
+    gf: number;
+    ga: number;
+    extra: 'OT' | 'SO' | null;
+    /** Its box score; null while the game log has not caught up. */
+    box: Pick<GameRow, 'xgf' | 'xga' | 'sf' | 'sa' | 'ppg' | 'ppo' | 'ppga' | 'pko' | 'starter' | 'oppStarter'> | null;
 }
 
 export interface SideDetails {
@@ -309,6 +322,10 @@ export interface MatchupDetails {
     away: SideDetails;
     /** Season id of the player ratings behind the lineup NET values (the RAPM file: this season). */
     impactSeason?: string | null;
+    /** The last games between the two before this season, newest first. */
+    meetings?: Meeting[];
+    /** How this season's picks at this level of confidence have done ("55-60"). */
+    tier?: { range: string; w: number; l: number } | null;
 }
 
 export interface MatchupDetailsPayload {

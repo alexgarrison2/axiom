@@ -308,13 +308,12 @@ describe('review fixes', () => {
         });
         const t = text(render(<WhyThisPick p={p} />).container);
         expect(t).toContain('Why: coin flip');
-        expect(t).toContain('50-50');
         cleanup();
         const clear = withOverrides(p, { breakdown: [{ factor: 'home_ice', label: 'Home ice', wp_delta_pts: 6 }] });
         expect(text(render(<WhyThisPick p={clear} />).container)).toContain('Why: PHI 56%');
     });
 
-    it('shows the lineup / starting-goalie factor as its own bar: label and number only', () => {
+    it('shows the lineup / starting-goalie factor as its own bar, on the side of the team it helps', () => {
         const p = withOverrides(byTeams(fixture('opening_night'), 'PIT', 'PHI'), {
             breakdown: [
                 { factor: 'home_ice', wp_delta_pts: 2 },
@@ -323,28 +322,42 @@ describe('review fixes', () => {
             ],
         });
         const { container } = render(<WhyThisPick p={p} />);
-        const rows = [...container.querySelectorAll('li')].map(li => text(li));
-        const row = rows.find(r => r.includes('Who plays'));
-        expect(row).toBeDefined();
-        expect(row).toContain('+2.4');
-        expect(row).toContain('PIT');
+        const row = container.querySelector<HTMLElement>('[data-row="lineup_goalie"]')!;
+        expect(text(row)).toContain('Who plays');
+        expect(text(row)).toContain('+2.4');
+        expect([...row.querySelectorAll<HTMLElement>('[data-bar]')].map(b => b.dataset.bar)).toEqual(['away']);
         // compactForClient drops the label of a factor the UI names itself
         expect(compactForClient(p).breakdown.find(f => f.factor === 'lineup_goalie')).toEqual({ factor: 'lineup_goalie', wp_delta_pts: -2.4 });
-        expect(container.querySelectorAll('[class*="whyFill"]').length).toBe(4);
+        expect(container.querySelectorAll('[data-row]').length).toBe(3);
     });
 
-    it('draws why-bars from the centre toward the team each factor helps', () => {
+    it('lists what helps each team, the most first, every bar on one scale, and names once what is worth under half a point', () => {
         const p = withOverrides(byTeams(fixture('opening_night'), 'PIT', 'PHI'), {
             breakdown: [
-                { factor: 'goaltending', wp_delta_pts: -3 },
                 { factor: 'home_ice', wp_delta_pts: 2 },
+                { factor: 'goaltending', wp_delta_pts: -10 },
+                { factor: 'strength_5v5', wp_delta_pts: 5 },
+                { factor: 'special_teams', wp_delta_pts: 0.3 },
+                { factor: 'rest', wp_delta_pts: 0 },
             ],
         });
         const { container } = render(<WhyThisPick p={p} />);
-        const fills = [...container.querySelectorAll<HTMLElement>('[class*="whyFill"]')];
-        expect(fills[0].style.right).toBe('50%');
-        expect(fills[1].style.left).toBe('50%');
-        expect(parseFloat(fills[0].style.width)).toBeGreaterThan(parseFloat(fills[1].style.width));
+        const rows = [...container.querySelectorAll<HTMLElement>('[data-row]')].map(li => {
+            const bar = li.querySelector<HTMLElement>('[data-bar]')!;
+            return [li.dataset.row, bar.dataset.bar, 100 - parseFloat(/([\d.]+)%/.exec(bar.style.clipPath)![1])];
+        });
+        expect(rows).toEqual([['goaltending', 'away', 100], ['strength_5v5', 'home', 50], ['home_ice', 'home', 20]]);
+        expect(visible(container)).toMatch(/Even PP \/ PK · Rest$/);
+        expect(container.querySelector('p[title]')!.getAttribute('title')).toContain('PP / PK PHI +0.3');
+    });
+
+    it('shows our record picking each team tonight’s way, except on a coin flip', () => {
+        const at = (home: number) => withOverrides(byTeams(fixture('opening_night'), 'PIT', 'PHI'), { breakdown: [{ factor: 'home_ice', wp_delta_pts: home - 50 }] }, { home: { winPct: home }, away: { winPct: 100 - home } });
+        const picks = { PIT: { pickedWin: [true], pickedLose: [true, false, true] }, PHI: { pickedWin: [true, true], pickedLose: [false] } };
+        const { container } = render(<WhyThisPick p={at(56)} picks={picks} />);
+        expect(visible(container)).toMatch(/PIT Picked to lose 2-1 PHI Picked to win 2-0/);
+        cleanup();
+        expect(visible(render(<WhyThisPick p={at(50)} picks={picks} />).container)).not.toContain('Picked');
     });
 
     it("labels the starter's GSAx as a regressed rating with its season window, plus the raw current GSAx and IR tag", () => {

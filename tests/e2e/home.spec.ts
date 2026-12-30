@@ -218,10 +218,10 @@ test.describe('home slate', () => {
         await page.goto(pregameSlate());
         const card = page.locator('article[id]').first();
         await card.locator('h2 button[aria-expanded]').click();
-        // Form, Matchup and Why merged into one Preview tab (55b49b745); the why-bars are its first section.
+        // The why-bars are the Preview tab's first section.
         await card.getByRole('radio', { name: 'Preview' }).click();
         await expect(card.getByRole('heading', { name: /^Why: / })).toHaveCount(1);
-        await expect(card.locator('[class*="whyFill"]').first()).toBeVisible();
+        await expect(card.locator('section[aria-labelledby^="why-"] [data-bar]').first()).toBeVisible();
         expect(await horizontalOverflow(page)).toBeLessThanOrEqual(1);
     });
 
@@ -230,16 +230,17 @@ test.describe('home slate', () => {
         const card = page.locator('article[id]').first();
         await card.locator('h2 button[aria-expanded]').click();
         await card.getByRole('radio', { name: 'Preview' }).click();
-        const rows = card.locator('section[aria-labelledby^="why-"] li');
-        await expect(rows.first()).toBeVisible();
-        const labels = await rows.allInnerTexts();
+        const why = card.locator('section[aria-labelledby^="why-"]');
+        await expect(why.locator('li').first()).toBeVisible();
+        // A bar per factor that helps a team, then one line naming those that help neither.
+        const labels = [...(await why.locator('li').allInnerTexts()), ...(await why.innerText()).split(/\n| · |Even /)];
         // The simulator folds the lineup into its 5v5 row ("5v5"); logit rows publish
         // 'lineup_goalie' ('who plays'), and older frozen rows keep 'lineup'.
         const sim = labels.find(t => /^5v5\b/i.test(t.trim()));
         const who = labels.find(t => /who plays/i.test(t));
         const old = labels.find(t => /^lineups/i.test(t.trim()));
         expect(sim ?? who ?? old).toBeTruthy();
-        if (who) expect(who).toMatch(/(\+\d+\.\d [A-Z]{3}|0\.0)/);
+        if (who) expect(who.trim()).toMatch(/^who plays(: \+\d+\.\d|$)/i);
     });
 
     test.describe('in a zone the server is not in', () => {

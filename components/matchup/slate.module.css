@@ -145,29 +145,6 @@
   color: var(--text-3);
 }
 
-/* Diverging why-bar: grows out from the centre line. */
-.why {
-  position: relative;
-  height: 8px;
-  border-radius: 4px;
-  background: var(--surface-2);
-}
-.why::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: -3px;
-  bottom: -3px;
-  width: 1px;
-  background: var(--mute);
-}
-.whyFill {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  border-radius: 4px;
-}
-
 /* ---- Rail + pane (desktop): the pane swaps games with a short slide + fade.
    Transform and opacity only; `data-dir` is the way the selection moved. */
 @keyframes paneInDown {

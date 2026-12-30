@@ -6,12 +6,17 @@ import { json, parseRecent, str, type RawRow } from './parse';
 import { buildIndex, leagueContext, lineupView, type DfoLineup } from './lineup-impact';
 import { parseRatings } from '../players/ratings';
 import { disambiguate, gsaxWindow, isCoinFlip, shortDate } from './format';
-import type { GoalieView, InjuryView, MatchupDetails, MatchupDetailsPayload, PickSummaries, SideDetails } from '../../types/prediction';
+import type { GoalieView, InjuryView, MatchupDetails, MatchupDetailsPayload, Meeting, PickSummaries, SideDetails } from '../../types/prediction';
+import type { GoalieStart } from '../goalie-start';
 import { SEASON_ID, SEASON_START_DATE } from '../season';
 import { byImpact, injuryImpactScorer, type InjuryImpact } from '../injury-impact';
+import { loadPonySeason } from '../pony/data';
 import { TEAM_CODES, TEAM_NAMES } from '../../components/ui/team-color';
 import { loadSeasonGames } from '../../utils/team-stats/server';
-import { goalieStartsGsax } from '../../utils/team-stats/game-row';
+import { finalScore, goalieStartsGsax } from '../../utils/team-stats/game-row';
+import { prevSeasonId } from '../../utils/team-stats/season';
+import type { GameRow } from '../../utils/team-stats/types';
+import { boxOf, resultOf } from './form';
 
 /*
  * Server loader for /api/matchup-details: lineups with player ratings (NET),
@@ -28,6 +33,7 @@ const READ = {
     ratings: () => fs.readFileSync(path.join(process.cwd(), 'public', 'data', 'player_ratings.json'), 'utf8'),
     lineups: () => fs.readFileSync(path.join(process.cwd(), 'public', 'data', 'team_lineups.json'), 'utf8'),
     history: () => fs.readFileSync(path.join(process.cwd(), 'data', 'prediction_history.json'), 'utf8'),
+    report: () => fs.readFileSync(path.join(process.cwd(), 'public', 'data', 'model_report.json'), 'utf8'),
 } as const;
 
 function readJson<T>(k: keyof typeof READ): T | null {
@@ -136,6 +142,82 @@ export function pickSummaries(hist: RawHistory[], teams?: string[]): PickSummari
     return out;
 }
 
+const fold = (n: string) => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+
+const seasonGamesOf = (season: string): GameRow[] => {
+    try {
+        return loadSeasonGames(season);
+    } catch {
+        return [];
+    }
+};
+
+/** Starts listed per goalie. */
+const STARTS = 5;
+/** Seconds of another goalie's play that make a start one he was taken out of (pipeline/prop_board.py RELIEVED). */
+const RELIEVED = 300;
+
+/**
+ * Each goalie's last starts, this season and last, newest last, by the rule of pipeline/prop_board.py `_starts`:
+ * the season file has everyone who played in goal and the game log says who started, so a night in relief stays
+ * out and a start he was pulled from stays in.
+ */
+export function lastStarts(seasons: { pony: ReturnType<typeof loadPonySeason>; games: { id: string; tri: string; starter: string }[] }[]): Map<string, GoalieStart[]> {
+    const out = new Map<string, GoalieStart[]>();
+    for (const { pony, games } of seasons) {
+        if (!pony) continue;
+        const starter = new Map(games.map(g => [`${g.id}|${g.tri}`, fold(g.starter ?? '')]));
+        const played = new Map<string, number>();
+        for (const r of pony.goalies) played.set(`${r.game}|${r.team}`, (played.get(`${r.game}|${r.team}`) ?? 0) + r.toi);
+        for (const r of pony.goalies) {
+            const p = pony.players.get(r.player);
+            const name = p ? fold(`${p.first} ${p.last}`) : '';
+            const key = `${r.game}|${r.team}`;
+            if (!name || starter.get(key) !== name) continue;
+            const row: GoalieStart = [r.date, r.opp, r.home ? 1 : 0, r.sa, r.ga, Math.round(r.ps * 100) / 100, r.game, Math.round(r.toi / 60), played.get(key)! - r.toi >= RELIEVED ? 1 : 0];
+            out.set(name, [...(out.get(name) ?? []), row]);
+        }
+    }
+    for (const [name, rows] of out) out.set(name, rows.sort((a, b) => a[0].localeCompare(b[0]) || a[6] - b[6]).slice(-STARTS));
+    return out;
+}
+
+/** Meetings on the card. This season's are in the browser's own game log; these fill the rest. */
+const MEETINGS = 5;
+
+/** The last games between two teams in finished seasons (newest season first), newest first, from `away`'s side. */
+export function pastMeetings(seasons: Iterable<GameRow[]>, away: string, home: string): Meeting[] {
+    const out: Meeting[] = [];
+    for (const games of seasons) {
+        const met = games.filter(g => g.tri === away && g.opp === home).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+        for (const g of met) {
+            const [gf, ga] = finalScore(g);
+            out.push({ id: g.id, date: g.date, home: g.home, gf, ga, extra: resultOf(g.result).extra, box: boxOf(g) });
+        }
+        if (out.length >= MEETINGS) break;
+    }
+    return out.slice(0, MEETINGS);
+}
+
+/** Finished seasons' games, newest season first, each read only once a pair needs to go that far back. */
+function* pastSeasons(): Generator<GameRow[]> {
+    for (let season = prevSeasonId(SEASON_ID); ; season = prevSeasonId(season)) {
+        const games = seasonGamesOf(season);
+        if (!games.length) return;
+        yield games;
+    }
+}
+
+interface TierReport {
+    seasons?: Record<string, { all?: { tiers?: { tier: string; n: number; correct: number }[] } }>;
+}
+
+/** The exact record behind a pick's confidence note ("55-60% favourites won 54% of 165 live picks (2026-27)"). */
+export function tierRecord(note: string | null, report: TierReport | null): MatchupDetails['tier'] {
+    const [, range, season] = /^(\S+)% favourites won \d+% of \d+ live picks \(([^)]+)\)/.exec(note ?? '') ?? [];
+    const t = range ? report?.seasons?.[season]?.all?.tiers?.find(x => x.tier === range) : undefined;
+    return t ? { range, w: t.correct, l: t.n - t.correct } : null;
+}
 
 export function getMatchupDetails(): MatchupDetailsPayload {
     let rows: RawRow[] = [];
@@ -145,7 +227,6 @@ export function getMatchupDetails(): MatchupDetailsPayload {
         rows = [];
     }
     const teamGoalies = readJson<Record<string, string[]>>('teamGoalies') ?? {};
-    const fold = (n: string) => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
     const byFold = <T,>(o: Record<string, T>) => new Map(Object.entries(o).map(([k, v]) => [fold(k), v]));
     const lines = byFold(readJson<{ goalies?: Record<string, { cur: GoalieLine | null; prev: GoalieLine | null }> }>('goalieLines')?.goalies ?? {});
     const ratings = byFold(
@@ -158,13 +239,19 @@ export function getMatchupDetails(): MatchupDetailsPayload {
     const ctx = leagueContext(buildIndex(playerRatings), readJson<Record<string, DfoLineup>>('lineups') ?? {});
     // RAPM ratings are current (this season's games are in as of the file's date).
     const impactSeason = playerRatings.season ?? SEASON_ID;
-    // This season's starts per goalie, from the same rows and function as the team page's goalie lines.
-    let seasonGames: ReturnType<typeof loadSeasonGames> = [];
-    try {
-        seasonGames = loadSeasonGames(SEASON_ID);
-    } catch {
-        seasonGames = [];
-    }
+    // This season's games: goalie starts here come from the same rows and function as the team page's goalie lines.
+    const seasonGames = seasonGamesOf(SEASON_ID);
+    const before = prevSeasonId(SEASON_ID);
+    const starts = lastStarts([
+        { pony: loadPonySeason(before), games: seasonGamesOf(before) },
+        { pony: loadPonySeason(SEASON_ID), games: seasonGames },
+    ]);
+    const report = readJson<TierReport>('report');
+    // Every goalie with a game this season, best rating first: no games-played floor.
+    const rated = [...ratings.values()]
+        .filter(r => (r.games_played ?? 0) > 0 && Number.isFinite(r.gsax_per_game))
+        .map(r => r.gsax_per_game as number)
+        .sort((a, b) => b - a);
 
     const goalieView = (name: string, starter: boolean): GoalieView => {
         const key = fold(name);
@@ -191,6 +278,8 @@ export function getMatchupDetails(): MatchupDetailsPayload {
                       returnLabel: inj.returnDate && /^\d{4}-\d{2}-\d{2}/.test(inj.returnDate) ? shortDate(inj.returnDate.slice(0, 10)) : null,
                   }
                 : null,
+            rank: ratedGp > 0 && g != null ? { rank: rated.indexOf(g) + 1, outOf: rated.length } : null,
+            ...(starter ? { starts: starts.get(key) ?? [] } : {}),
         };
     };
 
@@ -221,7 +310,13 @@ export function getMatchupDetails(): MatchupDetailsPayload {
                 news: matchupNews(Array.isArray(news) ? news : [], start),
             };
         };
-        games[id] = { home: sideDetails('home'), away: sideDetails('away'), impactSeason };
+        games[id] = {
+            home: sideDetails('home'),
+            away: sideDetails('away'),
+            impactSeason,
+            meetings: pastMeetings(pastSeasons(), str(row.away_abbrev) ?? '', str(row.home_abbrev) ?? ''),
+            tier: tierRecord(str(row.confidence_note), report),
+        };
     }
     const teams = [...new Set(rows.flatMap(r => [str(r.home_abbrev), str(r.away_abbrev)]).filter((t): t is string => !!t))];
     return { generatedAt: new Date().toISOString(), games, picks: pickSummaries(readJson<RawHistory[]>('history') ?? [], teams) };
