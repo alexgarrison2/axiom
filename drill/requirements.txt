@@ -1,3 +1,3 @@
 # Drill for .github/workflows/security_fixes.yml, taken out again afterwards. Nothing installs this file.
 # This version has a known hole that was fixed long ago (GHSA-mf9w-mj56-hr94, fixed in 1.2.2).
-python-dotenv==1.2.1
+python-dotenv==1.2.2
