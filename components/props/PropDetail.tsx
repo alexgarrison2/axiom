@@ -308,10 +308,10 @@ export function PropDetail({ r, cat, doc, shared, seasons }: PropDetailProps) {
                 title={goalie ? <GoalieHead tri={p.opp} g={goalie} /> : 'Goalie not posted'}
                 aside={nights?.length ? <span className="shrink-0">{nights.length > 1 ? `Last ${nights.length} starts` : '1 start'}</span> : null}
             >
-                {!goalie ? null : nights?.length && shared?.starts?.avg ? (
-                    <Starts rows={nights} avg={shared.starts.avg} current={current} />
+                {!goalie ? null : nights?.length ? (
+                    <Starts rows={nights} current={current} />
                 ) : shared === undefined ? (
-                    <div className="h-[319px] animate-pulse rounded-control bg-surface-3/60" />
+                    <div className="h-[303px] animate-pulse rounded-control bg-surface-3/60" />
                 ) : (
                     <p className="text-caption text-fg-3">{nights ? 'No NHL starts on record' : 'Unavailable'}</p>
                 )}
