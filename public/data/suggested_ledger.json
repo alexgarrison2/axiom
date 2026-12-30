@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-30T03:07:57.085004+00:00",
+ "generated_at": "2026-12-30T05:35:41.120246+00:00",
  "unit": "1 unit = 1% of bankroll, quarter-Kelly stake",
  "disclaimer": "For information and entertainment only. Past results do not predict future results. Unofficial bets were shown while the bet gate was closed: the model had not proven an edge over the market.",
  "source": "last pregame SiteHistory snapshot per NHL gameId (the bet shown earlier in the day can differ); results from NHL final scores",
@@ -6996,20 +6996,20 @@
   "2026-27": {
    "summary": {
     "n_bets": 168,
-    "n_graded": 165,
-    "n_pending": 3,
-    "record": "99-66",
-    "wins": 99,
-    "losses": 66,
-    "units_staked": 347.5,
-    "units_profit": 32.9112,
-    "roi": 0.0947,
+    "n_graded": 167,
+    "n_pending": 1,
+    "record": "100-67",
+    "wins": 100,
+    "losses": 67,
+    "units_staked": 351.8,
+    "units_profit": 32.6172,
+    "roi": 0.0927,
     "roi_ci": [
-     -0.0303,
-     0.2197
+     -0.0373,
+     0.216
     ],
     "clv_mean": -0.0387,
-    "clv_n": 165,
+    "clv_n": 167,
     "by_ev_bucket": [
      {
       "bucket": "<0%",
@@ -7028,11 +7028,11 @@
      },
      {
       "bucket": "5-10%",
-      "n": 78,
-      "record": "51-27",
-      "units_staked": 204.1,
-      "units_profit": 24.7978,
-      "roi": 0.1215
+      "n": 80,
+      "record": "52-28",
+      "units_staked": 208.4,
+      "units_profit": 24.5038,
+      "roi": 0.1176
      },
      {
       "bucket": "10-20%",
@@ -7069,19 +7069,19 @@
      },
      {
       "bucket": "1.1-2u",
-      "n": 69,
-      "record": "41-28",
-      "units_staked": 107.9,
-      "units_profit": 10.5487,
-      "roi": 0.0978
+      "n": 70,
+      "record": "41-29",
+      "units_staked": 109.7,
+      "units_profit": 8.7487,
+      "roi": 0.0798
      },
      {
       "bucket": "2u+",
-      "n": 65,
-      "record": "47-18",
-      "units_staked": 214.9,
-      "units_profit": 29.068,
-      "roi": 0.1353
+      "n": 66,
+      "record": "48-18",
+      "units_staked": 217.4,
+      "units_profit": 30.574,
+      "roi": 0.1406
      }
     ]
    },
@@ -11393,10 +11393,10 @@
      "ev_bucket": "5-10%",
      "stake_bucket": "2u+",
      "model_prob": 0.662,
-     "result": "pending",
-     "profit_units": 0.0,
-     "final": null,
-     "decision": null,
+     "result": "win",
+     "profit_units": 1.506,
+     "final": "5-2",
+     "decision": "REG",
      "closing_price": -166.0,
      "clv": -0.0293,
      "model_version": "sim-m5-v4_st-20261003",
@@ -11419,10 +11419,10 @@
      "ev_bucket": "5-10%",
      "stake_bucket": "1.1-2u",
      "model_prob": 0.513,
-     "result": "pending",
-     "profit_units": 0.0,
-     "final": null,
-     "decision": null,
+     "result": "loss",
+     "profit_units": -1.8,
+     "final": "1-5",
+     "decision": "REG",
      "closing_price": 110.0,
      "clv": -0.0453,
      "model_version": "sim-m5-v4_st-20261003",
