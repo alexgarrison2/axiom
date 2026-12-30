@@ -4377,14 +4377,14 @@
                 "movement": null
             },
             {
-                "name": "Fedor Svechkov",
-                "number": 9,
+                "name": "Parker Kelly",
+                "number": 17,
                 "pos": "rw",
-                "id": 34353,
+                "id": 4600,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             }
         ],
         "f4": [
@@ -4409,14 +4409,14 @@
                 "movement": null
             },
             {
-                "name": "Parker Kelly",
-                "number": 17,
+                "name": "Logan O'Connor",
+                "number": 25,
                 "pos": "rw",
-                "id": 4600,
+                "id": 24994,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             }
         ],
         "d1": [
@@ -4465,24 +4465,24 @@
         ],
         "d3": [
             {
-                "name": "Brent Burns",
-                "number": 84,
+                "name": "Josh Manson",
+                "number": 42,
                 "pos": "ld",
-                "id": 792,
+                "id": 2400,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
             },
             {
-                "name": "Josh Manson",
-                "number": 42,
+                "name": "Brent Burns",
+                "number": 84,
                 "pos": "rd",
-                "id": 2400,
+                "id": 792,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             }
         ],
         "g": [
@@ -4511,15 +4511,6 @@
                 "number": 39,
                 "pos": "ir4",
                 "id": 3792,
-                "ppUnit": null,
-                "injuryStatus": "out",
-                "gameTimeDecision": false
-            },
-            {
-                "name": "Logan O'Connor",
-                "number": 25,
-                "pos": "ir5",
-                "id": 24994,
                 "ppUnit": null,
                 "injuryStatus": "out",
                 "gameTimeDecision": false
@@ -4601,9 +4592,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "@HockeyMtnHighCO",
-        "updated_at": "2026-12-28T19:55:06.550Z",
-        "fetched_at": "2026-12-29T18:02:55Z"
+        "lineup_source": "@Avalanche",
+        "updated_at": "2026-12-30T01:45:29.813Z",
+        "fetched_at": "2026-12-30T01:51:53Z"
     },
     "LAK": {
         "f1": [
@@ -8577,42 +8568,10 @@
         ],
         "f3": [
             {
-                "name": "Jack McBain",
-                "number": 22,
+                "name": "Yegor Borikov",
+                "number": 65,
                 "pos": "lw",
-                "id": 28796,
-                "ppUnit": null,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": "up"
-            },
-            {
-                "name": "Barrett Hayton",
-                "number": 27,
-                "pos": "c",
-                "id": 4796,
-                "ppUnit": null,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": "up"
-            },
-            {
-                "name": "Kevin Stenlund",
-                "number": 82,
-                "pos": "rw",
-                "id": 4556,
-                "ppUnit": null,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": "up"
-            }
-        ],
-        "f4": [
-            {
-                "name": "Liam O'Brien",
-                "number": 38,
-                "pos": "lw",
-                "id": 2377,
+                "id": 38905,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
@@ -8626,7 +8585,7 @@
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": "up"
             },
             {
                 "name": "Kailer Yamamoto",
@@ -8634,6 +8593,38 @@
                 "pos": "rw",
                 "id": 2796,
                 "ppUnit": 2,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "up"
+            }
+        ],
+        "f4": [
+            {
+                "name": "Jack McBain",
+                "number": 22,
+                "pos": "lw",
+                "id": 28796,
+                "ppUnit": null,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "down"
+            },
+            {
+                "name": "Barrett Hayton",
+                "number": 27,
+                "pos": "c",
+                "id": 4796,
+                "ppUnit": null,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "down"
+            },
+            {
+                "name": "Kevin Stenlund",
+                "number": 82,
+                "pos": "rw",
+                "id": 4556,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": "down"
@@ -8658,10 +8649,32 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             }
         ],
         "d2": [
+            {
+                "name": "Nate Schmidt",
+                "number": 88,
+                "pos": "ld",
+                "id": 2093,
+                "ppUnit": null,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "up"
+            },
+            {
+                "name": "John Marino",
+                "number": 6,
+                "pos": "rd",
+                "id": 25570,
+                "ppUnit": null,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "up"
+            }
+        ],
+        "d3": [
             {
                 "name": "Dmitri Simashev",
                 "number": 26,
@@ -8670,7 +8683,7 @@
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             },
             {
                 "name": "Andrew Peeke",
@@ -8681,28 +8694,6 @@
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": "down"
-            }
-        ],
-        "d3": [
-            {
-                "name": "Nate Schmidt",
-                "number": 88,
-                "pos": "ld",
-                "id": 2093,
-                "ppUnit": null,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
-                "name": "John Marino",
-                "number": 6,
-                "pos": "rd",
-                "id": 25570,
-                "ppUnit": null,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
             }
         ],
         "g": [
@@ -8812,9 +8803,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Brogan Houston",
-        "updated_at": "2026-12-28T19:09:36.974Z",
-        "fetched_at": "2026-12-28T19:26:15Z"
+        "lineup_source": "Utah Mammoth",
+        "updated_at": "2026-12-30T01:36:21.902Z",
+        "fetched_at": "2026-12-30T01:51:53Z"
     },
     "WPG": {
         "f1": [
