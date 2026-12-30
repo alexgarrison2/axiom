@@ -146,11 +146,29 @@ describe('the recent games', () => {
         const root = await sheet();
         const games = log(root, 'home');
         expect(games[0]).toMatch(/^Nov 5 /);
-        expect(games[9]).toBe('Nov 23 at DAL: loss 2-2, 25% of the expected goals (1.0 to 3.0), 1 for 4 on the power play, 3 of 4 penalties killed, Starter PHI in net');
+        expect(games[9]).toBe('Nov 23 at DAL: loss 2-2, 25% of the expected goals (1.0 to 3.0), 1 for 4 on the power play, 3 of 4 penalties killed, Starter PHI in net, tonight\'s starter');
         const text = root.querySelector('[data-log="home"]')!.textContent;
         expect(text).toContain('Last 10 5-5-0');
         expect(text).toContain('Power play10/4025%');
         expect(text).toContain('Penalties killed30/4075%');
+    });
+
+    it("dot the games tonight's starter started, his record in them beside his name", async () => {
+        const root = await sheet({ p: withOverrides(game, {}, { home: { goalie: null } }) });
+        const strip = root.querySelector('[data-log="away"]')!;
+        const dots = () => [...strip.querySelectorAll('[data-game]')].map(g => !!g.querySelector('[data-his]'));
+        const his = [true, false, true, true, false, true, true, false, true, true];
+        expect(dots()).toEqual(his);
+        expect(log(root, 'away').map(said => said.endsWith("Starter PIT in net, tonight's starter"))).toEqual(his);
+        expect(strip.querySelector('h4')!.textContent).toMatch(/With PIT 4-3-0$/);
+        // The record counts what the numbers above count; the dots stay put.
+        fireEvent.click(screen.getByRole('radio', { name: 'Last 5 games' }));
+        expect(strip.querySelector('h4')!.textContent).toMatch(/With PIT 2-2-0$/);
+        expect(dots()).toEqual(his);
+        // No starter known yet: nothing to mark.
+        const other = root.querySelector('[data-log="home"]')!;
+        expect(other.querySelector('[data-his]')).toBeNull();
+        expect(other.querySelector('h4')!.textContent).not.toMatch(/With/);
     });
 
     it('keep ten on the strip with the last five counted, the older ones stepping back', async () => {
@@ -199,6 +217,13 @@ describe('the recent games', () => {
         expect(ribbon[1].textContent).toMatch(/2-5SO.*@PHI.*PenguinFlyer2431.*0\/21\/3$/);
         fireEvent.click(chip('Like tonight'));
         expect(log(root, 'meetings')).toEqual(before);
+    });
+
+    it("set tonight's starters apart in the meetings", async () => {
+        const once = met(`${Number(YEAR) - 1}020010`, `${YEAR}-01-10`);
+        const root = await sheet({ data: details({ meetings: [{ ...once, box: { ...once.box!, starter: 'Starter PIT' } }] }) });
+        const bold = [...region(root, 'Meetings').querySelectorAll('li:first-child .truncate')].map(e => [e.textContent, e.classList.contains('font-bold')]);
+        expect(bold).toEqual([['PIT', true], ['Flyer', false]]);
     });
 });
 

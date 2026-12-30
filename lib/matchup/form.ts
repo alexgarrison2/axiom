@@ -190,7 +190,7 @@ export function streakOfEntries(entries: FormEntry[]): { outcome: Outcome; n: nu
     return { outcome: first, n };
 }
 
-export function entryStartedBy(e: FormEntry, goalie: string | null | undefined): boolean {
+export function entryStartedBy(e: Pick<FormEntry, 'starter'>, goalie: string | null | undefined): boolean {
     const key = goalieMatchKey(goalie);
     return !!key && goalieMatchKey(e.starter) === key;
 }
