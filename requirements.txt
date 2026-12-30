@@ -16,6 +16,6 @@ requests==2.33.0
 # workflow-structure tests (pipeline/tests) parse the GitHub Actions YAML
 PyYAML==6.0.3
 # TLS CA bundle for pipeline/http_utils.py (verification is always on)
-certifi==2026.2.25
+certifi==2026.11.20
 # Parquet IO for the bottom-up data lake (pipeline/bu/lake)
-pyarrow==25.0.1
+pyarrow==26.0.1
