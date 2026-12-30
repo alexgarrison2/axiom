@@ -8,6 +8,9 @@ name: CI
 #
 # Data-only commits pushed by update_data.yml with GITHUB_TOKEN do not trigger
 # workflows; that workflow runs its own validate step before committing.
+#
+# security_fixes.yml calls it with `pr`: the same jobs on the current main with that
+# security fix on top, before the fix is merged.
 
 on:
   pull_request:
@@ -17,12 +20,18 @@ on:
     branches: [main]
     paths-ignore: ['**/*.md']
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      pr:
+        description: 'Pull request (one commit) to put on top of the checkout'
+        type: number
+        required: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ inputs.pr || github.ref }}
   # A newer push supersedes the run in flight (PRs and main alike).
   cancel-in-progress: true
 
@@ -41,6 +50,10 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Put the security fix on top
+        if: inputs.pr
+        run: git fetch -q --depth=2 origin "refs/pull/${{ inputs.pr }}/head" && git cherry-pick --no-commit FETCH_HEAD
+
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -57,17 +70,23 @@ jobs:
       - name: Unit tests (vitest)
         run: npm test
 
+      # Not for a security fix: another hole that is still open must not hold this one up.
       - name: Production dependency audit (high/critical fail)
+        if: ${{ !inputs.pr }}
         run: npm audit --omit=dev --audit-level=high
 
   pipeline:
     name: Pipeline tests and data contract
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Put the security fix on top
+        if: inputs.pr
+        run: git fetch -q --depth=2 origin "refs/pull/${{ inputs.pr }}/head" && git cherry-pick --no-commit FETCH_HEAD
 
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
@@ -97,6 +116,12 @@ jobs:
             echo "::notice::pipeline/validate_outputs.py does not exist yet; skipping"
           fi
 
+      - name: Hourly data job on live sources, nothing published
+        if: inputs.pr
+        env:
+          VARS: ${{ toJSON(vars) }}
+        run: python scripts/security_fixes.py rehearse
+
   site:
     name: Build, e2e quality gate, perf budgets
     # Pinned: ubuntu-latest moved to 26.04, which Playwright 1.58 cannot install
@@ -110,6 +135,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Put the security fix on top
+        if: inputs.pr
+        run: git fetch -q --depth=2 origin "refs/pull/${{ inputs.pr }}/head" && git cherry-pick --no-commit FETCH_HEAD
 
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
@@ -168,7 +197,7 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: quality-gate-reports
+          name: quality-gate-reports${{ inputs.pr && format('-{0}', inputs.pr) }}
           path: |
             playwright-report/
             test-results/

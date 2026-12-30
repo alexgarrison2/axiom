@@ -1,44 +1,26 @@
 version: 2
+
+# Security fixes only.  Dependabot opens a pull request as soon as GitHub raises an alert, for every
+# package manager whether it is listed here or not, and .github/workflows/security_fixes.yml tests and
+# merges it.
+#
+# No monthly version bumps.  Nobody merged one from October to December 2026, and GitHub pauses
+# Dependabot completely, security fixes included, once one of its pull requests has been open for 90
+# days without anybody touching any of them.
 updates:
-  # Frontend (Next.js, React, tooling). Security updates are opened immediately
-  # regardless of this schedule; version bumps are batched into one PR a month.
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: monthly
-      time: "06:00"
-      timezone: America/Chicago
-    open-pull-requests-limit: 1
-    groups:
-      npm:
-        patterns: ["*"]
+      interval: monthly           # a required key; the limit below switches it off
+    open-pull-requests-limit: 0   # counts version bumps only
     commit-message:
       prefix: "deps"
-
-  # Python data pipeline (requirements.txt at the repo root).
-  - package-ecosystem: pip
-    directory: /
-    schedule:
-      interval: monthly
-      time: "06:00"
-      timezone: America/Chicago
-    open-pull-requests-limit: 1
+    # They all rewrite package-lock.json, so not one pull request per package.  Two, because a
+    # development tool that fails its tests must not hold up a fix for the site.
     groups:
-      pip:
-        patterns: ["*"]
-    commit-message:
-      prefix: "deps(py)"
-
-  # Workflows pin actions to commit SHAs; Dependabot keeps the SHAs current.
-  - package-ecosystem: github-actions
-    directory: /
-    schedule:
-      interval: monthly
-      time: "06:00"
-      timezone: America/Chicago
-    open-pull-requests-limit: 1
-    groups:
-      actions:
-        patterns: ["*"]
-    commit-message:
-      prefix: "ci"
+      security-site:
+        applies-to: security-updates
+        dependency-type: production
+      security-tools:
+        applies-to: security-updates
+        dependency-type: development
