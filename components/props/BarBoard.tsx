@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 import { CutMark, cutLabel } from './Cuts';
-import { USAGE_FOR, barFor, edge, isWindow, pct, spotRate, toggleCut, usage, type Category, type Cut, type Game, type Line, type PropPlayer, type Spot, type UsageKey, type Window } from './model';
+import { USAGE_FOR, barFor, edge, isThin, isWindow, pct, spotRate, toggleCut, usage, type Category, type Cut, type Game, type Line, type PropPlayer, type Spot, type UsageKey, type Window } from './model';
 
 const COLS = 'grid grid-cols-[4.25rem_minmax(0,1fr)_2.5rem_2.75rem] items-center gap-x-2.5';
 /** Where the line stands when it is an average rather than a percentage: past it is more than usual. */
@@ -183,7 +183,7 @@ export function HitRates({ p, cat, line, games, loading, cuts, onCuts, pinned, o
                         extra={r?.n ? `${r.hits}/${r.n}` : null}
                         title={`${about[s]}: ${text(s)}${other && games ? `; ${other} ${text(other)}` : ''}`}
                         share
-                        thin={!!r && r.n > 0 && r.n < 5}
+                        thin={!!r && r.n > 0 && isThin(r)}
                         loading={loading && !r}
                         pressed={isWindow(s) ? pinned === s : cuts.includes(s)}
                         onPoint={on => onPoint(on ? s : null)}

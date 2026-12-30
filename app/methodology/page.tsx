@@ -833,6 +833,12 @@ export default function MethodologyPage() {
                                     A cell brightens with the rate, fastest near the top. For goals and power-play points, where a good rate is 40%, full
                                     light is 60% instead of 100%. <strong>Heating up</strong>: his last five at least 25 points above that baseline.
                                 </Key>
+                                <Key sample={<span className="label text-brand">Like tonight</span>}>
+                                    The tape, the hit rates, H2H and the streak from only his games in tonight&apos;s spot: home or road, day or night,
+                                    inside or outside the division and, when tonight is the second night in a row, other second nights. His spot is named
+                                    under the opponent. The games go back to 2022-23, and a rate from fewer than five of them sorts last. TOI, Att/G, Proj,
+                                    the prices and Heating up still read all his games.
+                                </Key>
                                 <Key sample={<span className="label text-fg-1">Opp #3 to D</span>}>
                                     Where tonight&apos;s opponent ranks in giving up that stat per game to his position group, forwards (F) or defencemen
                                     (D): 1 allows the most. Power-play points show its penalty kill (PK) instead, where 1 is the best. Amber is one of the

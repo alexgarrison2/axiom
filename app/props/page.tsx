@@ -23,6 +23,7 @@ export default function PropsPage() {
                 <PropsBoard
                     src="/data/props.json"
                     detailSrc="/data/props_detail.json"
+                    likeSrc="/props/like-tonight"
                     games={doc?.games ?? []}
                     slateDate={doc?.slate_date ?? null}
                     seasons={{ cur: label(SEASON_START_YEAR), prev: label(SEASON_START_YEAR - 1) }}

@@ -14,6 +14,7 @@ import {
     fromLog,
     goalsIn,
     lastN,
+    likeTonight,
     lineFor,
     seasonLabel,
     sortRows,
@@ -224,6 +225,34 @@ describe('picking his games', () => {
         expect(spotRate('road', p, sog, o15, games, ['cur'])).toEqual({ hits: 2, n: 2 });
         // Meetings go back as far as there are any.
         expect(spotRate('vs', p, sog, o15, games, [])).toEqual({ hits: 2, n: 2 });
+    });
+
+    it('counts only games like tonight on the board, as his opened row does', () => {
+        const game = { id: 1, start: '', day: 0, home: 'SEA', away: 'EDM', home_xg: null, away_xg: null, total: null, priced: true, rest: { home: 3, away: 2 } } satisfies PropGame;
+        // Road, night, in the division: Seattle two seasons ago and Calgary this one.
+        const like = { slate_date: '2026-10-14', players: { [p.id]: likeTonight(p, game, games) } };
+        expect(like.players[p.id].log.map(r => r[1])).toEqual(['SEA', 'CGY']);
+        const board = { ...doc([p, player({ id: 2, name: 'No File' })]), games: [game] };
+        const plain = buildRows(board, 'tonight', sog, 'book');
+        const [his, other] = buildRows(board, 'tonight', sog, 'book', like);
+        expect(his.cuts).toEqual(['road', 'night', 'div']);
+        for (const [key, spot] of [['l5', 'l5'], ['l20', 'l20'], ['szn', 'cur'], ['h2h', 'vs']] as const) expect(his[key], key).toEqual(spotRate(spot, p, sog, o15, games, his.cuts!));
+        expect([his.l5, his.szn, his.h2h, his.streak]).toEqual([{ hits: 2, n: 2 }, { hits: 1, n: 1 }, { hits: 1, n: 1 }, 2]);
+        // His volume, his price and his form stay those of all his games.
+        expect([his.att, his.edge, his.hot]).toEqual([plain[0].att, plain[0].edge, plain[0].hot]);
+        // One whose games are not known has none, rather than all of them.
+        expect(other.l5.n).toBe(0);
+        expect(plain[0].cuts).toBeNull();
+    });
+
+    it('sorts a rate from a few games like tonight after the rest, and only then', () => {
+        const game = { id: 1, start: '', day: null, home: 'SEA', away: 'EDM', home_xg: null, away_xg: null, total: null, priced: true } satisfies PropGame;
+        const some = { log: log([2, 2, 2, 2, 0]), cur: { n: 5 }, prev: { n: 0 }, vs: { n: 0 } };
+        const one = { ...some, log: log([2]) };
+        const board = { ...doc([player({ id: 1, name: 'Once', log: log([2]) }), player({ id: 2, name: 'Often', log: some.log })]), games: [game] };
+        const names = (like?: Parameters<typeof buildRows>[4]) => sortRows(buildRows(board, 'tonight', sog, 'book', like), 'l5', 'desc').map(r => r.p.name);
+        expect(names()).toEqual(['Once', 'Often']);
+        expect(names({ slate_date: '', players: { 1: one, 2: some } })).toEqual(['Often', 'Once']);
     });
 
     it('falls back to the rates the board carries until his games are in', () => {

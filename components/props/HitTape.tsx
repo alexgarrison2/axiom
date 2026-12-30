@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
-import { shortDate, type Category, type Line, type LogRow } from './model';
+import { seasonLabel, shortDate, type Category, type Line, type LogRow } from './model';
 
 export interface HitTapeProps {
     log: LogRow[];
@@ -20,7 +20,7 @@ const SIZES = {
 /**
  * A skater's recent games as bars against the line: one bar per game, oldest
  * to newest, lit cyan when the game cleared the line, dim when it did not.
- * Last season's games sit at reduced strength behind a seam. The dashed rule
+ * Earlier seasons' games sit at reduced strength behind a seam. The dashed rule
  * is the line (k - 0.5), so a bar crossing it cashed the over.
  */
 export function HitTape({ log, cat, line, games = 20, size = 'row', className }: HitTapeProps) {
@@ -56,7 +56,7 @@ export function HitTape({ log, cat, line, games = 20, size = 'row', className }:
                 const prev = r[8] === 1;
                 return (
                     <g key={`${r[0]}-${i}`} opacity={prev ? 0.5 : 1}>
-                        <title>{`${shortDate(r[0])} ${r[2] ? 'vs' : '@'} ${r[1]}: ${v} ${cat.stat}${prev ? ' (last season)' : ''}`}</title>
+                        <title>{`${shortDate(r[0])} ${r[2] ? 'vs' : '@'} ${r[1]}: ${v} ${cat.stat}${prev ? ` (${seasonLabel(r[0])})` : ''}`}</title>
                         <rect
                             x={x}
                             y={top}
