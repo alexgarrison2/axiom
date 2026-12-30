@@ -1,10 +1,10 @@
-import type { Prediction } from '@/types/prediction';
+import type { PickSummaries, Prediction, Side } from '@/types/prediction';
 import { clashSafePair } from '@/components/ui/team-color';
+import { blendNote, displayPair, pickForm } from '@/lib/matchup/edge';
+import { isCoinFlip } from '@/lib/matchup/format';
 import { waterfallFor } from '@/lib/matchup/waterfall';
-import { displayPair } from '@/lib/matchup/edge';
 import { cn } from '@/lib/utils';
-import { Crest } from '@/components/ui/crest';
-import styles from './slate.module.css';
+import { SideHeads, SpineRow } from './Spine';
 
 /** 1-2 word factor labels. */
 const SHORT: Record<string, string> = {
@@ -18,94 +18,84 @@ const SHORT: Record<string, string> = {
     market: 'Market',
 };
 
-const ROW = 'grid grid-cols-[5.5rem_minmax(0,1fr)_4.25rem] items-center gap-2.5';
+/** Points a full bar stands for when nothing on the sheet reaches them: a quiet game's bars stay short. */
+const FULL = 8;
+/** A factor worth less than half a point is no reason: it is named with the even ones. */
+const NOTHING = 0.5;
+
+/** How we have done picking this team to win (or to lose) lately, a dot per pick. */
+function OurPicks({ picks, win }: { picks: boolean[]; win: boolean }) {
+    if (!picks.length) return null;
+    const { w, l } = pickForm(picks);
+    return (
+        <span className="mt-1 flex items-center gap-2 whitespace-nowrap text-micro text-fg-3">
+            Picked to {win ? 'win' : 'lose'}
+            <span aria-hidden="true" className="hidden gap-0.5 cq-md:flex">
+                {picks.map((ok, i) => (
+                    <span key={i} className={cn('h-1.5 w-1.5 rounded-full', ok ? 'bg-pos' : 'bg-neg')} />
+                ))}
+            </span>
+            <b className="text-caption font-bold leading-none tabular-nums text-fg-1">
+                {w}-{l}
+            </b>
+        </span>
+    );
+}
 
 /**
- * Why-bars: each factor's push in win-probability points, diverging from a
- * centre line toward the team it helps (away left, home right, team colours),
- * then the net forecast.
+ * Why the forecast leans: a row per factor, the most first, its bar reaching into the half of the team it helps
+ * by the points of win probability it is worth. The side with more colour is the favourite.
  */
-export function WhyThisPick({ p }: { p: Prediction }) {
+export function WhyThisPick({ p, picks }: { p: Prediction; picks?: PickSummaries | null }) {
     const w = waterfallFor(p);
     if (!w) return null;
-    const a = p.away.team;
-    const h = p.home.team;
-    const colors = clashSafePair(a.triCode, h.triCode);
-    const net = w.end - 50;
-    const max = Math.max(...w.steps.map(s => Math.abs(s.delta)), Math.abs(net), 1);
+    const colors = clashSafePair(p.away.team.triCode, p.home.team.triCode);
     // Rounded exactly like the win bar and the Odds tab (displayPair: 51.5 → CBJ 51, not 52).
     const pair = displayPair(100 - w.end, w.end)!;
-    const homeFav = pair.home >= pair.away;
-    const fav = homeFav ? h : a;
-    const favPct = homeFav ? pair.home : pair.away;
-    const even = favPct <= 50;
-
-    const bar = (delta: number, strong = false) => {
-        const width = (Math.abs(delta) / max) * 50;
-        const color = delta >= 0 ? colors.home : colors.away;
-        return (
-            <span aria-hidden="true" className={styles.why} style={strong ? { height: 10 } : undefined}>
-                {Math.abs(delta) >= 0.05 ? (
-                    <span
-                        className={styles.whyFill}
-                        style={{
-                            ...(delta >= 0 ? { left: '50%' } : { right: '50%' }),
-                            width: `${Math.max(width, 1.5)}%`,
-                            backgroundColor: color,
-                            boxShadow: `0 0 10px -2px ${color}`,
-                        }}
-                    />
-                ) : null}
-            </span>
-        );
-    };
+    const fav: Side = pair.home >= pair.away ? 'home' : 'away';
+    const full = Math.max(FULL, ...w.steps.map(s => Math.abs(s.delta)));
+    const label = (s: { factor: string; label: string }) => SHORT[s.factor] ?? s.label;
+    const moves = w.steps.filter(s => Math.abs(s.delta) >= NOTHING).sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
+    const even = w.steps.filter(s => Math.abs(s.delta) < NOTHING);
 
     return (
-        <section aria-labelledby={`why-${p.id}`} className="flex flex-col gap-1.5">
+        <section aria-labelledby={`why-${p.id}`} className="flex flex-col gap-2">
             <h3 id={`why-${p.id}`} className="sr-only">
-                {even ? 'Why: coin flip' : `Why: ${fav.triCode} ${favPct}%`}
+                {pair[fav] <= 50 ? 'Why: coin flip' : `Why: ${p[fav].team.triCode} ${pair[fav]}%`}
             </h3>
-            <div aria-hidden="true" className={cn(ROW, 'text-micro font-bold uppercase tracking-wide text-fg-2')}>
-                <span />
-                <span className="flex items-center justify-between">
-                    <span className="flex items-center gap-1.5">
-                        <Crest tri={a.triCode} size={32} className="drop-shadow-none" />
-                        {a.triCode}
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                        {h.triCode}
-                        <Crest tri={h.triCode} size={32} className="drop-shadow-none" />
-                    </span>
-                </span>
-                <span />
-            </div>
-            <ol className="flex flex-col gap-1.5">
-                {w.steps.map(s => {
-                    const toward = s.delta >= 0 ? h : a;
-                    const tiny = Math.abs(s.delta) < 0.05;
+            <SideHeads p={p} colors={colors}>
+                {side => {
+                    if (isCoinFlip(p.home.winPct)) return null;
+                    // The line is kept while the record loads, so nothing shifts when it comes.
+                    if (!picks) return <span className="mt-1 text-micro">{'\u00a0'}</span>;
+                    const record = picks[p[side].team.triCode]?.[side === fav ? 'pickedWin' : 'pickedLose'];
+                    return record ? <OurPicks picks={record} win={side === fav} /> : null;
+                }}
+            </SideHeads>
+            <ol>
+                {moves.map(s => {
+                    const by = Math.abs(s.delta);
+                    const side: Side = s.delta > 0 ? 'home' : 'away';
+                    const half = { text: `+${by.toFixed(1)}`, pct: (by / full) * 100 };
                     return (
-                        <li key={s.factor} className={cn(ROW, 'text-caption')}>
-                            <span className="truncate text-micro uppercase tracking-wide text-fg-2">{SHORT[s.factor] ?? s.label}</span>
-                            {bar(s.delta)}
-                            <span className="text-right tabular-nums text-fg-1">
-                                {tiny ? (
-                                    <span className="text-fg-3">0.0</span>
-                                ) : (
-                                    <>
-                                        +{Math.abs(s.delta).toFixed(1)} <span className="text-fg-3">{toward.triCode}</span>
-                                        <span className="sr-only"> points toward the {toward.commonName}</span>
-                                    </>
-                                )}
-                            </span>
-                        </li>
+                        <SpineRow
+                            key={s.factor}
+                            id={s.factor}
+                            label={label(s)}
+                            away={side === 'away' ? half : null}
+                            home={side === 'home' ? half : null}
+                            colors={colors}
+                            edge={side}
+                            about={[`${label(s)}: ${half.text} points of win probability toward the ${p[side].team.commonName}`, s.factor === 'market' ? blendNote(p) : null].filter(Boolean).join('. ')}
+                        />
                     );
                 })}
-                <li className={cn(ROW, 'mt-0.5 border-t border-line pt-2 text-caption')}>
-                    <span className="text-micro font-bold uppercase tracking-wide text-fg-1">Net</span>
-                    {bar(net, true)}
-                    <span className="text-right font-bold tabular-nums text-fg-1">{even ? '50-50' : `${fav.triCode} ${favPct}`}</span>
-                </li>
             </ol>
+            {even.length ? (
+                <p className="text-center text-micro text-fg-3" title={even.map(s => `${label(s)} ${s.delta > 0 ? p.home.team.triCode : p.away.team.triCode} +${Math.abs(s.delta).toFixed(1)}`).join('\n')}>
+                    Even <span className="ml-1 uppercase tracking-chip text-fg-2">{even.map(label).join(' · ')}</span>
+                </p>
+            ) : null}
         </section>
     );
 }

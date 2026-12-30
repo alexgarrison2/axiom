@@ -202,11 +202,11 @@ module.exports = {
       addVariant("fine", "@media (pointer: fine)");
       // Container queries (nearest ancestor with [container-type:inline-size]),
       // e.g. the matchup card lays out by its own width, not the viewport.
-      addVariant("cq-sm", "@container (min-width: 30rem)");
-      addVariant("cq-md", "@container (min-width: 34rem)");
-      addVariant("cq-lg", "@container (min-width: 44rem)");
-      addVariant("cq-xl", "@container (min-width: 40rem)");
-      addVariant("cq-2xl", "@container (min-width: 48rem)");
+      // cq-3xl and cq-4xl are a page at the lg and xl screens; cq-max-* is everything narrower.
+      for (const [name, width] of [["sm", 30], ["md", 34], ["lg", 44], ["xl", 40], ["2xl", 48], ["3xl", 61], ["4xl", 77]]) {
+        addVariant(`cq-${name}`, `@container (min-width: ${width}rem)`);
+        addVariant(`cq-max-${name}`, `@container not (min-width: ${width}rem)`);
+      }
     },
   ],
 };

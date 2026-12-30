@@ -44,7 +44,7 @@ const SECTIONS = [
     { id: 'grading', label: 'Grading' },
     { id: 'validation', label: 'Validation' },
     { id: 'goalies', label: 'Goalies' },
-    { id: 'context', label: 'Context chips' },
+    { id: 'context', label: 'Game preview' },
     { id: 'game-story', label: 'Game story' },
     { id: 'schedule', label: 'Schedule' },
     { id: 'pony-score', label: 'Pony score' },
@@ -411,7 +411,7 @@ export default function MethodologyPage() {
                                     <strong>Prior season</strong>: faded and tagged with its season ({prior.slice(2)}).
                                 </Key>
                             </dl>
-                            <p>League ranks (#1–#32) stay hidden until every team has played enough games to rank.</p>
+                            <p>League ranks (#1 is best) show from the first game; one built on under 10 games is marked as a small sample.</p>
                         </Section>
 
                         <Section id="grading" index={++i} title="How we grade it">
@@ -500,13 +500,43 @@ export default function MethodologyPage() {
                             </p>
                         </Section>
 
-                        <Section id="context" index={++i} title="Context chips">
+                        <Section id="context" index={++i} title="Game preview">
                             <p>
-                                The open panel under a game adds context the model uses or that fans ask about: recent form (L7, or L1–L6 early in the
-                                season), head-to-head this season, power play and penalty kill, and rest (back-to-backs and compressed stretches). The
-                                &ldquo;Why&rdquo; bars show how much each factor pushes the forecast toward one team, diverging from the centre in team
-                                colours. They follow the same sample rules as above — this season first, prior-season values tagged.
+                                The Preview tab under a game reads top to bottom: why the forecast leans, the two teams against each other, how each has
+                                been going, their past meetings, the goalies, and what the night is worth. The away team is always on the left and the
+                                home team on the right. The Props tab is the Props page for that game alone.
                             </p>
+                            <dl>
+                                <Key sample={<span className="label text-fg-1">Why</span>}>
+                                    What moves the forecast, on the side of the team it helps, in points of win probability. Anything worth less than half a
+                                    point is listed as even. Beside Confidence is our record on picks that sure; under each team, how our last 10 picks of it
+                                    to win (or to lose) went.
+                                </Key>
+                                <Key sample={<span className="label text-fg-1">Matchup</span>}>
+                                    A bar is as long as the team ranks high in the league, with the rank at its tip (#1 is best), and the better side of each
+                                    row is lit. First the teams overall: share of 5-on-5 xG, tonight&apos;s lineup, the starters&apos; GSAx per game. Then each
+                                    team&apos;s attack (its logo) against the other&apos;s defence (the logo in the net): 5-on-5 xG per 60 minutes, goals per
+                                    game, power play against penalty kill.
+                                </Key>
+                                <Key sample={<span className="label text-fg-1">Like tonight</span>}>
+                                    Counts only games in each team&apos;s own spot tonight: the same venue, the same days off, the same starter. Each has its
+                                    own button too, and the recent games follow. The number of games turns amber under 10; lineup and goalie never change
+                                    with it.
+                                </Key>
+                                <Key sample={<span className="label text-fg-1">Recent games</span>}>
+                                    The last 10, the newest on the right: opponent, result, the team&apos;s share of that game&apos;s expected goals, then a
+                                    block for every power play and every penalty kill. Green is a power-play goal, red a goal allowed while short-handed, grey
+                                    a chance that came to nothing. A hollow result went to overtime (OT) or a shootout (SO).
+                                </Key>
+                                <Key sample={<span className="label text-fg-1">Meetings</span>}>
+                                    The last five games between the two, the newest on the right, each in the colour of the team that won it: the score, the
+                                    goalies who started, shots on goal, and power-play goals out of chances.
+                                </Key>
+                                <Key sample={<span className="label text-fg-1">Playoff odds</span>}>
+                                    The mark is each team&apos;s chance to make the playoffs now. Green is what a regulation win tonight adds, red what a
+                                    regulation loss takes away.
+                                </Key>
+                            </dl>
                         </Section>
 
                         <Section id="game-story" index={++i} title="Game story">

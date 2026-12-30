@@ -201,6 +201,13 @@ export const STATS: StatDef[] = [
     { key: 'lineup', label: 'LINEUP', name: 'Projected lineup rating', higherBetter: true, fmt: signed1 },
 ];
 
+/** What a team does with the puck and the same thing seen from the other bench: the tape sets one team's attack against the other's defence. */
+export const DUELS: { label: string; attack: TeamStatKey; defence: TeamStatKey }[] = [
+    { label: '5v5 xG', attack: 'xgf60', defence: 'xga60' },
+    { label: 'Goals', attack: 'gf_gp', defence: 'ga_gp' },
+    { label: 'PP', attack: 'pp_pct', defence: 'pk_pct' },
+];
+
 export const TEAM_STAT_KEYS = STATS.filter(s => s.key !== 'lineup').map(s => s.key as TeamStatKey);
 export const STAT_BY_KEY = new Map(STATS.map(s => [s.key, s]));
 
@@ -334,27 +341,16 @@ export function rankPercentile(rank: number | null | undefined, outOf: number): 
     return Math.max(0, Math.min(100, ((outOf - rank + 0.5) / outOf) * 100));
 }
 
-/** Below this many games a side is a small sample: marked, never hidden (ranks and edges show from game 1). */
+/** Below this many games a side is a small sample: marked, never hidden (ranks show from game 1). */
 export const MIN_GP = 10;
-/** Percentile gap under which neither side gets the advantage. */
+
+/** Percentile gap under which neither side has the edge. */
 export const TIE_PCT = 5;
 
-export interface SideScore {
-    pct: number | null;
-    /** Games behind the value; omit for values without a sample (lineup). */
-    gp?: number;
-    /** Sample needed before the value is trusted; defaults to MIN_GP (a "last N" window is full at N). */
-    minGp?: number;
-}
-
-export const smallSample = (s: SideScore) => s.gp != null && s.gp < (s.minGp ?? MIN_GP);
-
-/** Which side is better, or null for a near-tie or a missing value. A small sample still wins its row; the Tape marks the sample instead. */
-export function advantage(away: SideScore, home: SideScore): 'away' | 'home' | null {
-    if (away.pct == null || home.pct == null) return null;
-    const d = away.pct - home.pct;
-    if (Math.abs(d) < TIE_PCT) return null;
-    return d > 0 ? 'away' : 'home';
+/** Which side stands higher in the league, or null for a near-tie or a missing value. A small sample still wins its row. */
+export function advantage(away: number | null, home: number | null): 'away' | 'home' | null {
+    if (away == null || home == null || Math.abs(away - home) < TIE_PCT) return null;
+    return away > home ? 'away' : 'home';
 }
 
 /** "68th" */

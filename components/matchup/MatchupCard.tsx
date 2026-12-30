@@ -173,15 +173,15 @@ export function Flag({ p, phase, live, compact = false }: { p: Prediction; phase
     return null;
 }
 
-/** One end of the footer: tricode + book moneyline, then our odds (xOdds) and projected goals (xG). */
-function FooterSide({ p, side, phase }: { p: Prediction; side: 'away' | 'home'; phase: Phase }) {
+/** One end of the footer: tricode + book moneyline, then our odds (xOdds) and projected goals (xG), which the desktop pane leaves to the goals bar under it. */
+function FooterSide({ p, side, phase, goals = true }: { p: Prediction; side: 'away' | 'home'; phase: Phase; goals?: boolean }) {
     const s = p[side];
     const tri = s.team.triCode;
     const home = side === 'home';
     const priced = hasMarket(p);
     const ours = phase !== 'final' && hasPrediction(p);
     const xOdds = ours ? s.fairOdds : null;
-    const xg = ours ? s.xg : null;
+    const xg = ours && goals ? s.xg : null;
     return (
         <span className={cn('flex min-w-0 flex-col gap-0.5', home ? 'items-end' : 'items-start')}>
             <span className={cn('flex min-w-0 items-baseline gap-1.5 text-body font-bold tabular-nums text-fg-2 cq-md:text-[15px]', home && 'flex-row-reverse')}>
@@ -372,11 +372,11 @@ export function MatchupCard({ p, live, implication, playoffOdds, highlighted, se
 
                             {/* Footer: tricode + book odds under each end of the bar, our odds and projected goals under them, the flag in the middle. */}
                             <div className={footer}>
-                                <FooterSide p={p} side="away" phase={phase} />
+                                <FooterSide p={p} side="away" phase={phase} goals={false} />
                                 <span className={footerFlag}>
                                     <Flag p={p} phase={phase} live={live} />
                                 </span>
-                                <FooterSide p={p} side="home" phase={phase} />
+                                <FooterSide p={p} side="home" phase={phase} goals={false} />
                             </div>
                             {open && phase !== 'final' && hasPrediction(p) && p.away.xg != null && p.home.xg != null ? (
                                 <GoalsBar away={a} home={h} ax={p.away.xg} hx={p.home.xg} line={fmtLine(p.markets?.total?.line ?? p.totalLine)} colors={colors} compact />

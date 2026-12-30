@@ -1,401 +1,171 @@
-'use client';
-
-import { useEffect, useMemo, useState } from 'react';
-import type { Prediction, SideDetails } from '@/types/prediction';
-import { DEPLOY, loadJson } from '@/lib/client-data';
-import { SEASON_ID } from '@/lib/season';
-import { shortSeason } from '@/utils/team-stats/season';
-import { Crest } from '@/components/ui/crest';
+import type { Prediction, Side } from '@/types/prediction';
 import { FilterChip } from '@/components/ui/filter-chip';
-import { SeasonTag } from '@/components/ui/stat-chip';
+import { Segmented } from '@/components/ui/segmented';
 import { clashSafePair } from '@/components/ui/team-color';
-import { fmtRecord, recordOf } from '@/lib/matchup/form';
-import { lastName } from '@/lib/matchup/format';
+import { CUR_TAG, fmtSigned } from '@/lib/matchup/format';
 import { cn } from '@/lib/utils';
-import {
-    MIN_GP,
-    REST_LABEL,
-    STATS,
-    advantage,
-    filterGames,
-    leagueRank,
-    ordinal,
-    percentile,
-    rankPercentile,
-    refKey,
-    sideValues,
-    smallSample,
-    tonightRest,
-    unpackTeamGames,
-    type LeagueReference,
-    type MatchupGame,
-    type LastKey,
-    type SideFilter,
-    type StatDef,
-    type TeamGamesPayload,
-} from '@/lib/matchup/matchup-stats';
+import { DUELS, REST_LABEL, STAT_BY_KEY, advantage, leagueRank, ordinal, percentile, rankPercentile, refKey, type LastKey, type RestBucket, type TeamStatKey } from '@/lib/matchup/matchup-stats';
+import { Attack } from './Attack';
 import type { DetailsState } from './DetailsLoading';
+import { Heading } from './Heading';
+import { SideHeads, SpineRow, type Half } from './Spine';
+import type { Matchup } from './useMatchup';
 
-type Side = 'away' | 'home';
-const SIDES: Side[] = ['away', 'home'];
+/** Days off as the rest chip prints them. */
+const REST_SHORT: Record<RestBucket, string> = { 0: 'B2B', 1: '1d', 2: '2d', 3: '3d+' };
 
-export const leagueRefUrl = `/api/matchup-stats/league?v=${DEPLOY}`;
-export const teamGamesUrl = (tri: string) => `/api/matchup-stats/team/${tri}?v=${DEPLOY}`;
-
-interface Loaded {
-    league: LeagueReference;
-    games: Record<Side, MatchupGame[]>;
+/** A half with what it says in words, for the tooltip and the screen reader. */
+interface Mark extends Half {
+    about: string;
 }
 
-type LoadState = { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: Loaded };
+/** What a bar measures, then its number (or why it has none) and where that stands; only the first until it is known. */
+const tell = (what: string, value: string | null, standing?: string) => [value ? `${what}: ${value}` : what, standing].filter(Boolean).join(', ');
 
-interface Cell {
-    value: number | null;
-    pct: number | null;
-    /** League rank, 1 = best. */
-    rank: number | null;
-    outOf: number | null;
-    gp?: number;
-    minGp?: number;
-}
-
-interface RowModel {
-    stat: StatDef;
-    cells: Record<Side, Cell>;
-    adv: Side | null;
-}
-
-type BarState = 'adv' | 'dim' | 'even';
-
-function barState(row: RowModel, side: Side): BarState {
-    if (!row.adv) return 'even';
-    return row.adv === side ? 'adv' : 'dim';
-}
-
-/** Room on a track's outer end for the rank at the tip of a full-length bar. */
-const RANK_ROOM = '1.875rem';
+/** "5v5 xG" with its own capitals inside an uppercase label. */
+const Xg = ({ share }: { share?: boolean }) => (
+    <>
+        5v5 <span className="normal-case">xG</span>
+        {share ? ' %' : null}
+    </>
+);
 
 /**
- * A side's bar, growing outward from its value at the spine, with the team's
- * league rank at the tip: bar length is the league standing, so the rank
- * labels what the length already says. The track keeps room for the rank, so
- * nothing overflows the panel at any width.
+ * The tape: away grows left, home grows right, from one spine of labels. Who is better overall, then each team's
+ * attack into the other's defence. A bar is as long as the team ranks high in the league, and the better side of
+ * every row is lit. The strip narrows each team to its own spot tonight; the recent games follow it.
  */
-function Track({ side, cell, color, state }: { side: Side; cell: Cell; color: string; state: BarState }) {
-    const away = side === 'away';
-    if (cell.value == null || cell.pct == null) return <span />;
-    const w = Math.max(cell.pct, 3);
-    return (
-        <span className="relative h-full min-w-0">
-            <span className="absolute inset-y-0" style={away ? { left: RANK_ROOM, right: 0 } : { left: 0, right: RANK_ROOM }}>
-                <span
-                    data-bar={state}
-                    className={cn('absolute top-1/2 h-3 -translate-y-1/2', away ? 'right-0 rounded-l-[3px]' : 'left-0 rounded-r-[3px]')}
-                    style={{ width: `${w}%`, background: color, opacity: state === 'adv' ? 1 : state === 'even' ? 0.6 : 0.3 }}
-                />
-                {cell.rank != null ? (
-                    <span
-                        data-rank
-                        className={cn('absolute top-1/2 -translate-y-1/2 whitespace-nowrap text-micro leading-none tabular-nums', cell.rank <= 8 ? 'font-semibold text-fg-1' : 'text-fg-3')}
-                        style={away ? { right: `calc(${w}% + 5px)` } : { left: `calc(${w}% + 5px)` }}
-                    >
-                        #{cell.rank}
-                    </span>
-                ) : null}
-            </span>
-        </span>
-    );
-}
+export function MatchupPanel({ p, state, m }: { p: Prediction; state: DetailsState; m: Matchup }) {
+    const away = p.away.team.triCode;
+    const home = p.home.team.triCode;
+    const colors = clashSafePair(away, home);
+    const { sides, league, failed, loading, spot, setSpot, last, setLast } = m;
+    const details = state.status === 'ready' ? state.data : null;
+    const anyStarter = !!(p.away.goalie || p.home.goalie);
 
-/** A side's value beside the spine: bold ink with the edge, dim without it. */
-function Value({ side, cell, state, fmt }: { side: Side; cell: Cell; state: BarState; fmt: (v: number) => string }) {
-    const missing = cell.value == null;
-    return (
-        <span
-            className={cn(
-                'whitespace-nowrap text-caption tabular-nums',
-                side === 'away' ? 'text-right' : 'text-left',
-                missing || state === 'dim' ? 'text-fg-3' : state === 'adv' ? 'font-bold text-fg-1' : 'text-fg-2',
-            )}
-        >
-            {missing ? '—' : fmt(cell.value!)}
-        </span>
-    );
-}
-
-/** Columns: away track, away value, stat label (the spine), home value, home track. */
-const COLS = 'grid grid-cols-[minmax(0,1fr)_2.5rem_4.25rem_2.5rem_minmax(0,1fr)] gap-x-1.5 cq-md:grid-cols-[minmax(0,1fr)_3rem_5rem_3rem_minmax(0,1fr)] cq-md:gap-x-2';
-
-function ChartRow({ row, colors }: { row: RowModel; colors: Record<Side, string> }) {
-    return (
-        <div className={cn(COLS, 'h-7 items-center')} data-stat={row.stat.key} data-adv={row.adv ?? 'none'}>
-            <Track side="away" cell={row.cells.away} color={colors.away} state={barState(row, 'away')} />
-            <Value side="away" cell={row.cells.away} state={barState(row, 'away')} fmt={row.stat.fmt} />
-            <span className="whitespace-nowrap text-center text-micro font-bold uppercase tracking-wide text-fg-3">{row.stat.label}</span>
-            <Value side="home" cell={row.cells.home} state={barState(row, 'home')} fmt={row.stat.fmt} />
-            <Track side="home" cell={row.cells.home} color={colors.home} state={barState(row, 'home')} />
-        </div>
-    );
-}
-
-/** Centred group label on the spine ("5v5", "Ignores filters"). */
-function GroupTag({ children, extra, first }: { children: React.ReactNode; extra?: React.ReactNode; first?: boolean }) {
-    return (
-        <div className={cn('flex items-center justify-center gap-1.5 pb-0.5', first ? 'pt-1.5' : 'mt-1.5 border-t border-dashed border-line pt-2')}>
-            <span className="text-micro uppercase leading-[14px] tracking-label text-fg-3">{children}</span>
-            {extra}
-        </div>
-    );
-}
-
-/**
- * A side's head over its half of the chart: crest flush at the outer edge, the
- * tri over a stroke of the colour its bars use, and the games counted. Under
- * the sample minimum the count is boxed amber-dashed (a small sample, marked
- * rather than hidden). With a filter on, the record in those games follows,
- * then games played but not logged yet and the filter tags.
- */
-function SideHead({ side, tri, color, gp, minGp, record, pending, tags }: { side: Side; tri: string; color: string; gp: number; minGp: number; record: string | null; pending: number; tags: string[] }) {
-    const away = side === 'away';
-    const small = gp < minGp;
-    return (
-        <div className={cn('flex min-w-0 items-center gap-2', !away && 'flex-row-reverse text-right')}>
-            <Crest tri={tri} size={48} className="h-10 w-10 drop-shadow-none cq-md:h-12 cq-md:w-12" />
-            <div className={cn('flex min-w-0 flex-col gap-1', away ? 'items-start' : 'items-end')}>
-                <span className={cn('flex flex-col gap-1 font-display text-title font-bold uppercase leading-none text-fg-1', away ? 'items-start' : 'items-end')}>
-                    {tri}
-                    <span aria-hidden="true" className="h-[3px] w-6 rounded-full" style={{ background: color }} />
-                </span>
-                <span className={cn('flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-micro uppercase tracking-wide tabular-nums', !away && 'justify-end')}>
-                    <span data-small-sample={small ? '' : undefined} className={cn('whitespace-nowrap', small ? 'rounded-[3px] border border-dashed border-warn/60 px-1 leading-[14px] text-warn' : 'text-fg-3')}>
-                        GP <b className="font-bold">{gp}</b>
-                        {small ? <span className="sr-only">, small sample</span> : null}
-                    </span>
-                    {record ? (
-                        <span data-record className="whitespace-nowrap font-bold text-fg-2">
-                            <span className="sr-only">Record </span>
-                            {record}
-                        </span>
-                    ) : null}
-                    {pending > 0 ? (
-                        <span className="whitespace-nowrap text-amber" title="Played, but not in these numbers yet: the game log updates after the nightly ingest.">
-                            +{pending} pending
-                        </span>
-                    ) : null}
-                    {tags.map(t => (
-                        <span key={t} className="whitespace-nowrap text-brand">
-                            {t}
-                        </span>
-                    ))}
-                </span>
-            </div>
-        </div>
-    );
-}
-
-const rankText = (c: Cell) => (c.rank == null ? 'no rank' : `ranked ${ordinal(c.rank)}${c.outOf ? ` of ${c.outOf}` : ''}`);
-
-/**
- * The Tape: each team per stat, away left / home right, mirrored on a spine of
- * stat labels with the values beside it. Bars grow outward by league
- * percentile and carry the league rank at their tip; the side with the edge is
- * bold and full colour, the other dimmed. Filters narrow each team to its own
- * situation tonight.
- */
-export function MatchupPanel({ p, state }: { p: Prediction; state: DetailsState }) {
-    const tris: Record<Side, string> = { away: p.away.team.triCode, home: p.home.team.triCode };
-    const [load, setLoad] = useState<LoadState>({ status: 'loading' });
-    const [useLoc, setUseLoc] = useState(false);
-    const [useRest, setUseRest] = useState(false);
-    const [useStarter, setUseStarter] = useState(false);
-    const [last, setLast] = useState<LastKey>('all');
-
-    useEffect(() => {
-        let live = true;
-        Promise.all([loadJson<LeagueReference>(leagueRefUrl), loadJson<TeamGamesPayload>(teamGamesUrl(tris.away)), loadJson<TeamGamesPayload>(teamGamesUrl(tris.home))]).then(
-            ([league, away, home]) => live && setLoad({ status: 'ready', data: { league, games: { away: unpackTeamGames(away), home: unpackTeamGames(home) } } }),
-            () => live && setLoad({ status: 'error' }),
-        );
-        return () => {
-            live = false;
+    const stat = (side: Side, key: TeamStatKey): Mark => {
+        const s = sides[side];
+        const def = STAT_BY_KEY.get(key)!;
+        const v = loading ? null : s.values[key];
+        const ref = league?.ref[refKey(s.filter.location, s.filter.rest, last)]?.[key];
+        const r = leagueRank(v, ref, def.higherBetter, s.own[key]);
+        const text = v == null ? null : def.fmt(v);
+        return {
+            text,
+            pct: percentile(v, ref, def.higherBetter, s.own[key]),
+            rank: r?.rank ?? null,
+            about: tell(`${p[side].team.triCode} ${def.name.charAt(0).toLowerCase()}${def.name.slice(1)}`, text ?? (loading ? null : 'no games'), r ? `${ordinal(r.rank)} of ${r.outOf}` : undefined),
         };
-    }, [tris.away, tris.home]);
-
-    const colors = useMemo(() => {
-        const pair = clashSafePair(tris.away, tris.home);
-        return { away: pair.away, home: pair.home };
-    }, [tris.away, tris.home]);
-
-    const goalie: Record<Side, string | null> = { away: p.away.goalie, home: p.home.goalie };
-    const anyStarter = !!(goalie.away || goalie.home);
-
-    const model = useMemo(() => {
-        if (load.status !== 'ready') return null;
-        const { league, games } = load.data;
-        const t: Record<Side, string> = { away: p.away.team.triCode, home: p.home.team.triCode };
-        const filters = {} as Record<Side, SideFilter>;
-        const rest = {} as Record<Side, ReturnType<typeof tonightRest>>;
-        const values = {} as Record<Side, ReturnType<typeof sideValues>>;
-        const own = {} as Record<Side, ReturnType<typeof sideValues>>;
-        const gp = {} as Record<Side, number>;
-        const record = {} as Record<Side, string>;
-        const pending = {} as Record<Side, number>;
-        for (const side of SIDES) {
-            rest[side] = tonightRest(games[side], p.date, p[side].restDays, p.id);
-            filters[side] = {
-                location: useLoc ? (side === 'home' ? 'home' : 'road') : 'all',
-                rest: useRest ? rest[side] : 'all',
-                starter: useStarter ? p[side].goalie : null,
-                last,
-            };
-            const sel = filterGames(games[side], filters[side], p.id);
-            gp[side] = sel.length;
-            record[side] = fmtRecord(recordOf(sel));
-            // Games the schedule feed (hourly) says were played that the game log (daily) does not hold yet.
-            const logged = games[side].filter(g => g.row.type === 2 && g.row.id !== p.id && g.row.date < p.date).length;
-            pending[side] = Math.max(0, (p[side].gp ?? 0) - logged);
-            values[side] = sideValues(t[side], sel);
-            // The team's own entry in the league reference (same slice, no starter filter, tonight's game kept): the side stands in for it, so a filtered side ranks among the other 31.
-            own[side] = sideValues(t[side], filterGames(games[side], { ...filters[side], starter: null }));
-        }
-        const details: Record<Side, SideDetails | null> | null = state.status === 'ready' && state.data ? { away: state.data.away, home: state.data.home } : null;
-        const rows: RowModel[] = STATS.map(stat => {
-            const cells = {} as Record<Side, Cell>;
-            for (const side of SIDES) {
-                if (stat.key === 'lineup') {
-                    const g = details?.[side]?.grade ?? null;
-                    cells[side] = { value: g?.value ?? null, pct: g ? rankPercentile(g.rank, g.outOf) : null, rank: g?.rank ?? null, outOf: g?.outOf ?? null };
-                } else {
-                    const ref = league.ref[refKey(filters[side].location, filters[side].rest, last)]?.[stat.key];
-                    const v = values[side][stat.key];
-                    const o = own[side][stat.key];
-                    const r = leagueRank(v, ref, stat.higherBetter, o);
-                    cells[side] = { value: v, pct: percentile(v, ref, stat.higherBetter, o), rank: r?.rank ?? null, outOf: r?.outOf ?? null, gp: gp[side], minGp: last === 'all' ? undefined : last };
-                }
-            }
-            return { stat, cells, adv: advantage(cells.away, cells.home) };
-        });
-        return { rows, gp, record, pending, rest, filters, seasons: league.seasons };
-    }, [load, state, useLoc, useRest, useStarter, last, p]);
-
-    if (load.status === 'loading') {
-        return (
-            <div aria-busy="true" className="flex flex-col gap-2 py-1">
-                <div className="h-16 animate-pulse rounded-[10px] bg-surface-2" />
-                <div className="h-64 animate-pulse rounded-[10px] bg-surface-2" />
-            </div>
-        );
-    }
-    if (load.status === 'error' || !model) return <p className="label py-4 text-center">Unavailable</p>;
-
-    const windowLabel = model.seasons.map(shortSeason).join(' + ');
-    const lineupImpactSeason = state.status === 'ready' ? state.data?.impactSeason : null;
-    const tags = (side: Side) => {
-        const f = model.filters[side];
-        const t: string[] = [];
-        if (f.location !== 'all') t.push(f.location);
-        if (f.rest !== 'all') t.push(REST_LABEL[f.rest]);
-        if (useStarter) t.push(goalie[side] ? lastName(goalie[side]!) : 'Any G');
-        if (last !== 'all') t.push(`L${last}`);
-        return t;
     };
-    const teamRows = model.rows.filter(r => r.stat.key !== 'lineup');
-    const lineupRow = model.rows.find(r => r.stat.key === 'lineup')!;
-    const name = (s: Side) => tris[s];
-    const minGp = last === 'all' ? MIN_GP : last;
-    const sliced = useLoc || useRest || (useStarter && anyStarter) || last !== 'all';
+    /** Said for a lineup or goalie without a number. */
+    const missing = (why: string) => (state.status === 'loading' ? null : state.status === 'error' ? 'unavailable' : why);
+    const lineup = (side: Side): Mark => {
+        const g = details?.[side].grade ?? null;
+        const text = g ? fmtSigned(g.value, 1) : null;
+        return { text, pct: g ? rankPercentile(g.rank, g.outOf) : null, rank: g?.rank ?? null, about: tell(`${p[side].team.triCode} projected lineup`, text ?? missing('not posted'), g?.rank ? `${ordinal(g.rank)} of ${g.outOf}` : undefined) };
+    };
+    const goalie = (side: Side): Mark => {
+        const g = details?.[side].goalies.find(x => x.starter);
+        const text = g?.gsaxPerGame == null ? null : fmtSigned(g.gsaxPerGame);
+        return {
+            text,
+            pct: g?.rank ? rankPercentile(g.rank.rank, g.rank.outOf) : null,
+            rank: g?.rank?.rank ?? null,
+            about: tell(g?.name ?? `${p[side].team.triCode} goalie`, text ? `${text} goals saved above expected per game` : missing('no rating'), g?.rank ? `${ordinal(g.rank.rank)} of ${g.rank.outOf} goalies` : undefined),
+        };
+    };
+    const row = (id: string, label: React.ReactNode, a: Mark, h: Mark) => (
+        <SpineRow key={id} id={id} label={label} away={a} home={h} colors={colors} edge={advantage(a.pct, h.pct)} about={`${a.about}\n${h.about}`} loading={loading} />
+    );
+
+    const rest = [sides.away.rest, sides.home.rest];
+    const restText = rest[0] === rest[1] ? REST_SHORT[rest[0]] : `${REST_SHORT[rest[0]]}/${REST_SHORT[rest[1]]}`;
+    const chip = 'px-2.5 tracking-chip md:text-micro cq-lg:px-3.5';
 
     return (
-        <div className="flex flex-col gap-3">
-            <div className="flex flex-wrap items-center justify-center gap-1.5" role="group" aria-label="Filter each team by its own situation tonight">
-                <FilterChip selected={useLoc} onSelectedChange={setUseLoc} title={`${tris.away} road games, ${tris.home} home games`}>
-                    Home/Road
-                </FilterChip>
-                <FilterChip
-                    selected={useRest}
-                    onSelectedChange={setUseRest}
-                    title={`Games with the same rest as tonight: ${tris.away} ${REST_LABEL[model.rest.away]}, ${tris.home} ${REST_LABEL[model.rest.home]}`}
-                >
-                    Rest
-                </FilterChip>
-                <FilterChip
-                    selected={useStarter && anyStarter}
-                    onSelectedChange={setUseStarter}
-                    disabled={!anyStarter}
-                    className="disabled:cursor-not-allowed disabled:opacity-50"
-                    title={anyStarter ? `Games started by ${goalie.away ?? 'any goalie'} / ${goalie.home ?? 'any goalie'}` : 'No projected starters yet'}
-                >
-                    Starter
-                </FilterChip>
-                <FilterChip selected={last === 5} onSelectedChange={v => setLast(v ? 5 : 'all')} title="Each team's last 5 games (after the other filters)">
-                    Last 5
-                </FilterChip>
-                <FilterChip selected={last === 10} onSelectedChange={v => setLast(v ? 10 : 'all')} title="Each team's last 10 games (after the other filters)">
-                    Last 10
-                </FilterChip>
-            </div>
-
-            <div className="flex flex-col">
-                <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-b border-line pb-2">
-                    <SideHead side="away" tri={tris.away} color={colors.away} gp={model.gp.away} minGp={minGp} record={sliced ? model.record.away : null} pending={model.pending.away} tags={tags('away')} />
-                    <span className="flex flex-col items-center gap-1 text-micro uppercase tracking-wide text-fg-3">
-                        <SeasonTag>
-                            {windowLabel}
-                            <span className="sr-only"> regular season,</span>
-                        </SeasonTag>
-                        Rank
-                    </span>
-                    <SideHead side="home" tri={tris.home} color={colors.home} gp={model.gp.home} minGp={minGp} record={sliced ? model.record.home : null} pending={model.pending.home} tags={tags('home')} />
+        <section aria-label="Matchup" aria-busy={loading || undefined} className="flex flex-col gap-3">
+            <Heading>Matchup</Heading>
+            <div className="flex flex-wrap justify-center gap-1.5" role="group" aria-label="Games counted, each team by its own spot tonight">
+                <div className="flex items-center gap-1.5">
+                    <Segmented
+                        label="Games counted"
+                        size="sm"
+                        options={[
+                            { value: 'all', label: CUR_TAG, ariaLabel: `${CUR_TAG} season` },
+                            { value: '10', label: 'L10', ariaLabel: 'Last 10 games' },
+                            { value: '5', label: 'L5', ariaLabel: 'Last 5 games' },
+                        ]}
+                        value={String(last) as 'all' | '10' | '5'}
+                        onChange={v => setLast(v === 'all' ? 'all' : (Number(v) as LastKey))}
+                        optionClassName="px-2.5 tracking-chip cq-md:px-2"
+                    />
+                    <FilterChip
+                        selected={spot.venue && spot.rest && (spot.starter || !anyStarter)}
+                        onSelectedChange={on => setSpot({ venue: on, rest: on, starter: on && anyStarter })}
+                        className={chip}
+                        title="Only games like tonight's: the same venue, the same rest, the same starter"
+                    >
+                        Like tonight
+                    </FilterChip>
                 </div>
-
-                {/* Visual chart; the table below is its text equivalent. */}
-                <div aria-hidden="true" className="flex flex-col">
-                    <GroupTag first>5v5</GroupTag>
-                    {teamRows
-                        .filter(r => r.stat.sub)
-                        .map(r => (
-                            <ChartRow key={r.stat.key} row={r} colors={colors} />
-                        ))}
-                    <GroupTag>All situations</GroupTag>
-                    {teamRows
-                        .filter(r => !r.stat.sub)
-                        .map(r => (
-                            <ChartRow key={r.stat.key} row={r} colors={colors} />
-                        ))}
-                    <GroupTag extra={lineupImpactSeason && lineupImpactSeason !== SEASON_ID ? <SeasonTag>{shortSeason(lineupImpactSeason)}</SeasonTag> : null}>
-                        Ignores filters
-                    </GroupTag>
-                    <ChartRow row={lineupRow} colors={colors} />
+                <div className="flex items-center gap-1.5">
+                    <FilterChip selected={spot.venue} onSelectedChange={venue => setSpot(s => ({ ...s, venue }))} className={chip} title={`${away} on the road, ${home} at home`}>
+                        Road/Home
+                    </FilterChip>
+                    <FilterChip
+                        selected={spot.rest}
+                        onSelectedChange={on => setSpot(s => ({ ...s, rest: on }))}
+                        className={chip}
+                        title={`Games on tonight's rest: ${away} ${REST_LABEL[rest[0]].toLowerCase()}, ${home} ${REST_LABEL[rest[1]].toLowerCase()}`}
+                    >
+                        Rest {restText}
+                    </FilterChip>
+                    <FilterChip
+                        selected={spot.starter && anyStarter}
+                        onSelectedChange={starter => setSpot(s => ({ ...s, starter }))}
+                        disabled={!anyStarter}
+                        className={cn(chip, 'disabled:cursor-not-allowed disabled:opacity-50')}
+                        title={anyStarter ? `Games started by ${p.away.goalie ?? 'any goalie'} / ${p.home.goalie ?? 'any goalie'}` : 'No projected starters yet'}
+                    >
+                        Starter
+                    </FilterChip>
                 </div>
             </div>
-
-            <table className="sr-only">
-                <caption>
-                    {`League ranks, ${windowLabel} regular season${useLoc || useRest || useStarter || last !== 'all' ? ', filtered to each team’s situation tonight' : ''}. ${tris.away} ${model.gp.away} games, ${tris.home} ${model.gp.home} games.`}
-                </caption>
-                <thead>
-                    <tr>
-                        <th scope="col">Stat</th>
-                        <th scope="col">{tris.away}</th>
-                        <th scope="col">{tris.home}</th>
-                        <th scope="col">Advantage</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {model.rows.map(r => (
-                        <tr key={r.stat.key}>
-                            <th scope="row">{r.stat.key === 'lineup' ? `${r.stat.name} (ignores filters)` : r.stat.name}</th>
-                            {SIDES.map(s => (
-                                <td key={s}>
-                                    {r.cells[s].value == null ? 'no value' : `${r.stat.fmt(r.cells[s].value!)}, ${rankText(r.cells[s])}${smallSample(r.cells[s]) ? ', small sample' : ''}`}
-                                </td>
-                            ))}
-                            <td>{r.adv ? name(r.adv) : 'None'}</td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-        </div>
+            {failed ? (
+                <p className="label py-4 text-center">Unavailable</p>
+            ) : (
+                <div>
+                    <SideHeads p={p} colors={colors}>
+                        {side => (
+                            <span className="mt-1 text-micro tabular-nums text-fg-3" data-small-sample={!loading && sides[side].thin ? '' : undefined}>
+                                {loading ? (
+                                    '\u00a0'
+                                ) : (
+                                    <>
+                                        <b className={cn('font-bold', sides[side].thin ? 'text-warn' : 'text-fg-1')}>{sides[side].gp} GP</b> {sides[side].record}
+                                        {sides[side].pending ? (
+                                            <span className="text-warn" title="Played, but not in these numbers yet: the game log updates after the nightly run.">
+                                                {' '}
+                                                +{sides[side].pending} pending
+                                            </span>
+                                        ) : null}
+                                    </>
+                                )}
+                            </span>
+                        )}
+                    </SideHeads>
+                    <ul className="pt-2">
+                        {row('xgf_pct', <Xg share />, stat('away', 'xgf_pct'), stat('home', 'xgf_pct'))}
+                        {row('lineup', 'Lineup', lineup('away'), lineup('home'))}
+                        {row('goalie', 'Goalie', goalie('away'), goalie('home'))}
+                    </ul>
+                    <Attack by="away" p={p} colors={colors} />
+                    <ul>{DUELS.map(d => row(d.attack, d.label === '5v5 xG' ? <Xg /> : d.label === 'PP' ? 'PP / PK' : d.label, stat('away', d.attack), stat('home', d.defence)))}</ul>
+                    <Attack by="home" p={p} colors={colors} />
+                    <ul>{DUELS.map(d => row(d.defence, d.label === '5v5 xG' ? <Xg /> : d.label === 'PP' ? 'PK / PP' : d.label, stat('away', d.defence), stat('home', d.attack)))}</ul>
+                </div>
+            )}
+        </section>
     );
 }
 

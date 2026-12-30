@@ -846,10 +846,19 @@
   .bar-fill {
     animation: bar-fill 520ms cubic-bezier(0.16, 1, 0.3, 1);
   }
+  /* The same from a right-hand spine, for the away half of a mirrored chart. */
+  .bar-fill-away {
+    animation: bar-fill-away 520ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
 }
 @keyframes bar-fill {
   from {
     clip-path: inset(0 100% 0 0);
+  }
+}
+@keyframes bar-fill-away {
+  from {
+    clip-path: inset(0 0 0 100%);
   }
 }
 @keyframes form-grow {

@@ -13,7 +13,6 @@ import { useBets } from '@/hooks/useBets';
 import { useLiveScores } from '@/hooks/useLiveScores';
 import { XL_QUERY, useMediaQuery } from '@/hooks/useMediaQuery';
 import { cardAnchor, defaultDate, sortSlate, type LiveMap } from '@/lib/matchup/lifecycle';
-import { bothOpeners } from '@/lib/matchup/pills';
 import { hasPrediction } from '@/lib/matchup/edge';
 import { railHeading, railLabel, slateDate, weekdayDate } from '@/lib/matchup/format';
 import { slateRecord, slateTitle, type ArchiveSlate } from '@/lib/matchup/archive';
@@ -90,12 +89,7 @@ export default function PredictionsViewer({
     const dates = useMemo(() => [...new Set(predictions.map(p => p.date))].sort(), [predictions]);
     const date = picked ?? (explicitDate || today === serverToday ? initialDate : defaultDate(dates, today));
     const byId = useMemo(() => new Map(predictions.map(p => [p.id, p])), [predictions]);
-    const dayGames = useMemo(() => {
-        const games = predictions.filter(p => p.date === date);
-        // Opening week: when every game is both teams' opener the chip says nothing.
-        const allOpeners = games.length > 1 && games.every(bothOpeners);
-        return allOpeners ? games.map(p => ({ ...p, slateAllOpeners: true })) : games;
-    }, [predictions, date]);
+    const dayGames = useMemo(() => predictions.filter(p => p.date === date), [predictions, date]);
     const polled = useLiveScores(date, dayGames);
     const bets = useBets(date);
     // The server's scores stand in for the first slate until the browser's own arrive (same feed).

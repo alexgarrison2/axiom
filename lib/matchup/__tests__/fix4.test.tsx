@@ -168,7 +168,7 @@ describe('F4-3 card symbols open the glossary without toggling the card', () => 
     });
 });
 
-describe('F4-7 Why tab NET rounds like the bar', () => {
+describe('F4-7 the Why heading rounds like the bar', () => {
     it('reads CBJ 51 for a 51.5 forecast, matching the bar', () => {
         const base = byTeams(opening, 'CHI', 'VGK');
         // The published file's breakdown sums to the forecast: 50 + 1.0 + 0.5 = 51.5 for the home side.
@@ -185,7 +185,6 @@ describe('F4-7 Why tab NET rounds like the bar', () => {
         const { container } = render(<WhyThisPick p={p} />);
         const tri = p.home.team.triCode;
         expect(container.querySelector('h3')?.textContent).toBe(`Why: ${tri} 51%`);
-        expect(container.textContent).toContain(`${tri} 51`);
         expect(container.textContent).not.toContain(`${tri} 52`);
     });
 });

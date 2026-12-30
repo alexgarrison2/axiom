@@ -121,7 +121,7 @@ describe('side values', () => {
     });
 });
 
-describe('percentiles and advantage', () => {
+describe('percentiles and ranks', () => {
     const ref = [1, 2, 3, 4];
 
     it('mid-rank "better than" percentile; lower-is-better flips', () => {
@@ -136,18 +136,11 @@ describe('percentiles and advantage', () => {
         expect(rankPercentile(null, 32)).toBeNull();
     });
 
-    it('near-ties (< 5 pts) and missing values show no advantage', () => {
-        expect(advantage({ pct: 70, gp: 40 }, { pct: 40, gp: 40 })).toBe('away');
-        expect(advantage({ pct: 40, gp: 40 }, { pct: 70, gp: 40 })).toBe('home');
-        expect(advantage({ pct: 52, gp: 40 }, { pct: 48, gp: 40 })).toBeNull();
-        expect(advantage({ pct: null, gp: 40 }, { pct: 48, gp: 40 })).toBeNull();
-    });
-
-    it('a small-sample side (< 10 GP) still gets the advantage (marked, not hidden)', () => {
-        expect(advantage({ pct: 90, gp: 6 }, { pct: 40, gp: 40 })).toBe('away');
-        expect(advantage({ pct: 20, gp: 6 }, { pct: 60, gp: 40 })).toBe('home');
-        // values without a sample (lineup) are never small
-        expect(advantage({ pct: 90 }, { pct: 20 })).toBe('away');
+    it('the side further up the league has the edge; a near-tie (under 5 points) or a missing value has none', () => {
+        expect(advantage(70, 40)).toBe('away');
+        expect(advantage(40, 70)).toBe('home');
+        expect(advantage(52, 48)).toBeNull();
+        expect(advantage(null, 48)).toBeNull();
     });
 
     it('league rank: 1 = best, lower-is-better flips, ties share, an outside value counts itself in', () => {

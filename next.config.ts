@@ -180,6 +180,8 @@ const nextConfig: NextConfig = {
     "/teams/[teamAbbr]": RUNTIME_SCHEDULE,
     "/opengraph-image": OG_RUNTIME,
     "/api/odds-history": ["public/data/SiteHistory/*.csv"],
+    // Finished seasons' games: the goalies' last starts and the last meetings on the matchup card.
+    "/api/matchup-details": ["pipeline/nhl_season_*_gamestats.csv", "pipeline/nhl_historical_gamestats.csv"],
     // The game page reads pony xG per shot (nightly file, else the xG v2
     // artifacts and shooting talent to score live shots) and the graded pregame call.
     "/players/pony": ["public/data/pony/*.json"],

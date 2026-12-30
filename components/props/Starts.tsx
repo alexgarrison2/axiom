@@ -1,8 +1,8 @@
 import * as React from 'react';
 import { TeamLogo } from '@/components/views/TeamLogo';
-import { gradeStart } from '@/lib/goalie-start';
+import { gradeStart, type GoalieStart } from '@/lib/goalie-start';
 import { cn } from '@/lib/utils';
-import { seasonLabel, shortDate, type GoalieStart } from './model';
+import { seasonLabel, shortDate } from './model';
 
 /** The strip is this many shots long, so every goalie is on one scale; a busier night of his stretches it. */
 const SHOTS = 40;
@@ -45,7 +45,7 @@ export function Starts({ rows, current }: { rows: GoalieStart[]; current: number
     return (
         <div className="text-caption tabular-nums">
             <div className="flex items-end gap-1.5 pb-1 text-micro uppercase text-fg-3">
-                <p className="flex min-w-0 flex-1 gap-x-2 whitespace-nowrap sm:gap-x-3">
+                <p className="flex min-w-0 flex-1 gap-x-2 whitespace-nowrap cq-xl:gap-x-3">
                     {tally.map(({ went, n }) => (
                         <span key={went} title={VERDICT[went].title}>
                             <b className={cn('text-body-sm font-bold', VERDICT[went].tone)}>{n}</b> {went}
@@ -76,7 +76,7 @@ export function Starts({ rows, current }: { rows: GoalieStart[]; current: number
                                 <TeamLogo tri={opp} size={28} />
                                 <span className="min-w-0">
                                     <span className="flex items-center gap-1.5 leading-4 text-fg-2">
-                                        <span className="w-[3.4rem] shrink-0 whitespace-nowrap sm:w-[3.75rem]">
+                                        <span className="w-[3.4rem] shrink-0 whitespace-nowrap cq-xl:w-[3.75rem]">
                                             {home ? null : <span className="text-fg-1">@ </span>}
                                             {shortDate(date)}
                                         </span>

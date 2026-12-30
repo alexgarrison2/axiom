@@ -1,3 +1,6 @@
+/** [date, opponent, home, shots faced, goals allowed, goals saved above expected, game id, minutes, another goalie came in]. */
+export type GoalieStart = [string, string, number, number, number, number, number, number?, number?];
+
 /** Appearances of 30 minutes or more count as starts where only the minutes are known. */
 export const START_SECONDS = 1800;
 
