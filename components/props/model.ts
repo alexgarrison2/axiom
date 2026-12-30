@@ -72,6 +72,20 @@ export interface PropGame {
 /** Games played and hits per prop key. */
 export type Split = { n: number } & Record<string, number>;
 
+/** What a skater did in games like tonight's: the last 20 of them, then his hits in this season's, in last season's and in those against tonight's opponent. */
+export interface LikeTonight {
+    log: LogRow[];
+    cur: Split;
+    prev: Split;
+    vs: Split;
+}
+
+/** /props/like-tonight: the above for everyone on the slate, by player id. */
+export interface LikeTonightDoc {
+    slate_date: string;
+    players: Record<string, LikeTonight>;
+}
+
 /**
  * One game in a skater's own file (public/data/skater_log/<id>.json, pipeline/skater_log.py):
  * [date, opp, home, toi, g, a, sog, ppp, attempts, gameId, team, ppToi, ixG, ppGoals, day, b2b],
@@ -228,6 +242,8 @@ export interface Rate {
 }
 
 export const pct = (r: Rate | null | undefined): number | null => (r && r.n ? r.hits / r.n : null);
+/** Too few games to say much: shown without its light. */
+export const isThin = (r: Rate): boolean => r.n < 5;
 
 /** Hits over the last `n` logged games (fewer when the log is shorter). */
 export function lastN(p: PropPlayer, cat: Category, line: Line, n: number): Rate {
@@ -352,12 +368,15 @@ function against(doc: PropsDoc, p: PropPlayer, cat: Category): Against | null {
 
 export interface Row {
     p: PropPlayer;
+    /** Whose games the tape and the rates count: `p` himself, or `p` with only his games like tonight's. */
+    seen: PropPlayer;
+    /** What makes a game like tonight's, while the board counts only those. */
+    cuts: Cut[] | null;
     line: Line;
     l5: Rate;
     l10: Rate;
     l20: Rate;
     szn: Rate;
-    prev: Rate;
     h2h: Rate;
     fair: number | null;
     imp: number | null;
@@ -369,38 +388,45 @@ export interface Row {
     proj: number | null;
     /** Shot attempts per game, last 10. */
     att: number | null;
-    /** L5 hit rate clearly above his longer baseline (season, else last season). */
     hot: boolean;
 }
 
-export function buildRows(doc: PropsDoc, view: View, cat: Category, choice: LineChoice): Row[] {
+/** L5 hit rate clearly above his longer baseline (season, else last season), over all his games. */
+function isHot(p: PropPlayer, cat: Category, line: Line): boolean {
+    const l5 = lastN(p, cat, line, 5);
+    const szn = seasonRate(p, line);
+    const base = pct(szn.n >= 10 ? szn : prevRate(p, line));
+    return l5.n === 5 && base != null && pct(l5)! - base >= 0.25;
+}
+
+/** `like`: count only games like tonight's in the tape, the hit rates and the streak. His form and usage stay as they are. */
+export function buildRows(doc: PropsDoc, view: View, cat: Category, choice: LineChoice, like: LikeTonightDoc | null = null): Row[] {
     const byId = new Map(doc.players.map(p => [p.id, p]));
+    const games = new Map(doc.games.map(g => [g.id, g]));
     const list = view === 'tonight' ? doc.players.filter(p => p.game != null) : doc.players;
     return list.map(p => {
         const line = view === 'league' && choice === 'book' ? cat.lines[0] : lineFor(p, cat, choice);
-        const l5 = lastN(p, cat, line, 5);
-        const szn = seasonRate(p, line);
-        const prev = prevRate(p, line);
-        const base = szn.n >= 10 ? pct(szn) : pct(prev);
-        const l5p = pct(l5);
+        const seen = like ? seenAs(p, like.players[p.id]) : p;
+        const game = games.get(p.game ?? -1);
         return {
             p,
+            seen,
+            cuts: like && game ? tonightCuts(p, game) : null,
             line,
-            l5,
-            l10: lastN(p, cat, line, 10),
-            l20: lastN(p, cat, line, 20),
-            szn,
-            prev,
-            h2h: h2hRate(p, line),
+            l5: lastN(seen, cat, line, 5),
+            l10: lastN(seen, cat, line, 10),
+            l20: lastN(seen, cat, line, 20),
+            szn: seasonRate(seen, line),
+            h2h: h2hRate(seen, line),
             fair: p.fair?.[line.key] ?? null,
             imp: p.book?.[line.key]?.imp ?? null,
             edge: edge(p, line),
-            streak: streak(p, cat, line),
+            streak: streak(seen, cat, line),
             boost: cat.key === 'pts' || cat.key === 'a' ? boostFor(p, byId) : null,
             opp: against(doc, p, cat),
             proj: p.proj?.[cat.key] ?? null,
             att: attemptsPer(p.log.slice(-10)),
-            hot: l5.n === 5 && l5p != null && base != null && l5p - base >= 0.25,
+            hot: isHot(p, cat, line),
         };
     });
 }
@@ -458,14 +484,19 @@ function sortValue(r: Row, key: SortKey): number | string | null {
     }
 }
 
-/** Sorted copy; missing values always last, ties broken by fair % then name. */
+/**
+ * Sorted copy; missing values always last, ties broken by fair % then name. While only games like tonight's
+ * count, a rate from too few of them also comes after the rest: 1 of 1 is not the best trend.
+ */
 export function sortRows(rows: Row[], key: SortKey, dir: 'asc' | 'desc'): Row[] {
     const sign = dir === 'asc' ? 1 : -1;
+    const thin = (r: Row) => !!r.cuts && (key === 'l5' || key === 'l10' || key === 'l20' || key === 'szn' || key === 'h2h') && isThin(r[key]);
     return [...rows].sort((a, b) => {
         const va = sortValue(a, key);
         const vb = sortValue(b, key);
         if (va == null && vb != null) return 1;
         if (vb == null && va != null) return -1;
+        if (thin(a) !== thin(b)) return thin(a) ? 1 : -1;
         if (va != null && vb != null && va !== vb) {
             return typeof va === 'string' ? sign * va.localeCompare(String(vb)) : sign * ((va as number) - (vb as number));
         }
@@ -592,6 +623,27 @@ export function spotRate(spot: Spot, p: PropPlayer, cat: Category, line: Line, g
     const fit = cutGames(games, withCut(cuts, spot), p.opp);
     return rateOf(spot === 'vs' ? fit.slice(-10) : fit.filter(g => g.ago <= 1), cat, line);
 }
+
+/** The games like tonight's among all of his, counted as the opened row counts them. */
+export function likeTonight(p: PropPlayer, game: PropGame, games: Game[]): LikeTonight {
+    const cuts = tonightCuts(p, game);
+    const split = (spot: Cut): Split => {
+        const out: Split = { n: 0 };
+        for (const cat of CATEGORIES) {
+            for (const line of cat.lines) {
+                const r = spotRate(spot, p, cat, line, games, cuts)!;
+                out.n = r.n;
+                out[line.key] = r.hits;
+            }
+        }
+        return out;
+    };
+    return { log: cutGames(games, cuts, p.opp).slice(-20).map(g => g.r), cur: split('cur'), prev: split('prev'), vs: split('vs') };
+}
+
+const NO_GAMES: LikeTonight = { log: [], cur: { n: 0 }, prev: { n: 0 }, vs: { n: 0 } };
+/** The skater with only his games like tonight's; none when they are not known. */
+const seenAs = (p: PropPlayer, { log, cur, prev, vs }: LikeTonight = NO_GAMES): PropPlayer => ({ ...p, log, cur, gp: cur.n, prev, gp_prev: prev.n, vs });
 
 /** The line his hit rates are read against: the book's chance of the over, else pony xG's, else his season rate. */
 export interface Bar {

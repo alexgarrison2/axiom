@@ -48,16 +48,16 @@ export function Cuts({ p, game, games, cuts, onCuts, seasons }: CutsProps) {
     const tonight = game ? tonightCuts(p, game) : null;
     const isTonight = !!tonight && sameCuts(cuts, tonight);
     const groups: Cut[][] = [['home', 'road'], ['day', 'night'], p.opp ? ['div', 'nondiv', 'vs'] : ['div', 'nondiv'], ['b2b'], ['cur', 'prev']];
-    // On a phone the buttons run off the side: one pressed elsewhere (a hit rate) comes into view.
+    // On a phone the buttons run off the side: one pressed elsewhere (a hit rate) comes into view. "Like tonight" says it all by itself.
     const strip = React.useRef<HTMLDivElement>(null);
     React.useEffect(() => {
         const el = strip.current;
         const on = [...(el?.querySelectorAll<HTMLElement>('[aria-pressed=true]') ?? [])].pop();
-        if (!el || !on) return;
+        if (!el || !on || isTonight) return;
         const past = on.getBoundingClientRect().right - el.getBoundingClientRect().right + 16;
         const short = on.getBoundingClientRect().left - el.getBoundingClientRect().left - 16;
         if (past > 0 || short < 0) el.scrollBy({ left: past > 0 ? past : short });
-    }, [cuts]);
+    }, [cuts, isTonight]);
     const count = (c: Cut[]) => (games ? cutGames(games, c, p.opp).length : 0);
     const button = (key: string, label: React.ReactNode, on: boolean, next: Cut[], title = '') => {
         const n = count(on ? cuts : next);

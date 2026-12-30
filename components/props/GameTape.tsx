@@ -61,7 +61,8 @@ export function GameTape({ games, usual, cat, line, tonight = null, lit = null, 
     const nowW = phone ? 20 : 40;
     const nowCrest = phone ? 26 : 44;
     const end = W - (tonight ? nowCrest + (phone ? 6 : 20) : 0);
-    const col = Math.min(52, (end - gutter) / Math.max(usual.length, 10));
+    // Never below nothing: a page being resized can hand it a sliver for a frame.
+    const col = Math.max(1, Math.min(52, (end - gutter) / Math.max(usual.length, 10)));
     // The newest game sits against tonight.
     const x0 = end - col * n;
     const cx = (i: number) => x0 + col * (i + 0.5);

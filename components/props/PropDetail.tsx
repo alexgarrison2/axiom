@@ -19,6 +19,7 @@ import {
     fromBoard,
     fromLog,
     inCut,
+    isThin,
     isWindow,
     pct,
     rateOf,
@@ -39,6 +40,9 @@ import {
     type Window,
 } from './model';
 import { useSkaterLog } from './use-skater-log';
+
+/** No situation picked: all his games. */
+const EVERY: Cut[] = [];
 
 interface Stat {
     label: string;
@@ -170,7 +174,7 @@ function Lines({ p, cat, line, games, cuts, seasons }: { p: PropPlayer; cat: Cat
         const v = pct(r);
         return (
             <td className="p-px" title={r?.n ? `${title}: ${r.hits} of ${r.n}` : undefined}>
-                {r == null || v == null ? <span className="flex h-9 items-center justify-center text-fg-disabled">—</span> : <HeatCell lit={r.n < 5 ? null : v / cat.full} value={`${Math.round(v * 100)}%`} className="h-9" />}
+                {r == null || v == null ? <span className="flex h-9 items-center justify-center text-fg-disabled">—</span> : <HeatCell lit={isThin(r) ? null : v / cat.full} value={`${Math.round(v * 100)}%`} className="h-9" />}
             </td>
         );
     };
@@ -256,22 +260,27 @@ export function PropDetail({ r, cat, doc, shared, seasons }: PropDetailProps) {
     // The board's line until another is picked here; a change on the board takes over again.
     const [pick, setPick] = React.useState<{ from: Line; line: Line } | null>(null);
     const line = pick?.from === r.line ? pick.line : r.line;
-    const [cuts, setCuts] = React.useState<Cut[]>([]);
+    // Likewise the board's "Like tonight" until games are picked here.
+    const liked = r.cuts != null;
+    const [picked, setPicked] = React.useState<{ liked: boolean; cuts: Cut[] } | null>(null);
+    const cuts = picked?.liked === liked ? picked.cuts : (r.cuts ?? EVERY);
+    const setCuts = (cuts: Cut[]) => setPicked({ liked, cuts });
     const [pinned, setPinned] = React.useState<Window | null>(null);
     const [pointed, setPointed] = React.useState<Spot | null>(null);
     const [at, setAt] = React.useState<number | null>(null);
 
-    // The board's last 20 until every game of his is in.
+    // What the board knows until every game of his is in; nothing else can be picked before that.
     const rows = useSkaterLog(p.id, doc.generated_at);
     const current = seasonStart(doc.slate_date);
     const all = React.useMemo(() => (rows ? fromLog(rows, current) : null), [rows, current]);
     const recent = (all ?? fromBoard(p)).slice(-20);
-    const games = all && cuts.length ? cutGames(all, cuts, p.opp).slice(-20) : recent;
+    const games = !cuts.length ? recent : all ? cutGames(all, cuts, p.opp).slice(-20) : fromBoard(r.seen);
+    const known = !all && cuts.length ? r.seen : p;
     const loading = rows === undefined;
 
     const byId = new Map(doc.players.map(x => [x.id, x]));
     const units = unitsFor(p, shared?.lineups?.[p.team], doc.players);
-    const known = shared?.units?.[p.team];
+    const together = shared?.units?.[p.team];
     const game = p.game != null ? doc.games.find(g => g.id === p.game) : null;
     const proj = p.proj?.[cat.key];
     const met = all && p.opp ? cutGames(all, ['vs'], p.opp) : [];
@@ -359,7 +368,7 @@ export function PropDetail({ r, cat, doc, shared, seasons }: PropDetailProps) {
 
             {/* Every stat keeps every block in the same place. */}
             <div className="flex min-w-0 flex-col gap-5 max-md:contents xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:border-l xl:border-line xl:pl-8">
-                <HitRates p={p} cat={cat} line={line} games={all} loading={loading} cuts={cuts} onCuts={setCuts} pinned={pinned} onPin={setPinned} onPoint={setPointed} seasons={seasons} />
+                <HitRates p={known} cat={cat} line={line} games={all} loading={loading} cuts={cuts} onCuts={setCuts} pinned={pinned} onPin={setPinned} onPoint={setPointed} seasons={seasons} />
                 <Usage games={recent} cat={cat} loading={loading} />
                 {matchup('md:max-xl:hidden')}
                 {starts}
@@ -378,7 +387,7 @@ export function PropDetail({ r, cat, doc, shared, seasons }: PropDetailProps) {
                             </>
                         }
                     >
-                        <Lines p={p} cat={cat} line={line} games={all} cuts={cuts} seasons={seasons} />
+                        <Lines p={known} cat={cat} line={line} games={all} cuts={cuts} seasons={seasons} />
                     </Section>
                     {allows}
                 </div>
@@ -408,8 +417,8 @@ export function PropDetail({ r, cat, doc, shared, seasons }: PropDetailProps) {
             <Section title="Lineup" className="[container-type:inline-size] max-md:order-1 md:col-span-2">
                 {units.ev.length || units.pp.length ? (
                     <div className="flex flex-col gap-5 cq-lg:flex-row cq-lg:gap-10">
-                        {units.ev.length ? <Unit tag={p.unit ?? ''} moved={p.move} rows={units.ev} stats={known?.[(p.unit ?? '').toLowerCase()]} p={p} byId={byId} cat={cat} line={line} /> : null}
-                        {units.pp.length ? <Unit tag={`PP${p.pp}`} rows={units.pp} stats={known?.[`pp${p.pp}`]} p={p} byId={byId} cat={cat} line={line} /> : null}
+                        {units.ev.length ? <Unit tag={p.unit ?? ''} moved={p.move} rows={units.ev} stats={together?.[(p.unit ?? '').toLowerCase()]} p={p} byId={byId} cat={cat} line={line} /> : null}
+                        {units.pp.length ? <Unit tag={`PP${p.pp}`} rows={units.pp} stats={together?.[`pp${p.pp}`]} p={p} byId={byId} cat={cat} line={line} /> : null}
                     </div>
                 ) : (
                     <p className="text-caption text-fg-3">Not on a posted line</p>

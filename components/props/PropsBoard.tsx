@@ -12,6 +12,7 @@ import { TeamLogo } from '@/components/views/TeamLogo';
 import { CELL_BG } from '@/components/teams-table/table-style';
 import { cn } from '@/lib/utils';
 import { EdgeValue, HeatCell } from './cells';
+import { cutLabel } from './Cuts';
 import { HitTape } from './HitTape';
 import {
     CATEGORIES,
@@ -23,6 +24,7 @@ import {
     defaultSort,
     fairAmerican,
     filterRows,
+    isThin,
     pct,
     shortName,
     sortRows,
@@ -30,6 +32,7 @@ import {
     type CategoryKey,
     type Against,
     type Filter,
+    type LikeTonightDoc,
     type LineChoice,
     type PropGame,
     type PropPlayer,
@@ -49,6 +52,8 @@ export interface PropsBoardProps {
     src: string;
     /** Opened-row detail (props_detail.json), fetched on the first open. */
     detailSrc: string;
+    /** Everyone's games like tonight's (app/props/like-tonight), fetched when first asked for. */
+    likeSrc: string;
     /** Server-read slate so the game rail paints before the full board loads. */
     games: PropGame[];
     slateDate: string | null;
@@ -62,7 +67,7 @@ function RateCell({ r, cat, title, className }: { r: Rate; cat: Category; title:
     if (p == null) return <td className={cn(CELL_BG, 'h-11 border-b border-line px-1 text-center text-fg-disabled', className)}>—</td>;
     return (
         <td className={cn(CELL_BG, 'h-11 border-b border-line px-1 text-center', className)} title={`${title}: ${r.hits} of ${r.n}`}>
-            <HeatCell lit={r.n < 5 ? null : p / cat.full} value={`${Math.round(p * 100)}%`} sub={`${r.hits}/${r.n}`} className="mx-auto h-8 w-11 max-sm:w-10 md:w-12" />
+            <HeatCell lit={isThin(r) ? null : p / cat.full} value={`${Math.round(p * 100)}%`} sub={`${r.hits}/${r.n}`} className="mx-auto h-8 w-11 max-sm:w-10 md:w-12" />
         </td>
     );
 }
@@ -109,7 +114,7 @@ function gameLabel(g: PropGame) {
     return `${g.away} @ ${g.home}`;
 }
 
-export default function PropsBoard({ src, detailSrc, games: serverGames, slateDate, seasons }: PropsBoardProps) {
+export default function PropsBoard({ src, detailSrc, likeSrc, games: serverGames, slateDate, seasons }: PropsBoardProps) {
     const [doc, setDoc] = React.useState<PropsDoc | null>(null);
     const [failed, setFailed] = React.useState(false);
     const hasSlate = serverGames.length > 0;
@@ -124,6 +129,9 @@ export default function PropsBoard({ src, detailSrc, games: serverGames, slateDa
     // undefined = not loaded yet, null = failed.
     const [detail, setDetail] = React.useState<PropsDetailDoc | null | undefined>(undefined);
     const detailRequested = React.useRef(false);
+    /** "Like tonight": the tape and the hit rates count only games like tonight's. */
+    const [liked, setLiked] = React.useState(false);
+    const [likeDoc, setLikeDoc] = React.useState<LikeTonightDoc | null | undefined>(undefined);
     const searchId = React.useId();
     const rootRef = React.useRef<HTMLDivElement>(null);
     const barRef = React.useRef<HTMLDivElement>(null);
@@ -175,9 +183,29 @@ export default function PropsBoard({ src, detailSrc, games: serverGames, slateDa
             });
     }, [open, detailSrc, doc]);
 
+    React.useEffect(() => {
+        if (!liked || !doc || likeDoc) return;
+        let alive = true;
+        fetch(`${likeSrc}?v=${encodeURIComponent(doc.generated_at)}`)
+            .then(r => (r.ok ? (r.json() as Promise<LikeTonightDoc>) : Promise.reject(new Error(String(r.status)))))
+            // A page left open overnight would get the next day's.
+            .then(d => (d.slate_date === doc.slate_date ? d : Promise.reject(new Error('another slate'))))
+            .then(d => alive && setLikeDoc(d))
+            .catch(() => {
+                if (!alive) return;
+                setLikeDoc(null);
+                setLiked(false);
+            });
+        return () => {
+            alive = false;
+        };
+    }, [liked, doc, likeDoc, likeSrc]);
+
     const cat = categoryOf(catKey);
     const games = doc?.games ?? serverGames;
-    const allRows = React.useMemo(() => (doc ? buildRows(doc, view, cat, choice) : []), [doc, view, cat, choice]);
+    const like = (liked && view === 'tonight' && likeDoc) || null;
+    const waiting = liked && view === 'tonight' && !like;
+    const allRows = React.useMemo(() => (doc ? buildRows(doc, view, cat, choice, like) : []), [doc, view, cat, choice, like]);
     const sortKey = sort?.key ?? defaultSort(allRows);
     const sortDir = sort?.dir ?? 'desc';
     const rows = React.useMemo(() => sortRows(filterRows(allRows, filter), sortKey, sortDir), [allRows, filter, sortKey, sortDir]);
@@ -219,6 +247,9 @@ export default function PropsBoard({ src, detailSrc, games: serverGames, slateDa
             {label}
         </SortHeader>
     );
+    // The headings whose numbers follow "Like tonight" stand on a cyan rule.
+    const follows = like ? 'border-brand' : undefined;
+    const alike = like ? " like tonight's" : '';
     const showAtt = cat.key === 'sog';
     const colCount = 7 + (view === 'tonight' ? 4 : 0) + (showAtt ? 1 : 0) + (priced ? 3 : 0);
     const toggleOpen = React.useCallback(
@@ -343,10 +374,23 @@ export default function PropsBoard({ src, detailSrc, games: serverGames, slateDa
                         optionClassName="flex-1 px-2 md:flex-none md:min-h-10 md:px-4 md:text-base md:tracking-[0.08em]"
                     />
                     {lineOptions.length > 1 ? (
-                        <Segmented label={`${cat.label} line`} size="sm" value={lineValue} onChange={v => setChoice(v)} options={lineOptions} optionClassName="px-2 md:px-3" />
+                        <Segmented label={`${cat.label} line`} size="sm" value={lineValue} onChange={v => setChoice(v)} options={lineOptions} optionClassName="px-1.5 max-[374px]:px-1 md:px-3" />
                     ) : (
                         <span className="px-2 text-micro font-medium uppercase tracking-label text-fg-3">{cat.lines[0].label}</span>
                     )}
+                    {view === 'tonight' ? (
+                        <FilterChip
+                            selected={liked}
+                            onSelectedChange={on => {
+                                setLiked(on);
+                                setLikeDoc(d => d ?? undefined);
+                            }}
+                            title="Count only games like his game tonight: home or road, time of day, division and rest"
+                            className="max-md:px-1.5"
+                        >
+                            Like tonight
+                        </FilterChip>
+                    ) : null}
                     <label htmlFor={`${searchId}-md`} className="sr-only">
                         Search skaters or teams
                     </label>
@@ -356,7 +400,7 @@ export default function PropsBoard({ src, detailSrc, games: serverGames, slateDa
                         placeholder="SEARCH"
                         value={filter.q}
                         onChange={e => update({ q: e.target.value })}
-                        className="hidden placeholder:tracking-label md:ml-auto md:block md:w-56"
+                        className="hidden placeholder:tracking-label md:ml-auto md:block md:min-w-[6.5rem] md:max-w-56 md:flex-1"
                     />
                 </div>
                 {chips('max-md:hidden')}
@@ -371,8 +415,9 @@ export default function PropsBoard({ src, detailSrc, games: serverGames, slateDa
                 <p className="flex items-center gap-1.5">
                     <span className="inline-block h-2.5 w-1.5 rounded-[1px] bg-brand" aria-hidden="true" /> over
                     <span className="ml-2 inline-block h-2.5 w-1.5 rounded-[1px] bg-[var(--mute)]" aria-hidden="true" /> under
-                    <span className="ml-2 inline-block h-2.5 w-1.5 rounded-[1px] bg-brand opacity-40" aria-hidden="true" /> {seasons.prev}
+                    <span className="ml-2 inline-block h-2.5 w-1.5 rounded-[1px] bg-brand opacity-40" aria-hidden="true" /> {like ? 'earlier seasons' : seasons.prev}
                 </p>
+                {likeDoc === null ? <p role="status" className="text-warn">Like tonight unavailable</p> : null}
                 {doc?.book_fetched_at && priced ? (
                     <p className="md:ml-auto">
                         Lines {doc.book_source} · <LocalTime iso={doc.book_fetched_at} />
@@ -400,31 +445,31 @@ export default function PropsBoard({ src, detailSrc, games: serverGames, slateDa
                     <table className="w-full font-mono text-caption tabular-nums lg:min-w-[1080px]">
                         <caption className="sr-only">
                             {cat.label} props, {view === 'tonight' ? "tonight's slate" : 'all skaters'}, sorted by {sortKey} {sortDir === 'desc' ? 'highest first' : 'lowest first'}. Hit rates count games over the
-                            line; recent windows include {seasons.prev} games early in the season.
+                            line{like ? ", only those like tonight's" : ''}; recent windows include {like ? 'earlier seasons' : `${seasons.prev} games early in the season`}.
                         </caption>
                         <thead className="bg-bg xl:sticky xl:top-[calc(var(--appbar-h)+var(--props-bar-h,0px))] xl:z-[15]">
                             <tr>
                                 {head('name', 'Player', 'Skater, tonight’s line and power-play unit', 'sticky left-0 z-10 w-[9.5rem] min-w-[9.5rem] bg-bg md:w-64', 'left')}
-                                {view === 'tonight' ? head('opp', 'Opp', OPP_TITLE[cat.key], 'hidden md:table-cell', 'left') : null}
+                                {view === 'tonight' ? head('opp', 'Opp', OPP_TITLE[cat.key], 'hidden min-w-[9.75rem] md:table-cell', 'left') : null}
                                 {view === 'tonight' ? head('toi', 'TOI', 'Expected minutes (recent games weighted)', 'hidden lg:table-cell', 'right') : null}
                                 {view === 'tonight' ? head('proj', 'Proj', `pony xG projected ${cat.stat} tonight (the mean behind the fair price)`, 'hidden md:table-cell', 'right') : null}
                                 {showAtt ? head('att', 'Att/G', 'Shot attempts per game, last 10: on net, missed and blocked', 'hidden lg:table-cell', 'right') : null}
-                                <th scope="col" className="border-b border-line px-2 text-left text-micro font-medium uppercase tracking-[0.06em] text-fg-3 max-sm:px-1">
-                                    <span className="hidden md:inline">Last 20</span>
+                                <th scope="col" className={cn('whitespace-nowrap border-b border-line px-2 text-left text-micro font-medium uppercase tracking-[0.06em] text-fg-3 max-sm:px-1', follows)}>
+                                    <span className="hidden md:inline">Last 20{like ? <span className="text-brand"> like tonight</span> : null}</span>
                                     <span className="md:hidden">Games</span>
                                 </th>
-                                {head('l5', 'L5', 'Over in the last 5 games', 'hidden md:table-cell')}
-                                {head('l10', 'L10', 'Over in the last 10 games')}
-                                {head('l20', 'L20', 'Over in the last 20 games', 'hidden lg:table-cell')}
-                                {head('szn', seasons.cur, 'Over this season (last season lives in the row detail)', 'hidden md:table-cell')}
-                                {view === 'tonight' ? head('h2h', 'H2H', "Over in his latest games against tonight's opponent (up to 10, since 2022-23)", 'hidden lg:table-cell') : null}
-                                {head('streak', 'Strk', 'Games in a row over the line', 'hidden xl:table-cell')}
+                                {head('l5', 'L5', `Over in the last 5 games${alike}`, cn('hidden md:table-cell', follows))}
+                                {head('l10', 'L10', `Over in the last 10 games${alike}`, follows)}
+                                {head('l20', 'L20', `Over in the last 20 games${alike}`, cn('hidden lg:table-cell', follows))}
+                                {head('szn', seasons.cur, like ? `Over in this season's games${alike}` : 'Over this season (last season lives in the row detail)', cn('hidden md:table-cell', follows))}
+                                {view === 'tonight' ? head('h2h', 'H2H', `Over in his latest games against tonight's opponent${like ? ', only those like tonight' : ''} (up to 10, since 2022-23)`, cn('hidden lg:table-cell', follows)) : null}
+                                {head('streak', 'Strk', `Games in a row${alike} over the line`, cn('hidden xl:table-cell', follows))}
                                 {priced ? head('imp', 'Book', 'Posted over price; implied chance (two-way lines de-vigged, one-way prices include the vig)', 'hidden lg:table-cell', 'right') : null}
                                 {priced ? head('fair', 'Fair', 'pony xG fair price for the over, and its chance', 'hidden lg:table-cell', 'right') : null}
                                 {priced ? head('edge', 'Edge', 'pony xG minus book implied, in percentage points', 'md:min-w-[5rem]', 'right') : null}
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody aria-busy={waiting} className={cn('transition-opacity duration-150 motion-reduce:transition-none', waiting && 'opacity-50')}>
                             {visible.map(r => (
                                 <PropRow
                                     key={r.p.id}
@@ -479,6 +524,7 @@ interface PropRowProps {
 const PropRow = React.memo(function PropRow({ r, cat, choice, view, priced, open, showAtt, shared, onToggle, doc, colCount, seasons }: PropRowProps) {
     const { p, line } = r;
     const book = p.book?.[line.key];
+    const alike = r.cuts ? ' like tonight' : '';
     const detailId = `prop-detail-${p.id}`;
     return (
         <>
@@ -538,6 +584,16 @@ const PropRow = React.memo(function PropRow({ r, cat, choice, view, priced, open
                                 {r.opp ? <AgainstRank a={r.opp} /> : null}
                             </span>
                         ) : null}
+                        {r.cuts ? (
+                            <span className="block text-micro leading-4 text-fg-3" title="What makes a game like tonight's for him">
+                                {r.cuts.map((c, i) => (
+                                    <React.Fragment key={c}>
+                                        {i ? ' · ' : null}
+                                        <span className={cn(c === 'b2b' && 'text-warn')}>{cutLabel(c, p, seasons)}</span>
+                                    </React.Fragment>
+                                ))}
+                            </span>
+                        ) : null}
                     </td>
                 ) : null}
                 {view === 'tonight' ? (
@@ -566,14 +622,14 @@ const PropRow = React.memo(function PropRow({ r, cat, choice, view, priced, open
                     </td>
                 ) : null}
                 <td className={cn(CELL_BG, 'h-11 border-b border-line px-1 md:px-2')}>
-                    <HitTape log={p.log} cat={cat} line={line} className="hidden md:block" />
-                    <HitTape log={p.log} cat={cat} line={line} games={10} size="compact" className="md:hidden" />
+                    <HitTape log={r.seen.log} cat={cat} line={line} className="hidden md:block" />
+                    <HitTape log={r.seen.log} cat={cat} line={line} games={10} size="compact" className="md:hidden" />
                 </td>
-                <RateCell cat={cat} r={r.l5} title="Last 5" className="hidden md:table-cell" />
-                <RateCell cat={cat} r={r.l10} title="Last 10" />
-                <RateCell cat={cat} r={r.l20} title="Last 20" className="hidden lg:table-cell" />
-                <RateCell cat={cat} r={r.szn} title={seasons.cur} className="hidden md:table-cell" />
-                {view === 'tonight' ? <RateCell cat={cat} r={r.h2h} title={p.opp ? `vs ${p.opp}` : 'H2H'} className="hidden lg:table-cell" /> : null}
+                <RateCell cat={cat} r={r.l5} title={`Last 5${alike}`} className="hidden md:table-cell" />
+                <RateCell cat={cat} r={r.l10} title={`Last 10${alike}`} />
+                <RateCell cat={cat} r={r.l20} title={`Last 20${alike}`} className="hidden lg:table-cell" />
+                <RateCell cat={cat} r={r.szn} title={`${seasons.cur}${alike}`} className="hidden md:table-cell" />
+                {view === 'tonight' ? <RateCell cat={cat} r={r.h2h} title={`${p.opp ? `vs ${p.opp}` : 'H2H'}${alike}`} className="hidden lg:table-cell" /> : null}
                 <td className={cn(CELL_BG, 'hidden h-11 border-b border-line px-2 text-center text-fg-2 xl:table-cell')}>{r.streak || <span className="text-fg-disabled">0</span>}</td>
                 {priced ? (
                     <td className={cn(CELL_BG, 'hidden h-11 whitespace-nowrap border-b border-line px-2 text-right lg:table-cell')}>
