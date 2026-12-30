@@ -95,7 +95,7 @@ export function Unit({ tag, moved, rows, stats, p, byId, cat, line }: UnitProps)
                         return (
                             <tr key={name} className={cn('h-8 border-t border-line', self && 'bg-brand/5')} aria-current={self || undefined}>
                                 <th scope="row" className={cn('truncate pr-2 text-left', self ? 'font-semibold text-brand' : 'font-normal text-fg-1')} title={name}>
-                                    {slot ? <span className="mr-1.5 inline-block w-5 text-micro font-normal text-fg-3 max-sm:hidden">{slot}</span> : null}
+                                    {slot ? <span className="mr-1.5 inline-block w-5 text-micro font-normal text-fg-3 cq-max-md:hidden">{slot}</span> : null}
                                     {shortName(name)}
                                 </th>
                                 {split ? (

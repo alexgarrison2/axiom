@@ -39,15 +39,15 @@ export function Meetings({ games, cat, line }: { games: Game[]; cat: Category; l
         <table className="w-full table-fixed text-caption tabular-nums">
             <thead>
                 <tr className="text-micro uppercase text-fg-3">
-                    <th scope="col" className="w-[2.6rem] pb-1 text-left font-medium lg:w-[3.25rem]">
+                    <th scope="col" className="w-[2.6rem] pb-1 text-left font-medium cq-3xl:w-[3.25rem]">
                         <span className="sr-only">Season</span>
                     </th>
-                    <th scope="col" className="w-[3.6rem] pb-1 text-left font-medium lg:w-[4.25rem]">
+                    <th scope="col" className="w-[3.6rem] pb-1 text-left font-medium cq-3xl:w-[4.25rem]">
                         <span className="sr-only">Date</span>
                     </th>
                     <td className="px-1" />
                     {cols.map((c, i) => (
-                        <th key={c.label} scope="col" className={cn('pb-1 text-right font-medium', c === TOI ? 'w-10' : i === 0 ? 'w-9' : 'w-7', c.wide && 'max-lg:hidden')}>
+                        <th key={c.label} scope="col" className={cn('pb-1 text-right font-medium', c === TOI ? 'w-10' : i === 0 ? 'w-9' : 'w-7', c.wide && 'cq-max-3xl:hidden')}>
                             {c.label}
                         </th>
                     ))}
@@ -96,7 +96,7 @@ export function Meetings({ games, cat, line }: { games: Game[]; cat: Category; l
                                     </span>
                                 </td>
                                 {cols.map((c, k) => (
-                                    <td key={c.label} className={cn('text-right', c.wide && 'max-lg:hidden', k === 0 ? (hit(g) ? 'font-bold text-brand' : 'font-semibold text-fg-1') : c === TOI ? 'text-fg-3' : 'text-fg-2')}>
+                                    <td key={c.label} className={cn('text-right', c.wide && 'cq-max-3xl:hidden', k === 0 ? (hit(g) ? 'font-bold text-brand' : 'font-semibold text-fg-1') : c === TOI ? 'text-fg-3' : 'text-fg-2')}>
                                         {c.value(r)}
                                     </td>
                                 ))}

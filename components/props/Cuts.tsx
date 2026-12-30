@@ -10,6 +10,10 @@ export const CutMark = () => (
     </svg>
 );
 
+const NAMES = { home: 'Home', road: 'Road', day: 'Day', night: 'Night', div: 'Division', nondiv: 'Non-div', b2b: 'B2B' };
+/** The name of a cut that reads the same for every skater. */
+export const cutName = (c: Cut): string => NAMES[c as keyof typeof NAMES];
+
 /** A cut's name; the opponent's comes with its crest. */
 export const cutLabel = (c: Cut, p: PropPlayer, seasons: { cur: string; prev: string }): React.ReactNode =>
     c === 'vs' ? (
@@ -17,7 +21,7 @@ export const cutLabel = (c: Cut, p: PropPlayer, seasons: { cur: string; prev: st
             vs <TeamLogo tri={p.opp ?? ''} size={18} /> {p.opp}
         </span>
     ) : (
-        { home: 'Home', road: 'Road', day: 'Day', night: 'Night', div: 'Division', nondiv: 'Non-div', b2b: 'B2B', cur: seasons.cur, prev: seasons.prev }[c]
+        { ...NAMES, cur: seasons.cur, prev: seasons.prev }[c]
     );
 
 /** What "Division" and the rest stand for, on the button's tooltip. */
@@ -80,7 +84,7 @@ export function Cuts({ p, game, games, cuts, onCuts, seasons }: CutsProps) {
     };
     const pill = 'flex shrink-0 rounded-full border border-line bg-well p-[3px]';
     return (
-        <div ref={strip} role="group" aria-label="Games shown" className="-mx-4 flex gap-2 overflow-x-auto px-4 scrollbar-hide md:-mx-5 md:px-5 xl:mr-0 xl:pr-0">
+        <div ref={strip} role="group" aria-label="Games shown" className="-mx-4 flex gap-2 overflow-x-auto px-4 scrollbar-hide cq-lg:-mx-5 cq-lg:px-5 cq-4xl:mr-0 cq-4xl:pr-0">
             <div className={pill}>
                 {button('all', 'All', !cuts.length, [])}
                 {tonight ? button('tonight', 'Like tonight', isTonight, isTonight ? [] : tonight, 'Home or road, time of day, division and rest as tonight') : null}

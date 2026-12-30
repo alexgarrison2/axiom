@@ -300,7 +300,7 @@ export function PropDetail({ r, cat, doc, shared, seasons }: PropDetailProps) {
     );
     const many = cat.lines.length > 1;
     // On phones what the opponent gives up comes ahead of these, whichever column it stands in on a wide screen.
-    const later = 'max-md:order-1';
+    const later = 'cq-max-lg:order-1';
     const allows = p.opp ? <Allows p={p} cat={cat} doc={doc} shared={shared} season={seasons.cur} /> : null;
     const goalie = game?.goalies?.[p.home ? 'away' : 'home'];
     const nights = goalie ? shared?.starts?.goalies[goalie.name] : null;
@@ -332,8 +332,8 @@ export function PropDetail({ r, cat, doc, shared, seasons }: PropDetailProps) {
             .join(', ');
 
     return (
-        <div className="grid gap-x-8 gap-y-6 p-4 text-body-sm md:grid-cols-2 md:p-5 xl:grid-cols-[minmax(0,1fr)_25rem] xl:grid-rows-[auto_1fr]">
-            <div className="flex min-w-0 flex-col gap-3 md:col-span-2 xl:col-span-1">
+        <div className="grid gap-x-8 gap-y-6 p-4 text-body-sm cq-lg:grid-cols-2 cq-lg:p-5 cq-4xl:grid-cols-[minmax(0,1fr)_25rem] cq-4xl:grid-rows-[auto_1fr]">
+            <div className="flex min-w-0 flex-col gap-3 cq-lg:col-span-2 cq-4xl:col-span-1">
                 <Cuts
                     p={p}
                     game={game}
@@ -345,7 +345,7 @@ export function PropDetail({ r, cat, doc, shared, seasons }: PropDetailProps) {
                     }}
                     seasons={seasons}
                 />
-                <div className="flex min-w-0 flex-col gap-2 md:flex-row md:items-center md:gap-5">
+                <div className="flex min-w-0 flex-col gap-2 cq-lg:flex-row cq-lg:items-center cq-lg:gap-5">
                     {many ? (
                         <Segmented
                             label="Line"
@@ -353,8 +353,8 @@ export function PropDetail({ r, cat, doc, shared, seasons }: PropDetailProps) {
                             options={cat.lines.map(l => ({ value: l.key, label: l.label }))}
                             value={line.key}
                             onChange={key => setPick({ from: r.line, line: cat.lines.find(l => l.key === key) ?? r.line })}
-                            className="shrink-0 max-md:flex max-md:w-full"
-                            optionClassName="max-md:flex-1 px-2.5"
+                            className="shrink-0 cq-max-lg:flex cq-max-lg:w-full"
+                            optionClassName="cq-max-lg:flex-1 px-2.5"
                         />
                     ) : null}
                     <Readout className="min-h-[42px] min-w-0" lead={at != null && games[at] ? gameLead(games[at]) : lead} stats={at != null && games[at] ? gameStats(cat, line, games[at]) : stretchStats(cat, stretch)} />
@@ -367,20 +367,20 @@ export function PropDetail({ r, cat, doc, shared, seasons }: PropDetailProps) {
             </div>
 
             {/* Every stat keeps every block in the same place. */}
-            <div className="flex min-w-0 flex-col gap-5 max-md:contents xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:border-l xl:border-line xl:pl-8">
+            <div className="flex min-w-0 flex-col gap-5 cq-max-lg:contents cq-4xl:col-start-2 cq-4xl:row-span-2 cq-4xl:row-start-1 cq-4xl:border-l cq-4xl:border-line cq-4xl:pl-8">
                 <HitRates p={known} cat={cat} line={line} games={all} loading={loading} cuts={cuts} onCuts={setCuts} pinned={pinned} onPin={setPinned} onPoint={setPointed} seasons={seasons} />
                 <Usage games={recent} cat={cat} loading={loading} />
-                {matchup('md:max-xl:hidden')}
+                {matchup('cq-lg:cq-max-4xl:hidden')}
                 {starts}
             </div>
 
-            <div className="grid min-w-0 content-start gap-x-8 gap-y-6 max-md:contents xl:grid-cols-2">
-                <div className="flex min-w-0 flex-col gap-6 max-md:contents">
+            <div className="grid min-w-0 content-start gap-x-8 gap-y-6 cq-max-lg:contents cq-4xl:grid-cols-2">
+                <div className="flex min-w-0 flex-col gap-6 cq-max-lg:contents">
                     {/* Between a phone and a wide screen it stands here, which evens out the two columns. */}
-                    {matchup('hidden md:max-xl:block')}
+                    {matchup('hidden cq-lg:cq-max-4xl:block')}
                     {/* A single line's rates are the hit rates again, so a phone goes without. */}
                     <Section
-                        className={cn(later, !many && 'max-md:hidden')}
+                        className={cn(later, !many && 'cq-max-lg:hidden')}
                         title={
                             <>
                                 {many ? 'Lines' : 'Line'} {cuts.length ? <CutMark /> : null}
@@ -414,7 +414,7 @@ export function PropDetail({ r, cat, doc, shared, seasons }: PropDetailProps) {
                 ) : null}
             </div>
 
-            <Section title="Lineup" className="[container-type:inline-size] max-md:order-1 md:col-span-2">
+            <Section title="Lineup" className="[container-type:inline-size] cq-max-lg:order-1 cq-lg:col-span-2">
                 {units.ev.length || units.pp.length ? (
                     <div className="flex flex-col gap-5 cq-lg:flex-row cq-lg:gap-10">
                         {units.ev.length ? <Unit tag={p.unit ?? ''} moved={p.move} rows={units.ev} stats={together?.[(p.unit ?? '').toLowerCase()]} p={p} byId={byId} cat={cat} line={line} /> : null}
@@ -424,7 +424,7 @@ export function PropDetail({ r, cat, doc, shared, seasons }: PropDetailProps) {
                     <p className="text-caption text-fg-3">Not on a posted line</p>
                 )}
             </Section>
-            {rows === null || shared === null ? <p className="text-micro text-fg-3 max-md:order-1 md:col-span-2">Some detail unavailable. Try again after the next hourly update.</p> : null}
+            {rows === null || shared === null ? <p className="text-micro text-fg-3 cq-max-lg:order-1 cq-lg:col-span-2">Some detail unavailable. Try again after the next hourly update.</p> : null}
         </div>
     );
 }
