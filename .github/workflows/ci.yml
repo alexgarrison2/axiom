@@ -154,8 +154,10 @@ jobs:
         id: build
         run: npm run build
 
+      # Neither budget step runs for a security fix: a page a few KB over its limit must not keep a
+      # hole open. The next change that goes through CI has to bring it back under.
       - name: Function trace budgets (<=50MB each, home <=5MB, /playoffs <=15MB)
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: ${{ !inputs.pr && !cancelled() && steps.build.outcome == 'success' }}
         run: npm run perf:traces
 
       - name: Install Chromium
@@ -191,7 +193,7 @@ jobs:
         run: npx playwright test
 
       - name: Page performance budgets (throttled mobile)
-        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
+        if: ${{ !inputs.pr && !cancelled() && steps.server.outcome == 'success' }}
         env:
           PERF_TIMING_SLACK: '1.25'
         run: npm run perf:budget -- --runs 3 --out perf-report.json

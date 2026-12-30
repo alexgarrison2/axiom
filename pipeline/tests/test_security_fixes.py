@@ -320,8 +320,10 @@ def test_every_ci_job_tests_the_fix_on_top_and_two_fixes_at_once_do_not_collide(
     steps = [step for job in ci["jobs"].values() for step in job["steps"]]
     (upload,) = [s for s in steps if s.get("uses", "").startswith("actions/upload-artifact@")]
     assert "inputs.pr" in upload["with"]["name"]
-    (audit,) = [s for s in steps if "npm audit" in s.get("run", "")]
-    assert "!inputs.pr" in audit["if"]         # a second open hole must not hold the first fix up
+    # what must not hold a fix up: another hole that is still open, or a page a few KB too heavy
+    for command in ("npm audit", "perf:traces", "perf:budget"):
+        (step,) = [s for s in steps if command in s.get("run", "")]
+        assert "!inputs.pr" in step["if"], command
     (rehearsal,) = [s for s in steps if "security_fixes.py rehearse" in s.get("run", "")]
     (contract,) = [s for s in steps if "validate_outputs.py" in s.get("run", "")]
     assert rehearsal["if"] == "inputs.pr"
