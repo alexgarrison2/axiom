@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-30T05:35:39.862223+00:00",
+ "generated_at": "2026-12-30T12:08:19.684729+00:00",
  "unit": "Every pick bet to win 1 unit: a -120 favourite risks 1.2u, a +150 underdog risks 0.67u",
  "disclaimer": "For information and entertainment only. Past results do not predict future results.",
  "source": "graded live picks in prediction_history.json at the price shown when the pick was published",
@@ -9456,21 +9456,21 @@
   },
   "2026-27": {
    "summary": {
-    "n_bets": 581,
-    "n_graded": 581,
+    "n_bets": 582,
+    "n_graded": 582,
     "n_pending": 0,
-    "record": "359-222",
+    "record": "359-223",
     "wins": 359,
-    "losses": 222,
-    "units_staked": 994.8825,
-    "units_profit": 5.9834,
-    "roi": 0.006,
+    "losses": 223,
+    "units_staked": 995.9625,
+    "units_profit": 4.9034,
+    "roi": 0.0049,
     "roi_ci": [
-     -0.057,
-     0.0669
+     -0.0547,
+     0.0649
     ],
-    "clv_mean": -0.0324,
-    "clv_n": 581,
+    "clv_mean": -0.0325,
+    "clv_n": 582,
     "by_ev_bucket": [
      {
       "bucket": "<0%",
@@ -9482,11 +9482,11 @@
      },
      {
       "bucket": "0-5%",
-      "n": 164,
-      "record": "97-67",
-      "units_staked": 277.6239,
-      "units_profit": -8.0008,
-      "roi": -0.0288
+      "n": 165,
+      "record": "97-68",
+      "units_staked": 278.7039,
+      "units_profit": -9.0808,
+      "roi": -0.0326
      },
      {
       "bucket": "5-10%",
@@ -9530,11 +9530,11 @@
      },
      {
       "bucket": "1.1-2u",
-      "n": 421,
-      "record": "245-176",
-      "units_staked": 620.48,
-      "units_profit": -9.09,
-      "roi": -0.0146
+      "n": 422,
+      "record": "245-177",
+      "units_staked": 621.56,
+      "units_profit": -10.17,
+      "roi": -0.0164
      },
      {
       "bucket": "2u+",
@@ -24070,6 +24070,31 @@
      "decision": "REG",
      "closing_price": -135.0,
      "clv": -0.0345,
+     "model_version": "sim-m5-v4_st-20261003"
+    },
+    {
+     "gameId": 2026020636,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-12-29",
+     "startUtc": "2026-12-30T03:00:00Z",
+     "snapshotUtc": "2026-12-30T02:32:00Z",
+     "team": "Ducks",
+     "opponent": "Maple Leafs",
+     "side": "home",
+     "stake_units": 1.08,
+     "price": -108.0,
+     "decimal_price": 1.9259,
+     "ev_at_bet": 0.0361,
+     "ev_bucket": "0-5%",
+     "stake_bucket": "1.1-2u",
+     "model_prob": 0.538,
+     "result": "loss",
+     "profit_units": -1.08,
+     "final": "5-2",
+     "decision": "REG",
+     "closing_price": -108.0,
+     "clv": -0.046,
      "model_version": "sim-m5-v4_st-20261003"
     }
    ]

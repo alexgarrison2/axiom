@@ -5984,7 +5984,7 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             }
         ],
         "f2": [
@@ -6038,7 +6038,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "new"
+                "movement": null
             },
             {
                 "name": "Jesper Bratt",
@@ -6048,7 +6048,7 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": null
             }
         ],
         "f4": [
@@ -6070,7 +6070,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "down"
+                "movement": null
             },
             {
                 "name": "Stefan Noesen",
@@ -6102,7 +6102,7 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": "up"
+                "movement": null
             }
         ],
         "d2": [
@@ -6113,7 +6113,7 @@
                 "id": 38914,
                 "ppUnit": null,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
+                "gameTimeDecision": true,
                 "movement": null
             },
             {
@@ -6123,8 +6123,8 @@
                 "id": 28131,
                 "ppUnit": null,
                 "injuryStatus": null,
-                "gameTimeDecision": true,
-                "movement": "new"
+                "gameTimeDecision": false,
+                "movement": null
             }
         ],
         "d3": [
@@ -6171,15 +6171,6 @@
         ],
         "ir": [
             {
-                "name": "Johnathan Kovacevic",
-                "number": 8,
-                "pos": "ir1",
-                "id": 28131,
-                "ppUnit": null,
-                "injuryStatus": "ir",
-                "gameTimeDecision": false
-            },
-            {
                 "name": "Brett Pesce",
                 "number": 22,
                 "pos": "ir2",
@@ -6193,6 +6184,15 @@
                 "number": 43,
                 "pos": "ir3",
                 "id": 31110,
+                "ppUnit": null,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
+            },
+            {
+                "name": "Anton Silaev",
+                "number": 30,
+                "pos": "ir4",
+                "id": 38914,
                 "ppUnit": null,
                 "injuryStatus": "dtd",
                 "gameTimeDecision": false
@@ -6262,7 +6262,7 @@
                 "id": 38914,
                 "ppUnit": null,
                 "injuryStatus": null,
-                "gameTimeDecision": false
+                "gameTimeDecision": true
             },
             {
                 "name": "Johnathan Kovacevic",
@@ -6271,12 +6271,12 @@
                 "id": 28131,
                 "ppUnit": null,
                 "injuryStatus": null,
-                "gameTimeDecision": true
+                "gameTimeDecision": false
             }
         ],
         "lineup_source": "Amanda Stein",
         "updated_at": "2026-12-29T19:24:26.374Z",
-        "fetched_at": "2026-12-29T20:02:51Z"
+        "fetched_at": "2026-12-30T12:06:18Z"
     },
     "MIN": {
         "f1": [
