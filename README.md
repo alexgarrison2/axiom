@@ -129,6 +129,12 @@ changed data files to `main`, which triggers a Vercel deploy. Secrets:
 optional Supabase sync, and `VERCEL_DEPLOY_HOOK`. Nothing else needs
 credentials: every data source is free and public.
 
+Security fixes install themselves. GitHub opens a pull request for every
+security alert that has a fixed version; `.github/workflows/security_fixes.yml`
+(twice a day) runs all of CI and the data job on the current `main` with that
+fix on top, and merges it when everything passes. What stays open for a week
+becomes the issue "Security fix needs a hand".
+
 ## Testing
 
 ```bash

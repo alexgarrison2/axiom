@@ -1,0 +1,93 @@
+name: Security fixes
+
+# Installs security fixes without anybody having to look.
+#
+#   1. GitHub opens a pull request for every security alert that has a fixed version (repository
+#      setting "Dependabot security updates"; what it bundles is in .github/dependabot.yml)
+#   2. pick: the ones that can be tested now (the rules are in scripts/security_fixes.py)
+#   3. test: all of CI on the current main with that fix on top, plus the hourly data job on live
+#      sources, publishing nothing
+#   4. finish: merges a fix when every one of those jobs passed and Vercel could build the site
+#
+# A fix that does not go in is tried again on the next run, on that day's main.  What stays open
+# for a week (critical: two days) goes into the issue "Security fix needs a hand", which closes
+# itself once nothing is left.
+
+on:
+  schedule:
+    # After the night's last data update and well before the first game, then once more after the
+    # morning refresh, in case GitHub skips the first or a test had a bad moment.
+    - cron: '30 8,15 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: security-fixes
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  pick:
+    name: Pick
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read               # also what a pull request changes in the packages
+      pull-requests: read
+      vulnerability-alerts: read   # a fix counts only for an alert that is open now
+    outputs:
+      fixes: ${{ steps.pick.outputs.fixes }}
+      ready: ${{ steps.pick.outputs.ready }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/security_fixes.py
+          sparse-checkout-cone-mode: false
+
+      - name: Which fixes can be tested now
+        id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/security_fixes.py pick >> "$GITHUB_OUTPUT"
+
+  test:
+    name: PR ${{ matrix.pr }}   # scripts/security_fixes.py finds the results by this name
+    needs: pick
+    if: needs.pick.outputs.ready != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        pr: ${{ fromJSON(needs.pick.outputs.ready) }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+    with:
+      pr: ${{ matrix.pr }}
+
+  finish:
+    name: Finish
+    needs: [pick, test]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read                # how the test jobs above ended
+      contents: write              # merge a fix that passed
+      pull-requests: write
+      issues: write                # "Security fix needs a hand"
+      statuses: read               # Vercel's build of the fix
+      vulnerability-alerts: read   # what is still open
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/security_fixes.py
+          sparse-checkout-cone-mode: false
+
+      - name: Merge what passed, report what stays open
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FIXES: ${{ needs.pick.outputs.fixes }}
+        run: python3 scripts/security_fixes.py finish
