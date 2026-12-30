@@ -34,16 +34,13 @@ function Saved({ v }: { v: number }) {
 }
 
 /**
- * The goalie's last starts, newest first: every shot he faced that night as a block, in order, with the
- * ones that went in lit. So the length is his workload, the lit blocks what he gave up and when, and a
- * strip that ends in a cross is a night cut short. A word says how it went.
+ * The goalie's last starts, newest first: a block for every shot he faced that night, the goals first and
+ * lit, then the saves. A word says how it went.
  */
-export function Starts({ rows, avg, current }: { rows: GoalieStart[]; avg: [number, number]; current: number }) {
+export function Starts({ rows, current }: { rows: GoalieStart[]; current: number }) {
     const nights = [...rows].reverse();
-    const usual = Number(avg[0].toFixed(1));
     const most = Math.max(SHOTS, ...rows.map(r => r[3]));
     const block = `calc((100% - ${GAP * (most - 1)}px) / ${most})`;
-    const x = `calc((100% + ${GAP}px) * ${(usual / most).toFixed(4)} - ${GAP / 2}px)`;
     const tally = (['quality', 'bad', 'pulled'] as const).map(went => ({ went, n: rows.filter(r => verdict(r) === went).length })).filter(t => t.n);
     return (
         <div className="text-caption tabular-nums">
@@ -63,7 +60,7 @@ export function Starts({ rows, avg, current }: { rows: GoalieStart[]; avg: [numb
             </div>
             <ol>
                 {nights.map((r, i) => {
-                    const [date, opp, home, sa, ga, gsax, id, minutes, , scored = Array.from({ length: ga }, (_, k) => k + 1)] = r;
+                    const [date, opp, home, sa, ga, gsax, id, minutes] = r;
                     const went = verdict(r);
                     const season = seasonLabel(date);
                     const older = i > 0 && seasonLabel(nights[i - 1][0]) !== season;
@@ -80,7 +77,7 @@ export function Starts({ rows, avg, current }: { rows: GoalieStart[]; avg: [numb
                                 <span className="min-w-0">
                                     <span className="flex items-center gap-1.5 leading-4 text-fg-2">
                                         <span className="w-[3.4rem] shrink-0 whitespace-nowrap sm:w-[3.75rem]">
-                                            {home ? '' : '@ '}
+                                            {home ? null : <span className="text-fg-1">@ </span>}
                                             {shortDate(date)}
                                         </span>
                                         <span className="min-w-0 flex-1 truncate">{went ? <b title={VERDICT[went].title} className={cn('text-micro font-bold uppercase tracking-chip', VERDICT[went].tone)}>{went}</b> : null}</span>
@@ -92,16 +89,10 @@ export function Starts({ rows, avg, current }: { rows: GoalieStart[]; avg: [numb
                                             <Saved v={gsax} />
                                         </span>
                                     </span>
-                                    <span className="relative mt-px flex h-[13px] items-center" style={{ gap: GAP }}>
+                                    <span className="mt-px flex h-[13px] items-center" style={{ gap: GAP }}>
                                         {Array.from({ length: sa }, (_, k) => (
-                                            <span key={k} style={{ width: block }} className={cn('shrink-0 rounded-[1.5px]', scored.includes(k + 1) ? 'h-3 bg-brand' : 'h-[7px] bg-[var(--mute)]')} />
+                                            <span key={k} style={{ width: block }} className={cn('shrink-0 rounded-[1.5px]', k < ga ? 'h-3 bg-brand' : 'h-[7px] bg-[var(--mute)]')} />
                                         ))}
-                                        {went && out ? (
-                                            <svg aria-hidden="true" width={8} height={8} viewBox="0 0 8 8" className={cn('ml-0.5 shrink-0', VERDICT[went].tone)}>
-                                                <path d="M1 1l6 6M7 1l-6 6" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" />
-                                            </svg>
-                                        ) : null}
-                                        <span className="absolute inset-y-0 w-[1.5px] bg-fg-1 shadow-[1px_0_0_var(--surface-2),-1px_0_0_var(--surface-2)]" style={{ left: x }} />
                                     </span>
                                 </span>
                             </a>
@@ -109,11 +100,6 @@ export function Starts({ rows, avg, current }: { rows: GoalieStart[]; avg: [numb
                     );
                 })}
             </ol>
-            <p className="relative ml-9 h-4 text-micro text-fg-1" title={`Average NHL start: ${usual} shots faced`}>
-                <span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: x }}>
-                    NHL {usual}
-                </span>
-            </p>
         </div>
     );
 }

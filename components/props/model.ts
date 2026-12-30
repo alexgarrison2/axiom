@@ -106,12 +106,12 @@ export interface PropsDetailDoc {
     units?: Record<string, Record<string, UnitStats>>;
     /** Per team and stat, one cell per window (szn, l20, l10, h, a); see ALLOWED_FOR. */
     allowed?: { windows: string[]; teams: Record<string, Record<string, (AllowedCell | null)[]>> };
-    /** The last starts of tonight's goalies by name, and the average NHL start this season: [shots, goals]. */
-    starts?: { avg: [number, number] | null; goalies: Record<string, GoalieStart[]> };
+    /** The last starts of tonight's goalies by name. */
+    starts?: { goalies: Record<string, GoalieStart[]> };
 }
 
-/** [date, opponent, home, shots faced, goals allowed, goals saved above expected, game id, minutes, another goalie came in, which shots went in (1 = the first)]. */
-export type GoalieStart = [string, string, number, number, number, number, number, number?, number?, number[]?];
+/** [date, opponent, home, shots faced, goals allowed, goals saved above expected, game id, minutes, another goalie came in]. */
+export type GoalieStart = [string, string, number, number, number, number, number, number?, number?];
 
 /**
  * What a team gives up. The first five are to one position group (keyed sogF, sogD ...), the rest to

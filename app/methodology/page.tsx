@@ -903,8 +903,8 @@ export default function MethodologyPage() {
                                     matchup, the brighter the cell.
                                 </Key>
                                 <Key sample={<span className="label text-fg-1">Last 8 starts</span>}>
-                                    The goalie confirmed or expected against him; nights in relief are left out. Each block is a shot he faced, in order,
-                                    and the tall cyan ones went in; the rule is the average NHL start this season. A <strong>quality</strong> start saves
+                                    The goalie confirmed or expected against him; nights in relief are left out. Each block is a shot he faced:
+                                    first the goals, tall and cyan, then the saves. A <strong>quality</strong> start saves
                                     .903, or .885 on 20 shots or fewer; a <strong>bad</strong> one is under .850. <strong>Pulled</strong>: another goalie
                                     came in after three or more against him. <strong>Left</strong>: the same with fewer, often an injury.{' '}
                                     <strong>GSAx</strong> is goals saved above expected: under his name per game, regressed over three seasons; in the log

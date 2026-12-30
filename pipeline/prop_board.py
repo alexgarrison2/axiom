@@ -24,9 +24,8 @@ by the browser when the first row is opened:
   { generated_at, slate_date,
     lineups: { TRI: { f1: [[slot, name, id], ...], d1: ..., pp1: ..., pp2: ... } },  # id null when unmatched
     units: { TRI: { f1: { last, gp, shots, assists }, ... } },   # line_units.py; lists in the lineup's order
-    starts: { avg: [shots, goals],                     # what a starter has faced and let in per start this season
-              goalies: { name: [[date, opp, home, shots, goals, gsax, gameId,          # tonight's, oldest first
-                                 minutes, relieved, [shots that went in, 1 = the first he faced]], ...] } },
+    starts: { goalies: { name: [[date, opp, home, shots, goals, gsax, gameId,          # tonight's, oldest first
+                                 minutes, relieved], ...] } },
     allowed: { windows: [szn, l20, l10, h, a],         # this season, last 20 / 10, at home, on the road
                teams: { TRI: { stat: [[value, rank], ...] } } } }   # one pair per window, null without games
 
@@ -285,20 +284,8 @@ def _goalie(name, status, ratings: dict) -> dict | None:
     return {"name": name, "status": status, "gsax": None if gsax is None else round(float(gsax), 2)}
 
 
-def _went_in(year: int) -> dict:
-    """{(game, goalie): which of the shots he faced went in, 1 = the first} over a season's shot scrape."""
-    path = pipeline_path(season_file("shots", year))
-    if not os.path.exists(path):
-        return {}
-    shots = pd.read_csv(path, usecols=["game_id", "event_id", "period", "time_seconds", "goalie_id", "is_goal", "event_type"])
-    shots = shots[shots["event_type"].isin([505, 506]) & shots["goalie_id"].notna()].astype({"goalie_id": int})
-    shots = shots.sort_values(["game_id", "period", "time_seconds", "event_id"])
-    shots["nth"] = shots.groupby(["game_id", "goalie_id"]).cumcount() + 1
-    return shots[shots["is_goal"] == 1].groupby(["game_id", "goalie_id"])["nth"].agg(list).to_dict()
-
-
 def _starts(names: set) -> dict:
-    """The last GOALIE_STARTS starts of each named goalie, this season and last, and the league's average start.
+    """The last GOALIE_STARTS starts of each named goalie, this season and last.
 
     The numbers are the goalie page's own (public/data/pony). It has everyone who played in goal, and
     gamestats says who started: a night in relief stays out, a start he was pulled from stays in."""
@@ -314,17 +301,13 @@ def _starts(names: set) -> dict:
         teams = pd.read_csv(path, usecols=["game_id", "starting_goalie"])
         started = {(gid, norm(str(name))) for gid, name in zip(teams["game_id"], teams["starting_goalie"])}
         rows["relieved"] = rows.groupby(["game", "team"])["toi"].transform("sum") - rows["toi"] >= RELIEVED
-        went_in = _went_in(y)
-        rows["scored"] = [went_in.get(key, []) for key in zip(rows["game"], rows["player"])]
         frames.append(rows[[key in started for key in zip(rows["game"], rows["name"])]])
     if not frames:
-        return {"avg": None, "goalies": {}}
+        return {"goalies": {}}
     starts = pd.concat(frames, ignore_index=True).sort_values(["date", "game"])
     by_name = {name: part.tail(GOALIE_STARTS) for name, part in starts.groupby("name")}
-    # Until someone has started this season, last season's average stands in.
-    avg = next(part[["sa", "ga"]].mean().round(2) for part in reversed(frames) if len(part))
-    return {"avg": avg.tolist(), "goalies": {
-        name: [[r.date, r.opp, int(r.home), int(r.sa), int(r.ga), round(float(r.ps), 2), int(r.game), round(r.toi / 60), int(r.relieved), r.scored]
+    return {"goalies": {
+        name: [[r.date, r.opp, int(r.home), int(r.sa), int(r.ga), round(float(r.ps), 2), int(r.game), round(r.toi / 60), int(r.relieved)]
                for r in by_name.get(norm(name), starts.head(0)).itertuples()] for name in sorted(names)}}
 
 

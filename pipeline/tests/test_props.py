@@ -279,7 +279,7 @@ def test_allowed_is_split_by_position_and_ranked_in_every_window():
     assert prop_board._allowed(pd.DataFrame(), pd.DataFrame(), {})["teams"] == {}
 
 
-def test_goalie_starts_leave_out_relief_and_say_who_was_replaced_and_what_went_in(tmp_path, monkeypatch):
+def test_goalie_starts_leave_out_relief_and_say_when_he_was_replaced(tmp_path, monkeypatch):
     monkeypatch.setattr(prop_board, "public_path", lambda *p: str(tmp_path.joinpath("public", *p)))
     monkeypatch.setattr(prop_board, "pipeline_path", lambda *p: str(tmp_path.joinpath(*p)))
     (tmp_path / "public" / "pony").mkdir(parents=True)
@@ -301,19 +301,12 @@ def test_goalie_starts_leave_out_relief_and_say_who_was_replaced_and_what_went_i
     y = prop_board.START_YEAR
     season(y - 1, [(1, None, 0)] * 9)
     season(y, [(1, 2, 1500), (2, 1, 1500), (1, 2, 60)])   # pulled, then in relief, then off for a repair
-    last = y * 1_000_000 + 20003
-    # Out of order in the file; a miss and the other net's shots are not his.
-    pd.DataFrame([[last, 9, 2, 10, 1, 1, 505], [last, 4, 1, 300, 1, 0, 506], [last, 2, 1, 100, 1, 0, 507], [last, 5, 1, 300, 1, 1, 505], [last, 3, 1, 200, 3, 1, 505]],
-                 columns=["game_id", "event_id", "period", "time_seconds", "goalie_id", "is_goal", "event_type"]
-                 ).to_csv(tmp_path / prop_board.season_file("shots", y), index=False)
     d = prop_board._starts({"Jakub Dobes", "Sam Backup", "New Kid"})
     dobes = d["goalies"]["Jakub Dobes"]
     assert [r[0] for r in dobes] == [f"{y - 1}-10-{i:02d}" for i in range(4, 10)] + [f"{y}-10-01", f"{y}-10-03"]
-    assert dobes[-2] == [f"{y}-10-01", "BOS", 0, 20, 4, 0.46, y * 1_000_000 + 20001, 35, 1, []]
-    assert dobes[-1] == [f"{y}-10-03", "BOS", 0, 20, 4, 0.46, last, 59, 0, [2, 3]]
+    assert dobes[-2] == [f"{y}-10-01", "BOS", 0, 20, 4, 0.46, y * 1_000_000 + 20001, 35, 1]
+    assert dobes[-1] == [f"{y}-10-03", "BOS", 0, 20, 4, 0.46, y * 1_000_000 + 20003, 59, 0]
     assert len(d["goalies"]["Sam Backup"]) == 1 and d["goalies"]["New Kid"] == []
-    # Every start this season, both sides: 20 and 30 shots, 4 and 2 goals.
-    assert d["avg"] == [25.0, 3.0]
 
 
 def test_goalie_carries_regressed_gsax_when_rated():
