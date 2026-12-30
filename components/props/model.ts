@@ -4,6 +4,7 @@
  * linemate boosts, filters and sorting — and behind its opened row.
  */
 
+import type { GoalieStart } from '@/lib/goalie-start';
 import { divisionOf } from '@/lib/pony/teams';
 
 /** [date, opp, home, toi, g, a, sog, ppp, prevSeason, attempts, gameId] (the last two missing in older files) */
@@ -124,9 +125,6 @@ export interface PropsDetailDoc {
     starts?: { goalies: Record<string, GoalieStart[]> };
 }
 
-/** [date, opponent, home, shots faced, goals allowed, goals saved above expected, game id, minutes, another goalie came in]. */
-export type GoalieStart = [string, string, number, number, number, number, number, number?, number?];
-
 /**
  * What a team gives up. The first five are to one position group (keyed sogF, sogD ...), the rest to
  * everyone; `pk` is its penalty kill in %. Ranks run from the most given up, `pk` from the best kill.
@@ -168,6 +166,9 @@ export interface PropsDoc {
     book_source: string | null;
     book_fetched_at: string | null;
 }
+
+/** The board cut to one game: its skaters and nobody else's. */
+export const onlyGame = (doc: PropsDoc, id: number): PropsDoc => ({ ...doc, games: doc.games.filter(g => g.id === id), players: doc.players.filter(p => p.game === id) });
 
 export type CategoryKey = 'sog' | 'g' | 'pts' | 'a' | 'ppp';
 
@@ -334,6 +335,8 @@ export type View = 'tonight' | 'league';
 export interface Filter {
     q: string;
     games: number[];
+    /** One team's skaters. */
+    team: string | null;
     pos: 'all' | 'F' | 'D';
     role: 'all' | 'top6' | 'pp1';
     priced: boolean;
@@ -341,7 +344,7 @@ export interface Filter {
     hot: boolean;
 }
 
-export const DEFAULT_FILTER: Filter = { q: '', games: [], pos: 'all', role: 'all', priced: false, boost: false, hot: false };
+export const DEFAULT_FILTER: Filter = { q: '', games: [], team: null, pos: 'all', role: 'all', priced: false, boost: false, hot: false };
 
 const fold = (s: string) =>
     s
@@ -436,6 +439,7 @@ export function filterRows(rows: Row[], f: Filter): Row[] {
     return rows.filter(({ p, imp, boost, hot }) => {
         if (q && !fold(p.name).includes(q) && !p.team.toLowerCase().includes(q)) return false;
         if (f.games.length && (p.game == null || !f.games.includes(p.game))) return false;
+        if (f.team && p.team !== f.team) return false;
         if (f.pos === 'F' && p.pos === 'D') return false;
         if (f.pos === 'D' && p.pos !== 'D') return false;
         if (f.role === 'top6' && !['F1', 'F2', 'D1', 'D2'].includes(p.unit ?? '')) return false;
@@ -594,7 +598,7 @@ export const toggleCut = (cuts: Cut[], c: Cut): Cut[] => (cuts.includes(c) ? cut
 export const sameCuts = (a: Cut[], b: Cut[]): boolean => a.length === b.length && a.every(c => b.includes(c));
 
 /** The cuts his game tonight fits. */
-export function tonightCuts(p: PropPlayer, game: PropGame): Cut[] {
+export function tonightCuts(p: Pick<PropPlayer, 'home'>, game: PropGame): Cut[] {
     const cuts: Cut[] = [p.home ? 'home' : 'road'];
     if (game.day != null) cuts.push(game.day ? 'day' : 'night');
     cuts.push(divisionOf(game.home) === divisionOf(game.away) ? 'div' : 'nondiv');

@@ -40,4 +40,28 @@ test.describe('slate rail + pane', () => {
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         expect(overflow).toBeLessThanOrEqual(1);
     });
+
+    test("the Props tab is the Props board for this game alone", async ({ page }) => {
+        await page.goto('/');
+        const items = await railItems(page);
+        test.skip((await items.count()) < 2, 'needs two games on the slate');
+        const pane = page.getByRole('region', { name: /game$/ });
+        await pane.getByRole('radio', { name: 'Props' }).click();
+        const table = pane.getByRole('table');
+        await expect(table.or(pane.getByText('No props for this game yet'))).toBeVisible();
+        test.skip((await table.count()) === 0, 'no props for the first game');
+        const teams = pane.getByRole('group', { name: 'Filters' }).filter({ visible: true }).getByRole('button', { name: /^[A-Z]{3}$/ });
+        await expect(teams).toHaveCount(2);
+        const all = await table.locator('tbody tr').count();
+        await teams.first().click();
+        expect(await table.locator('tbody tr').count()).toBeLessThan(all);
+
+        // The stat picked stays for the next game, whose own two teams it then shows.
+        const before = await teams.allInnerTexts();
+        await pane.getByRole('radio', { name: 'Goals' }).click();
+        await items.nth(1).click();
+        await expect(pane.getByRole('radio', { name: 'Goals' })).toBeChecked();
+        await expect.poll(() => teams.allInnerTexts()).not.toEqual(before);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    });
 });

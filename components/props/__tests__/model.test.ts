@@ -16,6 +16,7 @@ import {
     lastN,
     likeTonight,
     lineFor,
+    onlyGame,
     seasonLabel,
     sortRows,
     spotRate,
@@ -81,6 +82,14 @@ describe('props model', () => {
         expect(sortRows(rows, 'edge', 'desc').map(r => r.p.name)).toEqual(['Hot', 'Cold']);
         expect(sortRows(rows, 'edge', 'asc').map(r => r.p.name)).toEqual(['Hot', 'Cold']);
         expect(filterRows(rows, { ...DEFAULT_FILTER, hot: true }).map(r => r.p.name)).toEqual(['Hot']);
+    });
+
+    it("keeps one game's skaters, and one of its teams", () => {
+        const slate = { ...doc([player({ id: 1 }), player({ id: 2, team: 'SEA', opp: 'EDM', home: 0 }), player({ id: 3, team: 'BOS', game: 2 })]), games: [{ id: 1, away: 'SEA', home: 'EDM' }, { id: 2, away: 'BOS', home: 'NYR' }] as PropGame[] };
+        const one = onlyGame(slate, 1);
+        expect([one.games.map(g => g.id), one.players.map(p => p.id)]).toEqual([[1], [1, 2]]);
+        expect(filterRows(buildRows(one, 'tonight', sog, 'book'), { ...DEFAULT_FILTER, team: 'SEA' }).map(r => r.p.id)).toEqual([2]);
+        expect(onlyGame(slate, 9)).toMatchObject({ games: [], players: [] });
     });
 
     it('ranks the opponent against his own position, and its penalty kill from the worst', () => {
@@ -213,7 +222,7 @@ describe('picking his games', () => {
     it('describes tonight in the same terms', () => {
         const game = { id: 1, start: '', day: 0, home: 'SEA', away: 'EDM', home_xg: null, away_xg: null, total: null, priced: true, rest: { home: 3, away: 1 } } satisfies PropGame;
         expect(tonightCuts(p, game)).toEqual(['road', 'night', 'div', 'b2b']);
-        expect(tonightCuts({ ...p, home: 1, team: 'SEA' }, { ...game, day: null, away: 'BOS' })).toEqual(['home', 'nondiv']);
+        expect(tonightCuts({ home: 1 }, { ...game, day: null, away: 'BOS' })).toEqual(['home', 'nondiv']);
     });
 
     it('counts a hit rate over the newest games that fit', () => {
