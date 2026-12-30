@@ -26,6 +26,8 @@ export const cutLabel = (c: Cut, p: PropPlayer, seasons: { cur: string; prev: st
 
 /** What "Division" and the rest stand for, on the button's tooltip. */
 const MEANS: Partial<Record<Cut, string>> = {
+    home: 'At home',
+    road: 'On the road',
     day: 'Started before 5 PM at the rink',
     night: 'Started at 5 PM or later at the rink',
     div: 'Against teams in his own division',
@@ -46,7 +48,8 @@ export interface CutsProps {
 
 /**
  * Picks the games the chart and the hit rates are read from. Joined buttons replace one another
- * (Home or Road); separate ones stack (Home, at night, outside the division).
+ * (Home or Road); separate ones stack (Home, at night, outside the division). What is true of tonight's
+ * game is outlined, as is "Like tonight", which picks just those; cyan is what is picked.
  */
 export function Cuts({ p, game, games, cuts, onCuts, seasons }: CutsProps) {
     const tonight = game ? tonightCuts(p, game) : null;
@@ -63,7 +66,7 @@ export function Cuts({ p, game, games, cuts, onCuts, seasons }: CutsProps) {
         if (past > 0 || short < 0) el.scrollBy({ left: past > 0 ? past : short });
     }, [cuts, isTonight]);
     const count = (c: Cut[]) => (games ? cutGames(games, c, p.opp).length : 0);
-    const button = (key: string, label: React.ReactNode, on: boolean, next: Cut[], title = '') => {
+    const button = (key: string, label: React.ReactNode, on: boolean, next: Cut[], title = '', now = false) => {
         const n = count(on ? cuts : next);
         return (
             <button
@@ -75,23 +78,27 @@ export function Cuts({ p, game, games, cuts, onCuts, seasons }: CutsProps) {
                 onClick={() => onCuts(next)}
                 className={cn(
                     'inline-flex min-h-7 items-center whitespace-nowrap rounded-full px-2.5 text-micro font-medium uppercase tracking-chip transition-colors focus-visible:outline-offset-[-2px] disabled:cursor-not-allowed disabled:text-fg-disabled coarse:min-h-[38px] coarse:px-3',
-                    on ? 'bg-surface-3 text-brand' : 'text-fg-3 enabled:hover:text-fg-1',
+                    on ? 'bg-surface-3 text-brand' : now ? 'text-fg-1' : 'text-fg-3 enabled:hover:text-fg-1',
+                    now && 'ring-1 ring-inset ring-fg-3/70',
                 )}
             >
                 {label}
             </button>
         );
     };
-    const pill = 'flex shrink-0 rounded-full border border-line bg-well p-[3px]';
+    const pill = 'flex shrink-0 gap-0.5 rounded-full border border-line bg-well p-[3px]';
     return (
         <div ref={strip} role="group" aria-label="Games shown" className="-mx-4 flex gap-2 overflow-x-auto px-4 scrollbar-hide cq-lg:-mx-5 cq-lg:px-5 cq-4xl:mr-0 cq-4xl:pr-0">
             <div className={pill}>
                 {button('all', 'All', !cuts.length, [])}
-                {tonight ? button('tonight', 'Like tonight', isTonight, isTonight ? [] : tonight, 'Home or road, time of day, division and rest as tonight') : null}
+                {tonight ? button('tonight', 'Like tonight', isTonight, isTonight ? [] : tonight, 'Home or road, time of day, division and rest as tonight', true) : null}
             </div>
             {groups.map(group => (
                 <div key={group[0]} className={pill}>
-                    {group.map(c => button(c, cutLabel(c, p, seasons), cuts.includes(c), toggleCut(cuts, c), MEANS[c]))}
+                    {group.map(c => {
+                        const now = !!tonight?.includes(c);
+                        return button(c, cutLabel(c, p, seasons), cuts.includes(c), toggleCut(cuts, c), now ? `${MEANS[c]}, as tonight` : MEANS[c], now);
+                    })}
                 </div>
             ))}
         </div>

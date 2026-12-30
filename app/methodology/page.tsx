@@ -925,7 +925,8 @@ export default function MethodologyPage() {
                                 <Key sample={<span className="label text-fg-1">Road · Night · B2B</span>}>
                                     The buttons on top show his last 20 games of any situation, back to 2022-23, and they stack: road, at night, outside
                                     the division. The hit rates and lines count the same games. A day game starts before 5 PM at the rink; B2B is his
-                                    team&apos;s second night in a row. <strong>Like tonight</strong> sets everything that is true of tonight&apos;s game.
+                                    team&apos;s second night in a row. The outlined ones are true of tonight&apos;s game, and <strong>Like tonight</strong> sets
+                                    them all.
                                 </Key>
                                 <Key sample={<span className="label text-fg-1">Hit rate</span>}>
                                     Each bar fills its share of the games over the line. The rule is the book&apos;s chance of the over, or pony xG&apos;s
