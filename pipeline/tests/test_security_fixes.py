@@ -19,6 +19,7 @@ CI_JOBS = ["Lint, types, unit tests", "Pipeline tests and data contract", "Build
 def sf(monkeypatch):
     monkeypatch.setenv("GITHUB_REPOSITORY", REPO)
     monkeypatch.setenv("GITHUB_RUN_ID", "7")
+    monkeypatch.setenv("GITHUB_SHA", "tested")
     spec = importlib.util.spec_from_file_location("security_fixes", os.path.join(ROOT, "scripts", "security_fixes.py"))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -41,8 +42,8 @@ class GitHub:
         return answer
 
 
-def alert(name, severity="high", days=0, fixed="1.0.1", now=NOW):
-    return {"dependency": {"package": {"ecosystem": "npm", "name": name}},
+def alert(name, severity="high", days=0, fixed="1.0.1", now=NOW, scope="runtime"):
+    return {"dependency": {"package": {"ecosystem": "npm", "name": name}, "scope": scope},
             "created_at": (now - timedelta(days=days)).isoformat().replace("+00:00", "Z"),
             "security_advisory": {"severity": severity},
             "security_vulnerability": {"first_patched_version": {"identifier": fixed} if fixed else None}}
@@ -55,14 +56,13 @@ def pull(number, login="dependabot[bot]", repo=REPO):
             "head": {"sha": f"sha{number}", "repo": {"full_name": repo} if repo else None}}
 
 
-def change(kind, name, version, severity=None, scope="runtime"):
-    return {"change_type": kind, "ecosystem": "npm", "name": name, "version": version, "scope": scope,
-            "vulnerabilities": [{"severity": severity}] if severity else []}
+def change(kind, name, version, hole=False):
+    return {"change_type": kind, "ecosystem": "npm", "name": name, "version": version,
+            "vulnerabilities": [{"severity": "high"}] if hole else []}
 
 
-def open_fixes(sf, monkeypatch, pulls, changes, detail=None, released=None):
-    answers = {"pulls?state=open&per_page=100": pulls,
-               "dependabot/alerts?state=open&per_page=100": [alert("next")]}
+def open_fixes(sf, monkeypatch, pulls, changes, detail=None, released=None, alerts=(alert("next"),)):
+    answers = {"pulls?state=open&per_page=100": pulls, "dependabot/alerts?state=open&per_page=100": list(alerts)}
     for pr in pulls:
         answers[f"dependency-graph/compare/main...{pr['head']['sha']}"] = changes
         answers[f"pulls/{pr['number']}"] = {"mergeable": True, "commits": 1, **(detail or {})}
@@ -78,14 +78,14 @@ def open_fixes(sf, monkeypatch, pulls, changes, detail=None, released=None):
 
 
 def test_only_dependabots_own_fixes_for_an_open_alert_count(sf, monkeypatch):
-    fix = [change("removed", "Next", "1.0.0", "high"), change("added", "Next", "1.0.1")]
+    fix = [change("removed", "Next", "1.0.0", hole=True), change("added", "Next", "1.0.1")]
     pulls = [pull(1, login="somebody"), pull(2, repo="somebody/fork"), pull(3, repo=None), pull(4)]
     assert open_fixes(sf, monkeypatch, pulls, fix, released=30) == [
-        {"pr": 4, "head": "sha4", "wait": "", "packages": ["next"]}]
+        {"pr": 4, "head": "sha4", "packages": ["next"], "severity": "high", "wait": ""}]
     bump = [change("removed", "next", "1.0.0"), change("added", "next", "1.0.1")]
     assert open_fixes(sf, monkeypatch, [pull(5)], bump, released=30) == []
     # the December 2026 version bumps: they also replaced a hole, but main had closed it by then
-    closed = [change("removed", "certifi", "1.0.0", "critical"), change("added", "certifi", "1.0.1")]
+    closed = [change("removed", "certifi", "1.0.0", hole=True), change("added", "certifi", "1.0.1")]
     assert open_fixes(sf, monkeypatch, [pull(6)], closed, released=30) == []
 
 
@@ -100,9 +100,20 @@ def test_only_dependabots_own_fixes_for_an_open_alert_count(sf, monkeypatch):
     ("high", "runtime", 30, {"mergeable": None}, ""),                     # GitHub is still working it out
 ])
 def test_what_has_to_wait(sf, monkeypatch, severity, scope, released, detail, wait):
-    changes = [change("removed", "next", "1.0.0", severity, scope), change("added", "next", "1.0.1", scope=scope)]
-    (fix,) = open_fixes(sf, monkeypatch, [pull(4)], changes, detail, released)
+    changes = [change("removed", "next", "1.0.0", hole=True), change("added", "next", "1.0.1")]
+    (fix,) = open_fixes(sf, monkeypatch, [pull(4)], changes, detail, released, [alert("next", severity, scope=scope)])
     assert wait in fix["wait"] and bool(wait) == bool(fix["wait"])
+
+
+def test_the_worst_hole_goes_first(sf, monkeypatch):
+    alerts = [alert("a", "low"), alert("b", "medium"), alert("b", "critical", scope="development"), alert("c", "medium")]
+    names = {9: "c", 8: "a", 7: "b", 6: "c"}
+    GitHub(monkeypatch, sf, {
+        "pulls?state=open&per_page=100": [pull(n) for n in names], "dependabot/alerts?state=open&per_page=100": alerts,
+        **{f"dependency-graph/compare/main...sha{n}": [change("removed", name, "1", hole=True)] for n, name in names.items()},
+        **{f"pulls/{n}": {"mergeable": True, "commits": 1} for n in names}})
+    assert [(fix["pr"], fix["severity"]) for fix in sf.open_fixes(NOW)] == [
+        (7, "critical"), (6, "medium"), (9, "medium"), (8, "low")]
 
 
 def test_pick_hands_over_all_fixes_and_the_ones_to_test(sf, monkeypatch, capsys):
@@ -119,7 +130,15 @@ def test_pick_hands_over_all_fixes_and_the_ones_to_test(sf, monkeypatch, capsys)
 FIX = {"pr": 4, "head": "sha4", "wait": "", "packages": ["next"]}
 
 
-def install(sf, monkeypatch, jobs, vercel="success", merge=None):
+def commit(sha, login):
+    return {"sha": sha, "author": {"login": login} if login else None}
+
+
+DATA = commit("data", "github-actions[bot]")
+TESTED = commit("tested", "owner")
+
+
+def install(sf, monkeypatch, jobs, vercel="success", merge=None, main=(DATA, TESTED)):
     statuses = [{"context": "Other", "state": "failure"}]
     statuses += [{"context": "Vercel", "state": vercel}] if vercel else []
     github = GitHub(monkeypatch, sf, {
@@ -127,6 +146,7 @@ def install(sf, monkeypatch, jobs, vercel="success", merge=None):
                                                       {"name": "PR 44 / Lint, types, unit tests", "conclusion": "failure"}]
                                              + [{"name": f"PR 4 / {name}", "conclusion": c} for name, c in jobs.items()]},
         "commits/sha4/status": {"statuses": statuses},
+        "commits?sha=main&per_page=100": list(main),
         ("PUT", "pulls/4/merge"): merge,
     })
     return sf.install(FIX), github.changes
@@ -151,6 +171,19 @@ def test_anything_short_of_that_keeps_it_out(sf, monkeypatch, jobs, vercel, why)
     assert why in said and changes == []
 
 
+@pytest.mark.parametrize("main,goes_in", [
+    ([TESTED], True),
+    ([DATA, DATA, TESTED, commit("older", "owner")], True),
+    ([DATA, commit("code", "owner"), TESTED], False),
+    ([commit("another fix", "dependabot[bot]"), TESTED], False),      # so there is one fix per run
+    ([commit("no account", None), TESTED], False),
+    ([DATA] * 100, False),                                            # a run started again days later
+])
+def test_what_goes_in_is_what_was_tested(sf, monkeypatch, main, goes_in):
+    why, changes = install(sf, monkeypatch, dict.fromkeys(CI_JOBS, "success"), main=main)
+    assert (why == "", bool(changes)) == (goes_in, goes_in)
+
+
 def test_a_refused_merge_is_a_reason_not_a_crash(sf, monkeypatch):
     refused = subprocess.CalledProcessError(1, ["gh"], stderr="Head branch was modified (HTTP 409)\n")
     why, _ = install(sf, monkeypatch, dict.fromkeys(CI_JOBS, "success"), merge=refused)
@@ -172,20 +205,30 @@ def test_only_what_has_been_open_too_long_is_reported_with_the_reason(sf, monkey
         "- **unfixable** (high, open since January 2): there is no fixed version yet"]
 
 
-@pytest.mark.parametrize("body,open_issue,calls", [
-    ("text", False, [("POST", "issues")]),
-    ("text", True, [("PATCH", "issues/9")]),
-    ("", True, [("POST", "issues/9/comments"), ("PATCH", "issues/9")]),
-    ("", False, []),
+LINES = ["- **next** (high, open since January 2): no fix", "- **vite** (low, open since January 1): no fix"]
+
+
+@pytest.mark.parametrize("lines,open_text,calls", [
+    (LINES, None, [("POST", "issues")]),
+    (LINES, "\n".join(LINES), [("PATCH", "issues/9")]),
+    (LINES[:1], "\n".join(LINES), [("PATCH", "issues/9")]),
+    (LINES, LINES[0], [("PATCH", "issues/9"), ("POST", "issues/9/comments")]),
+    (LINES, LINES[0] + LINES[1].replace("low", "critical"), [("PATCH", "issues/9"), ("POST", "issues/9/comments")]),
+    ([], LINES[0], [("POST", "issues/9/comments"), ("PATCH", "issues/9")]),
+    ([], None, []),
 ])
-def test_there_is_one_issue_and_it_closes_itself(sf, monkeypatch, body, open_issue, calls):
-    issues = [{"number": 8, "title": sf.ISSUE, "pull_request": {}}, {"number": 3, "title": "Data pipeline failing"}]
-    issues += [{"number": 9, "title": sf.ISSUE}] if open_issue else []
-    github = GitHub(monkeypatch, sf, {"issues?state=open&per_page=100": issues})
-    sf.tell(body)
+def test_one_issue_that_mails_the_owner_about_anything_new_and_closes_itself(sf, monkeypatch, lines, open_text, calls):
+    issues = [{"number": 3, "title": "Data pipeline failing", "body": ""}]
+    issues += [{"number": 9, "title": sf.ISSUE, "body": open_text}] if open_text else []
+    # only the bot's own issues: anybody can open one with the same title here
+    github = GitHub(monkeypatch, sf, {"issues?state=open&creator=github-actions%5Bbot%5D&per_page=100": issues,
+                                      "issues?state=open&per_page=100": AssertionError("a stranger's issue")})
+    sf.tell(lines)
     assert [call[:2] for call in github.changes] == calls
-    if calls == [("POST", "issues")]:
+    if not open_text and lines:
         assert github.changes[0][2]["assignees[]"] == "owner"
+    if len(calls) == 2 and lines:
+        assert "vite" in github.changes[1][2]["body"] and "next" not in github.changes[1][2]["body"]
 
 
 def test_the_owner_hears_when_the_job_itself_breaks(sf, monkeypatch):
@@ -194,7 +237,7 @@ def test_the_owner_hears_when_the_job_itself_breaks(sf, monkeypatch):
     monkeypatch.setenv("FIXES", "")            # what a broken `pick` leaves behind
     with pytest.raises(ValueError):
         sf.finish()
-    assert "broke" in told[0] and "runs/7" in told[0]
+    assert "broke" in told[0][0]
 
 
 def test_finish_merges_then_reports(sf, monkeypatch):
@@ -206,10 +249,10 @@ def test_finish_merges_then_reports(sf, monkeypatch):
     GitHub(monkeypatch, sf, {"dependabot/alerts?state=open&per_page=100": alerts})
     monkeypatch.setenv("FIXES", json.dumps([FIX, {**FIX, "pr": 5, "packages": ["vite"]}]))
     sf.finish()
-    assert "vite" in told[0] and "next" not in told[0]
+    assert len(told[0]) == 1 and "vite" in told[0][0]
     monkeypatch.setenv("FIXES", json.dumps([{**FIX, "packages": ["next", "vite"]}]))
     sf.finish()
-    assert told[1] == ""
+    assert told[1] == []
 
 
 # ── the hourly job on the new packages ───────────────────────────────────────
@@ -251,6 +294,8 @@ def test_only_the_last_job_can_change_anything(sf):
     jobs = wf["jobs"]
     assert wf["permissions"] == jobs["test"]["permissions"] == {"contents": "read"}
     assert "write" not in jobs["pick"]["permissions"].values()
+    # the data jobs restore these caches with write rights: a package under test must not fill them
+    assert jobs["test"]["cache-mode"] == "read"
     assert jobs["finish"]["needs"] == ["pick", "test"] and jobs["finish"]["permissions"]["contents"] == "write"
     # `finish` runs the script of main, never the one of the fix it is about to merge
     assert "ref" not in jobs["finish"]["steps"][0]["with"]
@@ -277,10 +322,13 @@ def test_every_ci_job_tests_the_fix_on_top_and_two_fixes_at_once_do_not_collide(
     assert "inputs.pr" in upload["with"]["name"]
     (audit,) = [s for s in steps if "npm audit" in s.get("run", "")]
     assert "!inputs.pr" in audit["if"]         # a second open hole must not hold the first fix up
-    assert any("security_fixes.py rehearse" in s.get("run", "") and s["if"] == "inputs.pr" for s in steps)
+    (rehearsal,) = [s for s in steps if "security_fixes.py rehearse" in s.get("run", "")]
+    (contract,) = [s for s in steps if "validate_outputs.py" in s.get("run", "")]
+    assert rehearsal["if"] == "inputs.pr"
+    hourly = [s for s in load("workflows", "update_data.yml")["jobs"]["update-data"]["steps"] if s.get("id") == "validate"]
+    for step in (rehearsal, contract):         # a fault the data job is told to live with does not stop fixes
+        assert step["env"]["PONYXG_VALIDATE_ALLOW"] == hourly[0]["env"]["PONYXG_VALIDATE_ALLOW"]
 
 
-def test_no_version_bumps_that_would_pause_dependabot():
-    for entry in load("dependabot.yml")["updates"]:
-        assert entry["open-pull-requests-limit"] == 0
-        assert all(group["applies-to"] == "security-updates" for group in entry["groups"].values())
+def test_no_version_bumps_that_would_pause_the_fixes():
+    assert not os.path.exists(os.path.join(ROOT, ".github", "dependabot.yml")), "why not: CLAUDE.md, Security fixes"
