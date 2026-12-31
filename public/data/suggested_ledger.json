@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-31T03:06:53.373164+00:00",
+ "generated_at": "2026-12-31T05:37:12.468951+00:00",
  "unit": "1 unit = 1% of bankroll, quarter-Kelly stake",
  "disclaimer": "For information and entertainment only. Past results do not predict future results. Unofficial bets were shown while the bet gate was closed: the model had not proven an edge over the market.",
  "source": "last pregame SiteHistory snapshot per NHL gameId (the bet shown earlier in the day can differ); results from NHL final scores",
@@ -6996,20 +6996,20 @@
   "2026-27": {
    "summary": {
     "n_bets": 170,
-    "n_graded": 168,
-    "n_pending": 2,
-    "record": "100-68",
+    "n_graded": 169,
+    "n_pending": 1,
+    "record": "100-69",
     "wins": 100,
-    "losses": 68,
-    "units_staked": 352.8,
-    "units_profit": 31.6172,
-    "roi": 0.0896,
+    "losses": 69,
+    "units_staked": 355.5,
+    "units_profit": 28.9172,
+    "roi": 0.0813,
     "roi_ci": [
-     -0.0358,
-     0.2118
+     -0.0436,
+     0.2072
     ],
     "clv_mean": -0.0387,
-    "clv_n": 168,
+    "clv_n": 169,
     "by_ev_bucket": [
      {
       "bucket": "<0%",
@@ -7028,11 +7028,11 @@
      },
      {
       "bucket": "5-10%",
-      "n": 80,
-      "record": "52-28",
-      "units_staked": 208.4,
-      "units_profit": 24.5038,
-      "roi": 0.1176
+      "n": 81,
+      "record": "52-29",
+      "units_staked": 211.1,
+      "units_profit": 21.8038,
+      "roi": 0.1033
      },
      {
       "bucket": "10-20%",
@@ -7077,11 +7077,11 @@
      },
      {
       "bucket": "2u+",
-      "n": 66,
-      "record": "48-18",
-      "units_staked": 217.4,
-      "units_profit": 30.574,
-      "roi": 0.1406
+      "n": 67,
+      "record": "48-19",
+      "units_staked": 220.1,
+      "units_profit": 27.874,
+      "roi": 0.1266
      }
     ]
    },
@@ -11471,10 +11471,10 @@
      "ev_bucket": "5-10%",
      "stake_bucket": "2u+",
      "model_prob": 0.591,
-     "result": "pending",
-     "profit_units": 0.0,
-     "final": null,
-     "decision": null,
+     "result": "loss",
+     "profit_units": -2.7,
+     "final": "1-3",
+     "decision": "REG",
      "closing_price": -118.0,
      "clv": -0.042,
      "model_version": "sim-m5-v4_st-20261003",
