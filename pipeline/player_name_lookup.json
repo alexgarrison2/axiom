@@ -6,6 +6,7 @@
     "nathan walker": "8477573",
     "brayden yager": "8484242",
     "john leonard": "8481077",
+    "jonas rondbjerg": "8480007",
     "jani nyman": "8483497",
     "sam morton": "8484821",
     "ryan tverberg": "8482525",
@@ -24,7 +25,6 @@
     "brett leason": "8481517",
     "riley tufte": "8479362",
     "eric pohlkamp": "8484421",
-    "rieger lorenz": "8483478",
     "michael eyssimont": "8479591",
     "jacob bernard-docker": "8480879",
     "dennis gilbert": "8478502",
@@ -53,7 +53,7 @@
     "gavin brindley": "8484149",
     "rory kerins": "8482209",
     "max jones": "8479368",
-    "alexander holtz": "8482125",
+    "nicholas abruzzese": "8481720",
     "dylan duke": "8482663",
     "jack studnicka": "8480021",
     "nikita klepov": "8486052",
@@ -142,7 +142,6 @@
     "alex tuch": "8477949",
     "hayden hodgson": "8478173",
     "dougie hamilton": "8476462",
-    "jonas rondbjerg": "8480007",
     "scott sabourin": "8477149",
     "ivan provorov": "8478500",
     "emil lilleberg": "8482929",
@@ -238,6 +237,7 @@
     "dylan holloway": "8482077",
     "ben steeves": "8484834",
     "elias pettersson": "8480012",
+    "rieger lorenz": "8483478",
     "shea theodore": "8477447",
     "ben hutton": "8477018",
     "sam colangelo": "8482118",
@@ -420,7 +420,7 @@
     "aliaksei protas": "8481656",
     "travis sanheim": "8477948",
     "quinton byfield": "8482124",
-    "nick abruzzese": "8481720",
+    "alexander holtz": "8482125",
     "ian cole": "8474013",
     "louis crevier": "8481806",
     "brayden pachal": "8481167",
@@ -890,6 +890,13 @@
         "team": "WSH"
       }
     ],
+    "rondbjerg": [
+      {
+        "pid": "8480007",
+        "full_name": "jonas rondbjerg",
+        "team": "VGK"
+      }
+    ],
     "nyman": [
       {
         "pid": "8483497",
@@ -1019,13 +1026,6 @@
         "pid": "8484421",
         "full_name": "eric pohlkamp",
         "team": "SJS"
-      }
-    ],
-    "lorenz": [
-      {
-        "pid": "8483478",
-        "full_name": "rieger lorenz",
-        "team": "MIN"
       }
     ],
     "eyssimont": [
@@ -1249,11 +1249,11 @@
         "team": "FLA"
       }
     ],
-    "holtz": [
+    "abruzzese": [
       {
-        "pid": "8482125",
-        "full_name": "alexander holtz",
-        "team": "VGK"
+        "pid": "8481720",
+        "full_name": "nicholas abruzzese",
+        "team": "TBL"
       }
     ],
     "duke": [
@@ -1908,13 +1908,6 @@
         "pid": "8476462",
         "full_name": "dougie hamilton",
         "team": "NJD"
-      }
-    ],
-    "rondbjerg": [
-      {
-        "pid": "8480007",
-        "full_name": "jonas rondbjerg",
-        "team": "VGK"
       }
     ],
     "sabourin": [
@@ -2636,6 +2629,13 @@
         "pid": "8477969",
         "full_name": "marcus pettersson",
         "team": "NYR"
+      }
+    ],
+    "lorenz": [
+      {
+        "pid": "8483478",
+        "full_name": "rieger lorenz",
+        "team": "MIN"
       }
     ],
     "theodore": [
@@ -3883,11 +3883,11 @@
         "team": "LAK"
       }
     ],
-    "abruzzese": [
+    "holtz": [
       {
-        "pid": "8481720",
-        "full_name": "nick abruzzese",
-        "team": "TBL"
+        "pid": "8482125",
+        "full_name": "alexander holtz",
+        "team": "VGK"
       }
     ],
     "cole": [
