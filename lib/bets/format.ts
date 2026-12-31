@@ -122,6 +122,35 @@ export function dots({ leg, status, value }: GradedLeg): { need: number; have: n
     return row(side === 'over' ? overTarget(line) : Math.max(1, Math.floor(line)), v);
 }
 
+/** Further from level than this is too many places for a row. */
+const MAX_REACH = 5;
+
+/**
+ * A bet on the game's result as places on the ice: one for each goal of lead,
+ * the away team's to the left of 0 and the home team's to the right, as on the
+ * game card. `puck` is where the score has it, held at the last place in a
+ * rout, and `wins` the first and last place that cash. Null for any other bet,
+ * and for one settled without a score.
+ */
+export function rink(g: GradedLeg): { reach: number; puck: number; wins: [number, number]; covers: boolean } | null {
+    const { leg, status, value } = g;
+    if (leg.kind !== 'count' || !isMargin(leg) || leg.games.length !== 1 || leg.stats.join() !== 'goals') return null;
+    const { side, line } = leg;
+    if (side === 'odd' || side === 'even' || status === 'push' || status === 'void' || (value == null && status !== 'pending' && status !== 'live')) return null;
+    // Always as far as the first place past the line, so the end of the ice is on the right side of it.
+    const reach = Math.max(2, Math.floor(Math.abs(line)) + 1);
+    if (reach > MAX_REACH) return null;
+    const own: [number, number] = side === 'over' ? [overTarget(line), reach] : side === 'under' ? [-reach, Math.ceil(line) - 1] : [line, line];
+    const lead = Math.max(-reach, Math.min(reach, value ?? 0));
+    const away = leg.of[0].tri === leg.games[0].away;
+    return {
+        reach,
+        puck: away ? 0 - lead : lead,
+        wins: away ? [0 - own[1], 0 - own[0]] : own,
+        covers: value != null && lead >= own[0] && lead <= own[1],
+    };
+}
+
 /** How much of each period is gone, 0 to 1; overtime adds a fourth. */
 export function played(g: LiveGame): number[] {
     const length = periodLength(g.period ?? 1, otLengthOf(g.id));

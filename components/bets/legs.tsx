@@ -1,6 +1,6 @@
 import { Check, X } from 'lucide-react';
 import { Fragment, useEffect, useRef, type ReactNode } from 'react';
-import { dots, legTeam, played, progress, scoreOf } from '@/lib/bets/format';
+import { dots, legTeam, played, progress, rink, scoreOf } from '@/lib/bets/format';
 import { isDayTotal, isOpen, type Entry, type Pick } from '@/lib/bets/order';
 import type { GradedLeg, Leg, Status } from '@/lib/bets/types';
 import type { LiveGame } from '@/lib/matchup/lifecycle';
@@ -166,6 +166,72 @@ function DotGrid({ g, dead: gone }: { g: GradedLeg; dead: boolean }) {
     );
 }
 
+/**
+ * A bet on the game's result, played out on a strip of ice. The score is the
+ * puck: it slides a place toward a team's end with each goal of its lead, and
+ * the ice past the line, where the bet cashes, is lit. So a moneyline is lit
+ * from centre to one end, a -1.5 from two goals up, and a draw at centre ice.
+ * `ends` puts the other team's crest at its end, for where no game card has it
+ * above; the row starts with the crest of the team the bet is on.
+ */
+function Rink({ g, on, small, dead: gone, ends }: { g: GradedLeg; on: NonNullable<ReturnType<typeof rink>>; small?: boolean; dead?: boolean; ends?: boolean }) {
+    const { status, leg, value, against } = g;
+    const { reach, puck, wins, covers } = on;
+    const dead = gone && isOpen(g);
+    const settled = !isOpen(g);
+    const Verdict = status === 'won' ? Check : status === 'lost' ? X : null;
+    const solid = status === 'won' || (status === 'live' && covers);
+    const ref = useFlash(status === 'won' ? 1000 : status === 'lost' ? -1 : (value ?? 0) + 2 * (against ?? 0), { dead }, TEXT);
+    // The end places sit in from the boards, by half a puck with its verdict.
+    const inset = small ? 21 : 23;
+    const x = (place: number) => `calc(${inset}px + (100% - ${2 * inset}px) * ${(place + reach) / (2 * reach)})`;
+    const [from, to] = [wins[0] === -reach ? '0%' : x(wins[0] - 0.5), wins[1] === reach ? '100%' : x(wins[1] + 0.5)];
+    const { away, home } = leg.games[0];
+    const own = legTeam(leg);
+    const crest = (tri: string) => (ends && own && tri !== own ? <Crest tri={tri} size={20} className="h-5 w-5 drop-shadow-none" /> : null);
+    return (
+        <span className={cn('flex w-full items-center justify-end gap-1.5', dead ? 'text-fg-3' : TONE[status])}>
+            {crest(away)}
+            <span aria-hidden="true" data-rink={`${wins[0]} ${wins[1]}`} className={cn('relative block w-full rounded-full border border-line-strong bg-track', small ? 'h-[18px] min-w-[104px] max-w-[150px]' : 'h-6 min-w-[124px] max-w-[210px]')}>
+                <span className="absolute inset-0 overflow-hidden rounded-full">
+                    <span
+                        className={cn('absolute inset-y-0 border-current bg-current transition-opacity duration-700', solid ? 'opacity-40' : settled ? 'opacity-10' : 'opacity-20')}
+                        style={{ left: from, right: `calc(100% - ${to})` }}
+                    />
+                    {/* Centre ice: the red line and its circle. */}
+                    <span className="absolute inset-y-0 left-1/2 w-[2px] -translate-x-1/2 bg-neg/60" />
+                    <span className={cn('absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-neg/40', small ? 'h-3.5 w-3.5' : 'h-[18px] w-[18px]')} />
+                    {/* The line to get past. */}
+                    {[from, to].map(at => (at.endsWith('%') ? null : <span key={at} className="absolute inset-y-0 w-[2px] -translate-x-1/2 bg-current" style={{ left: at }} />))}
+                    {Array.from({ length: 2 * reach + 1 }, (_, i) => i - reach).map(place =>
+                        place ? <span key={place} className="absolute top-1/2 h-1 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-fg-3/70" style={{ left: x(place) }} /> : null,
+                    )}
+                </span>
+                <span
+                    ref={ref}
+                    data-puck={puck}
+                    className={cn(
+                        'absolute top-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-current transition-[left] duration-1000 ease-[cubic-bezier(.3,1.35,.5,1)] motion-reduce:transition-none',
+                        small ? 'h-[18px] min-w-[18px] border' : 'h-6 min-w-6 border-[1.5px]',
+                        solid ? 'bg-current' : 'bg-bg',
+                        solid && status === 'live' && !dead && 'shadow-[0_0_12px_currentColor]',
+                    )}
+                    style={{ left: x(puck) }}
+                >
+                    {value == null ? null : (
+                        <span className={cn('flex items-center gap-0.5 px-1.5 leading-none', small && 'px-1 text-micro leading-none', solid && 'text-bg')}>
+                            {scoreOf(g)?.score}
+                            {Verdict ? <Verdict strokeWidth={5} className="h-2.5 w-2.5" /> : null}
+                        </span>
+                    )}
+                </span>
+            </span>
+            {crest(home)}
+            <span className="sr-only">{[progress(g), WORD[status]].filter(Boolean).join(', ')}</span>
+        </span>
+    );
+}
+
 /** A team bet's score. A goal blinks, in red when it comes off the board again. */
 function Score({ g, ...mark }: MarkProps & { g: GradedLeg }) {
     const { away, home, score } = scoreOf(g) ?? {};
@@ -226,18 +292,22 @@ function Dots({ g, from, small, dead, score }: { g: GradedLeg; from: number; sma
  * How a pick stands: a dot for each thing it needs, the last one with a ✓ when
  * it cashes. A stat bet at two marks is one run of dots with a ✓ in the 2nd
  * and the 3rd for 2+ and 3+ shots. A long count is boxes of five, or the count
- * alone where the dots are in a grid below (EntryRow). `score` gives a team bet
- * its score, for where no game card has it right above.
+ * alone where the dots are in a grid below (EntryRow). A bet on the game's
+ * result is a puck on the ice. `score` says no game card is right above, so a
+ * team bet shows whose score it is.
  */
 export function Standing({ pick: { legs, dead }, small, score }: { pick: Pick; small?: boolean; score?: boolean }) {
     const top = legs[legs.length - 1];
     // A long count shows one mark at a time: the next one to reach.
+    const ice = rink(top);
     const shown = (dots(top)?.need ?? 0) > MAX_DOTS ? [legs.find(isOpen) ?? top] : dots(top) ? legs : [top];
     return (
-        <span className={cn('flex items-center justify-self-end whitespace-nowrap text-caption font-bold tabular-nums', small ? 'gap-[3px]' : 'gap-1')}>
-            {shown.map((g, i) => (
-                <Dots key={i} g={g} from={i ? (dots(shown[i - 1])?.need ?? 0) : 0} small={small} dead={dead} score={score} />
-            ))}
+        <span className={cn('flex items-center justify-self-end whitespace-nowrap text-caption font-bold tabular-nums', ice && 'w-full', small ? 'gap-[3px]' : 'gap-1')}>
+            {ice ? (
+                <Rink g={top} on={ice} small={small} dead={dead} ends={score} />
+            ) : (
+                shown.map((g, i) => <Dots key={i} g={g} from={i ? (dots(shown[i - 1])?.need ?? 0) : 0} small={small} dead={dead} score={score} />)
+            )}
         </span>
     );
 }
