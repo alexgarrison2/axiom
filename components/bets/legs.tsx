@@ -19,8 +19,11 @@ export const TONE: Record<Status, string> = {
 
 const WORD: Record<Status, string> = { pending: 'Open', live: 'Live', won: 'Won', lost: 'Lost', push: 'Push', void: 'Void' };
 
-/** More than this is a bar with its count (28+ saves). */
+/** More than this is boxes of five (30+ saves). */
 const MAX_DOTS = 8;
+const PER_BOX = 5;
+/** More than this many boxes is a bar with its count. */
+const MAX_BOXES = 10;
 /** A day total up to this has every dot, in rows of ten under its name. */
 const MAX_GRID = 100;
 
@@ -104,7 +107,34 @@ export function Dot({ on, status, last, small, size = small ? 'small' : 'row', d
     );
 }
 
-/** A long count on its way to its mark. */
+/**
+ * A long count in boxes of five. A full one is filled; the one being filled is
+ * hollow with the count so far in it, so 6 saves are a filled box and a "6".
+ */
+function Box({ index, have, need, status, ...mark }: MarkProps & { index: number; have: number; need: number; status: Status }) {
+    const start = index * PER_BOX;
+    const size = Math.min(PER_BOX, need - start);
+    const level = Math.max(0, Math.min(size, Math.floor(have) - start));
+    const full = level === size;
+    return (
+        <span
+            ref={useFlash(level, mark, full ? DOT : TEXT)}
+            data-box={full ? 'full' : level || 'empty'}
+            className={cn(
+                'grid shrink-0 place-items-center rounded-[3px] border-current text-micro leading-none',
+                mark.small ? 'h-3.5 border' : 'h-4 border-[1.5px]',
+                full && 'bg-current',
+                full && status === 'live' && !mark.dead && 'shadow-[0_0_8px_currentColor]',
+            )}
+            // The last box of a 28+ holds three, so it is narrower.
+            style={{ width: mark.small ? 10.5 + 1.5 * size : 9 + 2 * size }}
+        >
+            {level && !full ? start + level : null}
+        </span>
+    );
+}
+
+/** A count too long for boxes on its way to its mark. */
 function Bar({ have, need, ...mark }: MarkProps & { have: number; need: number }) {
     return (
         <span className={cn('block h-1.5 overflow-hidden rounded-full bg-surface-3', mark.small ? 'w-10' : 'w-16')}>
@@ -159,8 +189,9 @@ function Dots({ g, from, small, dead, score }: { g: GradedLeg; from: number; sma
     const count = progress(g);
     const settled = status === 'won' || status === 'lost';
     const long = !!d && d.need > MAX_DOTS;
+    const boxes = long && !settled && d.need <= MAX_BOXES * PER_BOX ? Math.ceil(d.need / PER_BOX) : 0;
     // Once it is in, the dot says it all; a long count that fell short still gives its number.
-    const text = !d ? WORD[status] : long && status !== 'won' ? count : null;
+    const text = !d ? WORD[status] : long && !boxes && status !== 'won' ? count : null;
     const scored = score && d && !settled && scoreOf(g) !== null;
     // An under fills up toward losing, so its dots are plain rather than in the colour of progress.
     const under = status === 'live' && leg.kind === 'count' && leg.side === 'under';
@@ -169,10 +200,13 @@ function Dots({ g, from, small, dead, score }: { g: GradedLeg; from: number; sma
         <span className={cn('flex items-center gap-1.5', mark.dead ? 'text-fg-3' : under ? 'text-fg-1' : TONE[status])}>
             {scored ? <Score g={g} {...mark} /> : text ? <span>{text}</span> : null}
             {d && !hasGrid(g) ? (
-                <span aria-hidden="true" className={cn('flex items-center', small ? 'gap-[3px]' : 'gap-1')}>
+                <span aria-hidden="true" className={cn('flex items-center', small || boxes ? 'gap-[3px]' : 'gap-1')}>
                     {long ? (
                         <>
-                            {settled ? null : <Bar have={d.have} need={d.need} {...mark} />}
+                            {boxes || settled ? null : <Bar have={d.have} need={d.need} {...mark} />}
+                            {Array.from({ length: boxes }, (_, i) => (
+                                <Box key={i} index={i} have={d.have} need={d.need} status={status} {...mark} />
+                            ))}
                             {/* Here from the start, so its verdict is a change to flash for. */}
                             <span className={settled ? 'flex' : 'hidden'}>
                                 <Dot last on={status === 'won'} status={status} {...mark} />
@@ -191,13 +225,13 @@ function Dots({ g, from, small, dead, score }: { g: GradedLeg; from: number; sma
 /**
  * How a pick stands: a dot for each thing it needs, the last one with a ✓ when
  * it cashes. A stat bet at two marks is one run of dots with a ✓ in the 2nd
- * and the 3rd for 2+ and 3+ shots. A long count is "17/28" and a bar, or the
- * count alone where the dots are in a grid below (EntryRow). `score`
- * gives a team bet its score, for where no game card has it right above.
+ * and the 3rd for 2+ and 3+ shots. A long count is boxes of five, or the count
+ * alone where the dots are in a grid below (EntryRow). `score` gives a team bet
+ * its score, for where no game card has it right above.
  */
 export function Standing({ pick: { legs, dead }, small, score }: { pick: Pick; small?: boolean; score?: boolean }) {
     const top = legs[legs.length - 1];
-    // A bar shows one mark at a time: the next one to reach.
+    // A long count shows one mark at a time: the next one to reach.
     const shown = (dots(top)?.need ?? 0) > MAX_DOTS ? [legs.find(isOpen) ?? top] : dots(top) ? legs : [top];
     return (
         <span className={cn('flex items-center justify-self-end whitespace-nowrap text-caption font-bold tabular-nums', small ? 'gap-[3px]' : 'gap-1')}>
