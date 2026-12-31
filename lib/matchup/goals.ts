@@ -46,15 +46,21 @@ function elapsed(period: number, t: number, otLength: number): { game: number; r
     return { game, real };
 }
 
-/** When the opening face-off was, in epoch seconds: back from where the clock of a live game stands, else the listed start. */
-function faceOff(game: LiveGame, start: string | undefined, otLength: number, now: number): number {
+/** Seconds of play after a goal before no assist means unassisted: the feed names the scorer first, the assists later. */
+const SCORERS_SEC = 60;
+
+/** How far a live game is, as `elapsed`; null for any other game. */
+function standing(game: LiveGame, otLength: number): { game: number; real: number } | null {
     if ((game.state === 'LIVE' || game.state === 'CRIT') && game.period != null) {
         const length = periodLength(game.period, otLength);
         const c = readClock(game.period, game.clock, game.intermission, length);
         const played = c.intermission ? length : c.seconds != null ? length - c.seconds : null;
-        if (played != null) return now / 1000 - elapsed(c.period, played, otLength).real - (c.breakLeft != null ? Math.max(0, INTERMISSION - c.breakLeft) : 0);
+        if (played != null) {
+            const at = elapsed(c.period, played, otLength);
+            return { game: at.game, real: at.real + (c.breakLeft != null ? Math.max(0, INTERMISSION - c.breakLeft) : 0) };
+        }
     }
-    return (Date.parse(start ?? '') || 0) / 1000 + LATE_START;
+    return null;
 }
 
 /**
@@ -63,7 +69,9 @@ function faceOff(game: LiveGame, start: string | undefined, otLength: number, no
  */
 export function parseGoals(goals: NhlGoal[], game: LiveGame, homeTri: string | undefined, start?: string, now = Date.now()): LiveGoal[] {
     const otLength = otLengthOf(game.id);
-    const drop = faceOff(game, start, otLength, now);
+    const live = standing(game, otLength);
+    // The opening face-off, in epoch seconds: back from where the clock of a live game stands, else the listed start.
+    const drop = live ? now / 1000 - live.real : (Date.parse(start ?? '') || 0) / 1000 + LATE_START;
     const over = game.state === 'FINAL' || game.state === 'OFF';
     const isShootout = (g: NhlGoal) => g.periodDescriptor?.periodType === 'SO';
     const decider = over ? goals.filter(isShootout).at(-1) : undefined;
@@ -75,6 +83,7 @@ export function parseGoals(goals: NhlGoal[], game: LiveGame, homeTri: string | u
         const t = shootout ? 0 : clockSeconds(g.timeInPeriod) ?? 0;
         const { game: sec, real } = elapsed(period, t, otLength);
         const who = g.name?.default ?? '';
+        const assists = assistNames((g.assists ?? []).flatMap(a => a.name?.default ?? []), who);
         const name = period <= 3 ? `P${period}` : period === 4 ? 'OT' : `${period - 3}OT`;
         return [
             {
@@ -85,7 +94,8 @@ export function parseGoals(goals: NhlGoal[], game: LiveGame, homeTri: string | u
                 sec,
                 at: Math.round(drop + real),
                 who,
-                assists: assistNames((g.assists ?? []).flatMap(a => a.name?.default ?? []), who),
+                assists,
+                ...(!assists.length && live && live.game - sec < SCORERS_SEC && { pending: true }),
                 tags: [g.strength, g.goalModifier].flatMap(x => TAGS[x ?? ''] ?? []),
             } satisfies LiveGoal,
         ];

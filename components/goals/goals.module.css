@@ -4,7 +4,8 @@
   top: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + var(--vv-top, 0px));
   z-index: 30;
   height: var(--goals-h);
-  border-bottom: 1px solid var(--line);
+  /* A shadow, not a border: the goals keep the full 44px to tap. */
+  box-shadow: 0 1px 0 var(--line);
   background: rgb(var(--surface-1-rgb) / 0.94);
   backdrop-filter: blur(10px);
 }
