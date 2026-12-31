@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-30T12:08:19.684729+00:00",
+ "generated_at": "2026-12-31T00:07:52.338871+00:00",
  "unit": "Every pick bet to win 1 unit: a -120 favourite risks 1.2u, a +150 underdog risks 0.67u",
  "disclaimer": "For information and entertainment only. Past results do not predict future results.",
  "source": "graded live picks in prediction_history.json at the price shown when the pick was published",
@@ -9456,29 +9456,29 @@
   },
   "2026-27": {
    "summary": {
-    "n_bets": 582,
-    "n_graded": 582,
+    "n_bets": 583,
+    "n_graded": 583,
     "n_pending": 0,
-    "record": "359-223",
-    "wins": 359,
+    "record": "360-223",
+    "wins": 360,
     "losses": 223,
-    "units_staked": 995.9625,
-    "units_profit": 4.9034,
-    "roi": 0.0049,
+    "units_staked": 997.4425,
+    "units_profit": 5.9034,
+    "roi": 0.0059,
     "roi_ci": [
      -0.0547,
-     0.0649
+     0.067
     ],
     "clv_mean": -0.0325,
-    "clv_n": 582,
+    "clv_n": 583,
     "by_ev_bucket": [
      {
       "bucket": "<0%",
-      "n": 341,
-      "record": "210-131",
-      "units_staked": 587.37,
-      "units_profit": -4.55,
-      "roi": -0.0077
+      "n": 342,
+      "record": "211-131",
+      "units_staked": 588.85,
+      "units_profit": -3.55,
+      "roi": -0.006
      },
      {
       "bucket": "0-5%",
@@ -9530,11 +9530,11 @@
      },
      {
       "bucket": "1.1-2u",
-      "n": 422,
-      "record": "245-177",
-      "units_staked": 621.56,
-      "units_profit": -10.17,
-      "roi": -0.0164
+      "n": 423,
+      "record": "246-177",
+      "units_staked": 623.04,
+      "units_profit": -9.17,
+      "roi": -0.0147
      },
      {
       "bucket": "2u+",
@@ -24095,6 +24095,31 @@
      "decision": "REG",
      "closing_price": -108.0,
      "clv": -0.046,
+     "model_version": "sim-m5-v4_st-20261003"
+    },
+    {
+     "gameId": 2026020637,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-12-30",
+     "startUtc": "2026-12-30T21:00:00Z",
+     "snapshotUtc": "2026-12-30T20:52:00Z",
+     "team": "Capitals",
+     "opponent": "Islanders",
+     "side": "away",
+     "stake_units": 1.48,
+     "price": -148.0,
+     "decimal_price": 1.6757,
+     "ev_at_bet": -0.0248,
+     "ev_bucket": "<0%",
+     "stake_bucket": "1.1-2u",
+     "model_prob": 0.582,
+     "result": "win",
+     "profit_units": 1.0,
+     "final": "4-2",
+     "decision": "REG",
+     "closing_price": -148.0,
+     "clv": -0.0336,
      "model_version": "sim-m5-v4_st-20261003"
     }
    ]
