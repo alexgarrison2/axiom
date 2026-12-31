@@ -76,6 +76,17 @@ const marks = (row: Element) => [...row.querySelectorAll('.place-items-center.ro
 /** A row's dots as drawn: ● there, ○ to come, and the verdict in the one that decides. */
 const drawn = (row: Element) =>
     marks(row).map(d => (d.querySelector('.lucide-check') ? '✓' : d.querySelector('.lucide-x') ? '✕' : d.classList.contains('bg-current') ? '●' : '○')).join('');
+/** A bet on the result as drawn: its places from the away end to the home end (▒ cashes, · does not), with the score where it stands. */
+const ice = (row: Element) => {
+    const rink = row.querySelector<HTMLElement>('[data-rink]')!;
+    const puck = rink.querySelector<HTMLElement>('[data-puck]')!;
+    const [from, to] = rink.dataset.rink!.split(' ').map(Number);
+    const reach = (rink.querySelectorAll('.bg-fg-3\\/70').length) / 2;
+    const verdict = puck.querySelector('.lucide-check') ? '✓' : puck.querySelector('.lucide-x') ? '✕' : '';
+    return Array.from({ length: 2 * reach + 1 }, (_, i) => i - reach)
+        .map(p => (p === Number(puck.dataset.puck) ? `${puck.classList.contains('bg-current') ? '●' : '○'}${puck.textContent}${verdict}` : p >= from && p <= to ? '▒' : '·'))
+        .join(' ');
+};
 /** Its text without what is for screen readers only. */
 const seen = (row: Element) => {
     const copy = row.cloneNode(true) as Element;
@@ -171,31 +182,57 @@ it('puts the verdict in the dot that decides, with no words beside it', () => {
         render(<CardLegs gameId={GAME} bets={bets([slip('a', legs)])} />);
         return screen.getAllByRole('button').map(b => `${seen(b)} ${drawn(b)}`);
     };
-    expect(rows(winner('won', [1, 3]), count('Short Man', 3.5, 'lost', 3), count('Tall Man', 1.5, 'won', 5))).toEqual(['WPGML ✓', 'Short Man4+ SOG ●●●✕', 'Tall Man2+ SOG ●✓']);
-    expect(rows(winner('lost', [2, 1]), count('Wall Man', 27.5, 'won', 31), count('Sieve Man', 27.5, 'lost', 25))).toEqual(['WPGML ✕', 'Wall Man28+ SOG ✓', 'Sieve Man28+ SOG25/28 ✕']);
+    expect(rows(count('Short Man', 3.5, 'lost', 3), count('Tall Man', 1.5, 'won', 5))).toEqual(['Short Man4+ SOG ●●●✕', 'Tall Man2+ SOG ●✓']);
+    expect(rows(count('Wall Man', 27.5, 'won', 31), count('Sieve Man', 27.5, 'lost', 25))).toEqual(['Wall Man28+ SOG ✓', 'Sieve Man28+ SOG25/28 ✕']);
 });
 
-it('gives a team bet its score in a slip, where no card has it above, and blinks it with every goal', () => {
-    render(<CardLegs gameId={GAME} bets={bets([slip('a', [winner('live', [1, 2])])])} />);
-    expect(`${seen(screen.getByRole('button'))} ${drawn(screen.getByRole('button'))}`).toBe('WPGML ●');
-    cleanup();
-
-    const at = (...score: [number, number]) => <DayBets bets={bets([slip('a', [winner('live', score)])])} />;
-    const { rerender } = render(at(0, 0));
-    const row = screen.getByTitle('WPG').closest('li')!;
-    const next = (...score: [number, number]) => {
-        flashes = [];
-        rerender(at(...score));
-        Watch.look();
-        return [seen(row), drawn(row), ...flashes.map(f => `${f.mark.textContent || 'dot'} ${f.color}`)];
+it('plays a bet on the result out on the ice, with the score as the puck and the places that cash lit', () => {
+    const on = (over: Partial<GradedLeg['leg'] & { kind: 'count' }>, score: [number, number] | null, status: GradedLeg['status'] = 'live', away = false) => {
+        const g = winner(status, score ?? [0, 0]);
+        const sides = g.leg as GradedLeg['leg'] & { kind: 'count' };
+        if (away) [sides.of, sides.minus, g.value, g.against] = [sides.minus!, sides.of, -g.value!, g.value! + g.against!];
+        if (!score) [g.value, g.against] = [null, undefined];
+        cleanup();
+        render(<CardLegs gameId={GAME} bets={bets([slip('a', [{ ...g, leg: { ...sides, ...over } as GradedLeg['leg'] }])])} />);
+        return ice(screen.getByRole('button'));
     };
-    expect([seen(row), drawn(row)]).toEqual(['WPGMLSJS 0–0 WPGP2 12:41', '○']);
-    expect(next(0, 1)).toEqual(['WPGMLSJS 0–1 WPGP2 12:41', '●', '0–1 currentColor', 'dot currentColor']);
-    // The lead is the same bet as before: only the score is news.
-    expect(next(0, 2)).toEqual(['WPGMLSJS 0–2 WPGP2 12:41', '●', '0–2 currentColor']);
+    // The Jets, at home, to win.
+    expect(on({}, null, 'pending')).toBe('· · ○ ▒ ▒');
+    expect(on({}, [0, 0])).toBe('· · ○0–0 ▒ ▒');
+    expect(on({}, [1, 2])).toBe('· · · ●1–2 ▒');
+    expect(on({}, [1, 3], 'won')).toBe('· · · ▒ ●1–3✓');
+    expect(on({}, [2, 1], 'lost')).toBe('· ○2–1✕ · ▒ ▒');
+    // Puck lines, on the road: their end is the left one. A rout stays on the ice.
+    expect(on({ line: 1.5 }, [1, 0], 'live', true)).toBe('▒ ○1–0 · · ·');
+    expect(on({ line: 1.5 }, [7, 0], 'live', true)).toBe('●7–0 · · · ·');
+    expect(on({ line: -1.5 }, [0, 1], 'live', true)).toBe('▒ ▒ ▒ ●0–1 ·');
+    expect(on({ line: 2.5 }, [0, 2])).toBe('· · · · · ○0–2 ▒');
+    expect(on({ line: 0, side: 'exactly' }, [1, 1])).toBe('· · ●1–1 · ·');
+    expect(on({ line: 2, side: 'exactly' }, [0, 3])).toBe('· · · · · ▒ ○0–3');
+    // Settled by hand, with no score to place.
+    cleanup();
+    render(<CardLegs gameId={GAME} bets={bets([slip('a', [{ ...winner('won', [0, 0]), value: null, against: undefined }])])} />);
+    expect(drawn(screen.getByRole('button'))).toBe('✓');
+});
+
+it('flashes the score with every goal, in red when it comes off the board, and says whose it is', () => {
+    const at = (score: [number, number], status: GradedLeg['status'] = 'live') => <DayBets bets={bets([slip('a', [winner(status, score)])])} />;
+    const { rerender } = render(at([0, 0]));
+    const row = screen.getByTitle('WPG').closest('li')!;
+    const next = (...to: Parameters<typeof at>) => {
+        flashes = [];
+        rerender(at(...to));
+        Watch.look();
+        return [ice(row), ...flashes.map(f => f.color)];
+    };
+    expect(row.textContent).toBe('WPGML0–0SJS 0–0 WPG, LiveP2 12:41');
+    // The other team's crest is at its end; theirs starts the row.
+    expect([...row.querySelectorAll('img')].map(i => i.getAttribute('src'))).toEqual(['/logos/WPG.svg', '/logos/SJS.svg']);
+    expect(next([0, 1])).toEqual(['· · · ●0–1 ▒', 'currentColor']);
+    expect(next([1, 1])).toEqual(['· · ○1–1 ▒ ▒', 'currentColor']);
     // Waved off.
-    expect(next(0, 1)).toEqual(['WPGMLSJS 0–1 WPGP2 12:41', '●', '0–1 var(--neg)']);
-    expect(next(1, 1)).toEqual(['WPGMLSJS 1–1 WPGP2 12:41', '○', '1–1 currentColor', 'dot var(--neg)']);
+    expect(next([0, 1])).toEqual(['· · · ●0–1 ▒', 'var(--neg)']);
+    expect(next([0, 1], 'won')).toEqual(['· · · ●0–1✓ ▒', 'currentColor']);
 });
 
 it('flashes the dot that changed once it is on screen, in red when it is taken back', () => {
