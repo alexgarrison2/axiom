@@ -38,7 +38,7 @@ function Goal({ g }: { g: TickerGoal }) {
                         </span>
                     ))}
                 </span>
-                {gone ? <span className="font-bold text-fg-1">No goal</span> : g.assists.join(', ') || (g.when === 'SO' ? 'Shootout' : 'Unassisted')}
+                {gone ? <span className="font-bold text-fg-1">No goal</span> : g.assists.join(', ') || (g.when === 'SO' ? 'Shootout' : g.pending ? '\u00a0' : 'Unassisted')}
             </span>
         </Link>
     );

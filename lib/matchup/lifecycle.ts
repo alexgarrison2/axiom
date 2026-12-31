@@ -24,6 +24,8 @@ export interface LiveGoal {
     /** "J. Hughes"; assists by last name. */
     who: string;
     assists: string[];
+    /** Just scored with no assist given: the scorers may still name one. */
+    pending?: true;
     /** PP, SH, EN, PS. */
     tags: string[];
 }

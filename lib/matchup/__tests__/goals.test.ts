@@ -66,6 +66,14 @@ describe('goals of the score feed', () => {
         expect(goals([hughes])[0]).toMatchObject({ who: 'J. Hughes', assists: ['L. Hughes', 'van Riemsdyk'] });
     });
 
+    it('waits for the scorers before it calls a goal unassisted', () => {
+        const alone = goal('WSH', 1, '04:38', 1, 0, { assists: [] });
+        const at = (clock: string) => goals([alone], { state: 'LIVE', period: 1, clock })[0].pending;
+        expect([at('15:22'), at('14:30'), at('14:00')]).toEqual([true, true, undefined]);
+        expect(goals([goal('WSH', 1, '04:38', 1, 0)], { state: 'LIVE', period: 1, clock: '15:22' })[0].pending).toBeUndefined();
+        expect(goals([alone])[0].pending).toBeUndefined();
+    });
+
     it('names overtimes', () => {
         const when = (period: number) => goals([goal('NYI', period, '01:12', 0, 1)], { id: 2026030111 })[0].when;
         expect([when(4), when(5)]).toEqual(['OT 1:12', '2OT 1:12']);
