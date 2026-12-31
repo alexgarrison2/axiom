@@ -135,7 +135,7 @@ describe('the matchup', () => {
         net.load = () => new Promise(() => {});
         const root = await sheet({ status: 'loading', data: null });
         expect(region(root, 'Matchup').getAttribute('aria-busy')).toBe('true');
-        expect(region(root, 'Matchup').querySelectorAll('[data-row]')).toHaveLength(9);
+        expect(region(root, 'Matchup').querySelectorAll('[data-row]')).toHaveLength(15);
         expect(root.querySelectorAll('[data-rank], [data-log] li')).toHaveLength(0);
         expect(root.textContent).not.toMatch(/no (games|meetings)|\bGP\b/i);
     });

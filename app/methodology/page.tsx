@@ -515,8 +515,8 @@ export default function MethodologyPage() {
                                 <Key sample={<span className="label text-fg-1">Matchup</span>}>
                                     A bar is as long as the team ranks high in the league, with the rank at its tip (#1 is best), and the better side of each
                                     row is lit. First the teams overall: share of 5-on-5 xG, tonight&apos;s lineup, the starters&apos; GSAx per game. Then each
-                                    team&apos;s attack (its logo) against the other&apos;s defence (the logo in the net): 5-on-5 xG per 60 minutes, goals per
-                                    game, power play against penalty kill.
+                                    team&apos;s attack (its logo) against the other&apos;s defence (the logo in the net): 5-on-5 xG per 60 minutes, then xG,
+                                    goals, shots on goal and shot attempts per game at every strength, and power play against penalty kill.
                                 </Key>
                                 <Key sample={<span className="label text-fg-1">Like tonight</span>}>
                                     Counts only games in each team&apos;s own spot tonight: the same venue, the same days off, the same starter. Each has its

@@ -22,13 +22,19 @@ interface Mark extends Half {
 /** What a bar measures, then its number (or why it has none) and where that stands; only the first until it is known. */
 const tell = (what: string, value: string | null, standing?: string) => [value ? `${what}: ${value}` : what, standing].filter(Boolean).join(', ');
 
-/** "5v5 xG" with its own capitals inside an uppercase label. */
-const Xg = ({ share }: { share?: boolean }) => (
-    <>
-        5v5 <span className="normal-case">xG</span>
-        {share ? ' %' : null}
-    </>
-);
+/** A label with "xG" in its own capitals: the spine prints everything else uppercase. */
+const label = (text: string) => {
+    const [before, after] = text.split('xG');
+    return after === undefined ? (
+        text
+    ) : (
+        <>
+            {before}
+            <span className="normal-case">xG</span>
+            {after}
+        </>
+    );
+};
 
 /**
  * The tape: away grows left, home grows right, from one spine of labels. Who is better overall, then each team's
@@ -74,8 +80,8 @@ export function MatchupPanel({ p, state, m }: { p: Prediction; state: DetailsSta
             about: tell(g?.name ?? `${p[side].team.triCode} goalie`, text ? `${text} goals saved above expected per game` : missing('no rating'), g?.rank ? `${ordinal(g.rank.rank)} of ${g.rank.outOf} goalies` : undefined),
         };
     };
-    const row = (id: string, label: React.ReactNode, a: Mark, h: Mark) => (
-        <SpineRow key={id} id={id} label={label} away={a} home={h} colors={colors} edge={advantage(a.pct, h.pct)} about={`${a.about}\n${h.about}`} loading={loading} />
+    const row = (id: string, name: React.ReactNode, a: Mark, h: Mark) => (
+        <SpineRow key={id} id={id} label={name} away={a} home={h} colors={colors} edge={advantage(a.pct, h.pct)} about={`${a.about}\n${h.about}`} loading={loading} />
     );
 
     const rest = [sides.away.rest, sides.home.rest];
@@ -155,14 +161,14 @@ export function MatchupPanel({ p, state, m }: { p: Prediction; state: DetailsSta
                         )}
                     </SideHeads>
                     <ul className="pt-2">
-                        {row('xgf_pct', <Xg share />, stat('away', 'xgf_pct'), stat('home', 'xgf_pct'))}
+                        {row('xgf_pct', label('5v5 xG %'), stat('away', 'xgf_pct'), stat('home', 'xgf_pct'))}
                         {row('lineup', 'Lineup', lineup('away'), lineup('home'))}
                         {row('goalie', 'Goalie', goalie('away'), goalie('home'))}
                     </ul>
                     <Attack by="away" p={p} colors={colors} />
-                    <ul>{DUELS.map(d => row(d.attack, d.label === '5v5 xG' ? <Xg /> : d.label === 'PP' ? 'PP / PK' : d.label, stat('away', d.attack), stat('home', d.defence)))}</ul>
+                    <ul>{DUELS.map(d => row(d.attack, d.label === 'PP' ? 'PP / PK' : label(d.label), stat('away', d.attack), stat('home', d.defence)))}</ul>
                     <Attack by="home" p={p} colors={colors} />
-                    <ul>{DUELS.map(d => row(d.defence, d.label === '5v5 xG' ? <Xg /> : d.label === 'PP' ? 'PK / PP' : d.label, stat('away', d.defence), stat('home', d.attack)))}</ul>
+                    <ul>{DUELS.map(d => row(d.defence, d.label === 'PP' ? 'PK / PP' : label(d.label), stat('away', d.defence), stat('home', d.attack)))}</ul>
                 </div>
             )}
         </section>

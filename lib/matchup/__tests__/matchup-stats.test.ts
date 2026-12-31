@@ -107,6 +107,8 @@ describe('side values', () => {
         expect(v.cf_pct).toBeCloseTo((40 / 75) * 100);
         expect(v.gf_gp).toBeCloseTo(2);
         expect(v.ga_gp).toBeCloseTo(3);
+        // Per game at every strength: attempts are all of them (55 / 50), not the 5v5 ones (40 / 35).
+        expect([v.xgf_gp, v.xga_gp, v.sf_gp, v.sa_gp, v.cf_gp, v.ca_gp]).toEqual([3, 2, 30, 25, 55, 50]);
         expect(v.pp_pct).toBeCloseTo((1 / 6) * 100);
         expect(v.pk_pct).toBeCloseTo((2 / 4) * 100);
         expect(sideValues('STL', []).gf_gp).toBeNull();
