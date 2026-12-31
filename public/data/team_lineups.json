@@ -4626,20 +4626,20 @@
                 "number": 22,
                 "pos": "lw",
                 "id": 2455,
-                "ppUnit": 2,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
             },
             {
-                "name": "Quinton Byfield",
-                "number": 55,
+                "name": "Alex Turcotte",
+                "number": 15,
                 "pos": "c",
-                "id": 29855,
-                "ppUnit": 1,
+                "id": 30420,
+                "ppUnit": null,
                 "injuryStatus": null,
-                "gameTimeDecision": true,
-                "movement": null
+                "gameTimeDecision": false,
+                "movement": "up"
             },
             {
                 "name": "Mats Zuccarello",
@@ -4706,14 +4706,14 @@
                 "movement": null
             },
             {
-                "name": "Alex Turcotte",
-                "number": 15,
+                "name": "Corey Perry",
+                "number": 90,
                 "pos": "rw",
-                "id": 30420,
-                "ppUnit": null,
+                "id": 36,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             }
         ],
         "d1": [
@@ -4820,6 +4820,15 @@
                 "ppUnit": null,
                 "injuryStatus": "ir",
                 "gameTimeDecision": false
+            },
+            {
+                "name": "Quinton Byfield",
+                "number": 55,
+                "pos": "ir3",
+                "id": 29855,
+                "ppUnit": null,
+                "injuryStatus": "dtd",
+                "gameTimeDecision": false
             }
         ],
         "pk1": [
@@ -4899,8 +4908,8 @@
             }
         ],
         "lineup_source": "Zach Dooley",
-        "updated_at": "2026-12-30T20:59:24.001Z",
-        "fetched_at": "2026-12-30T21:02:55Z"
+        "updated_at": "2026-12-31T02:59:03.159Z",
+        "fetched_at": "2026-12-31T03:05:53Z"
     },
     "DAL": {
         "f1": [
@@ -8509,14 +8518,14 @@
         ],
         "f2": [
             {
-                "name": "Anders Lee",
-                "number": 72,
+                "name": "Kailer Yamamoto",
+                "number": 56,
                 "pos": "lw",
-                "id": 2071,
+                "id": 2796,
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             },
             {
                 "name": "Logan Cooley",
@@ -8541,14 +8550,14 @@
         ],
         "f3": [
             {
-                "name": "Yegor Borikov",
-                "number": 65,
+                "name": "Anders Lee",
+                "number": 72,
                 "pos": "lw",
-                "id": 38905,
-                "ppUnit": null,
+                "id": 2071,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             },
             {
                 "name": "Vincent Trocheck",
@@ -8561,11 +8570,11 @@
                 "movement": null
             },
             {
-                "name": "Kailer Yamamoto",
-                "number": 56,
+                "name": "Yegor Borikov",
+                "number": 65,
                 "pos": "rw",
-                "id": 2796,
-                "ppUnit": 2,
+                "id": 38905,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -8627,28 +8636,6 @@
         ],
         "d2": [
             {
-                "name": "Nate Schmidt",
-                "number": 88,
-                "pos": "ld",
-                "id": 2093,
-                "ppUnit": null,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
-                "name": "John Marino",
-                "number": 6,
-                "pos": "rd",
-                "id": 25570,
-                "ppUnit": 2,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            }
-        ],
-        "d3": [
-            {
                 "name": "Dmitri Simashev",
                 "number": 26,
                 "pos": "ld",
@@ -8656,7 +8643,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             },
             {
                 "name": "Andrew Peeke",
@@ -8666,7 +8653,29 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
+            }
+        ],
+        "d3": [
+            {
+                "name": "Nate Schmidt",
+                "number": 88,
+                "pos": "ld",
+                "id": 2093,
+                "ppUnit": null,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "down"
+            },
+            {
+                "name": "John Marino",
+                "number": 6,
+                "pos": "rd",
+                "id": 25570,
+                "ppUnit": 2,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "down"
             }
         ],
         "g": [
@@ -8776,9 +8785,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-29)",
-        "updated_at": "2026-12-30T15:08:02.748Z",
-        "fetched_at": "2026-12-30T16:02:52Z"
+        "lineup_source": "Brogan Houston",
+        "updated_at": "2026-12-31T03:00:48.694Z",
+        "fetched_at": "2026-12-31T03:05:53Z"
     },
     "WPG": {
         "f1": [
