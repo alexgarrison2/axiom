@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-31T00:07:53.996772+00:00",
+ "generated_at": "2026-12-31T02:53:20.145381+00:00",
  "unit": "1 unit = 1% of bankroll, quarter-Kelly stake",
  "disclaimer": "For information and entertainment only. Past results do not predict future results. Unofficial bets were shown while the bet gate was closed: the model had not proven an edge over the market.",
  "source": "last pregame SiteHistory snapshot per NHL gameId (the bet shown earlier in the day can differ); results from NHL final scores",
@@ -6995,9 +6995,9 @@
   },
   "2026-27": {
    "summary": {
-    "n_bets": 168,
+    "n_bets": 169,
     "n_graded": 168,
-    "n_pending": 0,
+    "n_pending": 1,
     "record": "100-68",
     "wins": 100,
     "losses": 68,
@@ -11451,6 +11451,32 @@
      "decision": "REG",
      "closing_price": -108.0,
      "clv": -0.046,
+     "model_version": "sim-m5-v4_st-20261003",
+     "official": false
+    },
+    {
+     "gameId": 2026020640,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2026-12-30",
+     "startUtc": "2026-12-31T02:30:00Z",
+     "snapshotUtc": "2026-12-31T02:23:00Z",
+     "team": "Kraken",
+     "opponent": "Canucks",
+     "side": "away",
+     "stake_units": 2.7,
+     "price": -118.0,
+     "decimal_price": 1.8475,
+     "ev_at_bet": 0.0926,
+     "ev_bucket": "5-10%",
+     "stake_bucket": "2u+",
+     "model_prob": 0.591,
+     "result": "pending",
+     "profit_units": 0.0,
+     "final": null,
+     "decision": null,
+     "closing_price": -118.0,
+     "clv": -0.042,
      "model_version": "sim-m5-v4_st-20261003",
      "official": false
     }
