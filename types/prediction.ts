@@ -120,6 +120,9 @@ export interface TvBroadcast {
     /** Tri-code of the team whose regional feed this is; null for national or shared feeds. */
     team: string | null;
     country: 'US' | 'CA';
+    /** What to call it, and its logo at the size it is drawn (lib/matchup/networks). A club crest already names the team. */
+    label?: string;
+    logo?: { src: string; width: number; height: number; crest?: boolean };
 }
 
 /** An unconfirmed player a +EV tag hangs on: the edge is gone unless he starts (goalie), plays or sits out. */

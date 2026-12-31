@@ -25,7 +25,7 @@ export function StatusLine({ p, phase, live }: { p: Prediction; phase: Phase; li
     return (
         <span className="flex min-w-0 items-center gap-2.5">
             <GameTime iso={p.startTimeUtc} className="whitespace-nowrap text-body-sm font-bold uppercase tracking-[0.14em] cq-md:tracking-[0.22em] text-fg-1" />
-            <NetworkBadges tv={p.tvBroadcasts ?? (p.tvNetwork ? [{ network: p.tvNetwork, market: 'N', team: null, country: 'US' }] : [])} />
+            <NetworkBadges tv={p.tvBroadcasts ?? []} />
         </span>
     );
 }

@@ -56,7 +56,7 @@ export function SlatePane({
     const hydrated = useHydrated();
     const listRef = useRef<HTMLUListElement>(null);
     const navRef = useRef<HTMLElement>(null);
-    const [stickTop, setStickTop] = useState<number | null>(null);
+    const [railHeight, setRailHeight] = useState(0);
     const paneRef = useRef<HTMLDivElement>(null);
     const [bar, setBar] = useState<{ top: number; height: number } | null>(null);
 
@@ -95,20 +95,11 @@ export function SlatePane({
     useLayoutEffect(() => {
         const nav = navRef.current;
         if (!nav) return;
-        const place = () => {
-            const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--appbar-h')) || 52;
-            const h = nav.offsetHeight;
-            const fit = window.innerHeight - bar - 12;
-            setStickTop(h > fit ? window.innerHeight - h - 12 : bar);
-        };
-        place();
-        const ro = new ResizeObserver(place);
+        const measure = () => setRailHeight(nav.offsetHeight);
+        measure();
+        const ro = new ResizeObserver(measure);
         ro.observe(nav);
-        window.addEventListener('resize', place);
-        return () => {
-            ro.disconnect();
-            window.removeEventListener('resize', place);
-        };
+        return () => ro.disconnect();
     }, []);
 
     // The indicator glides to the selected row.
@@ -134,7 +125,7 @@ export function SlatePane({
     if (!selected) return null;
     return (
         <div className="grid grid-cols-[22.5rem_minmax(0,1fr)] items-start gap-4">
-            <nav ref={navRef} aria-label={`Games, ${heading}`} className="sticky -m-3 p-3" style={{ top: stickTop ?? 'var(--appbar-h)' }}>
+            <nav ref={navRef} aria-label={`Games, ${heading}`} className="sticky -m-3 p-3" style={{ top: `min(var(--appbar-h), 100vh - ${railHeight + 12}px)` }}>
                 <ul ref={listRef} onKeyDown={onKey} className="panel relative flex flex-col p-1.5">
                     {bar ? (
                         <span
@@ -161,7 +152,7 @@ export function SlatePane({
                     })}
                 </ul>
             </nav>
-            <div ref={paneRef} className="min-w-0 scroll-mt-[calc(var(--appbar-h)+12px)]" aria-label={`${weekdayDate(selected.date)} game`} role="region">
+            <div ref={paneRef} className="min-w-0 scroll-mt-[calc(var(--nav-h)+12px)]" aria-label={`${weekdayDate(selected.date)} game`} role="region">
                 <div key={selected.id} className={styles.paneIn} data-dir={picked?.dir ?? undefined}>
                     <MatchupCard
                         p={selected}

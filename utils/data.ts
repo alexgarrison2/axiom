@@ -4,6 +4,7 @@ import path from 'node:path';
 import Papa from 'papaparse';
 import { SEASON_ID } from '@/lib/season';
 import { crestOn } from '@/lib/matchup/jersey-nights';
+import { tvBadges } from '@/lib/matchup/networks';
 import { parseRow, parseRecent, parseTv, recordFromRecent, str, type RawRow } from '@/lib/matchup/parse';
 import type { Prediction, TvBroadcast } from '@/types/prediction';
 
@@ -51,7 +52,7 @@ function tvNetworks(): Map<string, TvBroadcast[]> {
     const m = new Map<string, TvBroadcast[]>();
     const games = readJson<{ id?: number; homeTeamAbbrev?: string; awayTeamAbbrev?: string; tvNetwork?: string; tvDisplay?: unknown }[]>('upcoming') ?? [];
     for (const g of games) {
-        const tv = parseTv(g);
+        const tv = tvBadges(parseTv(g));
         if (!tv.length) continue;
         if (g.id) m.set(String(g.id), tv);
         m.set(`${g.homeTeamAbbrev}_${g.awayTeamAbbrev}`, tv);

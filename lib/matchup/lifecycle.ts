@@ -10,6 +10,24 @@ export interface LiveSide {
     sog: number | null;
 }
 
+/** One goal (lib/matchup/goals), from the scoring team's side. */
+export interface LiveGoal {
+    side: 'away' | 'home';
+    /** The score it made. */
+    away: number;
+    home: number;
+    /** "P2 4:03" (time into the period), "OT 1:12", "SO". */
+    when: string;
+    /** Game seconds played; `at` is about when that was, in epoch seconds, to put different games' goals in order. */
+    sec: number;
+    at: number;
+    /** "J. Hughes"; assists by last name. */
+    who: string;
+    assists: string[];
+    /** PP, SH, EN, PS. */
+    tags: string[];
+}
+
 export interface LiveGame {
     id: string;
     state: GameState;
@@ -22,20 +40,25 @@ export interface LiveGame {
     lastPeriodType: string | null;
     away: LiveSide;
     home: LiveSide;
+    /** Oldest first; absent when the feed gave no list. */
+    goals?: LiveGoal[];
 }
 
 export type LiveMap = Record<string, LiveGame>;
 
 export type Phase = 'pre' | 'live' | 'final';
 
+/** What a game needs for its phase and the polling clock. */
+export type Slated = Pick<Prediction, 'id' | 'startTimeUtc' | 'gameState'>;
+
 const LIVE: GameState[] = ['LIVE', 'CRIT'];
 const FINAL: GameState[] = ['FINAL', 'OFF'];
 
-export function stateOf(p: Prediction, live?: LiveGame | null): GameState {
+export function stateOf(p: Pick<Slated, 'gameState'>, live?: LiveGame | null): GameState {
     return live?.state ?? p.gameState;
 }
 
-export function phaseOf(p: Prediction, live?: LiveGame | null): Phase {
+export function phaseOf(p: Pick<Slated, 'gameState'>, live?: LiveGame | null): Phase {
     const s = stateOf(p, live);
     if (LIVE.includes(s)) return 'live';
     if (FINAL.includes(s)) return 'final';
@@ -102,7 +125,7 @@ export function sortSlate(preds: Prediction[], live: LiveMap): Prediction[] {
 }
 
 /** Every game on the slate is final and has its score: nothing left to fetch. */
-export function slateDone(preds: Prediction[], live: LiveMap): boolean {
+export function slateDone(preds: Slated[], live: LiveMap): boolean {
     return preds.length > 0 && preds.every(p => phaseOf(p, live[p.id]) === 'final' && hasScore(live[p.id]));
 }
 
@@ -113,7 +136,7 @@ export function slateDone(preds: Prediction[], live: LiveMap): boolean {
  * the first puck drop is near, and never again once every game is final
  * with a score. (The hook also pauses while the tab is hidden.)
  */
-export function pollInterval(preds: Prediction[], live: LiveMap, now: number): number | null {
+export function pollInterval(preds: Slated[], live: LiveMap, now: number): number | null {
     if (!preds.length) return null;
     let started = false;
     let hot = false;

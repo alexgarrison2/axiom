@@ -7,8 +7,11 @@ import { compactForClient } from '@/lib/matchup/parse';
 import { addDays, slateDate } from '@/lib/matchup/format';
 import { validDate, isFinalState, slateTitle, type ArchiveSlate } from '@/lib/matchup/archive';
 import { getArchiveSlate } from '@/lib/matchup/archive-server';
-import { trimGame } from '@/app/api/scores/route';
-import type { LiveMap } from '@/lib/matchup/lifecycle';
+import { dayScores } from '@/lib/matchup/scores-server';
+import type { TeamRef } from '@/types/prediction';
+import type { LiveGame, LiveMap } from '@/lib/matchup/lifecycle';
+import type { TickerGame } from '@/lib/matchup/ticker';
+import { Tonight } from '@/components/goals/Tonight';
 
 /*
  * Rendered per request so /?date= paints the requested slate on the server
@@ -39,32 +42,22 @@ function requested(sp: Record<string, string | string[] | undefined>, today: str
 /**
  * Scores for a slate that has started, so the first paint sorts and draws the cards as the
  * browser's first live update will (a game the file still calls live may be final): no
- * reorder or resize when the scores land. Same feed and cache as /api/scores; a slow or
+ * reorder or resize when the scores land. Same feed as /api/scores; a slow or
  * failed feed just leaves it to the browser.
  */
-async function startedScores(date: string | null, games: { id: string; date: string; startTimeUtc: string }[]): Promise<LiveMap | null> {
+async function startedScores(date: string | null, games: { id: string; startTimeUtc: string }[]): Promise<LiveMap | null> {
     if (!date) return null;
-    const ids = new Set(games.filter(g => g.date === date).map(g => g.id));
+    const ids = new Set(games.map(g => g.id));
     const now = Date.now();
-    if (!games.some(g => g.date === date && Date.parse(g.startTimeUtc) <= now)) return null;
-    try {
-        const res = await fetch(`https://api-web.nhle.com/v1/score/${date}`, {
-            next: { revalidate: 20 },
-            signal: AbortSignal.timeout(1500),
-            headers: { 'User-Agent': 'pony-xg (live scores)' },
-        });
-        if (!res.ok) return null;
-        const body = (await res.json()) as { games?: Parameters<typeof trimGame>[0][] };
-        const out: LiveMap = {};
-        for (const g of body.games ?? []) {
-            const t = trimGame(g);
-            if (t && ids.has(t.id)) out[t.id] = t;
-        }
-        return Object.keys(out).length ? out : null;
-    } catch {
-        return null;
-    }
+    if (!games.some(g => Date.parse(g.startTimeUtc) <= now)) return null;
+    const late = new Promise<LiveGame[]>(done => setTimeout(done, 1500, []));
+    const scores = await Promise.race([dayScores(date), late]).catch((): LiveGame[] => []);
+    const mine = scores.filter(g => ids.has(g.id));
+    return mine.length ? Object.fromEntries(mine.map(g => [g.id, g])) : null;
 }
+
+const tickerTeam = ({ tri, name, logoUrl }: TickerGame['away']): TickerGame['away'] => ({ tri, name, logoUrl });
+const slateTeam = (t: TeamRef) => tickerTeam({ tri: t.triCode, name: t.commonName, logoUrl: t.logoUrl });
 
 async function slateDates(): Promise<string[]> {
     const predictions = await loadPredictions();
@@ -99,7 +92,12 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
     const yesterday = addDays(today, -1);
 
     const teams = [...new Set(predictions.flatMap(p => [p.home.team.triCode, p.away.team.triCode]))];
-    const [allOdds, implications, series, archive, yArchive, initialLive] = await Promise.all([
+    // Tonight's games for the goal strip, from the file or, after midnight, the score feed.
+    const tonight: TickerGame[] = todaySlate
+        ? todaySlate.games.map(g => ({ id: g.id, startTimeUtc: g.startTimeUtc, gameState: g.state, away: tickerTeam(g.away), home: tickerTeam(g.home) }))
+        : predictions.filter(p => p.date === today).map(p => ({ id: p.id, startTimeUtc: p.startTimeUtc, gameState: p.gameState, away: slateTeam(p.away.team), home: slateTeam(p.home.team) }));
+
+    const [allOdds, implications, series, archive, yArchive, tonightLive, otherLive] = await Promise.all([
         getPlayoffOdds(),
         getImplications(),
         getPlayoffSeries(predictions),
@@ -110,7 +108,8 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
             : Promise.resolve<ArchiveSlate | null>(null),
         // The Yesterday chip: only while yesterday has finals and isn't already a slate day.
         dates.includes(yesterday) || initialDate === yesterday ? Promise.resolve<ArchiveSlate | null>(null) : getArchiveSlate(yesterday, today),
-        startedScores(initialDate, predictions),
+        startedScores(today, tonight),
+        initialDate === today ? null : startedScores(initialDate, predictions.filter(p => p.date === initialDate)),
     ]);
     const playoffOdds = Object.fromEntries(teams.filter(t => allOdds[t] != null).map(t => [t, allOdds[t]]));
 
@@ -123,20 +122,22 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
     if (archive && initialDate && initialDate !== yesterday && initialDate !== today) extraDays.push({ date: initialDate, count: archive.games.length });
 
     return (
-        <main className="page pt-4 md:pb-12 md:pt-7 [&>*]:max-w-[1192px] xl:max-w-[1620px] xl:px-8 xl:[&>*]:max-w-none">
-            <PredictionsViewer
-                key={initialDate ?? 'none'}
-                predictions={predictions.map(compactForClient)}
-                implications={implications}
-                playoffOdds={playoffOdds}
-                today={today}
-                initialDate={initialDate}
-                explicitDate={asked != null}
-                archive={archive}
-                extraDays={extraDays}
-                series={series}
-                initialLive={initialLive}
-            />
-        </main>
+        <Tonight date={today} games={tonight} initial={tonightLive}>
+            <main className="page pt-4 md:pb-12 md:pt-7 [&>*]:max-w-[1192px] xl:max-w-[1620px] xl:px-8 xl:[&>*]:max-w-none">
+                <PredictionsViewer
+                    key={initialDate ?? 'none'}
+                    predictions={predictions.map(compactForClient)}
+                    implications={implications}
+                    playoffOdds={playoffOdds}
+                    today={today}
+                    initialDate={initialDate}
+                    explicitDate={asked != null}
+                    archive={archive}
+                    extraDays={extraDays}
+                    series={series}
+                    initialLive={initialDate === today ? tonightLive : otherLive}
+                />
+            </main>
+        </Tonight>
     );
 }

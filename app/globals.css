@@ -108,6 +108,10 @@
     --shadow-card: none;
 
     /* ---- Layout ---- */
+    --nav-h: 52px;
+    /* The live goal strip pinned under the nav (components/goals). */
+    --goals-h: 44px;
+    /* Everything pinned at the top: the nav, and the goal strip while there is one (below). Plain px: scripts read it. */
     --appbar-h: 52px;
     --tabbar-h: 56px;
     /* Where the app bar ends: in the home-screen app it also covers the clock (--vv-top: ViewportAnchor). */
@@ -126,8 +130,21 @@
 
   @media (min-width: 768px) {
     :root {
+      --nav-h: 56px;
       --appbar-h: 56px;
       --pad-card: 16px;
+    }
+  }
+
+  /* Not on a sideways phone, where the strip is not pinned. */
+  @media (min-height: 500.02px), (min-width: 1024px) {
+    :root:has(#goals) {
+      --appbar-h: 96px;
+    }
+  }
+  @media (min-width: 768px) and (min-height: 500.02px), (min-width: 1024px) {
+    :root:has(#goals) {
+      --appbar-h: 100px;
     }
   }
 }
@@ -678,6 +695,13 @@
   }
   100% {
     opacity: 1;
+  }
+}
+
+/* A goal just in (components/goals): the light over the G in the app bar goes off. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:has([data-mark="new"]) header .goal-light {
+    animation: goal-light 0.8s ease-in-out 5 !important;
   }
 }
 

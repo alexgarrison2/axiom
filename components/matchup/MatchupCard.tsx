@@ -273,7 +273,7 @@ export function MatchupCard({ p, live, implication, playoffOdds, highlighted, se
             aria-labelledby={finalText ? `${titleId} ${resultId}` : titleId}
             data-phase={phase}
             className={cn(
-                'panel team-wash panel-hover scroll-mt-[calc(var(--appbar-h)+12px)] max-lg:scroll-mt-0 transition-[box-shadow,border-color] duration-300 [container-type:inline-size]',
+                'panel team-wash panel-hover scroll-mt-[calc(var(--nav-h)+12px)] max-lg:scroll-mt-0 transition-[box-shadow,border-color] duration-300 [container-type:inline-size]',
                 highlighted && 'border-brand shadow-glow',
             )}
             style={washVars(colors.away, colors.home)}

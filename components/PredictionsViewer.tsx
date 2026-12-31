@@ -9,8 +9,8 @@ import { ArchiveCard } from '@/components/matchup/ArchiveCard';
 import { BiggestGames } from '@/components/matchup/SlateStrips';
 import { PonyNight } from '@/components/pony/PonyNight';
 import { BetsContext, DayBets } from '@/components/bets/context';
+import { useDayScores } from '@/components/goals/Tonight';
 import { useBets } from '@/hooks/useBets';
-import { useLiveScores } from '@/hooks/useLiveScores';
 import { XL_QUERY, useMediaQuery } from '@/hooks/useMediaQuery';
 import { cardAnchor, defaultDate, sortSlate, type LiveMap } from '@/lib/matchup/lifecycle';
 import { hasPrediction } from '@/lib/matchup/edge';
@@ -90,7 +90,7 @@ export default function PredictionsViewer({
     const date = picked ?? (explicitDate || today === serverToday ? initialDate : defaultDate(dates, today));
     const byId = useMemo(() => new Map(predictions.map(p => [p.id, p])), [predictions]);
     const dayGames = useMemo(() => predictions.filter(p => p.date === date), [predictions, date]);
-    const polled = useLiveScores(date, dayGames);
+    const polled = useDayScores(date, dayGames);
     const bets = useBets(date);
     // The server's scores stand in for the first slate until the browser's own arrive (same feed).
     const early = date === initialDate ? initialLive : null;

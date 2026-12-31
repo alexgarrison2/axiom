@@ -136,6 +136,7 @@ export function BrandMark({
         {/* Goal light above the G */}
         <g transform="translate(544.1 77)">
           <circle
+            className="goal-light"
             r="16"
             fill="#FF2A2A"
             opacity="0.18"
@@ -156,6 +157,7 @@ export function BrandMark({
             strokeWidth="1.2"
           />
           <rect
+            className="goal-light"
             x="-4"
             y="-6.5"
             width="8"
