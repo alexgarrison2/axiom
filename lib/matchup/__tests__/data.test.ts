@@ -5,7 +5,7 @@ import { buildIndex, leagueContext, lineupView } from '../lineup-impact';
 import { parseRatings } from '../../players/ratings';
 import { disambiguate } from '../format';
 import { GET as oddsHistory } from '../../../app/api/odds-history/route';
-import { trimGame } from '../../../app/api/scores/route';
+import { trimGame } from '../scores-server';
 
 function imp(id: number, home: string, away: string, h: [number, number, number], a: [number, number, number]): GameImplication {
     const sc = (hp: number, ap: number) => ({ home_playoff_pct: hp, away_playoff_pct: ap, home_avg_pts: null, away_avg_pts: null });

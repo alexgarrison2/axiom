@@ -1,0 +1,107 @@
+/* The live goal strip (GoalStrip.tsx). Its height is --goals-h in globals.css. */
+.strip {
+  position: sticky;
+  top: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + var(--vv-top, 0px));
+  z-index: 30;
+  height: var(--goals-h);
+  border-bottom: 1px solid var(--line);
+  background: rgb(var(--surface-1-rgb) / 0.94);
+  backdrop-filter: blur(10px);
+}
+
+/* Sideways phones have no height to spare: it scrolls away with the page. */
+@media (max-height: 500px) and (max-width: 1023px) {
+  .strip {
+    position: static;
+  }
+}
+
+.row {
+  position: relative;
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent);
+}
+
+/* One goal: a slanted panel lit from its left edge in the scorer's colour. */
+.goal {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  /* The second line and the other team's goals: dim, but readable on the lit panel too. */
+  color: rgb(var(--text-1-rgb) / 0.74);
+}
+.goal::before,
+.goal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: skewX(-14deg);
+  pointer-events: none;
+}
+.goal::before {
+  border-left: 3px solid var(--team);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--team) 34%, transparent), transparent 75%);
+}
+/* The flash: it blinks, stays lit while the goal is news, then fades. */
+.goal::after {
+  background: var(--team);
+  opacity: 0;
+  transition: opacity 900ms ease-out;
+}
+.goal[data-mark="new"]::after {
+  opacity: 0.38;
+  animation: lit 2.4s ease-out;
+}
+.goal[data-mark="new"] .crest {
+  animation: pop 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.goal[data-mark="fixed"] .names {
+  animation: blink 2.4s linear;
+}
+.goal[data-mark="gone"] {
+  --team: var(--neg);
+}
+.goal[data-mark="gone"]::after {
+  opacity: 0.16;
+  animation: lit 2.4s ease-out;
+}
+.goal[data-mark="gone"] .crest {
+  opacity: 0.4;
+}
+
+@keyframes lit {
+  0%,
+  32%,
+  64% {
+    opacity: 0.75;
+  }
+  16%,
+  48%,
+  80% {
+    opacity: 0;
+  }
+}
+@keyframes blink {
+  0%,
+  32%,
+  64% {
+    opacity: 1;
+  }
+  16%,
+  48%,
+  80% {
+    opacity: 0.1;
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.4);
+  }
+  55% {
+    transform: scale(1.25);
+  }
+}

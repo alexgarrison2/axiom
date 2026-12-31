@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { trimGame } from '@/app/api/scores/route';
+import { trimGame } from '@/lib/matchup/scores-server';
 import { SESSION_COOKIE, sessionValid } from '@/lib/bets/auth';
 import { Facts, isFinal, isLive, needsPlays, type Boxscore, type Play } from '@/lib/bets/facts';
 import { legDates } from '@/lib/bets/format';

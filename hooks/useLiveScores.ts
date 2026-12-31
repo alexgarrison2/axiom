@@ -1,9 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import type { Prediction } from '@/types/prediction';
 import { REORDER_AFTER_MS } from '@/lib/fresh';
-import { pollInterval, slateDone, type LiveGame, type LiveMap } from '@/lib/matchup/lifecycle';
+import { pollInterval, slateDone, type LiveGame, type LiveMap, type Slated } from '@/lib/matchup/lifecycle';
 
 export interface LiveScores {
     live: LiveMap;
@@ -20,7 +19,7 @@ export interface LiveScores {
  * clock once a minute); pauses while the tab is hidden and catches up when
  * it becomes visible again.
  */
-export function useLiveScores(date: string | null, games: Prediction[]): LiveScores {
+export function useLiveScores(date: string | null, games: Slated[]): LiveScores {
     const [scores, setScores] = useState<LiveScores>({ live: {}, order: {} });
     const liveRef = useRef<LiveMap>({});
     const gamesRef = useRef(games);
