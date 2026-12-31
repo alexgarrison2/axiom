@@ -236,7 +236,7 @@ it('flashes the dot that changed once it is on screen, in red when it is taken b
     expect(next(man(2, {}, { status: 'lost' }))).toEqual([]);
 });
 
-it('flashes an under in its plain colour both ways, and a long count as a bar and then its verdict', () => {
+it('flashes an under in its plain colour both ways, and a long count as its box and then its verdict', () => {
     const one = (line: number, side: 'over' | 'under', value: number, status: GradedLeg['status'] = 'live') => (
         <CardLegs gameId={GAME} bets={bets([slip('a', [leg('Wall Man', { value, status, leg: { ...leg('Wall Man').leg, line, side } as GradedLeg['leg'] })])])} />
     );
@@ -253,6 +253,26 @@ it('flashes an under in its plain colour both ways, and a long count as a bar an
     expect(colors(one(3.5, 'under', 1), one(3.5, 'under', 2), one(3.5, 'under', 1))).toEqual(['currentColor', 'currentColor']);
     expect(colors(one(27.5, 'over', 26), one(27.5, 'over', 27), one(27.5, 'over', 26), one(27.5, 'over', 28, 'won'))).toEqual(['currentColor', 'var(--neg)', 'currentColor']);
     expect(drawn(screen.getByRole('button'))).toBe('✓');
+});
+
+it('counts a long prop in boxes of five, with the count so far in the one being filled', () => {
+    const boxes = (value: number | null, line = 29.5, status: GradedLeg['status'] = 'live') => {
+        cleanup();
+        render(<CardLegs gameId={GAME} bets={bets([slip('a', [leg('Wall Man', { value, status, leg: { ...leg('Wall Man').leg, stats: ['saves'], line } as GradedLeg['leg'] })])])} />);
+        return [...screen.getByRole('button').querySelectorAll<HTMLElement>('[data-box]')].map(b => (b.classList.contains('bg-current') ? '■' : b.textContent || '□')).join(' ');
+    };
+    expect(boxes(null, 29.5, 'pending')).toBe('□ □ □ □ □ □');
+    expect(boxes(1)).toBe('1 □ □ □ □ □');
+    expect(boxes(5)).toBe('■ □ □ □ □ □');
+    expect(boxes(6)).toBe('■ 6 □ □ □ □');
+    expect(boxes(29)).toBe('■ ■ ■ ■ ■ 29');
+    // The full count is still there to be read out, and no number is on show twice.
+    expect(screen.getByRole('button').textContent).toBe('Wall Man30+ SV2929/30, Live');
+    // The last box of a 28+ holds three.
+    expect(boxes(27, 27.5)).toBe('■ ■ ■ ■ ■ 27');
+    const widths = [...screen.getByRole('button').querySelectorAll<HTMLElement>('[data-box]')].map(b => parseFloat(b.style.width));
+    expect(widths[5]).toBeLessThan(widths[4]);
+    expect(boxes(30, 29.5, 'won')).toBe('');
 });
 
 it('draws a day total as rows of ten and one large dot that wins it', () => {
