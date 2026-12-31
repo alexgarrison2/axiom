@@ -5,7 +5,8 @@
  * Window: last season + this season, regular season only (the label always
  * says so, e.g. "25-26 + 26-27"). Stat formulas come from the /teams table
  * (calculateTeamStats) except the three 5v5 xG rates, which need the
- * gamestats 5v5 xG / 5v5 TOI columns the shared game rows do not carry.
+ * gamestats 5v5 xG / 5v5 TOI columns the shared game rows do not carry, and
+ * shot attempts per game, which count every strength (the table's are 5v5).
  *
  * Filters narrow EACH team by ITS OWN situation tonight:
  *   location — home team: home games only; away team: road games only
@@ -168,7 +169,7 @@ export function filterGames(games: MatchupGame[], f: SideFilter, excludeId?: str
 
 // ── stats ────────────────────────────────────────────────────────────────────
 
-export type TeamStatKey = 'xgf_pct' | 'xgf60' | 'xga60' | 'cf_pct' | 'gf_gp' | 'ga_gp' | 'pp_pct' | 'pk_pct' | 'sv_pct' | 'sh_pct';
+export type TeamStatKey = 'xgf_pct' | 'xgf60' | 'xga60' | 'xgf_gp' | 'xga_gp' | 'cf_pct' | 'gf_gp' | 'ga_gp' | 'sf_gp' | 'sa_gp' | 'cf_gp' | 'ca_gp' | 'pp_pct' | 'pk_pct' | 'sv_pct' | 'sh_pct';
 export type StatKey = TeamStatKey | 'lineup';
 
 export interface StatDef {
@@ -191,9 +192,15 @@ export const STATS: StatDef[] = [
     { key: 'xgf_pct', label: 'xGF%', name: '5v5 expected goals share', sub: '5v5', higherBetter: true, fmt: f1 },
     { key: 'xgf60', label: 'xGF/60', name: '5v5 expected goals for per 60', sub: '5v5', higherBetter: true, fmt: f2 },
     { key: 'xga60', label: 'xGA/60', name: '5v5 expected goals against per 60', sub: '5v5', higherBetter: false, fmt: f2 },
+    { key: 'xgf_gp', label: 'xGF/GP', name: 'Expected goals for per game', higherBetter: true, fmt: f2 },
+    { key: 'xga_gp', label: 'xGA/GP', name: 'Expected goals against per game', higherBetter: false, fmt: f2 },
     { key: 'cf_pct', label: 'CF%', name: '5v5 shot attempt share', sub: '5v5', higherBetter: true, fmt: f1 },
     { key: 'gf_gp', label: 'GF/GP', name: 'Goals for per game', higherBetter: true, fmt: f2 },
     { key: 'ga_gp', label: 'GA/GP', name: 'Goals against per game', higherBetter: false, fmt: f2 },
+    { key: 'sf_gp', label: 'SF/GP', name: 'Shots on goal for per game', higherBetter: true, fmt: f1 },
+    { key: 'sa_gp', label: 'SA/GP', name: 'Shots on goal against per game', higherBetter: false, fmt: f1 },
+    { key: 'cf_gp', label: 'CF/GP', name: 'Shot attempts for per game', higherBetter: true, fmt: f1 },
+    { key: 'ca_gp', label: 'CA/GP', name: 'Shot attempts against per game', higherBetter: false, fmt: f1 },
     { key: 'pp_pct', label: 'PP%', name: 'Power play', higherBetter: true, fmt: f1 },
     { key: 'pk_pct', label: 'PK%', name: 'Penalty kill', higherBetter: true, fmt: f1 },
     { key: 'sv_pct', label: 'SV%', name: 'Team save percentage', higherBetter: true, fmt: sv },
@@ -203,8 +210,11 @@ export const STATS: StatDef[] = [
 
 /** What a team does with the puck and the same thing seen from the other bench: the tape sets one team's attack against the other's defence. */
 export const DUELS: { label: string; attack: TeamStatKey; defence: TeamStatKey }[] = [
-    { label: '5v5 xG', attack: 'xgf60', defence: 'xga60' },
+    { label: '5v5 xG/60', attack: 'xgf60', defence: 'xga60' },
+    { label: 'xG', attack: 'xgf_gp', defence: 'xga_gp' },
     { label: 'Goals', attack: 'gf_gp', defence: 'ga_gp' },
+    { label: 'Shots', attack: 'sf_gp', defence: 'sa_gp' },
+    { label: 'Attempts', attack: 'cf_gp', defence: 'ca_gp' },
     { label: 'PP', attack: 'pp_pct', defence: 'pk_pct' },
 ];
 
@@ -214,20 +224,22 @@ export const STAT_BY_KEY = new Map(STATS.map(s => [s.key, s]));
 export type SideValues = Record<TeamStatKey, number | null>;
 
 /**
- * One team's values over a set of games. Everything but the 5v5 xG rates
- * comes from calculateTeamStats (the /teams table's formulas): GF/GA per
- * game (standings convention), PP%, PK%, team SV% (empty-net goals out),
+ * One team's values over a set of games. Everything but the 5v5 xG rates and
+ * shot attempts per game comes from calculateTeamStats (the /teams table's
+ * formulas): GF/GA per game (standings convention), xG and shots per game, PP%, PK%, team SV% (empty-net goals out),
  * SH%, and CF% from 5v5 attempts.
  */
 export function sideValues(tri: string, games: MatchupGame[]): SideValues {
     const out = Object.fromEntries(TEAM_STAT_KEYS.map(k => [k, null])) as SideValues;
     if (games.length === 0) return out;
     const s = calculateTeamStats(tri, games.map(g => g.row));
-    let xf = 0, xa = 0, toi = 0;
+    let xf = 0, xa = 0, toi = 0, att = 0, attAg = 0;
     for (const g of games) {
         xf += g.xgf5;
         xa += g.xga5;
         toi += g.toi5;
+        att += g.row.cf;
+        attAg += g.row.ca;
     }
     out.xgf_pct = xf + xa > 0 ? (xf / (xf + xa)) * 100 : null;
     // 5v5 TOI is in every gamestats row (no zeros in 25-26), so per 60 is safe.
@@ -235,8 +247,14 @@ export function sideValues(tri: string, games: MatchupGame[]): SideValues {
     out.xga60 = toi > 0 ? (xa / toi) * 3600 : null;
     const cf = s.cf_per_game, ca = s.ca_per_game;
     out.cf_pct = cf + ca > 0 ? (cf / (cf + ca)) * 100 : null;
+    out.xgf_gp = s.xgf_per_game;
+    out.xga_gp = s.xga_per_game;
     out.gf_gp = s.gf_per_game;
     out.ga_gp = s.ga_per_game;
+    out.sf_gp = s.sf_per_game;
+    out.sa_gp = s.sa_per_game;
+    out.cf_gp = att / games.length;
+    out.ca_gp = attAg / games.length;
     out.pp_pct = s.pp_opps > 0 ? s.pp_pct : null;
     out.pk_pct = s.pk_opps > 0 ? s.pk_pct : null;
     out.sv_pct = s.sa_per_game > 0 ? s.sv_pct : null;
