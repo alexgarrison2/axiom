@@ -83,6 +83,7 @@ Model artifacts are committed to git (they are small enough and the lite run nee
 - App Router; server components read files with `fs`, client components fetch `/data/*`
 - `utils/data.ts`: loads and parses `predictions_detailed.csv`, `prediction_history.json`, etc.
 - `utils/schedule.ts`: NHL schedule/standings helpers
+- `lib/matchup/jersey-nights.json`: special-jersey nights (look -> team -> game dates). `crestOn()` swaps the crest on the home page's game cards on those dates; art in `public/logos/nights/`, sources in `public/logos/SOURCES.md`
 - `types/simulation.ts`: standings and simulation-result types (the simulation itself runs in Python)
 - `components/PredictionsViewer.tsx`: home page matchup list
 - UI primitives in `components/ui/` follow shadcn (new-york style, zinc base color)

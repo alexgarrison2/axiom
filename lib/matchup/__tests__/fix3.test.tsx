@@ -175,8 +175,8 @@ describe('G1-9 coin flips', () => {
             startTimeUtc: '2026-09-30T00:00:00Z',
             state: 'OFF',
             lastPeriodType: 'REG',
-            away: { tri: 'NYR', name: 'Rangers', score: 0 },
-            home: { tri: 'BOS', name: 'Bruins', score: 3 },
+            away: { tri: 'NYR', name: 'Rangers', logoUrl: '/logos/NYR.svg', score: 0 },
+            home: { tri: 'BOS', name: 'Bruins', logoUrl: '/logos/BOS.svg', score: 3 },
             pick: { tri: 'BOS', pct: 50.3, correct: true },
         };
         const el = render(<ArchiveCard g={g} />).container;

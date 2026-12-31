@@ -88,7 +88,7 @@ function Stakes({ p, implication }: { p: Prediction; implication: GameImplicatio
                     return (
                         <li key={side} data-odds={side} title={about} className="flex items-center gap-3">
                             <span className="sr-only">{about}</span>
-                            <TeamLogo tri={tri} size={56} />
+                            <TeamLogo tri={tri} src={p[side].team.logoUrl} size={56} />
                             <span aria-hidden="true" className="flex min-w-0 flex-1 flex-col tabular-nums">
                                 {/* Slid back by the share it is along, so it stands on its mark and never leaves the bar. */}
                                 <b className="w-fit text-h2 font-bold leading-none text-fg-1" style={{ marginLeft: `${now}%`, transform: `translateX(-${now}%)` }}>

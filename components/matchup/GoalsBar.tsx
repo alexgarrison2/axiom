@@ -1,3 +1,4 @@
+import type { TeamRef } from '@/types/prediction';
 import { GlossLink } from '@/components/ui/gloss-link';
 import { Crest } from '@/components/ui/crest';
 import { pctInk } from '@/components/ui/win-bar';
@@ -21,8 +22,8 @@ export function GoalsBar({
     colors,
     compact = false,
 }: {
-    away: string;
-    home: string;
+    away: TeamRef;
+    home: TeamRef;
     ax: number;
     hx: number;
     line: string | null;
@@ -34,7 +35,7 @@ export function GoalsBar({
     const pos = (g: number) => Math.min(100, (g / GOAL_SCALE) * 100);
     const awayLead = ax >= hx;
     const seg = (side: 'away' | 'home') => {
-        const tri = side === 'away' ? away : home;
+        const team = side === 'away' ? away : home;
         const val = side === 'away' ? ax : hx;
         const fill = colors[side];
         const lead = side === 'away' ? awayLead : !awayLead;
@@ -55,7 +56,7 @@ export function GoalsBar({
             >
                 <span className="wb-hatch absolute inset-0" />
                 {/* Phones: a segment too short for crest and number keeps the number. */}
-                {compact ? null : <Crest tri={tri} size={28} className="relative drop-shadow-none max-lg:hidden max-lg:[@container(min-width:5.25rem)]:block" />}
+                {compact ? null : <Crest tri={team.triCode} src={team.logoUrl} size={28} className="relative drop-shadow-none max-lg:hidden max-lg:[@container(min-width:5.25rem)]:block" />}
                 <span className={cn('num-pct relative leading-none', compact ? 'text-[14px]' : 'text-[20px]')}>{val.toFixed(2)}</span>
             </span>
         );
@@ -76,7 +77,7 @@ export function GoalsBar({
             </div>
             <div
                 role="img"
-                aria-label={`Projected goals: ${away} ${ax.toFixed(2)}, ${home} ${hx.toFixed(2)}, total ${total.toFixed(2)}${lineN != null ? ` against a line of ${lineN}` : ''}`}
+                aria-label={`Projected goals: ${away.triCode} ${ax.toFixed(2)}, ${home.triCode} ${hx.toFixed(2)}, total ${total.toFixed(2)}${lineN != null ? ` against a line of ${lineN}` : ''}`}
                 className={cn('relative w-full rounded-bar bg-track', compact ? 'h-6' : 'h-10')}
             >
                 {seg('away')}

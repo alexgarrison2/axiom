@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { buildArchive, type ArchiveSlate, type HistoryRow, type NhlScoreGame } from './archive';
 import { addDays } from './format';
+import { crestOn } from './jersey-nights';
 
 /**
  * Server side of lib/matchup/archive: the NHL score feed for one day (Data
@@ -39,5 +40,7 @@ async function scoreFeed(date: string, today: string): Promise<NhlScoreGame[] | 
 /** Every game on `date` with its final score and the graded pregame pick (if any). */
 export async function getArchiveSlate(date: string, today: string): Promise<ArchiveSlate> {
     const [feed, history] = await Promise.all([scoreFeed(date, today), Promise.resolve(readHistory())]);
-    return buildArchive(date, feed, history);
+    const slate = buildArchive(date, feed, history);
+    for (const g of slate.games) for (const s of [g.away, g.home]) s.logoUrl = crestOn(s.tri, date);
+    return slate;
 }

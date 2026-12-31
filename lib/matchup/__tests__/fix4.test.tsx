@@ -160,7 +160,7 @@ describe('F4-3 card symbols open the glossary without toggling the card', () => 
         const { container } = render(<OddsPanel p={p} phase="pre" />);
         const forecast = [...container.querySelectorAll('a')].find(a => a.textContent?.startsWith('Forecast'));
         expect(forecast?.getAttribute('href')).toBe('/methodology#term-model-pct');
-        const goals = render(<GoalsBar away="CHI" home="VGK" ax={2.5} hx={3.1} line="6" colors={{ away: '#c00', home: '#cc9' }} />).container;
+        const goals = render(<GoalsBar away={{ triCode: 'CHI' } as TeamRef} home={{ triCode: 'VGK' } as TeamRef} ax={2.5} hx={3.1} line="6" colors={{ away: '#c00', home: '#cc9' }} />).container;
         const xg = [...goals.querySelectorAll('a')].find(a => a.textContent?.startsWith('xG'));
         expect(xg?.getAttribute('href')).toBe('/methodology#term-projected-goals');
         const noBet = [...container.querySelectorAll('a')].find(a => a.textContent?.startsWith('No bet'));

@@ -17,7 +17,7 @@ export function NewsPanel({ p, state }: { p: Prediction; state: DetailsState }) 
                         return (
                             <section key={sd} aria-label={`${p[sd].team.commonName} news`} className="flex min-w-0 flex-col gap-2">
                                 <div className="flex items-center gap-2 border-b border-line pb-1.5">
-                                    <Crest tri={tri} size={28} className="drop-shadow-none" />
+                                    <Crest tri={tri} src={p[sd].team.logoUrl} size={28} className="drop-shadow-none" />
                                     <h3 className="label text-fg-2">
                                         {tri} <span className="text-fg-3">{count}</span>
                                     </h3>

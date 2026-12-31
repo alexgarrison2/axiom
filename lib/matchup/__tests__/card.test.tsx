@@ -259,8 +259,8 @@ describe('archive card', () => {
                     startTimeUtc: '2026-09-29T23:00:00Z',
                     state: 'OFF',
                     lastPeriodType: 'OT',
-                    away: { tri: 'VAN', name: 'Canucks', score: 6 },
-                    home: { tri: 'EDM', name: 'Oilers', score: 5 },
+                    away: { tri: 'VAN', name: 'Canucks', logoUrl: '/logos/VAN.svg', score: 6 },
+                    home: { tri: 'EDM', name: 'Oilers', logoUrl: '/logos/EDM.svg', score: 5 },
                     pick: { tri: 'EDM', pct: 73, correct: false },
                 }}
             />,

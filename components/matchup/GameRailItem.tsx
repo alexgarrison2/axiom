@@ -95,7 +95,7 @@ export function GameRailItem({ p, live, selected, onSelect }: { p: Prediction; l
                 </span>
             ) : null}
             <span className="grid grid-cols-[3.5rem_minmax(0,1fr)_3.5rem] items-center gap-2">
-                <Crest tri={a} size={56} className={cn('h-14 w-14', awayLost && 'opacity-50 grayscale-[40%]')} />
+                <Crest tri={a} src={p.away.team.logoUrl} size={56} className={cn('h-14 w-14', awayLost && 'opacity-50 grayscale-[40%]')} />
                 <span className="flex min-w-0 flex-col gap-1">
                     {scored ? (
                         <span className="flex items-center justify-between font-display text-title font-bold text-fg-1">
@@ -130,7 +130,7 @@ export function GameRailItem({ p, live, selected, onSelect }: { p: Prediction; l
                         </span>
                     )}
                 </span>
-                <Crest tri={h} size={56} className={cn('h-14 w-14', homeLost && 'opacity-50 grayscale-[40%]')} />
+                <Crest tri={h} src={p.home.team.logoUrl} size={56} className={cn('h-14 w-14', homeLost && 'opacity-50 grayscale-[40%]')} />
             </span>
             <span className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-baseline gap-2">
                 <End p={p} side="away" showOurs={showOurs} />

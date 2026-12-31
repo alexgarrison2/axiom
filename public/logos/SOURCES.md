@@ -4,6 +4,7 @@ Logos used as small visual aids next to team and league names on the player page
 
 - NHL: era crests from the NHL standings feed (`api-web.nhle.com/v1/standings/{date}` -> `teamLogo`), dark-background variants from `assets.nhle.com`. Current crests are the existing `/logos/{TRI}.svg`.
 - AHL, OHL, WHL, QMJHL, USHL, ECHL, BCHL: per-season team logos from the HockeyTech/LeagueStat feeds those leagues publish (`lscluster.hockeytech.com`, `assets.leaguestat.com`).
+- Special-jersey nights (game cards, not career tables): see [nights](#nights).
 - NCAA: ESPN team logo CDN (`a.espncdn.com/i/teamlogos/ncaa/500-dark/`).
 - Flags: [flag-icons](https://github.com/lipis/flag-icons) 7.2.3 (MIT).
 - Leagues, European clubs, junior A, prep schools: the logo in each club's or league's Wikipedia infobox (English, Russian or Finnish Wikipedia / Wikimedia Commons).
@@ -175,6 +176,49 @@ Logos used as small visual aids next to team and league names on the player page
 | `nhl/VAN_19971998-20062007.svg` | https://assets.nhle.com/logos/nhl/svg/VAN_19971998-20062007_dark.svg | NHL era logo, dark-background variant |
 | `nhl/VAN_20072008-20182019.svg` | https://assets.nhle.com/logos/nhl/svg/VAN_20072008-20182019_dark.svg | NHL era logo, dark-background variant |
 | `nhl/WSH_19951996-20062007.svg` | https://assets.nhle.com/logos/nhl/svg/WSH_19951996-20062007_dark.svg | NHL era logo, dark-background variant |
+
+## nights
+
+Crests for special-jersey nights, shown on the home page's game cards on the dates in `lib/matchup/jersey-nights.json`. Lifted off their flat background, trimmed, fitted to 264 px (the largest card crest at 3x) and encoded as WebP.
+
+Dates: each club's uniform schedule as logged by The ColorWay (`colorwaysports.com/stories/{team}-uniform-schedule-2026-27`), read 2026-12-31 and matched to the NHL schedule game by game; ten clubs also checked against their own NHL.com page. Ottawa and the Rangers had not posted dates after New Year's. The Stadium Series sweaters (DAL v VGK, 2027-02-20) were not out yet.
+
+| File | Source | Note |
+|---|---|---|
+| `nights/ANA-remix.webp` | https://content.sportslogos.net/logos/1/1736/full/anaheim-ducks-jersey-2027-173692522027.png | Hometown Remix crest |
+| `nights/BOS-remix.webp` | https://content.sportslogos.net/logos/1/3/full/boston-bruins-jersey-2027-374022027.png | Hometown Remix crest, number under the wordmark left off |
+| `nights/BUF-remix.webp` | https://content.sportslogos.net/logos/1/4/full/buffalo-sabres-jersey-2027-420822027.png | Hometown Remix crest |
+| `nights/CAR-remix.webp` | https://content.sportslogos.net/logos/1/6/full/carolina-hurricanes-jersey-2027-632462027.png | Hometown Remix crest |
+| `nights/CBJ-remix.webp` | https://content.sportslogos.net/logos/1/9/full/columbus-blue-jackets-jersey-2027-920522027.png | Hometown Remix crest |
+| `nights/CGY-remix.webp` | https://assets.nhle.com/logos/nhl/svg/CGY_dark.svg | recoloured to the Hometown Remix sweater (gold, the Saddledome roof grid) |
+| `nights/CHI-remix.webp` | https://content.sportslogos.net/logos/1/7/full/chicago-blackhawks-jersey-2027-710732027.png | Hometown Remix crest |
+| `nights/COL-remix.webp` | https://content.sportslogos.net/logos/1/8/full/colorado-avalanche-jersey-2027-893722027.png | Hometown Remix crest |
+| `nights/COL-winter-classic.webp` | https://assets.nhle.com/special_event_season/20262027/svg/wc-20262027-matchup-en-light.svg | 2027 Winter Classic crest, in the sweater's cream |
+| `nights/DAL-remix.webp` | https://content.sportslogos.net/logos/1/10/full/dallas-stars-jersey-2027-1051312027.png | Hometown Remix crest, thin white edge, the sweater it sits on |
+| `nights/DET-remix.webp` | https://content.sportslogos.net/logos/1/11/full/detroit-red-wings-jersey-2027-1169522027.png | Hometown Remix crest, open letters |
+| `nights/EDM-remix.webp` | https://content.sportslogos.net/logos/1/12/full/edmonton-oilers-jersey-2027-1210972027.png | Hometown Remix crest |
+| `nights/FLA-remix.webp` | https://content.sportslogos.net/logos/1/13/full/florida-panthers-jersey-2027-1315822027.png | Hometown Remix crest |
+| `nights/LAK-remix.webp` | https://content.sportslogos.net/logos/1/14/full/los-angeles-kings-jersey-2027-1497772027.png | Hometown Remix crest |
+| `nights/MIN-remix.webp` | https://content.sportslogos.net/logos/1/15/full/minnesota-wild-jersey-2027-1548282027.png | Hometown Remix crest |
+| `nights/MTL-remix.webp` | https://content.sportslogos.net/logos/1/16/full/montreal-canadiens-jersey-2027-1672552027.png | Hometown Remix crest |
+| `nights/NJD-remix.webp` | https://content.sportslogos.net/logos/1/18/full/new-jersey-devils-jersey-2027-1882602027.png | Hometown Remix crest |
+| `nights/NSH-remix.webp` | https://content.sportslogos.net/logos/1/17/full/nashville-predators-jersey-2027-1774542027.png | Hometown Remix crest |
+| `nights/NYI-remix.webp` | https://content.sportslogos.net/logos/1/19/full/new-york-islanders-jersey-2027-1980642027.png | Hometown Remix crest |
+| `nights/NYR-remix.webp` | https://content.sportslogos.net/logos/1/20/full/new-york-rangers-jersey-2027-2034002027.png | Hometown Remix crest, shoulder mark left off |
+| `nights/OTT-remix.webp` | https://assets.nhle.com/logos/nhl/svg/OTT_dark.svg | recoloured to the Hometown Remix sweater (gold, red ribs in the plume) |
+| `nights/PHI-remix.webp` | https://content.sportslogos.net/logos/1/22/full/philadelphia-flyers-jersey-2027-2220262027.png | Hometown Remix crest |
+| `nights/PIT-remix.webp` | https://content.sportslogos.net/logos/1/24/full/pittsburgh-penguins-jersey-2027-2467012027.png | Hometown Remix crest |
+| `nights/SEA-remix.webp` | https://content.sportslogos.net/logos/1/6740/full/seattle-kraken-jersey-2027-674096722027.png | Hometown Remix crest |
+| `nights/SJS-remix.webp` | https://content.sportslogos.net/logos/1/26/full/san-jose-sharks-jersey-2027-2637512027.png | Hometown Remix crest |
+| `nights/STL-remix.webp` | https://content.sportslogos.net/logos/1/25/full/st-louis-blues-jersey-2027-2543492027.png | Hometown Remix crest |
+| `nights/TBL-remix.webp` | https://content.sportslogos.net/logos/1/27/full/tampa-bay-lightning-jersey-2027-2770162027.png | Hometown Remix crest |
+| `nights/TOR-remix.webp` | https://content.sportslogos.net/logos/1/28/full/toronto-maple-leafs-jersey-2027-2889182027.png | Hometown Remix crest, cream edge, the sweater it sits on |
+| `nights/UTA-remix.webp` | https://content.sportslogos.net/logos/1/6944/full/utah-mammoth-jersey-2027-694476402027.png | Hometown Remix crest |
+| `nights/UTA-winter-classic.webp` | https://assets.nhle.com/special_event_season/20262027/svg/wc-20262027-matchup-en-light.svg | 2027 Winter Classic crest, in the sweater's cream |
+| `nights/VAN-remix.webp` | https://assets.nhle.com/logos/nhl/svg/VAN_dark.svg | recoloured to the Hometown Remix sweater (navy, bright blue lines) |
+| `nights/VGK-remix.webp` | https://content.sportslogos.net/logos/1/6114/full/vegas-golden-knights-jersey-2027-611427622027.png | Hometown Remix crest |
+| `nights/WPG-remix.webp` | https://content.sportslogos.net/logos/1/3050/full/winnipeg-jets-jersey-2027-305012012027.png | Hometown Remix crest |
+| `nights/WSH-remix.webp` | https://content.sportslogos.net/logos/1/30/full/washington-capitals-jersey-2027-3018392027.png | Hometown Remix crest |
 
 ## teams/ahl
 

@@ -10,6 +10,8 @@ import { isCoinFlip } from './format';
 export interface ArchiveSide {
     tri: string;
     name: string;
+    /** The regular crest, or the one worn that night (getArchiveSlate). */
+    logoUrl: string;
     score: number | null;
 }
 
@@ -104,7 +106,7 @@ export function triFromName(name: string | null | undefined): string | null {
     return BY_SHORT.get(name.toLowerCase()) ?? null;
 }
 
-const shortName = (tri: string, fallback?: string | null) => TEAM_NAMES[tri]?.short ?? fallback ?? tri;
+const team = (tri: string, fallback?: string | null) => ({ tri, name: TEAM_NAMES[tri]?.short ?? fallback ?? tri, logoUrl: `/logos/${tri}.svg` });
 
 /** Pregame pick from a graded history row (retro rows were not made before puck drop). */
 export function pickFromHistory(h: HistoryRow, homeTri: string, awayTri: string): ArchivePick | null {
@@ -144,8 +146,8 @@ export function buildArchive(date: string, feed: NhlScoreGame[] | null, history:
                 startTimeUtc: g.startTimeUTC ?? h?.startUtc ?? `${date}T23:00:00Z`,
                 state,
                 lastPeriodType: g.gameOutcome?.lastPeriodType ?? (h?.decision && h.decision !== 'REG' ? h.decision : final ? 'REG' : null),
-                away: { tri: away, name: shortName(away, g.awayTeam?.name?.default), score: started ? g.awayTeam?.score ?? null : null },
-                home: { tri: home, name: shortName(home, g.homeTeam?.name?.default), score: started ? g.homeTeam?.score ?? null : null },
+                away: { ...team(away, g.awayTeam?.name?.default), score: started ? g.awayTeam?.score ?? null : null },
+                home: { ...team(home, g.homeTeam?.name?.default), score: started ? g.homeTeam?.score ?? null : null },
                 pick: pick && !final ? { ...pick, correct: null } : pick,
             });
         }
@@ -163,8 +165,8 @@ export function buildArchive(date: string, feed: NhlScoreGame[] | null, history:
             startTimeUtc: h.startUtc ?? `${date}T23:00:00Z`,
             state: final ? 'OFF' : 'FUT',
             lastPeriodType: h.decision ?? null,
-            away: { tri: away, name: shortName(away), score: h.awayScore ?? null },
-            home: { tri: home, name: shortName(home), score: h.homeScore ?? null },
+            away: { ...team(away), score: h.awayScore ?? null },
+            home: { ...team(home), score: h.homeScore ?? null },
             pick: pickFromHistory(h, home, away),
         });
     }
