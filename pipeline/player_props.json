@@ -1,331 +1,7 @@
 {
-  "fetched_at": "2026-12-31T00:22:07Z",
+  "fetched_at": "2026-12-31T01:02:25Z",
   "source": "bovada",
   "games": {
-    "2026020639": {
-      "game_id": 2026020639,
-      "game_date": "2026-12-30",
-      "start_time_utc": "2026-12-31T00:30:00Z",
-      "home": "BOS",
-      "away": "EDM",
-      "players": {
-        "Owen Michaels": {
-          "tag": "EDM",
-          "atg": 1000
-        },
-        "Matthew Savoie": {
-          "tag": "EDM",
-          "atg": 625,
-          "g2": 10000
-        },
-        "Mark Kastelic": {
-          "tag": "BOS",
-          "atg": 850
-        },
-        "David Pastrnak": {
-          "tag": "BOS",
-          "atg": 158,
-          "g2": 1000,
-          "sog": [
-            {
-              "line": 3.5,
-              "over": 135,
-              "under": -175
-            }
-          ],
-          "p1": -240,
-          "p2": 185,
-          "a1": -125,
-          "a2": 450,
-          "ppp1": 200
-        },
-        "Mathieu Joseph": {
-          "tag": "EDM",
-          "atg": 750
-        },
-        "Tanner Jeannot": {
-          "tag": "BOS",
-          "atg": 900
-        },
-        "Henri Jokiharju": {
-          "tag": "BOS",
-          "atg": 1900,
-          "p1": 265
-        },
-        "Charlie McAvoy": {
-          "tag": "BOS",
-          "atg": 625,
-          "g2": 8000,
-          "sog": [
-            {
-              "line": 1.5,
-              "over": -115,
-              "under": -115
-            }
-          ],
-          "p1": -107,
-          "p2": 440,
-          "a1": 132,
-          "a2": 750,
-          "ppp1": 260
-        },
-        "Ryan Shea": {
-          "tag": "EDM",
-          "atg": 1400,
-          "p1": 185
-        },
-        "Casey Mittelstadt": {
-          "tag": "BOS",
-          "atg": 355,
-          "g2": 4500,
-          "p1": 125,
-          "p2": 600,
-          "ppp1": 650
-        },
-        "Vasily Podkolzin": {
-          "tag": "EDM",
-          "atg": 240,
-          "g2": 1800,
-          "sog": [
-            {
-              "line": 1.5,
-              "over": -155,
-              "under": 120
-            }
-          ],
-          "p1": -108,
-          "p2": 440,
-          "a1": 200,
-          "a2": 1100,
-          "ppp1": 330
-        },
-        "JJ Peterka": {
-          "tag": "BOS",
-          "atg": 235,
-          "g2": 2200,
-          "sog": [
-            {
-              "line": 2.5,
-              "over": 125,
-              "under": -165
-            }
-          ],
-          "p1": -110,
-          "p2": 430,
-          "a1": 176,
-          "a2": 900,
-          "ppp1": 300
-        },
-        "Kasperi Kapanen": {
-          "tag": "EDM",
-          "atg": 450,
-          "g2": 5000,
-          "p1": 163,
-          "p2": 850
-        },
-        "Matthew Poitras": {
-          "tag": "BOS",
-          "atg": 475,
-          "g2": 6000,
-          "p1": 185
-        },
-        "Colton Dach": {
-          "tag": "EDM",
-          "atg": 550,
-          "g2": 10000,
-          "p1": 190
-        },
-        "Leon Draisaitl": {
-          "tag": "EDM",
-          "atg": -114,
-          "g2": 500,
-          "sog": [
-            {
-              "line": 3.5,
-              "over": 135,
-              "under": -175
-            }
-          ],
-          "p1": -480,
-          "p2": -109,
-          "a1": -186,
-          "a2": 285,
-          "ppp1": 120
-        },
-        "James Hagens": {
-          "tag": "BOS",
-          "atg": 385,
-          "g2": 4000,
-          "p1": 150,
-          "p2": 700,
-          "a1": 290,
-          "ppp1": 550
-        },
-        "Fraser Minten": {
-          "tag": "BOS",
-          "atg": 360,
-          "g2": 4000,
-          "p1": 160,
-          "p2": 750,
-          "ppp1": 750
-        },
-        "Jonathan Aspirot": {
-          "tag": "BOS",
-          "atg": 1300
-        },
-        "Frederic Brunet": {
-          "tag": "BOS",
-          "atg": 1200,
-          "p1": 280
-        },
-        "Mason Lohrei": {
-          "tag": "BOS",
-          "atg": 1000,
-          "p1": 205,
-          "a1": 240,
-          "a2": 1400,
-          "ppp1": 650
-        },
-        "Connor McDavid": {
-          "tag": "EDM",
-          "atg": 105,
-          "g2": 650,
-          "sog": [
-            {
-              "line": 2.5,
-              "over": -150,
-              "under": 115
-            }
-          ],
-          "p1": -625,
-          "p2": -130,
-          "a1": -335,
-          "a2": 158,
-          "ppp1": 100
-        },
-        "Jason Dickinson": {
-          "tag": "EDM",
-          "atg": 850
-        },
-        "Ryan Nugent-Hopkins": {
-          "tag": "EDM",
-          "atg": 295,
-          "g2": 2500,
-          "sog": [
-            {
-              "line": 1.5,
-              "over": -115,
-              "under": -115
-            }
-          ],
-          "p1": -124,
-          "p2": 380,
-          "a1": 154,
-          "a2": 900,
-          "ppp1": 225
-        },
-        "Justin Brazeau": {
-          "tag": "EDM",
-          "atg": 460,
-          "g2": 5500,
-          "p1": 200
-        },
-        "Pavel Zacha": {
-          "tag": "BOS",
-          "atg": 240,
-          "g2": 2200,
-          "sog": [
-            {
-              "line": 1.5,
-              "over": -115,
-              "under": -115
-            }
-          ],
-          "p1": -139,
-          "p2": 335,
-          "a1": 142,
-          "a2": 800,
-          "ppp1": 300
-        },
-        "Alex Formenton": {
-          "tag": "EDM",
-          "atg": 725,
-          "g2": 10000
-        },
-        "Ivan Ivan": {
-          "tag": "BOS",
-          "atg": 900
-        },
-        "Evan Bouchard": {
-          "tag": "EDM",
-          "atg": 325,
-          "g2": 3300,
-          "sog": [
-            {
-              "line": 2.5,
-              "over": -115,
-              "under": -115
-            }
-          ],
-          "p1": -295,
-          "p2": 155,
-          "a1": -179,
-          "a2": 285,
-          "ppp1": 140
-        },
-        "Connor Clifton": {
-          "tag": "BOS",
-          "atg": 2100
-        },
-        "Mattias Ekholm": {
-          "tag": "EDM",
-          "atg": 1200,
-          "sog": [
-            {
-              "line": 1.5,
-              "over": -105,
-              "under": -125
-            }
-          ],
-          "p1": 138,
-          "p2": 650,
-          "a1": 220,
-          "a2": 1200
-        },
-        "Jake Walman": {
-          "tag": "EDM",
-          "atg": 1400
-        },
-        "Marat Khusnutdinov": {
-          "tag": "BOS",
-          "atg": 600,
-          "g2": 8000,
-          "p1": 175,
-          "p2": 850
-        },
-        "Morgan Geekie": {
-          "tag": "BOS",
-          "atg": 215,
-          "g2": 1700,
-          "sog": [
-            {
-              "line": 2.5,
-              "over": 140,
-              "under": -185
-            }
-          ],
-          "p1": -143,
-          "p2": 330,
-          "a1": 132,
-          "a2": 750,
-          "ppp1": 260
-        },
-        "Ty Emberson": {
-          "tag": "EDM",
-          "atg": 5500
-        }
-      }
-    },
     "2026020640": {
       "game_id": 2026020640,
       "game_date": "2026-12-30",
@@ -851,7 +527,7 @@
             }
           ],
           "p1": -200,
-          "p2": 230,
+          "p2": 220,
           "a1": 122,
           "a2": 675,
           "ppp1": 150
@@ -1496,6 +1172,10 @@
       "home": "OTT",
       "away": "PIT",
       "players": {
+        "Kaedan Korcak": {
+          "tag": "PIT",
+          "atg": 2200
+        },
         "Trevor van Riemsdyk": {
           "tag": "PIT",
           "atg": 2200
@@ -1550,7 +1230,7 @@
         },
         "Stephen Halliday": {
           "tag": "OTT",
-          "atg": 525,
+          "atg": 500,
           "g2": 7000,
           "p1": 180
         },
@@ -1561,7 +1241,7 @@
         },
         "Fabian Zetterlund": {
           "tag": "OTT",
-          "atg": 365,
+          "atg": 375,
           "g2": 4000,
           "p1": 128,
           "p2": 600
@@ -1577,7 +1257,7 @@
         },
         "Ben Kindel": {
           "tag": "PIT",
-          "atg": 340,
+          "atg": 330,
           "g2": 3500,
           "p1": 118,
           "p2": 575
@@ -1593,7 +1273,7 @@
         },
         "Bill Zonnon": {
           "tag": "PIT",
-          "atg": 725,
+          "atg": 700,
           "g2": 10000
         },
         "Jake Sanderson": {
@@ -1611,11 +1291,11 @@
         },
         "Nikolas Matinpalo": {
           "tag": "OTT",
-          "atg": 1700
+          "atg": 1800
         },
         "Hayden Hodgson": {
           "tag": "OTT",
-          "atg": 775
+          "atg": 800
         },
         "Nick Cousins": {
           "tag": "OTT",
@@ -1638,15 +1318,15 @@
         },
         "Tyler Kleven": {
           "tag": "OTT",
-          "atg": 1600
+          "atg": 1500
         },
         "Declan Carlile": {
           "tag": "PIT",
-          "atg": 2000
+          "atg": 1800
         },
         "Drake Batherson": {
           "tag": "OTT",
-          "atg": 169,
+          "atg": 173,
           "g2": 1300,
           "p1": -173,
           "p2": 265,
@@ -1655,19 +1335,19 @@
         },
         "Michael Amadio": {
           "tag": "OTT",
-          "atg": 355,
+          "atg": 345,
           "g2": 3500,
           "p1": 135,
           "p2": 600
         },
         "Elmer S\u00f6derblom": {
           "tag": "PIT",
-          "atg": 650,
+          "atg": 625,
           "g2": 8000
         },
         "Thomas Chabot": {
           "tag": "OTT",
-          "atg": 750,
+          "atg": 700,
           "p1": 123,
           "p2": 575
         },
@@ -1682,7 +1362,7 @@
         },
         "Connor Dewar": {
           "tag": "PIT",
-          "atg": 800,
+          "atg": 775,
           "g2": 10000
         },
         "Andre Burakovsky": {
@@ -1715,7 +1395,7 @@
         },
         "Rutger McGroarty": {
           "tag": "PIT",
-          "atg": 475,
+          "atg": 450,
           "g2": 4500,
           "p1": 175,
           "p2": 900
