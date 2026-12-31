@@ -379,7 +379,7 @@ export function MatchupCard({ p, live, implication, playoffOdds, highlighted, se
                                 <FooterSide p={p} side="home" phase={phase} goals={false} />
                             </div>
                             {open && phase !== 'final' && hasPrediction(p) && p.away.xg != null && p.home.xg != null ? (
-                                <GoalsBar away={a} home={h} ax={p.away.xg} hx={p.home.xg} line={fmtLine(p.markets?.total?.line ?? p.totalLine)} colors={colors} compact />
+                                <GoalsBar away={p.away.team} home={p.home.team} ax={p.away.xg} hx={p.home.xg} line={fmtLine(p.markets?.total?.line ?? p.totalLine)} colors={colors} compact />
                             ) : null}
                         </div>
                         <TeamSide side="home" s={p.home} opp={a} faded={homeLost} showStats={false} chip={homeChip} compact />
@@ -476,7 +476,7 @@ export function MatchupCard({ p, live, implication, playoffOdds, highlighted, se
                         {phase !== 'final' && hasPrediction(p) && p.away.xg != null && p.home.xg != null ? (
                             <Fold open={open}>
                                 <div className="pt-2.5 cq-md:pt-3">
-                                    <GoalsBar away={a} home={h} ax={p.away.xg} hx={p.home.xg} line={fmtLine(p.markets?.total?.line ?? p.totalLine)} colors={colors} />
+                                    <GoalsBar away={p.away.team} home={p.home.team} ax={p.away.xg} hx={p.home.xg} line={fmtLine(p.markets?.total?.line ?? p.totalLine)} colors={colors} />
                                 </div>
                             </Fold>
                         ) : null}

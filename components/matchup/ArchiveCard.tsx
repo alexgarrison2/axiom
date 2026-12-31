@@ -21,7 +21,7 @@ function Side({ s, lost, home }: { s: ArchiveSide; lost: boolean; home?: boolean
         >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-                src={`/logos/${s.tri}.svg`}
+                src={s.logoUrl}
                 alt=""
                 width={56}
                 height={56}

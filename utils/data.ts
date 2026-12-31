@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Papa from 'papaparse';
 import { SEASON_ID } from '@/lib/season';
+import { crestOn } from '@/lib/matchup/jersey-nights';
 import { parseRow, parseRecent, parseTv, recordFromRecent, str, type RawRow } from '@/lib/matchup/parse';
 import type { Prediction, TvBroadcast } from '@/types/prediction';
 
@@ -127,6 +128,7 @@ export async function getPredictions(): Promise<Prediction[]> {
             const prev = recentGp.get(p[s].team.triCode);
             if (!prev || p[s].gp >= prev.gp) recentGp.set(p[s].team.triCode, { gp: p[s].gp, rec });
             p[s].record = rec;
+            p[s].team.logoUrl = crestOn(p[s].team.triCode, p.date);
         }
         preds.push(p);
     }

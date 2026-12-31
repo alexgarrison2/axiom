@@ -19,6 +19,7 @@ export interface TeamRef {
     commonName: string;
     /** "Carolina Hurricanes" */
     name: string;
+    /** The regular crest, or the one worn that night (getPredictions). */
     logoUrl: string;
 }
 

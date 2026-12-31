@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import type { Prediction, Side } from '@/types/prediction';
+import type { Prediction, Side, TeamRef } from '@/types/prediction';
 import { TeamLogo } from '@/components/views/TeamLogo';
 import { cn } from '@/lib/utils';
 
@@ -28,7 +28,7 @@ function Flight({ color }: { color: string }) {
 }
 
 /** The net from the shooter's side, its goal team standing in it. */
-function Net({ tri }: { tri: string }) {
+function Net({ team }: { team: TeamRef }) {
     const mesh = useId();
     return (
         <span className="relative flex h-10 w-[60px] items-end justify-center">
@@ -42,7 +42,7 @@ function Net({ tri }: { tri: string }) {
                 <path d="M3 40V8.5A5.5 5.5 0 0 1 8.5 3h43A5.5 5.5 0 0 1 57 8.5V40" stroke={POST} strokeWidth="3.4" />
                 <path d="M2.3 40V8.5A6.2 6.2 0 0 1 8.5 2.3h43" stroke="#fff" strokeOpacity="0.55" strokeWidth="0.8" />
             </svg>
-            <TeamLogo tri={tri} size={32} className="relative" />
+            <TeamLogo tri={team.triCode} src={team.logoUrl} size={32} className="relative" />
         </span>
     );
 }
@@ -52,23 +52,23 @@ function Net({ tri }: { tri: string }) {
  * crest in its own net, standing on the rule as if it were the ice. Away stays left, so the second shot comes back.
  */
 export function Attack({ by, p, colors }: { by: Side; p: Prediction; colors: Record<Side, string> }) {
-    const shooter = p[by].team.triCode;
-    const keeper = p[by === 'away' ? 'home' : 'away'].team.triCode;
-    const words = `${shooter} attack v ${keeper} defence`;
+    const shooter = p[by].team;
+    const keeper = p[by === 'away' ? 'home' : 'away'].team;
+    const words = `${shooter.triCode} attack v ${keeper.triCode} defence`;
     const back = by === 'home';
     return (
         <h4 data-attack={by} title={words} className="mb-1 border-b border-line pt-3">
             <span className="sr-only">{words}</span>
             <span aria-hidden="true" className={cn('flex items-end justify-center gap-1.5', back && 'flex-row-reverse')}>
                 <span className="flex w-[60px] justify-center pb-0.5">
-                    <TeamLogo tri={shooter} size={40} />
+                    <TeamLogo tri={shooter.triCode} src={shooter.logoUrl} size={40} />
                 </span>
                 <span className={cn('self-center', back && '-scale-x-100')}>
                     <span className="bar-fill block">
                         <Flight color={colors[by]} />
                     </span>
                 </span>
-                <Net tri={keeper} />
+                <Net team={keeper} />
             </span>
         </h4>
     );

@@ -84,7 +84,7 @@ export function SideHeads({ p, colors, children }: { p: Prediction; colors: Reco
         <div className="grid grid-cols-2 gap-x-3">
             {SIDES.map(side => (
                 <div key={side} className={cn('flex min-w-0 items-center gap-2.5', side === 'home' && 'flex-row-reverse text-right')}>
-                    <TeamLogo tri={p[side].team.triCode} size={48} />
+                    <TeamLogo tri={p[side].team.triCode} src={p[side].team.logoUrl} size={48} />
                     <div className={cn('flex min-w-0 flex-col', side === 'home' && 'items-end')}>
                         <span className="font-display text-title font-bold uppercase leading-none text-fg-1">{p[side].team.triCode}</span>
                         <span aria-hidden="true" className="mt-1 h-[3px] w-6 rounded-full" style={{ background: colors[side] }} />

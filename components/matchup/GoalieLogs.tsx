@@ -23,7 +23,7 @@ function Goalie({ p, side, state }: { p: Prediction; side: Side; state: DetailsS
     return (
         <div data-goalie={side} className="flex min-w-0 flex-col gap-2">
             <div className="flex items-center gap-2.5">
-                <TeamLogo tri={s.team.triCode} size={40} />
+                <TeamLogo tri={s.team.triCode} src={s.team.logoUrl} size={40} />
                 {s.goalie ? (
                     <div className="min-w-0 flex-1">
                         <p className="flex items-baseline justify-between gap-2">

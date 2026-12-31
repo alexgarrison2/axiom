@@ -123,7 +123,7 @@ function Strip({ p, side, m, outs }: { p: Prediction; side: Side; m: Matchup; ou
     return (
         <div data-log={side} className="flex min-w-0 flex-col">
             <h4 className="flex h-9 items-center gap-2">
-                <TeamLogo tri={tri} size={36} />
+                <TeamLogo tri={tri} src={s.team.logoUrl} size={36} />
                 <span className="flex min-w-0 flex-1 flex-col">
                     <span className="flex items-baseline gap-2 leading-5">
                         <span className="font-display text-title font-bold uppercase leading-5 text-fg-1">{tri}</span>

@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import type { MarketOutcome, Prediction } from '@/types/prediction';
+import type { MarketOutcome, Prediction, TeamRef } from '@/types/prediction';
 import { evTone, fmtEv, fmtFair, fmtModelPct, marketRows, type MarketRow, type SidesRow } from '@/lib/matchup/markets';
 import { fmtOdds } from '@/lib/matchup/format';
 import { cn } from '@/lib/utils';
@@ -31,13 +31,14 @@ const GRID =
     'grid grid-cols-[minmax(4rem,7rem)_2.5rem_2.5rem_2.5rem_3.25rem] items-center gap-x-1.5 [@container(max-width:20.99rem)]:grid-cols-[minmax(3.75rem,7rem)_2.5rem_2.5rem_2.5rem_3.25rem] [@container(min-width:26rem)]:grid-cols-[minmax(4.25rem,7rem)_2.5rem_2.5rem_2.5rem_3.5rem] [@container(min-width:26rem)]:coarse:gap-x-2';
 
 /** One outcome as one line: who, the book price, Pony's price, Pony's win %, and the edge when it is positive. */
-function Outcome({ o, tag, gated, tri }: { o: MarketOutcome | undefined; tag: string; gated: boolean; tri?: string }) {
+function Outcome({ o, tag, gated, team }: { o: MarketOutcome | undefined; tag: string; gated: boolean; team?: TeamRef }) {
+    const tri = team?.triCode;
     const fair = fmtFair(o?.fair);
     const pct = fmtModelPct(o?.pct);
     return (
         <div className={cn(GRID, 'min-h-9 tabular-nums')}>
             <span className="flex min-w-0 items-center gap-1.5 text-micro font-bold uppercase tracking-wide text-fg-2">
-                {tri ? <Crest tri={tri} size={28} className="drop-shadow-none" /> : null}
+                {team ? <Crest tri={team.triCode} src={team.logoUrl} size={28} className="drop-shadow-none" /> : null}
                 {tri && tag.startsWith(`${tri} `) ? (
                     <>
                         <span className="sr-only">{tri} </span>
@@ -143,8 +144,8 @@ export function MarketsTable({ p }: { p: Prediction }) {
                             <td className="py-1 [@container(max-width:20.99rem)]:block">
                                 {r.kind === 'sides' ? (
                                     <>
-                                        <Outcome o={r.away} tag={sideTag(r, 'away', a)} gated={r.gated} tri={r.key === 'total' ? undefined : a} />
-                                        <Outcome o={r.home} tag={sideTag(r, 'home', h)} gated={r.gated} tri={r.key === 'total' ? undefined : h} />
+                                        <Outcome o={r.away} tag={sideTag(r, 'away', a)} gated={r.gated} team={r.key === 'total' ? undefined : p.away.team} />
+                                        <Outcome o={r.home} tag={sideTag(r, 'home', h)} gated={r.gated} team={r.key === 'total' ? undefined : p.home.team} />
                                     </>
                                 ) : (
                                     <Outcome o={r.outcome} tag={r.label} gated={r.gated} />
