@@ -1,343 +1,7 @@
 {
-  "fetched_at": "2027-01-01T22:51:38Z",
+  "fetched_at": "2027-01-01T23:06:41Z",
   "source": "bovada",
   "games": {
-    "2026020654": {
-      "game_id": 2026020654,
-      "game_date": "2027-01-01",
-      "start_time_utc": "2027-01-01T23:00:00Z",
-      "home": "PIT",
-      "away": "MIN",
-      "players": {
-        "Bill Zonnon": {
-          "tag": "PIT",
-          "atg": 675,
-          "g2": 10000
-        },
-        "Danila Yurov": {
-          "tag": "MIN",
-          "atg": 345,
-          "g2": 3500,
-          "p1": 160,
-          "p2": 800
-        },
-        "Kris Letang": {
-          "tag": "PIT",
-          "atg": 1200,
-          "p1": 195,
-          "ppp1": 650
-        },
-        "Michael McCarron": {
-          "tag": "MIN",
-          "atg": 500,
-          "g2": 7000,
-          "p1": 225
-        },
-        "Ben Kindel": {
-          "tag": "PIT",
-          "atg": 285,
-          "g2": 2500,
-          "sog": [
-            {
-              "line": 2.5,
-              "over": 145,
-              "under": -190
-            }
-          ],
-          "p1": 118,
-          "p2": 575,
-          "ppp1": 600
-        },
-        "Blake Coleman": {
-          "tag": "MIN",
-          "atg": 265,
-          "g2": 2500,
-          "sog": [
-            {
-              "line": 1.5,
-              "over": -190,
-              "under": 145
-            }
-          ],
-          "p1": 112,
-          "p2": 525,
-          "ppp1": 700
-        },
-        "Bryan Rust": {
-          "tag": "PIT",
-          "atg": 225,
-          "g2": 2000,
-          "sog": [
-            {
-              "line": 1.5,
-              "over": -175,
-              "under": 135
-            }
-          ],
-          "p1": -117,
-          "p2": 400,
-          "ppp1": 400
-        },
-        "Spencer Stastney": {
-          "tag": "PIT",
-          "atg": 2000
-        },
-        "Maxim Shabanov": {
-          "tag": "MIN",
-          "atg": 280,
-          "g2": 2500,
-          "sog": [
-            {
-              "line": 1.5,
-              "over": -120,
-              "under": -110
-            }
-          ],
-          "p1": -120,
-          "p2": 400,
-          "ppp1": 300
-        },
-        "Bobby Brink": {
-          "tag": "MIN",
-          "atg": 390,
-          "g2": 4500,
-          "p1": 138,
-          "p2": 650
-        },
-        "Declan Carlile": {
-          "tag": "PIT",
-          "atg": 2100
-        },
-        "Joel Eriksson Ek": {
-          "tag": "MIN",
-          "atg": 190,
-          "g2": 1400,
-          "sog": [
-            {
-              "line": 2.5,
-              "over": -130,
-              "under": 100
-            }
-          ],
-          "p1": -190,
-          "p2": 235,
-          "ppp1": 330
-        },
-        "Erik Karlsson": {
-          "tag": "PIT",
-          "atg": 475,
-          "g2": 5000,
-          "sog": [
-            {
-              "line": 1.5,
-              "over": -175,
-              "under": 135
-            }
-          ],
-          "p1": -125,
-          "p2": 370,
-          "ppp1": 260
-        },
-        "Brock Faber": {
-          "tag": "MIN",
-          "atg": 550,
-          "g2": 10000,
-          "sog": [
-            {
-              "line": 1.5,
-              "over": -175,
-              "under": 135
-            }
-          ],
-          "p1": 138,
-          "p2": 650,
-          "ppp1": 750
-        },
-        "Ville Koivunen": {
-          "tag": "PIT",
-          "atg": 650,
-          "g2": 10000,
-          "p1": 170,
-          "p2": 850,
-          "ppp1": 650
-        },
-        "Quinn Hughes": {
-          "tag": "MIN",
-          "atg": 320,
-          "g2": 3000,
-          "sog": [
-            {
-              "line": 2.5,
-              "over": 115,
-              "under": -150
-            }
-          ],
-          "p1": -305,
-          "p2": 150,
-          "ppp1": 150
-        },
-        "Tommy Novak": {
-          "tag": "PIT",
-          "atg": 285,
-          "g2": 2500,
-          "p1": 108,
-          "p2": 500,
-          "ppp1": 400
-        },
-        "Matt Boldy": {
-          "tag": "MIN",
-          "atg": 130,
-          "g2": 800,
-          "sog": [
-            {
-              "line": 3.5,
-              "over": 115,
-              "under": -150
-            }
-          ],
-          "p1": -335,
-          "p2": 143,
-          "ppp1": 160
-        },
-        "Marcus Foligno": {
-          "tag": "MIN",
-          "atg": 650,
-          "g2": 10000
-        },
-        "Elmer S\u00f6derblom": {
-          "tag": "PIT",
-          "atg": 525,
-          "g2": 8000
-        },
-        "Olli M\u00e4\u00e4tt\u00e4": {
-          "tag": "MIN",
-          "atg": 2000,
-          "p1": 285
-        },
-        "Jared Spurgeon": {
-          "tag": "MIN",
-          "atg": 1200,
-          "p1": 160,
-          "p2": 800
-        },
-        "Rutger McGroarty": {
-          "tag": "PIT",
-          "atg": 475,
-          "g2": 6000,
-          "p1": 163,
-          "p2": 800
-        },
-        "Kirill Kaprizov": {
-          "tag": "MIN",
-          "atg": 102,
-          "g2": 600,
-          "sog": [
-            {
-              "line": 2.5,
-              "over": -125,
-              "under": -105
-            }
-          ],
-          "p1": -460,
-          "p2": 108,
-          "ppp1": 185
-        },
-        "Connor Dewar": {
-          "tag": "PIT",
-          "atg": 750
-        },
-        "Nick Foligno": {
-          "tag": "MIN",
-          "atg": 850
-        },
-        "Ryan Hartman": {
-          "tag": "MIN",
-          "atg": 305,
-          "g2": 3500,
-          "sog": [
-            {
-              "line": 1.5,
-              "over": -175,
-              "under": 135
-            }
-          ],
-          "p1": 112,
-          "p2": 525
-        },
-        "Nicholas Robertson": {
-          "tag": "PIT",
-          "atg": 435,
-          "g2": 4000,
-          "sog": [
-            {
-              "line": 1.5,
-              "over": 115,
-              "under": -150
-            }
-          ],
-          "p1": 143,
-          "p2": 650
-        },
-        "Sidney Crosby": {
-          "tag": "PIT",
-          "atg": 250,
-          "g2": 1900,
-          "sog": [
-            {
-              "line": 1.5,
-              "over": -165,
-              "under": 125
-            }
-          ],
-          "p1": -157,
-          "p2": 290,
-          "ppp1": 300
-        },
-        "Jonas Brodin": {
-          "tag": "MIN",
-          "atg": 1600,
-          "p1": 245
-        },
-        "Rieger Lorenz": {
-          "tag": "MIN",
-          "atg": 850
-        },
-        "Samuel Girard": {
-          "tag": "PIT",
-          "atg": 1400,
-          "p1": 240
-        },
-        "Matt Kiersted": {
-          "tag": "MIN",
-          "atg": 1800
-        },
-        "Atley Calvert": {
-          "tag": "PIT",
-          "atg": 800,
-          "g2": 10000
-        },
-        "Kaedan Korcak": {
-          "tag": "PIT",
-          "atg": 2000
-        },
-        "Hendrix Lapierre": {
-          "tag": "PIT",
-          "atg": 500,
-          "g2": 8000,
-          "p1": 220
-        },
-        "Thomas Novak": {
-          "tag": "PIT",
-          "sog": [
-            {
-              "line": 1.5,
-              "over": -130,
-              "under": 100
-            }
-          ]
-        }
-      }
-    },
     "2026020656": {
       "game_id": 2026020656,
       "game_date": "2027-01-02",
@@ -754,7 +418,9 @@
         "David Pastrnak": {
           "tag": "BOS",
           "atg": 148,
-          "g2": 1000
+          "g2": 1000,
+          "a1": -159,
+          "a2": 320
         },
         "Fraser Minten": {
           "tag": "BOS",
@@ -847,7 +513,9 @@
         "Charlie McAvoy": {
           "tag": "BOS",
           "atg": 575,
-          "g2": 8000
+          "g2": 8000,
+          "a1": -113,
+          "a2": 460
         },
         "Frederic Brunet": {
           "tag": "BOS",
@@ -883,7 +551,9 @@
         "Zach Benson": {
           "tag": "BUF",
           "atg": 250,
-          "g2": 2200
+          "g2": 2200,
+          "a1": 112,
+          "a2": 625
         },
         "Lucas Mercuri": {
           "tag": "TB",
@@ -898,7 +568,9 @@
         "Rasmus Dahlin": {
           "tag": "BUF",
           "atg": 330,
-          "g2": 3500
+          "g2": 3500,
+          "a1": -112,
+          "a2": 475
         },
         "Jason Zucker": {
           "tag": "BUF",
@@ -930,7 +602,9 @@
         "Tage Thompson": {
           "tag": "BUF",
           "atg": 130,
-          "g2": 850
+          "g2": 850,
+          "a1": 122,
+          "a2": 625
         },
         "Ryan McDonagh": {
           "tag": "TB",
@@ -960,7 +634,9 @@
         "Josh Doan": {
           "tag": "BUF",
           "atg": 265,
-          "g2": 2200
+          "g2": 2200,
+          "a1": 176,
+          "a2": 1100
         },
         "Jeffrey Viel": {
           "tag": "TB",
