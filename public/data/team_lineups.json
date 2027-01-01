@@ -479,31 +479,31 @@
                 "movement": null
             },
             {
-                "name": "Dmitry Kulikov",
-                "number": 7,
+                "name": "Radko Gudas",
+                "number": 6,
                 "pos": "rd",
-                "id": 593,
+                "id": 1366,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "new"
             }
         ],
         "g": [
             {
-                "name": "Jacob Markstrom",
-                "number": 25,
+                "name": "Akira Schmid",
+                "number": 40,
                 "pos": "g1",
-                "id": 594,
+                "id": 29148,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
             {
-                "name": "Akira Schmid",
-                "number": 40,
+                "name": "Jacob Markstrom",
+                "number": 25,
                 "pos": "g2",
-                "id": 29148,
+                "id": 594,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -596,9 +596,9 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-30)",
-        "updated_at": "2026-12-31T13:04:42.566Z",
-        "fetched_at": "2026-12-31T14:02:39Z"
+        "lineup_source": "Rob Darragh",
+        "updated_at": "2027-01-01T18:43:39.072Z",
+        "fetched_at": "2027-01-01T18:51:35Z"
     },
     "TOR": {
         "f1": [
@@ -10035,9 +10035,19 @@
     "NSH": {
         "f1": [
             {
+                "name": "Ross Colton",
+                "number": 79,
+                "pos": "lw",
+                "id": 27086,
+                "ppUnit": 2,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "new"
+            },
+            {
                 "name": "Steven Stamkos",
                 "number": 91,
-                "pos": "lw",
+                "pos": "c",
                 "id": 1392,
                 "ppUnit": 1,
                 "injuryStatus": null,
@@ -10045,24 +10055,14 @@
                 "movement": null
             },
             {
-                "name": "Ryan O'Reilly",
-                "number": 90,
-                "pos": "c",
-                "id": 362,
-                "ppUnit": 1,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
-                "name": "Nino Niederreiter",
-                "number": 62,
+                "name": "Reid Schaefer",
+                "number": 49,
                 "pos": "rw",
-                "id": 1553,
-                "ppUnit": 2,
+                "id": 32867,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             }
         ],
         "f2": [
@@ -10113,7 +10113,7 @@
                 "number": 14,
                 "pos": "c",
                 "id": 2833,
-                "ppUnit": 2,
+                "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -10131,14 +10131,14 @@
         ],
         "f4": [
             {
-                "name": "Reid Schaefer",
-                "number": 49,
+                "name": "Nino Niederreiter",
+                "number": 62,
                 "pos": "lw",
-                "id": 32867,
-                "ppUnit": null,
+                "id": 1553,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             },
             {
                 "name": "Jack Drury",
@@ -10258,10 +10258,10 @@
                 "gameTimeDecision": false
             },
             {
-                "name": "Ross Colton",
-                "number": 79,
+                "name": "Ryan O'Reilly",
+                "number": 90,
                 "pos": "ir2",
-                "id": 27086,
+                "id": 362,
                 "ppUnit": null,
                 "injuryStatus": "dtd",
                 "gameTimeDecision": false
@@ -10278,11 +10278,11 @@
                 "gameTimeDecision": false
             },
             {
-                "name": "Alex Kerfoot",
-                "number": 14,
+                "name": "Adam Edstrom",
+                "number": 84,
                 "pos": "sk2",
-                "id": 2833,
-                "ppUnit": 2,
+                "id": 30691,
+                "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
@@ -10307,19 +10307,19 @@
         ],
         "pk2": [
             {
-                "name": "Ryan O'Reilly",
-                "number": 90,
+                "name": "Alex Kerfoot",
+                "number": 14,
                 "pos": "sk1",
-                "id": 362,
+                "id": 2833,
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             },
             {
-                "name": "Adam Edstrom",
-                "number": 84,
+                "name": "Reid Schaefer",
+                "number": 49,
                 "pos": "sk2",
-                "id": 30691,
+                "id": 32867,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false
@@ -10343,8 +10343,8 @@
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-29)",
-        "updated_at": "2026-12-30T14:25:29.240Z",
-        "fetched_at": "2027-01-01T14:02:39Z"
+        "lineup_source": "Brooks Bratten",
+        "updated_at": "2027-01-01T18:43:09.892Z",
+        "fetched_at": "2027-01-01T18:51:35Z"
     }
 }
