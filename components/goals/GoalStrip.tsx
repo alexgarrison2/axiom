@@ -110,7 +110,7 @@ export function GoalStrip({ games, live, opened }: { games: TickerGame[]; live: 
                     .join(' ')}
             </p>
             {shown ? (
-                <section id="goals" aria-label="Latest goals" className={styles.strip}>
+                <section id="goal-strip" aria-label="Latest goals" className={styles.strip}>
                     <ol ref={row} className={cn('page scrollbar-hide xl:max-w-[1620px] xl:px-8', styles.row)}>
                         {list.slice(0, MAX).map(g => (
                             <li key={g.id} data-goal={g.id} data-mark={g.mark} className={styles.goal} style={{ '--team': teamColor(g.game[g.side].tri) } as CSSProperties}>
