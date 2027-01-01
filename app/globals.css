@@ -138,12 +138,12 @@
 
   /* Not on a sideways phone, where the strip is not pinned. */
   @media (min-height: 500.02px), (min-width: 1024px) {
-    :root:has(#goals) {
+    :root:has(#goal-strip) {
       --appbar-h: 96px;
     }
   }
   @media (min-width: 768px) and (min-height: 500.02px), (min-width: 1024px) {
-    :root:has(#goals) {
+    :root:has(#goal-strip) {
       --appbar-h: 100px;
     }
   }
