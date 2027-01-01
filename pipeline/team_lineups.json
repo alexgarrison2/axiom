@@ -3697,24 +3697,24 @@
                 "movement": null
             },
             {
+                "name": "Bill Zonnon",
+                "number": 23,
+                "pos": "c",
+                "id": 37326,
+                "ppUnit": null,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "new"
+            },
+            {
                 "name": "Connor Dewar",
                 "number": 19,
-                "pos": "c",
+                "pos": "rw",
                 "id": 25396,
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
-            },
-            {
-                "name": "Atley Calvert",
-                "number": 84,
-                "pos": "rw",
-                "id": 38076,
-                "ppUnit": null,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": "new"
             }
         ],
         "d1": [
@@ -3918,8 +3918,8 @@
             }
         ],
         "lineup_source": "Projected",
-        "updated_at": "2027-01-01T15:52:28.597Z",
-        "fetched_at": "2027-01-01T16:02:39Z"
+        "updated_at": "2027-01-01T17:57:15.413Z",
+        "fetched_at": "2027-01-01T18:03:00Z"
     },
     "NYI": {
         "f1": [
@@ -5238,10 +5238,10 @@
     "TBL": {
         "f1": [
             {
-                "name": "Anthony Cirelli",
-                "number": 71,
+                "name": "Jake Guentzel",
+                "number": 59,
                 "pos": "lw",
-                "id": 3842,
+                "id": 2707,
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
@@ -5258,17 +5258,49 @@
                 "movement": null
             },
             {
-                "name": "Jake Guentzel",
-                "number": 59,
+                "name": "Gage Goncalves",
+                "number": 93,
                 "pos": "rw",
-                "id": 2707,
-                "ppUnit": 1,
+                "id": 32521,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             }
         ],
         "f2": [
+            {
+                "name": "Brandon Hagel",
+                "number": 38,
+                "pos": "lw",
+                "id": 27046,
+                "ppUnit": 1,
+                "injuryStatus": null,
+                "gameTimeDecision": true,
+                "movement": "new"
+            },
+            {
+                "name": "Anthony Cirelli",
+                "number": 71,
+                "pos": "c",
+                "id": 3842,
+                "ppUnit": 1,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "down"
+            },
+            {
+                "name": "Dominic James",
+                "number": 17,
+                "pos": "rw",
+                "id": 32816,
+                "ppUnit": 2,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "up"
+            }
+        ],
+        "f3": [
             {
                 "name": "Ilya Mikheyev",
                 "number": 95,
@@ -5277,7 +5309,7 @@
                 "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             },
             {
                 "name": "Zemgus Girgensons",
@@ -5287,49 +5319,17 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "down"
             },
             {
-                "name": "Victor Hedman",
-                "number": 77,
+                "name": "Pontus Holmberg",
+                "number": 29,
                 "pos": "rw",
-                "id": 1369,
-                "ppUnit": 2,
+                "id": 29640,
+                "ppUnit": null,
                 "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            }
-        ],
-        "f3": [
-            {
-                "name": "Jakob Pelletier",
-                "number": 22,
-                "pos": "lw",
-                "id": 28670,
-                "ppUnit": 2,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
-                "name": "Dominic James",
-                "number": 17,
-                "pos": "c",
-                "id": 32816,
-                "ppUnit": 2,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
-                "name": "Gage Goncalves",
-                "number": 93,
-                "pos": "rw",
-                "id": 32521,
-                "ppUnit": 1,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
+                "gameTimeDecision": true,
+                "movement": "new"
             }
         ],
         "f4": [
@@ -5348,7 +5348,7 @@
                 "number": 75,
                 "pos": "c",
                 "id": 32315,
-                "ppUnit": null,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
                 "movement": null
@@ -5376,28 +5376,6 @@
                 "movement": null
             },
             {
-                "name": "Maxwell Crozier",
-                "number": 24,
-                "pos": "rd",
-                "id": 28863,
-                "ppUnit": null,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            }
-        ],
-        "d2": [
-            {
-                "name": "Charle-Edouard D'Astous",
-                "number": 51,
-                "pos": "ld",
-                "id": 26500,
-                "ppUnit": 2,
-                "injuryStatus": null,
-                "gameTimeDecision": false,
-                "movement": null
-            },
-            {
                 "name": "John Carlson",
                 "number": 74,
                 "pos": "rd",
@@ -5405,10 +5383,10 @@
                 "ppUnit": 1,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             }
         ],
-        "d3": [
+        "d2": [
             {
                 "name": "Ryan McDonagh",
                 "number": 27,
@@ -5417,7 +5395,7 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
             },
             {
                 "name": "Erik Cernak",
@@ -5427,7 +5405,29 @@
                 "ppUnit": null,
                 "injuryStatus": null,
                 "gameTimeDecision": false,
-                "movement": null
+                "movement": "up"
+            }
+        ],
+        "d3": [
+            {
+                "name": "Victor Hedman",
+                "number": 77,
+                "pos": "ld",
+                "id": 1369,
+                "ppUnit": 2,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "down"
+            },
+            {
+                "name": "Charle-Edouard D'Astous",
+                "number": 51,
+                "pos": "rd",
+                "id": 26500,
+                "ppUnit": null,
+                "injuryStatus": null,
+                "gameTimeDecision": false,
+                "movement": "down"
             }
         ],
         "g": [
@@ -5501,7 +5501,7 @@
                 "number": 38,
                 "pos": "ir6",
                 "id": 27046,
-                "ppUnit": null,
+                "ppUnit": 1,
                 "injuryStatus": "dtd",
                 "gameTimeDecision": false
             }
@@ -5555,13 +5555,13 @@
                 "gameTimeDecision": false
             },
             {
-                "name": "Dominic James",
-                "number": 17,
+                "name": "Brandon Hagel",
+                "number": 38,
                 "pos": "sk2",
-                "id": 32816,
-                "ppUnit": 2,
+                "id": 27046,
+                "ppUnit": 1,
                 "injuryStatus": null,
-                "gameTimeDecision": false
+                "gameTimeDecision": true
             },
             {
                 "name": "J.J. Moser",
@@ -5573,18 +5573,18 @@
                 "gameTimeDecision": false
             },
             {
-                "name": "Maxwell Crozier",
-                "number": 24,
+                "name": "Victor Hedman",
+                "number": 77,
                 "pos": "sk4",
-                "id": 28863,
-                "ppUnit": null,
+                "id": 1369,
+                "ppUnit": 2,
                 "injuryStatus": null,
                 "gameTimeDecision": false
             }
         ],
-        "lineup_source": "Last Game (2026-12-31)",
-        "updated_at": "2027-01-01T15:35:15.273Z",
-        "fetched_at": "2027-01-01T16:02:39Z"
+        "lineup_source": "Eduardo Encina",
+        "updated_at": "2027-01-01T17:50:37.647Z",
+        "fetched_at": "2027-01-01T18:03:00Z"
     },
     "ANA": {
         "f1": [
