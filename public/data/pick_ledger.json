@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2027-01-02T01:05:31.350337+00:00",
+ "generated_at": "2027-01-02T02:06:55.403750+00:00",
  "unit": "Every pick bet to win 1 unit: a -120 favourite risks 1.2u, a +150 underdog risks 0.67u",
  "disclaimer": "For information and entertainment only. Past results do not predict future results.",
  "source": "graded live picks in prediction_history.json at the price shown when the pick was published",
@@ -9456,29 +9456,29 @@
   },
   "2026-27": {
    "summary": {
-    "n_bets": 598,
-    "n_graded": 598,
+    "n_bets": 599,
+    "n_graded": 599,
     "n_pending": 0,
-    "record": "366-232",
-    "wins": 366,
+    "record": "367-232",
+    "wins": 367,
     "losses": 232,
-    "units_staked": 1020.4525,
-    "units_profit": -0.0866,
-    "roi": -0.0001,
+    "units_staked": 1022.7525,
+    "units_profit": 0.9134,
+    "roi": 0.0009,
     "roi_ci": [
-     -0.0602,
-     0.06
+     -0.0592,
+     0.0596
     ],
     "clv_mean": -0.0325,
-    "clv_n": 598,
+    "clv_n": 599,
     "by_ev_bucket": [
      {
       "bucket": "<0%",
-      "n": 350,
-      "record": "216-134",
-      "units_staked": 602.3,
-      "units_profit": -2.53,
-      "roi": -0.0042
+      "n": 351,
+      "record": "217-134",
+      "units_staked": 604.6,
+      "units_profit": -1.53,
+      "roi": -0.0025
      },
      {
       "bucket": "0-5%",
@@ -9538,11 +9538,11 @@
      },
      {
       "bucket": "2u+",
-      "n": 136,
-      "record": "101-35",
-      "units_staked": 354.11,
-      "units_profit": 12.77,
-      "roi": 0.0361
+      "n": 137,
+      "record": "102-35",
+      "units_staked": 356.41,
+      "units_profit": 13.77,
+      "roi": 0.0386
      }
     ]
    },
@@ -24495,6 +24495,31 @@
      "decision": "REG",
      "closing_price": -148.0,
      "clv": -0.0336,
+     "model_version": "sim-m5-v4_st-20261003"
+    },
+    {
+     "gameId": 2026020654,
+     "season": "2026-27",
+     "gameType": "02",
+     "date": "2027-01-01",
+     "startUtc": "2027-01-01T23:00:00Z",
+     "snapshotUtc": "2027-01-01T22:52:00Z",
+     "team": "Wild",
+     "opponent": "Penguins",
+     "side": "away",
+     "stake_units": 2.3,
+     "price": -230.0,
+     "decimal_price": 1.4348,
+     "ev_at_bet": -0.0789,
+     "ev_bucket": "<0%",
+     "stake_bucket": "2u+",
+     "model_prob": 0.642,
+     "result": "win",
+     "profit_units": 1.0,
+     "final": "5-2",
+     "decision": "REG",
+     "closing_price": -230.0,
+     "clv": -0.0247,
      "model_version": "sim-m5-v4_st-20261003"
     }
    ]
